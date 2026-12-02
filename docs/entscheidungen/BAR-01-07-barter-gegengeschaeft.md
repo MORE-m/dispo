@@ -1,8 +1,8 @@
 # BAR-01 … BAR-07 – Barter / Gegengeschäft
 
-**Status:** verbindlich (BAR-04 weiterhin OPEN)  
+**Status:** verbindlich (BAR-01…07; BAR-04 = Variante A)  
 **Datum:** 2026-12-02  
-**Quelle:** PO-GO WP-P2-05 / P2-PO-04  
+**Quelle:** PO-GO WP-P2-05 Closure / P2-PO-04  
 **Basis-SHA:** `12f0cce4cf9362b990a9a4f1f34a83cc7a1987c3` (`origin/main`)
 
 Ergänzt und konkretisiert [`P2-PO-01-05-phase2-buchbarkeit.md`](P2-PO-01-05-phase2-buchbarkeit.md) (P2-PO-04).
@@ -30,19 +30,17 @@ Ergänzt und konkretisiert [`P2-PO-01-05-phase2-buchbarkeit.md`](P2-PO-01-05-pha
 - Kein neues Gegenleistungs-Datenmodell.
 - Vorhandene Notiz-/Kommentarfunktionen unverändert.
 
-## BAR-04 – Fakturierung
+## BAR-04 – Fakturierung (**Variante A**, verbindlich 02.12.2026)
 
-**Status: OPEN** – siehe Entscheidungsvorlage  
-[`docs/readiness/PO-GO-PHASE2-barter-abrechnung-entscheidungsvorlage-2026-12-02.md`](../readiness/PO-GO-PHASE2-barter-abrechnung-entscheidungsvorlage-2026-12-02.md)
+- Reguläre Spot-Kalkulation (Average/Calendar) inkl. Brutto, Rabatt, Netto, AE, Netto-Netto.
+- **Keine** automatische Null-Euro-Abrechnung.
+- **Keine** automatische Verrechnung.
+- **Keine** abweichende Steuerlogik.
+- **Keine** neue Fakturierungslogik und **keine** Meridian-Integration im Dispo-Tool.
+- Fakturierung erfolgt **außerhalb** des Tools manuell in Meridian.
+- Tool stellt Werbewert + Kennzeichen B bereit; Buchungskennzeichen steuert keine Rechnungshöhe.
 
-Befund (Verträge, kein spekulativer Code):
-
-- Das Dispo-Tool ist **kein** Fakturierungssystem.
-- Leitentscheidung V1: Meridian/Salesforce bleiben **manuell** (`anforderungskatalog.md`).
-- Buchungskennzeichen steuert **keine** Rechnungshöhe.
-- Tool liefert Werbewert (`media_gross`, Rabatte, AE, N/N) und Kennzeichen B für Weiterverarbeitung.
-
-Keine Variante A/B/C ohne explizite PO-Entscheidung implementieren.
+Varianten B/C sind **nicht** freigegeben.
 
 ## BAR-05 – Rabatt
 
@@ -56,18 +54,17 @@ Keine Variante A/B/C ohne explizite PO-Entscheidung implementieren.
 - Reguläre AE-Logik beibehalten.
 - Keine automatische Deaktivierung von AE bei Barter.
 
-## BAR-07 – Auswertung
+## BAR-07 – Auswertung (**teilweise**)
 
-- Gegengeschäfte müssen separat filterbar und summierbar sein.
-- Datenvertrag heute: Medium `barter` + `booking_code = Gegengeschäft (B)` + vorhandene Brutto-/Netto-/N/N-Felder.
-- Vorhandenes Admin-Filter nach Buchungskennzeichen (Kombinationstabelle) wiederverwenden, wo passend.
-- Modul **Auswertungen** (`REP-001…007`) ist noch nicht gebaut (`/auswertungen` nicht freigeschaltet) – **keine** neue Reporting-Plattform in diesem Auftrag.
-- Kalkulierten Werbewert nicht mit fakturiertem/realisiertem Umsatz gleichsetzen (BAR-04 OPEN).
+- **Erfüllt (Datenvertrag / isoliert):** Gegengeschäfte über Medium `barter` und `booking_code = Gegengeschäft (B)` filter- und summierbar; Brutto/Netto/N/N nach bestehenden Konventionen; Werbewert ≠ Faktura-Umsatz.
+- **Admin:** Kombinationstabelle filtert nach Buchungskennzeichen.
+- **Nicht erfüllt (Anwender-UI):** Kalkulations- und Dispo-Index haben keine Medium-/Kennzeichen-Filter und keine separate Summierung. Modul `/auswertungen` (`REP-001…007`) ist `available: false`.
+- **Kein** neues REP-Modul in diesem Auftrag. Verbleibender Anwender-Reporting-Scope bleibt im Masterplan.
 
 ---
 
-## Operative Grenzen (unverändert)
+## Operative Grenzen
 
-- Kein realer Barter-Apply ohne separates PO-GO.
-- Keine Meridian-Integration entwickeln.
-- Keine Änderung realer Preise / keine DB-Migrationen für Fakturierung.
+- Barter-Apply nur mit explizitem PO-GO auf `dispo_mat_core`.
+- Keine Meridian-Integration / keine Invoice-Engine.
+- Keine Änderung realer Preise.

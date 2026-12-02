@@ -1,8 +1,8 @@
 # Barter – Abrechnung & BAR-04 (P2-PO-04 / WP-P2-05)
 
-**Status:** BAR-01…03, BAR-05…07 verbindlich; **BAR-04 OPEN**  
+**Status:** BAR-01…07 verbindlich; **BAR-04 = Variante A** (02.12.2026)  
 **Datum:** 2026-12-02  
-**Entschieden:** reguläre Kalkulation + Kennzeichnung (keine Barter-Engine)  
+**Entschieden:** reguläre Kalkulation + Kennzeichnung (keine Barter-Engine); Fakturierung Meridian manuell  
 **Detailentscheidungen:** [`docs/entscheidungen/BAR-01-07-barter-gegengeschaeft.md`](../entscheidungen/BAR-01-07-barter-gegengeschaeft.md)
 
 ## 1. Umgesetzte Kennzeichnung (Code vorhanden; Apply STOP)
@@ -60,17 +60,15 @@ In der Kombinationstabelle/Dispo erkennbar. Keine Sonderbehandlung der Rechnungs
 
 → Zusätzliche Softwarelogik für BAR-04 ist **nur** nötig, wenn Variante B oder C gewählt wird (Null-Euro-Pfad bzw. separater Fakturierungsbetrag im Tool). Variante A erfordert **keine** neue Tool-Logik.
 
-## 4. PO-Entscheidungsvorlage BAR-04 (genau eine Wahl)
+## 4. BAR-04 – Entscheidung (verbindlich)
 
-| Variante | Bedeutung | Kalkulation | Dispo | Export | Rabatt/AE | Reporting |
-|---|---|---|---|---|---|---|
-| **A** (Empfehlung) | Regulärer berechneter Auftragswert + Kennzeichen B | unverändert (Werbewert) | Kennzeichen B sichtbar | keine Betragsänderung | regulär | Werbewert filterbar; Umsatz ≠ Faktura bis Meridian |
-| **B** | Null-Euro-Auftrag, Werbewert getrennt | braucht Software: Rechnungsbetrag 0 bei erhaltenem Werbewert | Darstellung klären | Export/Meridian-Hinweise | Risiko Verwechslung mit 100 %-Rabatt | streng trennen Werbewert vs. Faktura 0 |
-| **C** | Separat vereinbarter Fakturierungsbetrag | neues Feld/Datenmodell | Anzeige + Freeze | Export dieses Betrags | Abgrenzung zu Settlement/Festpreis nötig | neuer Betrag ≠ Media-N/N |
+| Variante | Status |
+|---|---|
+| **A – Regulärer Auftragswert + Kennzeichen B** | **FREIGEGEBEN** |
+| B – Null-Euro-Auftrag | abgelehnt |
+| C – Separater Fakturierungsbetrag | abgelehnt |
 
-**Empfehlung:** **Variante A** – passt zum bestehenden Vertrag „Meridian manuell“; keine Tool-Fakturierungslogik; Kennzeichnung und Werbewert reichen für Go-live-Kalkulation/Dispo.
-
-**Nicht spekulativ implementieren:** 0 €, abweichender Rechnungsbetrag, automatische Verrechnung, Steuer-Sonderlogik.
+Auswirkung Variante A: keine zusätzliche Tool-Fakturierungslogik; Meridian manuell; Werbewert und Kennzeichen B unverändert.
 
 ## 5. Bereits entschiedene kaufmännische Punkte
 

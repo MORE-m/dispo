@@ -16,7 +16,8 @@ use Tests\Concerns\CreatesBarterSpotCatalog;
 use Tests\TestCase;
 
 /**
- * WP-P2-05 / BAR-01…07: Gegengeschäft über reguläre Spot-Average/Calendar-Pfade.
+ * WP-P2-05 / BAR-01…07 (BAR-04 = Variante A): Gegengeschäft über reguläre Spot-Average/Calendar-Pfade.
+ * Keine Auto-Null-Euro-Fakturierung; Kennzeichen B steuert keinen Rechnungsbetrag.
  */
 class BarterSpotAcceptanceTest extends TestCase
 {
