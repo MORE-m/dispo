@@ -1153,6 +1153,7 @@ final class CalculationWriter
      * @param  array<string, mixed>  $payload
      * @param  array<int, OaTkpPositionResult>  $oaResults  Index → OA-Ergebnis (Out-Parameter für fillAndPersist)
      * @param  array<int, FreePositionResult>  $freeResults  Index → Free-Ergebnis (Out-Parameter für fillAndPersist)
+     * @param  array<int, SocialMediaResult>  $socialResults  Index → Social-Ergebnis (Out-Parameter für fillAndPersist)
      */
     private function totalsFromResolved(
         array $resolved,

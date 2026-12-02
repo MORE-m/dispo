@@ -36,10 +36,6 @@ final class SocialMediaWriterPositionResolver
 
     public const PAIR_NOT_RELEASED_MESSAGE = 'Kalkulationsart Social Media ist noch nicht freigegeben.';
 
-    public function __construct(
-        private readonly SocialMediaEngine $engine = new SocialMediaEngine,
-    ) {}
-
     /**
      * @param  array<string, mixed>  $position
      */
@@ -666,7 +662,7 @@ final class SocialMediaWriterPositionResolver
             ]);
         }
 
-        return $normalized;
+        return Decimal::of($normalized);
     }
 
     /**
@@ -680,18 +676,19 @@ final class SocialMediaWriterPositionResolver
                 $field => 'Einzelpreis muss numerisch sein (max. 2 Nachkommastellen).',
             ]);
         }
-        if (! $allowZero && Decimal::cmp($normalized, '0') <= 0) {
+        $value = Decimal::of($normalized);
+        if (! $allowZero && Decimal::cmp($value, '0') <= 0) {
             throw ValidationException::withMessages([
                 $field => 'Einzelpreis muss größer als 0 sein.',
             ]);
         }
-        if ($allowZero && Decimal::cmp($normalized, '0') < 0) {
+        if ($allowZero && Decimal::cmp($value, '0') < 0) {
             throw ValidationException::withMessages([
                 $field => 'Betrag darf nicht negativ sein.',
             ]);
         }
 
-        return Decimal::roundMoney($normalized);
+        return Decimal::roundMoney($value);
     }
 
     private static function isFilled(mixed $value): bool

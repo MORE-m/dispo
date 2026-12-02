@@ -667,30 +667,36 @@ final class MasterDataImporterV2
         MasterDataImportPlanContext $context,
     ): array {
         $ops = [];
-        $ops = array_merge($ops, $this->planOrganization($data['data/organization.json'], $report));
-        $ops = array_merge($ops, $this->planCalculationMethods($data['data/calculation_methods.json'], $report, $context));
-        $ops = array_merge($ops, $this->planCategories($data['data/advertising_categories.json'], $report, $context));
-        $ops = array_merge($ops, $this->planMedia($data['data/advertising_media.json'], $report, $context));
-        $ops = array_merge($ops, $this->planInventories($data['data/inventories.json'], $report, $context));
-        $ops = array_merge($ops, $this->planCategoryMethods($data['data/advertising_category_calculation_methods.json'], $report, $context));
-        $ops = array_merge($ops, $this->planMediumMethods($data['data/advertising_medium_calculation_methods.json'], $report, $context));
-        $ops = array_merge($ops, $this->planRules($data['data/inventory_medium_rules.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldDefinitions($data['data/field_definitions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldDefinitionRevisions($data['data/field_definition_revisions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldDefinitionRevisionOptions($data['data/field_definition_revision_options.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldSets($data['data/field_sets.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldSetVersions($data['data/field_set_versions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldSetVersionFields($data['data/field_set_version_fields.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldRules($data['data/field_rules.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaPlatforms($data['data/oa_platforms.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaPlatformMediumRules($data['data/oa_platform_medium_rules.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaTargetingDefinitions($data['data/oa_targeting_definitions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planPriceLists($data['data/price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planProductionPriceLists($data['data/production_price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planSocialServiceTypes($data['data/social_service_types.json'], $report, $context));
-        $ops = array_merge($ops, $this->planSocialPriceLists($data['data/social_price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaTkpPriceLists($data['data/oa_tkp_price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaAdserverSurcharges($data['data/oa_adserver_surcharges.json'], $report, $context));
+        foreach ([
+            $this->planOrganization($data['data/organization.json'], $report),
+            $this->planCalculationMethods($data['data/calculation_methods.json'], $report, $context),
+            $this->planCategories($data['data/advertising_categories.json'], $report, $context),
+            $this->planMedia($data['data/advertising_media.json'], $report, $context),
+            $this->planInventories($data['data/inventories.json'], $report, $context),
+            $this->planCategoryMethods($data['data/advertising_category_calculation_methods.json'], $report, $context),
+            $this->planMediumMethods($data['data/advertising_medium_calculation_methods.json'], $report, $context),
+            $this->planRules($data['data/inventory_medium_rules.json'], $report, $context),
+            $this->planFieldDefinitions($data['data/field_definitions.json'], $report, $context),
+            $this->planFieldDefinitionRevisions($data['data/field_definition_revisions.json'], $report, $context),
+            $this->planFieldDefinitionRevisionOptions($data['data/field_definition_revision_options.json'], $report, $context),
+            $this->planFieldSets($data['data/field_sets.json'], $report, $context),
+            $this->planFieldSetVersions($data['data/field_set_versions.json'], $report, $context),
+            $this->planFieldSetVersionFields($data['data/field_set_version_fields.json'], $report, $context),
+            $this->planFieldRules($data['data/field_rules.json'], $report, $context),
+            $this->planOaPlatforms($data['data/oa_platforms.json'], $report, $context),
+            $this->planOaPlatformMediumRules($data['data/oa_platform_medium_rules.json'], $report, $context),
+            $this->planOaTargetingDefinitions($data['data/oa_targeting_definitions.json'], $report, $context),
+            $this->planPriceLists($data['data/price_lists.json'], $report, $context),
+            $this->planProductionPriceLists($data['data/production_price_lists.json'], $report, $context),
+            $this->planSocialServiceTypes($data['data/social_service_types.json'], $report, $context),
+            $this->planSocialPriceLists($data['data/social_price_lists.json'], $report, $context),
+            $this->planOaTkpPriceLists($data['data/oa_tkp_price_lists.json'], $report, $context),
+            $this->planOaAdserverSurcharges($data['data/oa_adserver_surcharges.json'], $report, $context),
+        ] as $chunk) {
+            foreach ($chunk as $op) {
+                $ops[] = $op;
+            }
+        }
 
         return $ops;
     }
@@ -1870,6 +1876,10 @@ final class MasterDataImporterV2
         return $ops;
     }
 
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<MasterDataPlannedWriteV2>
+     */
     private function planFieldDefinitions(
         array $rows,
         MasterDataImportReport $report,

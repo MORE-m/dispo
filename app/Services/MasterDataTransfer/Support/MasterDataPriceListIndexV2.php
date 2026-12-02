@@ -198,7 +198,7 @@ final class MasterDataPriceListIndexV2
     /**
      * Staging-Liste zum Paketeintrag (oder null, wenn nicht vorhanden).
      *
-     * @param  array{family: string, year: int, revision: int, inventory_code: ?string, production_type: ?string}  $entry
+     * @param  array{family: string, year: int, revision: int, inventory_code: ?string, production_type: ?string, medium_code?: ?string, service_type_code?: ?string}  $entry
      * @return array<string, mixed>|null
      */
     public function stagingFor(array $entry): ?array
@@ -267,7 +267,7 @@ final class MasterDataPriceListIndexV2
     /**
      * Alle aktiven Staging-Listen im selben Slot (inkl. der Liste selbst, falls aktiv).
      *
-     * @param  array{family: string, year: int, inventory_code: ?string, production_type: ?string}  $entry
+     * @param  array{family: string, year: int, inventory_code: ?string, production_type: ?string, medium_code?: ?string, service_type_code?: ?string}  $entry
      * @return list<array<string, mixed>>
      */
     public function activeInSlot(array $entry): array

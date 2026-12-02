@@ -9,6 +9,7 @@ use App\Models\SocialServiceType;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Calculation\Decimal;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -112,14 +113,14 @@ final class SocialPriceListAdminWriter
 
             foreach ($predecessors as $predecessor) {
                 $predecessor->status = PriceListStatus::Archived;
-                $predecessor->archived_at = now();
+                $predecessor->archived_at = Carbon::now();
                 $predecessor->lock_version = $predecessor->lock_version + 1;
                 $predecessor->save();
             }
 
             $before = $this->auditPayload($locked);
             $locked->status = PriceListStatus::Active;
-            $locked->published_at = now();
+            $locked->published_at = Carbon::now();
             $locked->archived_at = null;
             $locked->lock_version = $locked->lock_version + 1;
             $locked->save();
@@ -201,13 +202,14 @@ final class SocialPriceListAdminWriter
                 'unit_price' => 'Einzelpreis muss numerisch sein (max. 2 Nachkommastellen).',
             ]);
         }
-        if (Decimal::cmp($normalized, '0') <= 0) {
+        $value = Decimal::of($normalized);
+        if (Decimal::cmp($value, '0') <= 0) {
             throw ValidationException::withMessages([
                 'unit_price' => 'Einzelpreis muss größer als 0 sein.',
             ]);
         }
 
-        return Decimal::roundMoney($normalized);
+        return Decimal::roundMoney($value);
     }
 
     private function assertDraft(SocialPriceList $list): void

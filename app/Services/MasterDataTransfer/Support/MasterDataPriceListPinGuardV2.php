@@ -443,6 +443,9 @@ final class MasterDataPriceListPinGuardV2
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function captureOaTkpList(int $id): array
     {
         $list = OaTkpPriceList::query()->find($id);

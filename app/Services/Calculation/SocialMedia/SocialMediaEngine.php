@@ -87,14 +87,14 @@ final class SocialMediaEngine
                 endsOn: $input->booster->endsOn,
                 planningNotes: $input->booster->planningNotes,
             ),
-            mediaGross: $free->mediaGross,
+            mediaGross: Decimal::roundMoney($free->mediaGross),
             boosterAmount: $boosterAmount,
-            positionDiscountAmount: $free->positionDiscountAmount,
-            afterPositionDiscount: $free->afterPositionDiscount,
-            orderDiscountAmount: $free->orderDiscountAmount,
-            afterOrderDiscount: $free->afterOrderDiscount,
-            aeAmount: $free->aeAmount,
-            mediaNnInvest: $free->nnInvest,
+            positionDiscountAmount: Decimal::roundMoney($free->positionDiscountAmount),
+            afterPositionDiscount: Decimal::roundMoney($free->afterPositionDiscount),
+            orderDiscountAmount: Decimal::roundMoney($free->orderDiscountAmount),
+            afterOrderDiscount: Decimal::roundMoney($free->afterOrderDiscount),
+            aeAmount: Decimal::roundMoney($free->aeAmount),
+            mediaNnInvest: Decimal::roundMoney($free->nnInvest),
             productionGross: $production['gross'],
             productionNnInvest: $production['nn'],
             productionLines: $production['lines'],
@@ -182,7 +182,7 @@ final class SocialMediaEngine
             ]);
         }
 
-        return $normalized;
+        return Decimal::of($normalized);
     }
 
     /**
@@ -197,18 +197,20 @@ final class SocialMediaEngine
             ]);
         }
 
-        if (! $allowZero && Decimal::cmp($normalized, '0') <= 0) {
+        $value = Decimal::of($normalized);
+
+        if (! $allowZero && Decimal::cmp($value, '0') <= 0) {
             throw ValidationException::withMessages([
                 $field => 'Betrag muss größer als 0 sein.',
             ]);
         }
 
-        if ($allowZero && Decimal::cmp($normalized, '0') < 0) {
+        if ($allowZero && Decimal::cmp($value, '0') < 0) {
             throw ValidationException::withMessages([
                 $field => 'Betrag darf nicht negativ sein.',
             ]);
         }
 
-        return Decimal::roundMoney($normalized);
+        return Decimal::roundMoney($value);
     }
 }

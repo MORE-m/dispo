@@ -22,7 +22,8 @@ class RepairSocialMediaMediaCommand extends Command
         $result = $repairer->repair(dryRun: ! $apply);
 
         if ((bool) $this->option('json')) {
-            $this->line(json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            $encoded = json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            $this->line($encoded === false ? '{}' : $encoded);
 
             return self::SUCCESS;
         }

@@ -14,8 +14,23 @@ final class SocialPricingMetadataService
 {
     /**
      * @return array{
-     *     service_types: list<array<string, mixed>>,
-     *     prices_by_service_type_id: array<string, array<string, mixed>>
+     *     service_types: list<array{
+     *         id: int,
+     *         code: string,
+     *         name: string,
+     *         description: string|null,
+     *         unit: string,
+     *         unit_label: string,
+     *         sort: int
+     *     }>,
+     *     prices_by_service_type_id: array<int, array{
+     *         social_price_list_id: int,
+     *         unit_price: string,
+     *         unit: string,
+     *         version: string,
+     *         year: int,
+     *         revision_number: int
+     *     }>
      * }
      */
     public function resolve(int $inventoryId, int $advertisingMediumId, int $year): array
@@ -38,8 +53,8 @@ final class SocialPricingMetadataService
 
         $byType = [];
         foreach ($prices as $price) {
-            $byType[(string) $price->social_service_type_id] = [
-                'social_price_list_id' => $price->id,
+            $byType[(int) $price->social_service_type_id] = [
+                'social_price_list_id' => (int) $price->id,
                 'unit_price' => Decimal::roundMoney((string) $price->unit_price),
                 'unit' => $price->unit->value,
                 'version' => (string) $price->version,
@@ -49,15 +64,15 @@ final class SocialPricingMetadataService
         }
 
         return [
-            'service_types' => $types->map(fn (SocialServiceType $type): array => [
-                'id' => $type->id,
-                'code' => $type->code,
-                'name' => $type->name,
+            'service_types' => array_values($types->map(fn (SocialServiceType $type): array => [
+                'id' => (int) $type->id,
+                'code' => (string) $type->code,
+                'name' => (string) $type->name,
                 'description' => $type->description,
                 'unit' => $type->unit->value,
                 'unit_label' => $type->unit->label(),
-                'sort' => $type->sort,
-            ])->values()->all(),
+                'sort' => (int) $type->sort,
+            ])->all()),
             'prices_by_service_type_id' => $byType,
         ];
     }
