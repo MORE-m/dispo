@@ -11,7 +11,7 @@ use Throwable;
  * PO-REFOCUS-6 / WP-P2-01 / WP-P2-06: Gezielte Reparatur für Allonge, Promo, Contest
  * sowie individuelle SWF-Zuordnungen (Trailer-Familie, Spot Classic, Single).
  * Kein vollständiger Initialkatalog-Bootstrap. Keine neuen Engines.
- * special_broadcast bleibt bewusst außerhalb.
+ * `special_broadcast` bleibt bewusst außerhalb der TARGET_CODES.
  */
 final class SwfMediumMethodOverrideRepairer
 {
