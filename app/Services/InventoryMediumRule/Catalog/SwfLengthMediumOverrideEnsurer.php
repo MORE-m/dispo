@@ -110,8 +110,8 @@ final class SwfLengthMediumOverrideEnsurer
             ];
         }
 
-        $canInstallFresh = ($kindMatches || $kindCanRealign)
-            && $medium->calculation_method_mode === CalculationMethodMode::Inherit
+        // Kind bereits oben fail-closed geprüft ($kindMatches ∨ $kindCanRealign).
+        $canInstallFresh = $medium->calculation_method_mode === CalculationMethodMode::Inherit
             && $medium->default_calculation_method_id === null
             && $assignments->isEmpty();
 
