@@ -1,0 +1,690 @@
+{
+    "status": "PASS",
+    "mode": "dry-run",
+    "media": [
+        {
+            "code": "allonge",
+            "label": "Allonge",
+            "medium_id": 16,
+            "outcome": "unchanged",
+            "before": {
+                "kind": "swf_allonge",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "after": {
+                "kind": "swf_allonge",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": []
+        },
+        {
+            "code": "promo_moderation",
+            "label": "Promo",
+            "medium_id": 10,
+            "outcome": "unchanged",
+            "before": {
+                "kind": "swf_promo",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "after": {
+                "kind": "swf_promo",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": []
+        },
+        {
+            "code": "contest_payoff",
+            "label": "Contest",
+            "medium_id": 21,
+            "outcome": "unchanged",
+            "before": {
+                "kind": "swf_contest",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_contest",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_contest",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "after": {
+                "kind": "swf_contest",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_contest",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_contest",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": []
+        },
+        {
+            "code": "abbinder",
+            "label": "Abbinder",
+            "medium_id": 15,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "opener",
+            "label": "Opener",
+            "medium_id": 17,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "bumper",
+            "label": "Bumper",
+            "medium_id": 18,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "stinger",
+            "label": "Stinger",
+            "medium_id": 19,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "closer",
+            "label": "Closer",
+            "medium_id": 20,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "event_tip",
+            "label": "Event-Tipp",
+            "medium_id": 11,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "event_announcement",
+            "label": "Veranstaltungstipp",
+            "medium_id": 12,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "preseller",
+            "label": "Preseller",
+            "medium_id": 13,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "swf_trailer",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_trailer",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → swf_trailer",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_trailer (sort 10)",
+                "medium_method: calendar @ swf_trailer (sort 20)"
+            ]
+        },
+        {
+            "code": "influencer_spot",
+            "label": "Influencer-Spot",
+            "medium_id": 23,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        },
+        {
+            "code": "infomercial_professional_tip",
+            "label": "Infomercial",
+            "medium_id": 25,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        },
+        {
+            "code": "visual_dot_de_spot",
+            "label": "Visual-Spot .de",
+            "medium_id": 27,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        },
+        {
+            "code": "presenting_spot",
+            "label": "Presenting-Spot",
+            "medium_id": 28,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        },
+        {
+            "code": "influencer_single_spot",
+            "label": "Influencer-Single",
+            "medium_id": 24,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        },
+        {
+            "code": "visual_single_spot",
+            "label": "Visual-Single",
+            "medium_id": 26,
+            "outcome": "installed_fresh",
+            "before": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "kind": "spot_classic",
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        }
+    ],
+    "unchanged": [
+        "allonge",
+        "promo_moderation",
+        "contest_payoff"
+    ],
+    "changed": [
+        "abbinder",
+        "opener",
+        "bumper",
+        "stinger",
+        "closer",
+        "event_tip",
+        "event_announcement",
+        "preseller",
+        "influencer_spot",
+        "infomercial_professional_tip",
+        "visual_dot_de_spot",
+        "presenting_spot",
+        "influencer_single_spot",
+        "visual_single_spot"
+    ],
+    "conflicts": [],
+    "message": "PASS: Dry-Run ohne Datenänderung."
+}

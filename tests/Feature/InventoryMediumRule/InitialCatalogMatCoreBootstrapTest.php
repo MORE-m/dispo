@@ -14,6 +14,7 @@ use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\Organization;
 use App\Services\InventoryMediumRule\Catalog\InitialCatalogBootstrapper;
+use App\Services\InventoryMediumRule\Catalog\SwfMediumMethodOverrideRepairer;
 use App\Support\Advertising\CanonicalAdvertisingCategories;
 use App\Support\InventoryMediumRule\Catalog\InitialCatalogDefinitions;
 use App\Support\OnlineAudio\OaTkpCoreMedia;
@@ -62,7 +63,23 @@ class InitialCatalogMatCoreBootstrapTest extends TestCase
             $categoryKey = AdvertisingCategory::query()->whereKey($medium->category_id)->value('key');
             $this->assertSame($definition['category_key'], $categoryKey);
             $this->assertSame($definition['kind']?->value, $medium->kind?->value);
-            if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'native_ad', 'off_air', 'barter'], true)
+            $averageOverrideCodes = [
+                'allonge',
+                'promo_moderation',
+                'contest_payoff',
+                'barter',
+                ...SwfMediumMethodOverrideRepairer::TRAILER_FAMILY_CODES,
+                ...SwfMediumMethodOverrideRepairer::SPOT_CLASSIC_CODES,
+                ...SwfMediumMethodOverrideRepairer::SINGLE_CODES,
+            ];
+            $freePositionCodes = [
+                'native_ad',
+                'off_air',
+                'online_ad_container',
+                'online_gws',
+                'online_special_broadcast',
+            ];
+            if (in_array($definition['code'], [...$averageOverrideCodes, ...$freePositionCodes], true)
                 || OaTkpCoreMedia::contains($definition['code'])
             ) {
                 $this->assertSame(CalculationMethodMode::Override, $medium->calculation_method_mode);
@@ -76,9 +93,9 @@ class InitialCatalogMatCoreBootstrapTest extends TestCase
             $this->assertSame($definition['is_ae_eligible'], $medium->is_ae_eligible);
             $this->assertSame($definition['component_profile']?->value, $medium->component_profile?->value);
             $this->assertTrue($medium->is_active);
-            // PO-SWF-CALENDAR-1: Allonge/Promo/Contest Override → average + calendar.
+            // PO-SWF-CALENDAR-1 / WP-P2-06: Average+Calendar-Overrides am Medium.
             // PO-CALC-TKP-1A: TKP-Kernmedien Override → tkp/oa_tkp.
-            // NATIVE-5: native_ad Override → free_position.
+            // NATIVE-5 / P2-PO-03 / WP-P2-06: Free Position Override.
             $methodKeys = AdvertisingMediumCalculationMethod::query()
                 ->where('advertising_medium_id', $medium->id)
                 ->with('calculationMethod')
@@ -86,9 +103,9 @@ class InitialCatalogMatCoreBootstrapTest extends TestCase
                 ->get()
                 ->pluck('calculationMethod.key')
                 ->all();
-            if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'barter'], true)) {
+            if (in_array($definition['code'], $averageOverrideCodes, true)) {
                 $this->assertSame(['average', 'calendar'], $methodKeys, $definition['code']);
-            } elseif ($definition['code'] === 'native_ad' || $definition['code'] === 'off_air') {
+            } elseif (in_array($definition['code'], $freePositionCodes, true)) {
                 $this->assertSame(['free_position'], $methodKeys, $definition['code']);
             } elseif (OaTkpCoreMedia::contains($definition['code'])) {
                 $this->assertSame(['tkp'], $methodKeys, $definition['code']);

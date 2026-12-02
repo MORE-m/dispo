@@ -1,0 +1,142 @@
+{
+    "status": "PASS",
+    "mode": "dry-run",
+    "media": [
+        {
+            "code": "off_air",
+            "label": "Off-Air",
+            "medium_id": 36,
+            "outcome": "unchanged",
+            "before": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": "free_position",
+                "kind": "free_position",
+                "methods": [
+                    {
+                        "method_id": 5,
+                        "engine_profile_key": "free_position",
+                        "is_active": true,
+                        "sort": 10
+                    }
+                ]
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": "free_position",
+                "kind": "free_position",
+                "methods": [
+                    {
+                        "method_id": 5,
+                        "engine_profile_key": "free_position",
+                        "is_active": true,
+                        "sort": 10
+                    }
+                ]
+            },
+            "changes": []
+        },
+        {
+            "code": "online_ad_container",
+            "label": "Online Anzeigencontainer",
+            "medium_id": 29,
+            "outcome": "installed_fresh",
+            "before": {
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "kind": "spot_classic",
+                "methods": []
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": "free_position",
+                "kind": "free_position",
+                "methods": [
+                    {
+                        "method_id": 5,
+                        "engine_profile_key": "free_position",
+                        "is_active": true,
+                        "sort": 10
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → free_position",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → free_position",
+                "medium_method: free_position @ free_position (sort 10)"
+            ]
+        },
+        {
+            "code": "online_gws",
+            "label": "Online GWS",
+            "medium_id": 31,
+            "outcome": "installed_fresh",
+            "before": {
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "kind": "spot_classic",
+                "methods": []
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": "free_position",
+                "kind": "free_position",
+                "methods": [
+                    {
+                        "method_id": 5,
+                        "engine_profile_key": "free_position",
+                        "is_active": true,
+                        "sort": 10
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → free_position",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → free_position",
+                "medium_method: free_position @ free_position (sort 10)"
+            ]
+        },
+        {
+            "code": "online_special_broadcast",
+            "label": "Online Sondersendung",
+            "medium_id": 34,
+            "outcome": "installed_fresh",
+            "before": {
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "kind": "spot_classic",
+                "methods": []
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": "free_position",
+                "kind": "free_position",
+                "methods": [
+                    {
+                        "method_id": 5,
+                        "engine_profile_key": "free_position",
+                        "is_active": true,
+                        "sort": 10
+                    }
+                ]
+            },
+            "changes": [
+                "kind: spot_classic → free_position",
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → free_position",
+                "medium_method: free_position @ free_position (sort 10)"
+            ]
+        }
+    ],
+    "unchanged": [
+        "off_air"
+    ],
+    "changed": [
+        "online_ad_container",
+        "online_gws",
+        "online_special_broadcast"
+    ],
+    "conflicts": [],
+    "message": "PASS: Dry-Run ohne Datenänderung."
+}

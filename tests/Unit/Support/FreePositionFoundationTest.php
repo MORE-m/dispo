@@ -145,7 +145,7 @@ class FreePositionFoundationTest extends TestCase
     }
 
     #[Test]
-    public function kind_category_compatibility_allows_online_audio_and_events(): void
+    public function kind_category_compatibility_allows_online_audio_events_and_swf(): void
     {
         $allowed = AdvertisingKindCategoryCompatibility::allowedCategoryKeysFor(
             CalculationKind::FreePosition,
@@ -154,12 +154,17 @@ class FreePositionFoundationTest extends TestCase
             [
                 CanonicalAdvertisingCategories::ONLINE_AUDIO,
                 CanonicalAdvertisingCategories::EVENTS_PROMOTION,
+                CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS,
             ],
             $allowed,
         );
         $this->assertTrue(AdvertisingKindCategoryCompatibility::isCompatible(
             CalculationKind::FreePosition,
             CanonicalAdvertisingCategories::ONLINE_AUDIO,
+        ));
+        $this->assertTrue(AdvertisingKindCategoryCompatibility::isCompatible(
+            CalculationKind::FreePosition,
+            CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS,
         ));
         $this->assertFalse(AdvertisingKindCategoryCompatibility::isCompatible(
             CalculationKind::FreePosition,

@@ -14,8 +14,9 @@ use RuntimeException;
 use Throwable;
 
 /**
- * P2-PO-03: Off-Air / Events auf Free Position (kind + Medium-Override).
- * Idempotent, Dry-Run-fähig. Keine Event-Engine. Native-Ad unberührt.
+ * P2-PO-03 / WP-P2-06: Free-Position-Medien (Off-Air + Online-Sonderwerbeformen).
+ * Idempotent, Dry-Run-fähig. Keine Event-/Online-Sonderformen-Engine. Native-Ad unberührt.
+ * Social-Medien bleiben außerhalb.
  */
 final class FreePositionMediumRepairer
 {
@@ -25,8 +26,23 @@ final class FreePositionMediumRepairer
 
     public const OUTCOME_INSTALLED_FRESH = 'installed_fresh';
 
+    /**
+     * @var array<string, string>
+     */
+    public const TARGETS = [
+        'off_air' => 'Off-Air',
+        'online_ad_container' => 'Online Anzeigencontainer',
+        'online_gws' => 'Online GWS',
+        'online_special_broadcast' => 'Online Sondersendung',
+    ];
+
     /** @var list<string> */
-    public const TARGET_CODES = ['off_air'];
+    public const TARGET_CODES = [
+        'off_air',
+        'online_ad_container',
+        'online_gws',
+        'online_special_broadcast',
+    ];
 
     /**
      * @return array{
@@ -48,11 +64,11 @@ final class FreePositionMediumRepairer
 
         try {
             DB::transaction(function () use ($dryRun, &$media, &$unchanged, &$changed): void {
-                foreach (self::TARGET_CODES as $code) {
-                    $result = $this->ensureOffAir($code, $dryRun);
+                foreach (self::TARGETS as $code => $label) {
+                    $result = $this->ensureFreePosition($code, $label, $dryRun);
                     $media[] = [
                         'code' => $code,
-                        'label' => 'Off-Air',
+                        'label' => $label,
                         'medium_id' => $result['medium_id'],
                         'outcome' => $result['outcome'],
                         'before' => $result['before'],
@@ -101,7 +117,7 @@ final class FreePositionMediumRepairer
      *     changes: list<string>
      * }
      */
-    private function ensureOffAir(string $mediumCode, bool $dryRun): array
+    private function ensureFreePosition(string $mediumCode, string $label, bool $dryRun): array
     {
         $method = CalculationMethod::query()->where('key', 'free_position')->first();
         if ($method === null) {
@@ -111,7 +127,7 @@ final class FreePositionMediumRepairer
 
         $medium = AdvertisingMedium::query()->where('code', $mediumCode)->lockForUpdate()->first();
         if ($medium === null) {
-            throw new RuntimeException("Medium „{$mediumCode}“ fehlt. Reparatur abgebrochen.");
+            throw new RuntimeException("Medium „{$mediumCode}“ ({$label}) fehlt. Reparatur abgebrochen.");
         }
 
         $assignments = AdvertisingMediumCalculationMethod::query()
@@ -155,7 +171,7 @@ final class FreePositionMediumRepairer
 
         if (! $canInstallFresh) {
             throw new RuntimeException(
-                "Off-Air-Medium „{$mediumCode}“ weicht vom erwarteten Pre-State ab und wird nicht überschrieben.",
+                "Free-Position-Medium „{$mediumCode}“ ({$label}) weicht vom erwarteten Pre-State ab und wird nicht überschrieben.",
             );
         }
 

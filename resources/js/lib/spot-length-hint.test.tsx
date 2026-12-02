@@ -49,10 +49,13 @@ describe('SPT-010 Spotlängen-Hinweis (BL-P4-02a / PO-SPOT-SINGLE-1)', () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
-    it('zeigt Hinweis nur für spot_single bei >45 Sekunden ohne Sperre', () => {
+    it('zeigt Hinweis für Single-Medien bei >45 Sekunden ohne Sperre', () => {
         expect(spotLengthSpt010Hint(46, 'spot_single')).toBe(SPT_010_LONG_SPOT_HINT);
         expect(spotLengthSpt010Hint(100, 'spot_single')).toBe(SPT_010_LONG_SPOT_HINT);
+        expect(spotLengthSpt010Hint(46, 'influencer_single_spot')).toBe(SPT_010_LONG_SPOT_HINT);
+        expect(spotLengthSpt010Hint(46, 'visual_single_spot')).toBe(SPT_010_LONG_SPOT_HINT);
         expect(spotLengthSpt010Hint(46, 'spot_classic')).toBeUndefined();
+        expect(spotLengthSpt010Hint(46, 'influencer_spot')).toBeUndefined();
         expect(spotLengthSpt010Hint(46)).toBeUndefined();
 
         const { rerender } = render(<LengthField lengthSeconds={46} />);

@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.8.0` (2026-12-02)  
+**Version:** `1.9.0` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05  
-**Basis-SHA (Dokumentationsstand):** `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` (`origin/main` nach PR #286)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; WP-P2-06  
+**Basis-SHA (Dokumentationsstand):** `12f0cce4cf9362b990a9a4f1f34a83cc7a1987c3` (`origin/main` nach PR #290)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -247,8 +247,8 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
 | P2-PO-04 Barter Kennzeichnung/Methode | `IMPLEMENTED` (Override-Repairer + Bootstrap; Dry-Run PASS; **kein** Apply; Abrechnung offen) |
-| P2-PO-02 Social | `READINESS` – Architektur + offene Strukturfragen; keine spekulative Engine |
-| P2-PO-05 SWF Einzelzuordnung | `READINESS` – Entscheidungsmatrix; keine pauschale Reparatur |
+| P2-PO-02 Social | `READINESS` – S01–S07 entschieden; Implementierung separat (PR #287 Draft) |
+| P2-PO-05 SWF Einzelzuordnung | `IMPLEMENTED` – WP-P2-06: 17 Zuordnungen + Dry-Run PASS; **kein** Apply; `special_broadcast` PO-DETAIL-OPEN |
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
 | Weitere Audit-Blocker fachlich | `OPEN` |
 
@@ -258,9 +258,12 @@ Acceptance-Gate Phase 2:
 - [x] Je Bereich Contest/Social/Events/Barter Gap mit Ursachenklassifikation vorgelegt
 - [x] P2-PO-01…05 dokumentiert ([`P2-PO-01-05`](../entscheidungen/P2-PO-01-05-phase2-buchbarkeit.md))
 - [x] Off-Air Config-Apply lokal + technische Abnahmeevidenz (isolierte Tests; PARTIAL, kein READY/ACCEPTED)
-- [ ] Social-Struktur-/Preisfamilien-Fragen und SWF-Gruppen A–D entschieden
-- [ ] Barter-Abrechnung entschieden
+- [x] SWF-Gruppen A–D individuell entschieden und technisch vorbereitet (WP-P2-06; Apply separat)
+- [ ] Social-Struktur-/Preisfamilien-Implementierung (WP-P2-03 / PR #287)
+- [ ] Barter-Abrechnung entschieden (BAR-04)
 - [ ] Barter-Config-Apply (separates PO-GO) + Abnahmeevidenz
+- [ ] WP-P2-06 Config-Apply lokal (separates PO-GO) + Matrix-Nachzug
+- [ ] Sondersendung 4×90 (`special_broadcast`) fachlich entschieden
 - [ ] Keine eigenmächtige Berechnungslogik ohne PO-Entscheidung
 - [ ] Blocker behoben bzw. bewusst `NOT_APPLICABLE` / abgenommen
 
@@ -445,10 +448,12 @@ Noch offen bzw. nachzureichen:
 - **Phase 1:** technisch `VERIFIED`; operative Staging-Applies weiter `OPEN`/STOP
 - **Contest:** lokal applied (PASS); PARTIAL bis Abnahme
 - **Off-Air/Events:** lokal applied (PASS); PARTIAL bis Fachabnahme; kein READY/ACCEPTED
-- **Barter:** Repairer vorhanden; Apply weiter STOP bis Abrechnung entschieden
-- **Buchbarkeitsmatrix:** n=383; `READY=0`; PARTIAL=148; BLOCKED=137; 52× Festpreis-Method-Key → `NOT_APPLICABLE`
-- **Empfohlener nächster PO-Arbeitsschritt:** **gebündelte Entscheidung SWF-Gruppen A–D + Social-Strukturfragen + Barter-Abrechnung**
-- Anschließend: separates PO-GO nur für lokalen Barter-Apply (nach Abrechnungsentscheidung)
+- **WP-P2-06 SWF individuell:** 17 Medien `IMPLEMENTED` (Dry-Run PASS); Apply STOP; `special_broadcast` offen
+- **Barter:** Repairer vorhanden; Apply weiter STOP bis Abrechnung entschieden (PR #291 Draft)
+- **Social:** PR #287 Draft (separat)
+- **Buchbarkeitsmatrix:** n=383; `READY=0`; PARTIAL=148; BLOCKED=137; 52× Festpreis-Method-Key → `NOT_APPLICABLE` (lokaler Ist unverändert bis Apply)
+- **Empfohlener nächster PO-Arbeitsschritt:** **Review/Merge WP-P2-06 Draft-PR, danach separates PO-GO für lokalen Config-Apply der 17 SWF**
+- Parallel: Social-Completion, Barter-Abrechnung (BAR-04), Sondersendung-Entscheidung
 
 ---
 
@@ -456,6 +461,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.0` | 2026-12-02 | WP-P2-06: P2-PO-05 konkretisiert (17 SWF-Zuordnungen); Repairer/Bootstrap/Tests; Dry-Run `dispo_mat_core` PASS; kein Apply; `special_broadcast` PO-DETAIL-OPEN; Matrix-Ist unverändert bis Apply; Phase 2 IN_PROGRESS |
 | `1.8.0` | 2026-12-02 | PR #286 MERGED; Off-Air Apply lokal PASS; Matrix nach Contest+Off-Air PARTIAL 148 / BLOCKED 137 / n=383; Barter-Apply weiter OPEN; Social/SWF PO-Detail offen; Phase 2 IN_PROGRESS; Phase-4 Gates erhalten |
 | `1.7.0` | 2026-12-02 | P2-PO-01…05; Contest Apply lokal PASS; Spot-Festpreis = Settlement bestätigt; Events/Barter Repairer IMPLEMENTED (Dry-Run); Social/SWF Vorlagen; Matrix 52× NA; nächster Schritt = gebündelte PO-Fragen |
 | `1.0.0` | 2026-11-26 | Erste verbindliche Fassung nach PO-MASTER-AUDIT; Ablösung widersprechender Go-live-Abgrenzungen dokumentiert |

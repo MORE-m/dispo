@@ -84,11 +84,12 @@ final class InitialCatalogBootstrapper
             $this->ensureSwfTrailerCategoryMethod($categoryIds);
             $this->ensureOnlineAudioTkpCoreMediumOverrides();
             $this->ensureNativeAdFreePositionRelease();
-            $this->ensureOffAirFreePositionRelease();
+            $this->ensureFreePositionMediaRelease();
             $this->ensureAllongeMediumOverride();
             $this->ensurePromoMediumOverride();
             $this->ensureContestMediumOverride();
             $this->ensureBarterMediumOverride();
+            $this->ensureIndividualSwfAverageCalendarOverrides();
         });
 
         return [
@@ -461,13 +462,13 @@ final class InitialCatalogBootstrapper
     }
 
     /**
-     * P2-PO-03: Medium off_air → Free Position Override.
+     * P2-PO-03 / WP-P2-06: Off-Air + Online-Sonderwerbeformen → Free Position Override.
      */
-    private function ensureOffAirFreePositionRelease(): void
+    private function ensureFreePositionMediaRelease(): void
     {
         $report = app(FreePositionMediumRepairer::class)->repair(dryRun: false);
         if ($report['status'] !== 'PASS') {
-            throw new RuntimeException('P2-PO-03 Off-Air Free-Position: '.$report['message']);
+            throw new RuntimeException('P2-PO-03/WP-P2-06 Free-Position: '.$report['message']);
         }
     }
 
@@ -482,6 +483,35 @@ final class InitialCatalogBootstrapper
             engineProfile: EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
             label: 'Barter',
         );
+    }
+
+    /**
+     * WP-P2-06: Individuelle SWF Average/Calendar-Overrides (Trailer-Familie, Spot Classic, Single).
+     * Free Position (Online) läuft über ensureFreePositionMediaRelease.
+     * special_broadcast bleibt bewusst außerhalb. Social unberührt.
+     */
+    private function ensureIndividualSwfAverageCalendarOverrides(): void
+    {
+        foreach (SwfMediumMethodOverrideRepairer::TRAILER_FAMILY_CODES as $code) {
+            $this->swfLengthMediumOverrideEnsurer->ensure(
+                mediumCode: $code,
+                expectedKind: CalculationKind::SwfTrailer,
+                engineProfile: EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                label: 'SWF-Trailer-Familie',
+            );
+        }
+
+        foreach ([
+            ...SwfMediumMethodOverrideRepairer::SPOT_CLASSIC_CODES,
+            ...SwfMediumMethodOverrideRepairer::SINGLE_CODES,
+        ] as $code) {
+            $this->swfLengthMediumOverrideEnsurer->ensure(
+                mediumCode: $code,
+                expectedKind: CalculationKind::SpotClassic,
+                engineProfile: EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                label: 'SWF-Spot',
+            );
+        }
     }
 
     /**
@@ -685,7 +715,24 @@ final class InitialCatalogBootstrapper
         if ($existingKind !== $expectedKind) {
             $mismatches[] = 'kind Ist='.($existingKind ?? 'null').' Soll='.($expectedKind ?? 'null');
         }
-        if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'barter'], true)) {
+        $averageOverrideCodes = [
+            'allonge',
+            'promo_moderation',
+            'contest_payoff',
+            'barter',
+            ...SwfMediumMethodOverrideRepairer::TRAILER_FAMILY_CODES,
+            ...SwfMediumMethodOverrideRepairer::SPOT_CLASSIC_CODES,
+            ...SwfMediumMethodOverrideRepairer::SINGLE_CODES,
+        ];
+        $freePositionCodes = [
+            'native_ad',
+            'off_air',
+            'online_ad_container',
+            'online_gws',
+            'online_special_broadcast',
+        ];
+
+        if (in_array($definition['code'], $averageOverrideCodes, true)) {
             $averageId = CalculationMethod::query()->where('key', 'average')->value('id');
             if ($existing->calculation_method_mode !== CalculationMethodMode::Override) {
                 $mismatches[] = 'calculation_method_mode Ist='.$existing->calculation_method_mode->value.' Soll=override';
@@ -693,7 +740,7 @@ final class InitialCatalogBootstrapper
             if ((int) $existing->default_calculation_method_id !== (int) $averageId) {
                 $mismatches[] = 'default_calculation_method_id Ist='.(string) $existing->default_calculation_method_id.' Soll=average';
             }
-        } elseif ($definition['code'] === 'native_ad' || $definition['code'] === 'off_air') {
+        } elseif (in_array($definition['code'], $freePositionCodes, true)) {
             $freeId = CalculationMethod::query()->where('key', 'free_position')->value('id');
             if ($existing->calculation_method_mode !== CalculationMethodMode::Override) {
                 $mismatches[] = 'calculation_method_mode Ist='.$existing->calculation_method_mode->value.' Soll=override';
@@ -738,12 +785,13 @@ final class InitialCatalogBootstrapper
         $methodCount = AdvertisingMediumCalculationMethod::query()
             ->where('advertising_medium_id', $existing->id)
             ->count();
-        if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'barter'], true)) {
-            $expectedProfile = match ($definition['code']) {
-                'allonge' => EngineProfileRegistry::PROFILE_SWF_ALLONGE,
-                'promo_moderation' => EngineProfileRegistry::PROFILE_SWF_PROMO,
-                'barter' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
-                default => EngineProfileRegistry::PROFILE_SWF_CONTEST,
+        if (in_array($definition['code'], $averageOverrideCodes, true)) {
+            $expectedProfile = match (true) {
+                $definition['code'] === 'allonge' => EngineProfileRegistry::PROFILE_SWF_ALLONGE,
+                $definition['code'] === 'promo_moderation' => EngineProfileRegistry::PROFILE_SWF_PROMO,
+                $definition['code'] === 'contest_payoff' => EngineProfileRegistry::PROFILE_SWF_CONTEST,
+                in_array($definition['code'], SwfMediumMethodOverrideRepairer::TRAILER_FAMILY_CODES, true) => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                default => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
             };
             $keys = AdvertisingMediumCalculationMethod::query()
                 ->where('advertising_medium_id', $existing->id)
@@ -755,16 +803,11 @@ final class InitialCatalogBootstrapper
                 ->sort()
                 ->values()
                 ->all();
-            // PO-SWF-CALENDAR-1 / P2-PO-04: Average + Calendar am jeweiligen Profil.
+            // PO-SWF-CALENDAR-1 / P2-PO-04 / WP-P2-06: Average + Calendar am jeweiligen Profil.
             if ($methodCount !== 2 || $keys !== ['average', 'calendar']) {
-                $mismatches[] = match ($definition['code']) {
-                    'allonge' => 'Allonge-Override fehlt oder weicht ab',
-                    'promo_moderation' => 'Promo-Override fehlt oder weicht ab',
-                    'barter' => 'Barter-Override fehlt oder weicht ab',
-                    default => 'Contest-Override fehlt oder weicht ab',
-                };
+                $mismatches[] = 'Average/Calendar-Override fehlt oder weicht ab ('.$definition['code'].')';
             }
-        } elseif ($definition['code'] === 'native_ad' || $definition['code'] === 'off_air') {
+        } elseif (in_array($definition['code'], $freePositionCodes, true)) {
             $keys = AdvertisingMediumCalculationMethod::query()
                 ->where('advertising_medium_id', $existing->id)
                 ->where('engine_profile_key', EngineProfileRegistry::PROFILE_FREE_POSITION)
@@ -774,9 +817,7 @@ final class InitialCatalogBootstrapper
                 ->pluck('calculationMethod.key')
                 ->all();
             if ($methodCount !== 1 || $keys !== ['free_position']) {
-                $mismatches[] = $definition['code'] === 'off_air'
-                    ? 'Off-Air Free-Position-Override fehlt oder weicht ab'
-                    : 'Native-Ad Free-Position-Override fehlt oder weicht ab';
+                $mismatches[] = 'Free-Position-Override fehlt oder weicht ab ('.$definition['code'].')';
             }
         } elseif (OaTkpCoreMedia::contains($definition['code'])) {
             $keys = AdvertisingMediumCalculationMethod::query()

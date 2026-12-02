@@ -54,12 +54,12 @@ class Phase2MediumRepairTest extends TestCase
 
         $report = app(FreePositionMediumRepairer::class)->repair(dryRun: false);
         $this->assertSame('PASS', $report['status']);
-        $this->assertSame(['off_air'], $report['changed']);
+        $this->assertContains('off_air', $report['changed']);
         $this->assertFreePositionState('off_air');
 
         $second = app(FreePositionMediumRepairer::class)->repair(dryRun: false);
         $this->assertSame('PASS', $second['status']);
-        $this->assertSame(['off_air'], $second['unchanged']);
+        $this->assertEqualsCanonicalizing(FreePositionMediumRepairer::TARGET_CODES, $second['unchanged']);
         $this->assertSame([], $second['changed']);
     }
 
@@ -74,7 +74,7 @@ class Phase2MediumRepairTest extends TestCase
 
         $this->assertSame('PASS', $report['status']);
         $this->assertSame('dry-run', $report['mode']);
-        $this->assertSame(['off_air'], $report['changed']);
+        $this->assertContains('off_air', $report['changed']);
         $this->assertSame($before, $this->mediumFingerprint('off_air'));
     }
 

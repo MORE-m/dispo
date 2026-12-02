@@ -2,7 +2,8 @@
 
 **Datum:** 2026-12-02  
 **Basis:** lokaler Bestand `dispo_mat_core` (nur gelesen) + Katalogdefinitionen  
-**Verbindlich:** keine pauschale Umstellung; nur eindeutige Verträge reparieren
+**Verbindlich:** keine pauschale Umstellung; nur eindeutige Verträge reparieren  
+**Fortschreibung WP-P2-06:** 17 individuelle Zuordnungen entschieden und implementiert (Dry-Run; kein Apply). `special_broadcast` bleibt PO-DETAIL-OPEN.
 
 ## 1. Bereits verbindlich geklärt (keine erneute PO-Frage)
 
@@ -38,63 +39,65 @@ Offene Abrechnung: siehe `PO-GO-PHASE2-barter-abrechnung-entscheidungsvorlage-20
 
 Siehe Social-Architektur-/Entscheidungsnotiz.
 
-## 5. Ungeklärte SWF mit `kind=spot_classic` (effektiv Kategorieprofil `swf_trailer`)
+## 5. Individuelle SWF-Zuordnungen (P2-PO-05 konkretisiert / WP-P2-06)
 
-Gruppiert für gemeinsame PO-Entscheidung. Alle: Mode `inherit`, Methoden leer → Kategorie `special_advertising_formats` liefert average/calendar @ `swf_trailer`.
+Lokaler Ist vor Apply: Mode `inherit`, Methoden leer → Kategorie liefert average/calendar @ `swf_trailer`.  
+Soll nach Apply (Repairer/Bootstrap; **kein Apply in WP-P2-06**):
 
-### Gruppe A – Spotnahe SWF / Trailer-Familie
+### Gruppe A – Trailer-Logik (entschieden)
 
-| Anzeigename | Key | Regeln | Verkäufer-Kalkulation (Frage) | Preisgrundlage | Länge/Einheit | Empf. Engine |
-|---|---|---|---:|---|---|---|---|
-| Abbinder | `abbinder` | 4 | Wie Trailer oder Spot Classic? | Spotsekunden + Aufschlag? | Sekunden? | Trailer-Profil **oder** Spot? |
-| Opener | `opener` | 4 | Wie Trailer? | ? | ? | ? |
-| Bumper | `bumper` | 4 | Wie Trailer? | ? | ? | ? |
-| Stinger | `stinger` | 4 | Wie Trailer? | ? | ? | ? |
-| Closer | `closer` | 1 | Wie Trailer? | ? | ? | ? |
+| Anzeigename | Key | Soll-Kind | Profil | Methoden |
+|---|---|---|---|---|
+| Abbinder | `abbinder` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Opener | `opener` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Bumper | `bumper` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Stinger | `stinger` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Closer | `closer` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Event-Tipp | `event_tip` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Veranstaltungstipp | `event_announcement` | `swf_trailer` | `swf_trailer` | average, calendar |
+| Preseller | `preseller` | `swf_trailer` | `swf_trailer` | average, calendar |
 
-**Empfehlung:** Falls fachlich „Trailer-Familie“ (Länge × Aufschlag ohne Index) → Kind/Override analog Trailer (`swf_trailer`). Sonst Spot Classic. **PO muss je Medium oder für die Gruppe entscheiden.**
+### Gruppe B – Spot Classic (entschieden)
 
-### Gruppe B – Tipps / Preseller
+| Anzeigename | Key | Soll-Kind | Profil | Methoden |
+|---|---|---|---|---|
+| Influencer-Spot | `influencer_spot` | `spot_classic` | `spot_classic` | average, calendar |
+| Infomercial / Profi-Tipp | `infomercial_professional_tip` | `spot_classic` | `spot_classic` | average, calendar |
+| Visual-Spot mit .de-Nennung | `visual_dot_de_spot` | `spot_classic` | `spot_classic` | average, calendar |
+| Presenting-Spot | `presenting_spot` | `spot_classic` | `spot_classic` | average, calendar |
 
-| Anzeigename | Key | Regeln | Frage |
-|---|---|---:|---|
-| Event-Tipp | `event_tip` | 1 | Spot Classic, Trailer-SWF oder Free Position? |
-| Veranstaltungstipp | `event_announcement` | 4 | dito |
-| Preseller | `preseller` | 1 | dito |
+### Gruppe C – Single (entschieden = Spot-Classic-Pfad)
 
-### Gruppe C – Sondersendung / Influencer-Spot / Infomercial / Visual / Presenting
+| Anzeigename | Key | Soll-Kind | Profil | Methoden |
+|---|---|---|---|---|
+| Influencer-Spot als Single-Spot | `influencer_single_spot` | `spot_classic` | `spot_classic` | average, calendar |
+| Visual-Spot als Single-Spot | `visual_single_spot` | `spot_classic` | `spot_classic` | average, calendar |
 
-| Anzeigename | Key | Regeln | Frage |
-|---|---|---:|---|
-| Sondersendung (4x90Sek) | `special_broadcast` | 4 | Feste Länge 4×90 – Spot Classic mit Komponenten oder eigene Regel? |
-| Influencer-Spot | `influencer_spot` | 4 | Spot Classic oder Social-Nähe? |
-| Influencer-Spot als Single-Spot | `influencer_single_spot` | 4 | Spot Single-Logik? |
-| Infomercial / Profi-Tipp | `infomercial_professional_tip` | 4 | Spot oder Free Position? |
-| Visual-Spot als Single-Spot | `visual_single_spot` | 4 | Spot Single? |
-| Visual-Spot mit .de-Nennung | `visual_dot_de_spot` | 4 | Spot + Aufschlag? |
-| Presenting-Spot | `presenting_spot` | 2 | Spot Classic? |
+Bestehende Aufschläge bleiben (lokal 0 %); kein erzwungenes +50 % wie `spot_single`.
 
-### Gruppe D – Online-Sonderformen (nicht Social-SOC-Kern)
+### Gruppe D – Online Free Position (entschieden)
 
-| Anzeigename | Key | Regeln | Frage |
-|---|---|---:|---|
-| Online Anzeigencontainer | `online_ad_container` | 4 | Free Position / eigene Online-Logik? |
-| Online GWS | `online_gws` | 4 | Free Position? |
-| Online Sondersendung | `online_special_broadcast` | 4 | Free Position oder Spot? |
+| Anzeigename | Key | Soll-Kind | Profil | Methoden |
+|---|---|---|---|---|
+| Online Anzeigencontainer | `online_ad_container` | `free_position` | `free_position` | free_position |
+| Online GWS | `online_gws` | `free_position` | `free_position` | free_position |
+| Online Sondersendung | `online_special_broadcast` | `free_position` | `free_position` | free_position |
+
+### Gruppe E – Nicht freigegeben
+
+| Anzeigename | Key | Status |
+|---|---|---|
+| Sondersendung (4x90Sek) | `special_broadcast` | PO-DETAIL-OPEN – Entscheidungsvorlage WP-P2-06 |
 
 ## 6. Matrixzeilen (Richtwert)
 
 - Pro Medium × aktive Inventarregeln × aktive Methoden der effektiven Zuordnung.
-- Ungeklärte Gruppe A–D bleiben **UNKNOWN/BLOCKED** bis PO-Entscheidung.
+- 17 freigegebene Medien: lokal weiter BLOCKED bis Config-Apply; isoliert verifiziert.
+- `special_broadcast` bleibt BLOCKED bis PO-Entscheidung.
 - Contest nach lokalem Apply: LiveBookability average/calendar **bookable** (PARTIAL bis Abnahmeevidenz).
 
-## 7. Gebündelte PO-Bitte
+## 7. Offene PO-Reste
 
-Bitte je Gruppe A–D entscheiden:
-
-1. Kind (`spot_classic` / `swf_trailer` / `free_position` / anderes freigegebenes Profil)
-2. Methoden (average / calendar / free_position)
-3. Preisgrundlage (Spotsekundenliste, Aufschlag %, Freipreis)
-4. Pflichtfelder / Dispo-Darstellung
-
-Keine pauschale „alles Trailer“-Freigabe.
+- `special_broadcast` (4×90) – Entscheidungsvorlage.
+- Lokaler Config-Apply der 17 Medien – separates PO-GO.
+- Social / Barter-Abrechnung – separate Aufträge.

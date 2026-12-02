@@ -59,7 +59,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
 
         $this->assertSame('PASS', $report['status']);
         $this->assertEqualsCanonicalizing(['allonge', 'promo_moderation', 'contest_payoff'], $report['changed']);
-        $this->assertSame([], $report['unchanged']);
+        $this->assertNotEmpty($report['unchanged']);
 
         $this->assertOverrideState('allonge', EngineProfileRegistry::PROFILE_SWF_ALLONGE);
         $this->assertOverrideState('promo_moderation', EngineProfileRegistry::PROFILE_SWF_PROMO);
@@ -75,7 +75,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $report = app(SwfMediumMethodOverrideRepairer::class)->repair(dryRun: false);
 
         $this->assertSame('PASS', $report['status']);
-        $this->assertEqualsCanonicalizing(['allonge', 'promo_moderation', 'contest_payoff'], $report['unchanged']);
+        $this->assertEqualsCanonicalizing(SwfMediumMethodOverrideRepairer::TARGET_CODES, $report['unchanged']);
         $this->assertSame([], $report['changed']);
     }
 
