@@ -119,7 +119,7 @@ export default function SocialMediaEditor({
             data-test={`social-media-editor-${positionIndex}`}
         >
             {loadError && (
-                <p className="text-sm text-destructive">{loadError}</p>
+                <p className="text-destructive text-sm">{loadError}</p>
             )}
 
             <div className="space-y-3">
@@ -149,7 +149,7 @@ export default function SocialMediaEditor({
                 </div>
 
                 {fieldErrors[`${prefix}.social_lines`] && (
-                    <p className="text-sm text-destructive">
+                    <p className="text-destructive text-sm">
                         {fieldErrors[`${prefix}.social_lines`]}
                     </p>
                 )}
@@ -235,9 +235,9 @@ export default function SocialMediaEditor({
                                     });
                                 }}
                             />
-                            <div className="text-sm self-center">
+                            <div className="self-center text-sm">
                                 {total ?? '—'} €
-                                <div className="text-xs text-muted-foreground">
+                                <div className="text-muted-foreground text-xs">
                                     {line.price_source === 'admin_list'
                                         ? 'Standardpreis'
                                         : 'Individuell'}
@@ -539,7 +539,7 @@ export default function SocialMediaEditor({
                     </div>
                 ))}
                 {position.social_groups.length > 0 && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-muted-foreground text-xs">
                         Leistungen können über die Gruppen-Zuordnung einem
                         Influencer zugeordnet werden (SOC-003).
                     </p>

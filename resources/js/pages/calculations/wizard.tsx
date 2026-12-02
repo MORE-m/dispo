@@ -4145,7 +4145,6 @@ export default function CalculationWizard({
                                                                                     {totalComponentLength(
                                                                                         position.components,
                                                                                     )}
-
                                                                                     s
                                                                                 </p>
                                                                             )}
@@ -5188,7 +5187,6 @@ export default function CalculationWizard({
                                                                                     {
                                                                                         profileMeta.unit_label
                                                                                     }
-
                                                                                     )
                                                                                 </p>
                                                                             );
@@ -6217,12 +6215,10 @@ export default function CalculationWizard({
                                                                                 {formatHour(
                                                                                     range.start_hour,
                                                                                 )}
-
                                                                                 –
                                                                                 {formatInclusiveEnd(
                                                                                     range.end_hour_exclusive,
                                                                                 )}
-
                                                                                 ,{' '}
                                                                                 {
                                                                                     range.spot_count

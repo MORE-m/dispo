@@ -52,7 +52,7 @@ class MasterDataTransferApplyReceiptV2Test extends TestCase
         $raw = json_decode((string) File::get($result['receipt_path']), true, 32, JSON_THROW_ON_ERROR);
         $this->assertSame('content_apply', $raw['kind']);
         $this->assertSame($sha, $raw['package_sha256']);
-        $this->assertSame('2.0.0', $raw['schema_version']);
+        $this->assertSame(MasterDataTransferContractV2::SCHEMA_VERSION, $raw['schema_version']);
         $this->assertSame(MasterDataTransferContractV2::PROCESSING_CONTRACT_VERSION, $raw['processing_contract_version']);
         $this->assertSame(MasterDataTransferContractV2::OPERATIONAL_DATABASE, $raw['database_name']);
         $this->assertSame('testing', $raw['target_environment']);
