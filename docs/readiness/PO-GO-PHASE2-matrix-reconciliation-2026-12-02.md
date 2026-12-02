@@ -68,4 +68,11 @@ Nach lokalem Off-Air-Apply (`local-backups/wp-p2-offair-apply-20261202-151929`, 
 
 Festpreis-Settlement bleibt über Average/Calendar abgebildet; die 52 Method-Key-Zeilen sind `NOT_APPLICABLE`, nicht READY.
 
-Barter-Zeilen unverändert `BLOCKED` (kein Apply). Social/übrige SWF unverändert.
+Barter-Zeilen unverändert `BLOCKED`/`UNKNOWN` (kein Apply; WP-P2-05 Dry-Run erneut PASS, Apply weiter STOP). Social/übrige SWF unverändert.
+
+### Erwartung nach späterem Barter-Apply (nicht Ist)
+
+- Config-Blocker für `barter` × Average/Calendar auf den 8 Spot-Inventaren durch Override behebar.
+- Status dann typisch `PARTIAL(H)` (keine READY ohne Fachabnahme).
+- Matrix-Ist-Zähler oben bleiben bis zum Apply unverändert (READY weiter 0).
+- BAR-04 bleibt separat offen und ändert die Buchbarkeitszeilen nicht.
