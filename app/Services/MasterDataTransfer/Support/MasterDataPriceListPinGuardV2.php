@@ -2,6 +2,7 @@
 
 namespace App\Services\MasterDataTransfer\Support;
 
+use App\Models\AdvertisingMedium;
 use App\Models\Inventory;
 use App\Models\OaTkpPriceList;
 use App\Models\OaTkpPriceListItem;
@@ -283,7 +284,6 @@ final class MasterDataPriceListPinGuardV2
             }
         }
 
-
         if (Schema::hasTable('calculation_position_social_lines')
             && Schema::hasColumn('calculation_position_social_lines', 'social_price_list_id')) {
             foreach (DB::table('calculation_position_social_lines')->orderBy('id')->get(['id', 'social_price_list_id']) as $row) {
@@ -425,7 +425,7 @@ final class MasterDataPriceListPinGuardV2
             throw new MasterDataTransferException('Gepinnte Social-Preisliste fehlt: '.$id);
         }
         $inventoryCode = (string) Inventory::query()->whereKey($list->inventory_id)->value('code');
-        $mediumCode = (string) \App\Models\AdvertisingMedium::query()->whereKey($list->advertising_medium_id)->value('code');
+        $mediumCode = (string) AdvertisingMedium::query()->whereKey($list->advertising_medium_id)->value('code');
         $serviceTypeCode = (string) SocialServiceType::query()->whereKey($list->social_service_type_id)->value('code');
         $unitPrice = MasterDataExportDecimal::canonicalize(
             $list->getAttributes()['unit_price'] ?? $list->unit_price,

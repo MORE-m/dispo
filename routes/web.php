@@ -21,6 +21,8 @@ use App\Http\Controllers\Administration\OnlineAudio\OaTkpPriceListAdminControlle
 use App\Http\Controllers\Administration\PriceListAdminController;
 use App\Http\Controllers\Administration\PriceListImportController;
 use App\Http\Controllers\Administration\ProductionPriceListAdminController;
+use App\Http\Controllers\Administration\SocialPriceListAdminController;
+use App\Http\Controllers\Administration\SocialServiceTypeAdminController;
 use App\Http\Controllers\Administration\SpecialApproveRightAdminController;
 use App\Http\Controllers\Administration\UserAdminController;
 use App\Http\Controllers\AdministrationAccessController;
@@ -323,22 +325,22 @@ Route::middleware(['auth'])->group(function () {
         Route::post('administration/produktionspreise/{productionPriceList}/kopieren', [ProductionPriceListAdminController::class, 'copy'])
             ->name('administration.production-prices.copy');
 
-        Route::get('administration/social-leistungsarten', [\App\Http\Controllers\Administration\SocialServiceTypeAdminController::class, 'index'])
+        Route::get('administration/social-leistungsarten', [SocialServiceTypeAdminController::class, 'index'])
             ->name('administration.social-service-types.index');
-        Route::post('administration/social-leistungsarten', [\App\Http\Controllers\Administration\SocialServiceTypeAdminController::class, 'store'])
+        Route::post('administration/social-leistungsarten', [SocialServiceTypeAdminController::class, 'store'])
             ->name('administration.social-service-types.store');
-        Route::put('administration/social-leistungsarten/{socialServiceType}', [\App\Http\Controllers\Administration\SocialServiceTypeAdminController::class, 'update'])
+        Route::put('administration/social-leistungsarten/{socialServiceType}', [SocialServiceTypeAdminController::class, 'update'])
             ->name('administration.social-service-types.update');
-        Route::post('administration/social-leistungsarten/{socialServiceType}/deaktivieren', [\App\Http\Controllers\Administration\SocialServiceTypeAdminController::class, 'deactivate'])
+        Route::post('administration/social-leistungsarten/{socialServiceType}/deaktivieren', [SocialServiceTypeAdminController::class, 'deactivate'])
             ->name('administration.social-service-types.deactivate');
 
-        Route::get('administration/social-preise', [\App\Http\Controllers\Administration\SocialPriceListAdminController::class, 'index'])
+        Route::get('administration/social-preise', [SocialPriceListAdminController::class, 'index'])
             ->name('administration.social-prices.index');
-        Route::post('administration/social-preise', [\App\Http\Controllers\Administration\SocialPriceListAdminController::class, 'store'])
+        Route::post('administration/social-preise', [SocialPriceListAdminController::class, 'store'])
             ->name('administration.social-prices.store');
-        Route::put('administration/social-preise/{socialPriceList}', [\App\Http\Controllers\Administration\SocialPriceListAdminController::class, 'update'])
+        Route::put('administration/social-preise/{socialPriceList}', [SocialPriceListAdminController::class, 'update'])
             ->name('administration.social-prices.update');
-        Route::post('administration/social-preise/{socialPriceList}/aktivieren', [\App\Http\Controllers\Administration\SocialPriceListAdminController::class, 'activate'])
+        Route::post('administration/social-preise/{socialPriceList}/aktivieren', [SocialPriceListAdminController::class, 'activate'])
             ->name('administration.social-prices.activate');
 
         // PO-CALC-TKP-1D4c-4d: OA-TKP Admin-UI (Inertia) + JSON-API aus 4c – Admin-only

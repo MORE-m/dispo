@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property string|null $client_key
@@ -291,9 +292,9 @@ class CalculationPosition extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<CalculationPositionSocialBooster, $this>
+     * @return HasOne<CalculationPositionSocialBooster, $this>
      */
-    public function socialBooster(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function socialBooster(): HasOne
     {
         return $this->hasOne(CalculationPositionSocialBooster::class);
     }

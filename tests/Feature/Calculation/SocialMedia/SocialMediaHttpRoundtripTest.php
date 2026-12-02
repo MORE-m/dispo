@@ -7,6 +7,7 @@ use App\Models\CalculationPositionSocialLine;
 use App\Services\Calculation\CalculationWriter;
 use App\Support\Calculation\EngineProfileRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\CreatesSocialMediaCatalog;
 use Tests\TestCase;
@@ -143,7 +144,6 @@ class SocialMediaHttpRoundtripTest extends TestCase
             ->assertJsonValidationErrors(['positions.0.ae_percent']);
     }
 
-
     #[Test]
     public function edit_page_reload_props_include_social_structure(): void
     {
@@ -159,7 +159,7 @@ class SocialMediaHttpRoundtripTest extends TestCase
         $this->actingAs($ctx['user'])
             ->get(route('calculations.edit', $calculation))
             ->assertOk()
-            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+            ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('calculations/wizard')
                 ->has('calculation.positions.0.social_lines', 1)
                 ->where('calculation.positions.0.social_lines.0.quantity', '2.0000')

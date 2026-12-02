@@ -36,10 +36,10 @@ use App\Services\Calculation\BudgetSpotProposalService;
 use App\Services\Calculation\CalculationWriter;
 use App\Services\Calculation\Decimal;
 use App\Services\Calculation\FreePosition\FreePositionWriterPositionResolver;
-use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
-use App\Services\Calculation\SocialMedia\SocialPricingMetadataService;
 use App\Services\Calculation\OaTkp\OaTkpPricingMetadataService;
 use App\Services\Calculation\OaTkp\OaTkpWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialPricingMetadataService;
 use App\Services\DispoOrder\DispoOrderRevisionContext;
 use App\Services\DynamicField\CalculationDynamicFieldWriter;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
@@ -236,7 +236,6 @@ class CalculationController extends Controller
             $this->socialPricingMetadata->resolve($inventoryId, $mediumId, $year),
         );
     }
-
 
     public function fieldSchema(Request $request): JsonResponse
     {

@@ -981,7 +981,6 @@ final class MasterDataImportRecordValidatorV2
         }
     }
 
-
     /**
      * @param  array<string, true>  $media
      */

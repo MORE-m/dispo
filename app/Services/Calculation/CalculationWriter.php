@@ -24,6 +24,9 @@ use App\Models\CalculationPositionOaPlatformAllocation;
 use App\Models\CalculationPositionOaTargetingSelection;
 use App\Models\CalculationPositionPlannerEntry;
 use App\Models\CalculationPositionProductionLine;
+use App\Models\CalculationPositionSocialBooster;
+use App\Models\CalculationPositionSocialGroup;
+use App\Models\CalculationPositionSocialLine;
 use App\Models\CalculationPositionTimeRange;
 use App\Models\ConfigurationSnapshot;
 use App\Models\Inventory;
@@ -34,13 +37,6 @@ use App\Services\Calculation\FreePosition\FreePositionEngine;
 use App\Services\Calculation\FreePosition\FreePositionInput;
 use App\Services\Calculation\FreePosition\FreePositionResult;
 use App\Services\Calculation\FreePosition\FreePositionWriterPositionResolver;
-use App\Services\Calculation\SocialMedia\SocialMediaEngine;
-use App\Services\Calculation\SocialMedia\SocialMediaInput;
-use App\Services\Calculation\SocialMedia\SocialMediaResult;
-use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
-use App\Models\CalculationPositionSocialBooster;
-use App\Models\CalculationPositionSocialGroup;
-use App\Models\CalculationPositionSocialLine;
 use App\Services\Calculation\OaTkp\OaTkpFixedPriceSettlement;
 use App\Services\Calculation\OaTkp\OaTkpFixedPriceSettlementInput;
 use App\Services\Calculation\OaTkp\OaTkpFixedPriceSettlementResult;
@@ -50,6 +46,10 @@ use App\Services\Calculation\OaTkp\OaTkpPositionInput;
 use App\Services\Calculation\OaTkp\OaTkpPositionResult;
 use App\Services\Calculation\OaTkp\OaTkpTargetingSelectionInput;
 use App\Services\Calculation\OaTkp\OaTkpWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialMediaEngine;
+use App\Services\Calculation\SocialMedia\SocialMediaInput;
+use App\Services\Calculation\SocialMedia\SocialMediaResult;
+use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
 use App\Services\Crm\CrmOrderHeaderBinder;
 use App\Services\DynamicField\CalculationDynamicFieldWriter;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
@@ -3553,6 +3553,7 @@ final class CalculationWriter
             $lockedCalculation->save();
         });
     }
+
     /**
      * WP-P2-03: Social-Media-Felder; media_gross = Summe Leistungen; Booster separat.
      *
@@ -3701,6 +3702,4 @@ final class CalculationWriter
             ],
         );
     }
-
-
 }
