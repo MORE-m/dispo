@@ -17,7 +17,7 @@
 
 ## B. BAR-01…07
 
-Dokumentiert in `docs/entscheidungen/BAR-01-07-barter-gegengeschaeft.md`. BAR-04 bleibt OPEN mit Befund + Varianten A/B/C.
+Dokumentiert in `docs/entscheidungen/BAR-01-07-barter-gegengeschaeft.md`. **BAR-04 = Variante A** (verbindlich). BAR-07 Anwender-UI teilweise.
 
 ## C. Vorhanden vs. neu
 

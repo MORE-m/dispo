@@ -32,7 +32,7 @@ Lokaler Dry-Run (schreibfrei, 2026-12-02):
 | B | Beliebige Spot-Position + Flag `is_barter` | **Nicht** |
 | C | A + B kombiniert | **Nicht** |
 
-## 3. BAR-04 – Fakturierung (OPEN) – Ist-Prozessbefund
+## 3. BAR-04 – Fakturierung – Ist-Prozessbefund (Grundlage für Variante A)
 
 ### 3.1 Welche Daten erzeugt das Dispo-Tool bei einem regulären Auftrag?
 

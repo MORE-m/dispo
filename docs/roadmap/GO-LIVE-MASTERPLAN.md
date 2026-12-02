@@ -373,7 +373,7 @@ Acceptance-Gate:
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events Off-Air lokal applied; Barter BAR-01…07 (BAR-04 OPEN) + Tests + Dry-Run ohne Apply; Social/SWF offen |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events Off-Air lokal applied; Barter BAR-04-A + Tests; Apply wartet auf Merge/CI; Social/SWF offen |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | lokal entschärft | Apply PASS 02.12.2026; PARTIAL bis Fachabnahme |
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
 | GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix n=383; READY=0; PARTIAL=148; BLOCKED=137 |
