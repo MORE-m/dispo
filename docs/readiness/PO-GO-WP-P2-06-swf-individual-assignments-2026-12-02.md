@@ -12,6 +12,8 @@
 | main-SHA | `12f0cce4cf9362b990a9a4f1f34a83cc7a1987c3` |
 | Worktree | `dispo-wt-wp-p2-06-swf-assignments` |
 | Branch | `feat/wp-p2-06-swf-individual-assignments` |
+| Feature-HEAD | `9a4f271` (siehe PR) |
+| Draft-PR | [#292](https://github.com/MORE-m/dispo/pull/292) |
 
 ## B. Individuelle Zuordnung (18 inkl. Sondersendung)
 
@@ -87,6 +89,7 @@ Siehe [`PO-GO-WP-P2-06-special-broadcast-entscheidungsvorlage-2026-12-02.md`](PO
 - Anpassungen: Swf-/Phase2-/Bootstrap-/FreePositionFoundation-/spot-length-hint-Tests
 - Isolierte PHPUnit: 63 related PASS
 - `dispo_mat_core`: nur Dry-Run, keine Schreib-Smokes
+- CI-Gates `ci`/`mysql`/`e2e-spt008`: zum Abschlusszeitpunkt **noch nicht angestoßen** (0 Check-Suites auf dem Branch; Actions enabled; gleicher Effekt bei Barter-PR #291). Lokal Pint/Unit/Feature grün. CI-Nachzug nach Plattform-Trigger erforderlich.
 
 ## I. Nächster PO-Schritt
 
