@@ -196,9 +196,9 @@ Vorhanden active für 8 Spot-/Kombi-Inventare in **2026 und 2027**.
 |---|---|
 | Existiert | Medium + 8 aktive Regeln auf Spot-Inventaren; Kategorie `barter`; Kennzeichen `Gegengeschäft (B)` |
 | Fachvertrag | **BAR-01…07** / P2-PO-04: reguläre Spot Average/Calendar + Kennzeichnung; keine eigene Engine; **BAR-04 = Variante A** |
-| Code | Repairer/Bootstrap Override vorhanden; Dry-Run PASS; **kein** Apply → lokal weiter `inherit` / nicht buchbar |
-| Status (Ist-Matrix) | weiter **BLOCKED**/`UNKNOWN` bis Apply; danach erwartet PARTIAL(H), kein READY ohne Abnahme |
-| Offen | Lokaler Apply nach Merge+CI (PO-GO erteilt; CI blockiert durch Actions-Outage) |
+| Code | Repairer/Bootstrap Override; PR #294 MERGED; Apply lokal PASS 02.12.2026 |
+| Status (Ist-Matrix) | **PARTIAL(H)** average+calendar × 8 Inventare; kein READY ohne Fachabnahme |
+| Offen | Fachabnahme; BAR-07 Anwender-UI |
 
 ---
 
