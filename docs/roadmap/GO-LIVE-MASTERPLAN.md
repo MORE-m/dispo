@@ -1,7 +1,7 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.8.1` (2026-12-02)  
+**Version:** `1.8.2` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; WP-P2-03 Social S01–S07  
 **Basis-SHA (Dokumentationsstand):** `e411a20` (`origin/main` nach PR #288); Social-Feature auf Draft-PR #287  
@@ -248,7 +248,7 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
 | P2-PO-04 Barter Kennzeichnung/Methode | `IMPLEMENTED` (Override-Repairer + Bootstrap; Dry-Run PASS; **kein** Apply; Abrechnung offen) |
-| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: Wizard/Persistenz/Dispo/MDT 2.1.0 + E2E; Config-Dry-Run; kein Apply/Merge/ACCEPTED |
+| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: CI `ci`/`mysql`/`e2e-spt008` grün @ `83222aa`; Config-Dry-Run; kein Apply/Merge/ACCEPTED |
 | P2-PO-05 SWF Einzelzuordnung | `READINESS` – Entscheidungsmatrix; keine pauschale Reparatur |
 
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
@@ -403,7 +403,7 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. **Social:** WP-P2-03 Draft-PR #287 (Wizard/Persistenz/Dispo/MDT/E2E); Config-Dry-Run schreibfrei; Apply/CI-Abschluss/Abnahme offen. S01–S07 entschieden.
+1. **Social:** WP-P2-03 Draft-PR #287 CI grün (`83222aa` / Run `46928209706`); Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
 2. **SWF-Gruppen A–D** individuelle Kind/Profil/Methoden (P2-PO-05 Matrix).
 3. **Barter-Abrechnung** (Rechnung/Gegenwert/AE/Steuer) – Kennzeichnung/Methode entschieden.
 
@@ -460,6 +460,7 @@ Noch offen bzw. nachzureichen:
 | Version | Datum | Änderung |
 |---|---|---|
 | `1.8.0` | 2026-12-02 | PR #286 MERGED; Off-Air Apply lokal PASS; Matrix nach Contest+Off-Air PARTIAL 148 / BLOCKED 137 / n=383; Barter-Apply weiter OPEN; Social/SWF PO-Detail offen; Phase 2 IN_PROGRESS; Phase-4 Gates erhalten |
+| `1.8.2` | 2026-12-02 | WP-P2-03 Draft-PR #287: CI `ci`/`mysql`/`e2e-spt008` grün @ `83222aa` (Run `46928209706`); Phase 2 `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
 | `1.8.1` | 2026-12-02 | WP-P2-03 Draft-PR #287: Social Wizard/Persistenz/Dispo/MDT/E2E; Config-Dry-Run; Merge main (#286/#288); Phase 2 `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
 | `1.7.0` | 2026-12-02 | P2-PO-01…05; Contest Apply lokal PASS; Spot-Festpreis = Settlement bestätigt; Events/Barter Repairer IMPLEMENTED (Dry-Run); Social/SWF Vorlagen; Matrix 52× NA; nächster Schritt = gebündelte PO-Fragen |
 | `1.0.0` | 2026-11-26 | Erste verbindliche Fassung nach PO-MASTER-AUDIT; Ablösung widersprechender Go-live-Abgrenzungen dokumentiert |
