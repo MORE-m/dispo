@@ -48,11 +48,13 @@ ohne die Entscheidung zu ersetzen.
 | [PO-BLP502-1-datenlieferung](PO-BLP502-1-datenlieferung.md) | Operative Spotproduktionspreise je Inventar | **Lokal umgesetzt** (`dispo_mat_core`; Deploy offen) |
 | [PO-BLP203-1](PO-BLP203-1-crm-salesforce-meridian.md) | CRM Salesforce/Meridian Erst-Slice (`BL-P2-03a`) | **Akzeptiert** (A1…H1 + **D1**; `main` PR #133/#134) |
 | [PO-BLP203-1-datenlieferung](PO-BLP203-1-datenlieferung.md) | Lokale CRM-Einrichtung (Export/Migration/Import) | **A/B/C lokal erledigt** (`dispo_mat_core`; Deploy offen) |
-| [GO-LIVE-MASTERPLAN](../roadmap/GO-LIVE-MASTERPLAN.md) | Zentraler Go-live-Fahrplan + PO-01…PO-07 (PO-MASTER-AUDIT) | **Verbindlich ab 26.11.2026**; Stand `1.6.0` (02.12.2026); führend für Readiness/Implementierung/Review/Deploy |
+| [GO-LIVE-MASTERPLAN](../roadmap/GO-LIVE-MASTERPLAN.md) | Zentraler Go-live-Fahrplan + PO-01…PO-07 (PO-MASTER-AUDIT) | **Verbindlich ab 26.11.2026**; Stand `1.7.0` (02.12.2026); führend für Readiness/Implementierung/Review/Deploy |
+| [P2-PO-01…05](P2-PO-01-05-phase2-buchbarkeit.md) | Spot-Festpreis, Social, Events, Barter, SWF | **Verbindlich** (02.12.2026) |
 | [PO-CRM-IMPORT-PATH-1](PO-CRM-IMPORT-PATH-1-regulaerer-import.md) | CRM-Stammdaten über regulären Import; kein eigener Transfer | **Akzeptiert / verbindlich** (02.12.2026); löst CRM-Transfer-Readiness/Variante B als Implementierungsgrundlage ab |
-| [PO-GO-SOCIAL-EVENTS-BARTER-1](PO-GO-SOCIAL-EVENTS-BARTER-1-entscheidungsvorlage.md) | Gebündelte PO-Vorlage Social / Events / Barter | **Vorgeschlagen** (02.12.2026); keine erneute Abfrage SOC/EVT |
-| [Buchbarkeitsmatrix Phase 2](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) | Inventar × Werbemittel × Methode (PO-06) | Readiness `1.0.0` (02.12.2026); CSV/JSON-Artefakte; WP-P2-01 Delta Contest |
-| [WP-P2-01 Contest/SWF](../readiness/PO-GO-WP-P2-01-contest-swf-repair-2026-12-02.md) | Contest-Repair-Vorschau + SWF-Cluster | Repairer `IMPLEMENTED`; Apply auf `dispo_mat_core` **STOP** bis PO-GO |
+| [PO-GO-SOCIAL-EVENTS-BARTER-1](PO-GO-SOCIAL-EVENTS-BARTER-1-entscheidungsvorlage.md) | Gebündelte PO-Vorlage Social / Events / Barter | **Teilweise abgelöst** durch P2-PO-02…04; Restfragen in Readiness-Notizen |
+| [Buchbarkeitsmatrix Phase 2](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) | Inventar × Werbemittel × Methode (PO-06) | 379 Zeilen; P2-PO-01 Matrix-Nachzug Festpreis-Method-Key → NA |
+| [SWF-Entscheidungsmatrix](../readiness/PO-GO-PHASE2-swf-entscheidungsmatrix-2026-12-02.md) | Individuelle SWF-Zuordnung (P2-PO-05) | Gruppen A–D offen |
+| [WP-P2-01 Contest/SWF](../readiness/PO-GO-WP-P2-01-contest-swf-repair-2026-12-02.md) | Contest-Repair | Code MERGED (#284); lokaler Apply PASS |
 | [EPIC-03-F Tabellenklassifikation](../readiness/EPIC-03-F-table-classification-2-0-0.md) | Alle DB-Tabellen: Klasse, Transferfähigkeit, Schutz, Arbeitspaket | Slice 6b; CRM außerhalb Transfer (`includes_crm=false`); Bereitstellung = regulärer Import |
 | [PO-GOLIVE-CUT-1-DEC](PO-GOLIVE-CUT-1-DEC-operative-v1.md) | Operative V1 Medien-/Stufenpriorisierung | **Historisch**; widersprechende Go-live-Abgrenzungen abgelöst durch GO-LIVE-MASTERPLAN |
 | [PO-OA-BUDGET-V2](PO-OA-BUDGET-V2.md) | OA-/Free-/Mixed-Budget vollständig V2; V1 Spot-only | **Akzeptiert / verbindlich** (15.11.2026; Docs-only; gilt bis neue PO-Entscheidung) |
