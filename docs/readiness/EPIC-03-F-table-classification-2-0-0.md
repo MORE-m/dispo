@@ -70,11 +70,11 @@ Schutzmechanismen (kurz):
 
 | Tabelle | Zweck | Transferklasse | Transferfähigkeit | Abhängigkeiten | Ausschlussgrund | Schutz | Arbeitspaket |
 |---|---|---|---|---|---|---|---|
-| `crm_accounts` | Kunden/Agenturen (~3460 lokal) | `CRM_SPAETER` | `NEIN_6B_SPAETER` | Versionen, Domains | PO-01: eigener Transfer; 6b-Vertrag `includes_crm=false` | SNAP, EXCL, WL | CRM-Transfer (Phase 1, separat) |
-| `crm_account_versions` | CRM-Stände | `CRM_SPAETER` | `NEIN_6B_SPAETER` | Accounts, Imports | wie Accounts | SNAP, EXCL, WL | CRM-Transfer |
-| `crm_imports` | Importläufe | `CRM_SPAETER` / `BETRIEB` | `NEIN` | Users | Betriebs-/Benutzerbezug | EXCL, WL | CRM-Transfer Readiness (ggf. neu erzeugen) |
-| `crm_conflicts` | offene Konflikte | `CRM_SPAETER` / `BETRIEB` | `NEIN` | Accounts | Betriebszustand | EXCL, WL | CRM-Transfer Readiness |
-| `crm_shared_email_domains` | Domain-Abgleich | `CRM_SPAETER` | `NEIN_6B_SPAETER` | — | Staging bereits gleich; kein stilles Rewrite in 6b | EXCL, WL | CRM-Transfer |
+| `crm_accounts` | Kunden/Agenturen (~3460 lokal) | `CRM_SPAETER` | `NEIN_6B_SPAETER` | Versionen, Domains | PO-01 + PO-CRM-IMPORT-PATH-1: regulärer Import; `includes_crm=false` | SNAP, EXCL, WL | Phase 4 regulärer CRM-Import (kein eigener Transfer) |
+| `crm_account_versions` | CRM-Stände | `CRM_SPAETER` | `NEIN_6B_SPAETER` | Accounts, Imports | wie Accounts | SNAP, EXCL, WL | Phase 4 regulärer CRM-Import |
+| `crm_imports` | Importläufe | `CRM_SPAETER` / `BETRIEB` | `NEIN` | Users | Betriebs-/Benutzerbezug | EXCL, WL | Umgebungseigene Importläufe |
+| `crm_conflicts` | offene Konflikte | `CRM_SPAETER` / `BETRIEB` | `NEIN` | Accounts | Betriebszustand | EXCL, WL | Umgebungseigene Konflikte |
+| `crm_shared_email_domains` | Domain-Abgleich | `CRM_SPAETER` | `NEIN_6B_SPAETER` | — | Staging bereits gleich; kein stilles Rewrite in 6b | EXCL, WL | ggf. mit Import/Betrieb |
 
 ---
 

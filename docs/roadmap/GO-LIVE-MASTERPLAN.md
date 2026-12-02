@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.0.0` (2026-11-26)  
-**Status:** **verbindlich ab 26.11.2026**  
-**Quelle:** PO-MASTER-AUDIT / verbindliche PO-Entscheidungen vom 26.11.2026  
-**Basis-SHA (Dokumentationsstand):** `2283d5fc0c836998e2c59253d24a821373762f79` (`origin/main` nach PR #278)  
+**Version:** `1.5.0` (2026-12-02)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
+**Quelle:** PO-MASTER-AUDIT / verbindliche PO-Entscheidungen vom 26.11.2026; CRM-Pfad PO-CRM-IMPORT-PATH-1 (02.12.2026)  
+**Basis-SHA (Dokumentationsstand):** `59ac85154dc575dbf476a46ce7bcdbbcf42ede90` (`origin/main` nach PR #282)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -44,7 +44,8 @@ Keine isolierten REFOCUS-Arbeiten außerhalb dieses Masterplans ohne ausdrückli
 - Kein Deployment ohne explizite Freigabe
 - Keine realen Datenänderungen außerhalb freigegebener Slices
 - Keine automatische Testdatenlöschung
-- Kein vorgezogener CRM-Transfer in Slice 6b
+- Kein vorgezogener CRM-Anteil in Slice 6b (`includes_crm=false` unverändert)
+- Kein eigener CRM-Transfermechanismus (abgelöst durch regulären CRM-Import, PO-CRM-IMPORT-PATH-1)
 - Keine eigenmächtige Implementierung von Social Media, Events oder Barter ohne gesonderte Readiness und PO-GO
 
 ---
@@ -75,18 +76,19 @@ Go-live auf **Produktion** (`dispo.more-marketing.de`) mit:
 
 ### PO-01 – CRM-Stammdaten
 
-Alle echten, geprüften CRM-Stammdaten der lokalen Entwicklungsumgebung sollen nach Staging und später nach Produktion übernommen werden (aktuell ca. **3.460** CRM-Accounts sowie fachlich erforderliche abhängige Stammdaten).
+Alle echten, geprüften CRM-Stammdaten sollen auf Staging und später in Produktion vorhanden sein (lokal derzeit ca. **3.460** CRM-Accounts sowie fachlich erforderliche abhängige Stammdaten).
 
-Vor der Übernahme Pflichtprüfungen:
+**Übertragungsweg (verbindlich ab 02.12.2026, PO-CRM-IMPORT-PATH-1):** über die **bereits vorhandene reguläre CRM-Importfunktion** auf Staging und später in Produktion – **nicht** über einen eigenen CRM-Transfermechanismus.
 
-- Vollständigkeit und Datenqualität
+Vor dem operativen Import Pflichtprüfungen:
+
+- Importdatei, Vollständigkeit und Datenqualität
 - Echt- vs. Testdaten
 - Dubletten und natürliche Schlüssel
-- FK-Abhängigkeiten
+- FK-/Zielreferenzen
 - Datenschutz und Zugriffsschutz
-- Eigenständiger, wiederholbarer Transfermechanismus bzw. Erweiterung des bestehenden Transfervertrags
 
-**CRM-Transfer nicht ungeprüft in Slice 6b integrieren.** Eigenständige Readiness und Implementierung.
+**Unverändert:** `includes_crm=false` im Master-Data-Transfer; keine CRM-Erweiterung von Slice 6b/7; vorhandene CRM-Importfunktion nicht verändern. Historische CRM-Transfer-Readiness (inkl. Variante B) ist als Implementierungsgrundlage **abgelöst**, bleibt aber nachvollziehbar dokumentiert.
 
 ### PO-02 – Bewegungs- und Testdaten
 
@@ -155,7 +157,7 @@ Siehe Abschnitt 1 (Lokal / Staging / Produktion). Staging bleibt nach Go-live al
 - **Events**
 - **Barter / Gegengeschäft**
 - Alle fachlich vorgesehenen Berechnungsmethoden für den Buchungsumfang
-- Vollständige Stammdaten inkl. CRM (nach eigenem Transferverfahren)
+- Vollständige Stammdaten inkl. CRM (über regulären CRM-Import, Phase 4 / Produktionsvorbereitung)
 - Produktionspreise und Werbepreislisten für den vorgesehenen Umfang (inkl. 2027)
 - Staging-Abnahme, Mitarbeiter-UAT, Produktionsvorbereitung, freigegebener Go-live
 
@@ -178,7 +180,8 @@ Historische Dokumente bleiben bestehen. Widersprechende Go-live-Abgrenzungen sin
 | [`PO-GOLIVE-CUT-1-DEC`](../entscheidungen/PO-GOLIVE-CUT-1-DEC-operative-v1.md) | Einstufung Social/Events (und verwandter Cluster) als **Stufe 3 / nicht Tag-1**; pauschale Go-live-Abgrenzung gegen erweiterten Katalog | Historischer Priorisierungskontext; bereits umgesetzte Kernmedien/Methoden; Fachparameter bleiben Umsetzungsvoraussetzungen |
 | [`PO-V1-CLOSURE-1`](../entscheidungen/PO-V1-CLOSURE-1-backlog-status.md) | Social/Events = Stufe 3 / kein Tag-1-Blocker; Contest nicht als Go-live-Pflicht; Priorisierung P4 „Stufe-3-Entscheidungen“ als Go-live-Abgrenzung | Statuskonsolidierung zum 15.11.2026 als Historie; Tag-1-Betriebsblocker (BL-P11-01 etc.) bleiben relevant, werden aber in diesen Phasenplan eingeordnet |
 | [`fortschritt.md`](../fortschritt.md) / [`backlog-v1.md`](../backlog-v1.md) / [`test-und-abnahmekatalog.md`](../test-und-abnahmekatalog.md) | Formulierungen „Social/Events = Stufe 3“, „kein Tag-1“ als aktuelle Go-live-Regel | Historische Statuszeilen; künftige Arbeit folgt diesem Masterplan |
-| EPIC-03-F Vertrag/`includes_crm=false` | **Nicht** stillschweigend geändert | CRM bleibt **außerhalb** Slice 6b; eigener Transfermechanismus (PO-01), Phase 1 |
+| EPIC-03-F Vertrag/`includes_crm=false` | **Nicht** stillschweigend geändert | CRM bleibt **außerhalb** Master-Data-Transfer; Bereitstellung über regulären Import (PO-CRM-IMPORT-PATH-1); PO-01-Ziel unverändert |
+| Historische CRM-Transfer-Readiness / Variante B | Als Grundlage einer Transferimplementierung abgelöst | Historischer Kontext bleibt; keine PO-CRM-01…04-Nachfrage; kein Vertrag/CLI/Paket |
 | Audit „fehlende Basic Auth“ | Kein Go-live-Blocker mehr (PO-03) | App-Login- und Sicherheitsprüfungen gemäß PO-03 |
 
 ---
@@ -190,10 +193,10 @@ Historische Dokumente bleiben bestehen. Widersprechende Go-live-Abgrenzungen sin
 | Phase | Name | Status | Abhängigkeit |
 |---|---|---|---|
 | **0** | Master-Audit und PO-Entscheidungen | `ACCEPTED` | — |
-| **1** | Transfermechanismus vervollständigen | `IN_PROGRESS` | Phase 0 |
-| **2** | Fachliche Vollständigkeit lokal | `OPEN` | Phase 0; parallel vorbereitend zu 1, Abschluss vor Phase 4/5 |
+| **1** | Transfermechanismus vervollständigen | `VERIFIED` (technisch) | Phase 0 |
+| **2** | Fachliche Vollständigkeit lokal | `IN_PROGRESS` | Phase 0; Abschluss vor Phase 4/5 |
 | **3** | Stammdaten vervollständigen | `OPEN` | fachliche Entscheidungen aus Phase 2 wo nötig |
-| **4** | Vollständige Staging-Synchronisation | `BLOCKED` | Phase 1 (+ CRM-Mechanismus), Phase 3 Datenreife |
+| **4** | Vollständige Staging-Synchronisation | `BLOCKED` | Phase 1 technisch + operative Applies mit PO-GO; CRM via regulärem Import; Phase 3 Datenreife |
 | **5** | Technische und fachliche Staging-Abnahme | `OPEN` | Phase 4 |
 | **6** | Mitarbeiter-UAT vorbereiten | `OPEN` | Phase 5; PO-02 Bereinigungs-GO; PO-04 Preise |
 | **7** | Mitarbeiter-UAT und Fehlerbehebung | `OPEN` | Phase 6 |
@@ -212,41 +215,48 @@ Acceptance-Gate:
 
 ### Phase 1 – Transfermechanismus vervollständigen
 
-**Status:** `IN_PROGRESS`
+**Status:** `VERIFIED` (technisch abgeschlossen 02.12.2026; **kein** ACCEPTED; operative Applies weiter `OPEN`/STOP)
 
 | Arbeitspaket | Status | Hinweise / Belege |
 |---|---|---|
-| EPIC-03-F Slice 6b – Master Data Transfer 2.0.0 Apply | `VERIFIED` (inkl. Hardening) | PR [#279](https://github.com/MORE-m/dispo/pull/279) **MERGED** (`171aad7…`); Hardening (operativer Mid-TX-Rollback, Backup-Proof v2) mit PR [#281](https://github.com/MORE-m/dispo/pull/281). **Kein** Staging-Apply. CRM nicht in Scope. |
-| EPIC-03-F Slice 7 – Preisstatus Apply | `VERIFIED` (Code); operativ `OPEN` | PR [#281](https://github.com/MORE-m/dispo/pull/281) **MERGED**; Merge-SHA `91441bb24c2d6f328492eb0dfe09e002c119aa27`; Feature-HEAD `72a98dec4ef20b7734e9c849dfb518f1806ece0a`; CI Run `45849077903` (`ci`/`mysql`/`e2e-spt008` PASS); Verarbeitungsvertrag 2.1.0; S7-PO-01…05. **Kein** operativer Status-Apply. |
-| CRM-Transfermechanismus (PO-01) | `READINESS` | Read-only Inventar + Architektur-Empfehlung (Variante B) abgeschlossen; Implementierung erst nach PO-GO; nicht in 6b/7 |
+| EPIC-03-F Slice 6a Dry-Run CLI | `VERIFIED` | Voraussetzung; auf `main` |
+| EPIC-03-F Slice 6b – Master Data Transfer 2.0.0 Apply | `VERIFIED` (inkl. Hardening) | PR [#279](https://github.com/MORE-m/dispo/pull/279) **MERGED** (`171aad7…`); Hardening mit PR [#281](https://github.com/MORE-m/dispo/pull/281). **Kein** Staging-Apply. CRM nicht in Scope. |
+| EPIC-03-F Slice 7 – Preisstatus Apply | `VERIFIED` (Code); operativ `OPEN` | PR [#281](https://github.com/MORE-m/dispo/pull/281) **MERGED**; Merge-SHA `91441bb…`; CI `45849077903` PASS; Verarbeitungsvertrag 2.1.0; S7-PO-01…05. **Kein** operativer Status-Apply. |
+| Operativer Inhalts-Apply Staging | `OPEN` | Eigenes PO-GO; Stop-Gates: Backup-Provenienz, Restore-Ebene C, Exklusivität, Backup A/B |
+| Operativer Preisstatus-Apply | `OPEN` | Eigenes PO-GO nach Inhalts-Apply + Backup B |
+| CRM-Transfermechanismus (eigener Vertrag/CLI/Paket) | `CANCELLED` | Abgelöst durch PO-CRM-IMPORT-PATH-1; historische Readiness/Variante B nur noch Historie |
 
-Acceptance-Gate Phase 1:
+Acceptance-Gate Phase 1 (technisch):
 
 - [x] Slice 6b technisch implementiert und CI-verifiziert (`VERIFIED`; `ACCEPTED` erst nach PO)
 - [x] Slice 6b gemergt (PR #279 → `171aad700ee2cd0a43e8e434a042fa16fcb28d09`)
 - [x] Slice 7 CI-verifiziert und gemergt (`VERIFIED`; operativ weiter STOP) — PR #281 / `91441bb…`
-- [x] CRM-Transfer Readiness (Inventar, Qualität, Architektur Variante B) — Implementierungs-GO offen
+- [x] Keine weiteren technischen Acceptance-Blocker für den Master-Data-Transfermechanismus
+- [x] CRM-Eigenimplementierung entfällt (PO-CRM-IMPORT-PATH-1)
 - [x] Kein operativer Staging-Apply ohne gesondertes PO-GO (weiterhin STOP)
+- [ ] Operativer Inhalts-Apply / Preisstatus-Apply – bleiben bewusst `OPEN` (kein vorzeitiges ACCEPTED)
 
 ### Phase 2 – Fachliche Vollständigkeit lokal
 
-**Status:** `OPEN`
+**Status:** `IN_PROGRESS`
 
 | Arbeitspaket | Status |
 |---|---|
-| Contest Readiness + Lücken | `READINESS` |
-| Social Media Readiness | `READINESS` |
-| Events Readiness | `READINESS` |
-| Barter Readiness | `READINESS` |
-| Vorgesehene Berechnungsmethoden vollständig | `OPEN` |
-| Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `OPEN` |
+| Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `VERIFIED` (Docs; kein ACCEPTED) – [`PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md`](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) |
+| Contest Gap + nächster Fix (Zuordnung) | `READINESS` → Fix als WP-P2-01 empfohlen |
+| Social Media Gap | `READINESS` (PO-Fragen offen) |
+| Events Gap | `READINESS` (PO-Fragen offen) |
+| Barter Gap | `READINESS` (PO-Entscheidung offen) |
+| Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
 | Weitere Audit-Blocker fachlich | `OPEN` |
 
 Acceptance-Gate Phase 2:
 
-- [ ] Je Bereich (Contest/Social/Events/Barter) Readiness mit offenen PO-Fragen vorgelegt
+- [x] Buchbarkeitsmatrix erstellt (379 Zeilen; CSV/JSON) und gegen lokalen Bestand geprüft
+- [x] Je Bereich Contest/Social/Events/Barter Gap mit Ursachenklassifikation vorgelegt
+- [ ] Offene PO-Fragen (Social/Events/Barter/SWF-Cluster/Spot-Festpreis) entschieden
 - [ ] Keine eigenmächtige Berechnungslogik ohne PO-Entscheidung
-- [ ] Buchbarkeitsmatrix erstellt und gegen vorgesehenen Scope geprüft
+- [ ] Blocker behoben bzw. bewusst `NOT_APPLICABLE` / abgenommen
 
 ### Phase 3 – Stammdaten vervollständigen
 
@@ -257,25 +267,26 @@ Acceptance-Gate Phase 2:
 | Werbemittel / Medien / Inventare | `OPEN` |
 | Preislisten (Werbung) | `OPEN` |
 | Produktionspreise 2027 (PO-04) – Fehlermeldeliste | `OPEN` |
-| CRM-Qualität vor Transfer (PO-01) | `READINESS` |
+| CRM-Qualität vor regulärem Import (PO-01 / PO-CRM-IMPORT-PATH-1) | `OPEN` |
 | Weitere Referenz-/Konfigurationsdaten | `OPEN` |
 
 Acceptance-Gate Phase 3:
 
 - [ ] Fehlende Produktions- und Werbepreise gelistet; keine Null-/Schätzbefüllung
 - [ ] Für UAT vorgesehene Preise vollständig gepflegt (Gate vor Phase 6/7)
-- [ ] CRM-Datenqualität geprüft (ohne ungeprüften Transfer)
+- [ ] CRM-Importdatei und Datenqualität vor Staging-Import geprüft
 
 ### Phase 4 – Vollständige Staging-Synchronisation
 
-**Status:** `BLOCKED` (wartet auf Phase-1-Mechanismen + Datenreife)
+**Status:** `BLOCKED` (wartet auf operative Applies mit PO-GO + Phase-3-Datenreife)
 
 Acceptance-Gate:
 
-- [ ] Geprüfter Stammdatentransfer (Fachkatalog 2.0.0) mit Backup/Dry-Run/Report
-- [ ] CRM-Transfer nach eigenem freigegebenem Verfahren
+- [ ] Geprüfter Stammdatentransfer (Fachkatalog 2.0.0) mit Backup/Dry-Run/Report (Inhalts- + Status-Apply)
+- [ ] CRM-Stammdaten über **regulären CRM-Import** (PO-CRM-IMPORT-PATH-1); Importfunktion unverändert
 - [ ] Bewegungsdaten nicht übernommen (PO-02)
 - [ ] Staging-Schutzziele (Admin, bestehende Pins/Testvorgänge während Abnahme) eingehalten
+- [ ] Operative Stop-Gates: Backup-Provenienz, Restore-Ebene C, Exklusivität, Backup A/B, separates PO-GO; G1–G7 weiter beachtet
 
 ### Phase 5 – Technische und fachliche Staging-Abnahme
 
@@ -336,13 +347,15 @@ Acceptance-Gate:
 
 | Prio | Aufgabe | Phase | Status |
 |---:|---|---|---|
-| 1 | Operativer Inhalts-Apply Staging (eigenes PO-GO; Stop-Gates: Backup-Ebene C, Runbook-Exklusivität, Provenienz) | 1 | `OPEN` |
-| 2 | CRM-Transfervertrag 1.0.0 + Implementierung (PO-01; nach PO-CRM-01…04) | 1 | `READINESS` |
-| 3 | Buchbarkeitsmatrix (PO-06) | 2 | `OPEN` |
-| 4 | Contest / Social / Events / Barter Readiness-Pakete (PO-05) | 2 | `READINESS` |
-| 5 | Fehlende Preise 2027 listen und pflegen (PO-04) | 3 | `OPEN` |
-| 6 | Staging-Sicherheitscheckliste ohne Basic Auth (PO-03) | 5 | `OPEN` |
-| 7 | UAT-Bereinigungsverfahren spezifizieren (PO-02) | 6 | `OPEN` |
+| 1 | **WP-P2-01 Contest-Zuordnung reparieren** (nächster Implementierungsschritt) | 2 | `OPEN` |
+| 2 | SWF-Kind/Profil-Klärung + Social/Events/Barter PO-Vorlagen (WP-P2-02…06) | 2 | `READINESS` |
+| 3 | Buchbarkeits-Abnahmetests Kernmedien (WP-P2-07; Ursache H) | 2 | `OPEN` |
+| 4 | Produktionspreise 2027 fehlende Inventare liefern/pflegen (PO-04 / WP-P3-01) | 3 | `OPEN` |
+| 5 | Operativer Inhalts-Apply Staging (eigenes PO-GO; Ebene C, Exklusivität, Provenienz, Backup A/B) | 1/4 | `OPEN` |
+| 6 | Operativer Preisstatus-Apply (nach Inhalts-Apply + Backup B) | 1/4 | `OPEN` |
+| 7 | Regulärer CRM-Import Staging (PO-CRM-IMPORT-PATH-1; Datei+Qualität+Referenzen) | 4 | `OPEN` |
+| 8 | Staging-Sicherheitscheckliste ohne Basic Auth (PO-03) | 5 | `OPEN` |
+| 9 | UAT-Bereinigungsverfahren spezifizieren (PO-02) | 6 | `OPEN` |
 
 ---
 
@@ -351,11 +364,11 @@ Acceptance-Gate:
 | ID | Risiko / Blocker | Schwere | Status | Bemerkung |
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
-| GLB-02 | CRM-Transfer fehlt (eigenständig) | hoch | Readiness | PO-01; Variante B empfohlen; Implementierungs-GO offen |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | offen | PO-05; Readiness zuerst |
-| GLB-04 | Contest Go-live-Vollständigkeit ungeprüft | mittel–hoch | offen | Code vorhanden; Readiness/Abnahme offen |
-| GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; UAT-Gate |
-| GLB-06 | Buchbarkeitsmatrix fehlt | hoch | offen | PO-06 |
+| GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | offen | PO-05; Gap vorgelegt; PO-Fragen offen |
+| GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | konfigurativ | Engine released; Override fehlt (WP-P2-01) |
+| GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
+| GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix erstellt (379); 0 READY; viele BLOCKED/PARTIAL |
 | GLB-07 | Staging-Sicherheitslage jenseits Basic Auth | mittel | offen | PO-03 Prüfungen |
 | GLB-08 | UAT-Bereinigung ohne automatische Löschung | mittel | offen | PO-02 Verfahren + PO-GO |
 | GLB-09 | Betriebs-/Deploy-Readiness (BL-P11-01 / ADR-003) | hoch | offen | Phase 8/9 |
@@ -379,14 +392,17 @@ Acceptance-Gate:
 
 ## 8. Offene PO-Entscheidungen (Sammelstelle)
 
-Noch **nicht** durch PO-MASTER-AUDIT abschließend entschieden bzw. nachzureichen:
+Noch offen bzw. nachzureichen:
 
-1. Fachliche Berechnungslogik / Preisregeln für Social Media, Events und Barter (soweit fehlend) – gesammelt vorlegen, nicht spekulieren.
-2. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
-3. CRM-Transfer Implementierungs-GO inkl. PO-CRM-01…04 (Imports/Anker/Vorläufige/Meridian-Dubletten); Architektur-Empfehlung Variante B liegt vor.
-4. Zeitpunkt und Verfahren der Staging-Testdatenbereinigung vor UAT (nur mit PO-GO).
-5. Explizite Go-live-Freigabe (Phase 9).
-6. G1 Proof-Max-Age, G3 Schutzbegriff, G6 HMAC-Rotation (siehe §16.9-Tabelle).
+1. Fachliche Berechnungslogik / Preisregeln / Engine-Mapping für **Social Media**, **Events** und **Barter** – gesammelt vorlegen, nicht spekulieren (siehe Gap in Buchbarkeitsmatrix).
+2. SWF-Cluster mit `kind=spot_classic`: Spot-Engine vs. SWF-Profil vs. Free-Position je Mediumgruppe.
+3. Ob/wann Spot-Methode `fixed_price` (`spot_classic×fixed_price`) für Go-live released wird.
+4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
+5. Zeitpunkt und Verfahren der Staging-Testdatenbereinigung vor UAT (nur mit PO-GO).
+6. Explizite Go-live-Freigabe (Phase 9).
+7. G1 Proof-Max-Age, G3 Schutzbegriff, G6 HMAC-Rotation (siehe §16.9-Tabelle) – **weiterhin offen**, nicht erledigt.
+
+**Erledigt / abgelöst (02.12.2026):** CRM-Transfer Implementierungs-GO und PO-CRM-01…04 – entfallen durch PO-CRM-IMPORT-PATH-1 (regulärer Import).
 
 ---
 
@@ -394,12 +410,16 @@ Noch **nicht** durch PO-MASTER-AUDIT abschließend entschieden bzw. nachzureiche
 
 | Bezug | PR / SHA | Anmerkung |
 |---|---|---|
-| Dokumentationsbasis Masterplan | `2283d5fc0c836998e2c59253d24a821373762f79` | `main` nach PR #278 |
+| Dokumentationsbasis Masterplan 1.4.0 | `59ac85154dc575dbf476a46ce7bcdbbcf42ede90` | `main` nach PR #282 |
 | EPIC-03-F Vertrag 2.0.0 | Docs auf `main` (u. a. PR #276 Operational Readiness) | technisch abgenommen |
 | Slice 6a Dry-Run CLI | PR #277 / Merge in Basislinie | Voraussetzung für operativen Dry-Run |
 | Slice 6b Apply | PR [#279](https://github.com/MORE-m/dispo/pull/279) MERGED / Merge-SHA `171aad700ee2cd0a43e8e434a042fa16fcb28d09` | Feature-/Post-Merge-CI pass; Staging-Apply weiter STOP |
+| Docs Slice 6b VERIFIED | PR [#280](https://github.com/MORE-m/dispo/pull/280) MERGED | Statusnachzug |
 | Slice 6b Hardening + Slice 7 | PR [#281](https://github.com/MORE-m/dispo/pull/281) MERGED / Merge-SHA `91441bb24c2d6f328492eb0dfe09e002c119aa27` | Feature-HEAD `72a98de…`; CI `45849077903` PASS; Verarbeitungsvertrag 2.1.0; kein operativer Apply |
-| Tabellenklassifikation | `docs/readiness/EPIC-03-F-table-classification-2-0-0.md` | alle Tabellen; CRM = PO-01 separat |
+| Docs Slice 7 VERIFIED | PR [#282](https://github.com/MORE-m/dispo/pull/282) MERGED | Statusnachzug |
+| Tabellenklassifikation | `docs/readiness/EPIC-03-F-table-classification-2-0-0.md` | alle Tabellen; CRM außerhalb 6b |
+| PO-CRM-IMPORT-PATH-1 | `docs/entscheidungen/PO-CRM-IMPORT-PATH-1-regulaerer-import.md` | CRM = regulärer Import |
+| Buchbarkeitsmatrix PO-06 | `docs/readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md` | Phase 2 |
 | Historische CUT/Closure | siehe Abschnitt 4 | abgelöst bzgl. Scope-Abgrenzung |
 
 *(Tabelle bei jedem abgeschlossenen Arbeitspaket aktualisieren.)*
@@ -408,12 +428,12 @@ Noch **nicht** durch PO-MASTER-AUDIT abschließend entschieden bzw. nachzureiche
 
 ## 10. Aktuelle Phase und nächster freigegebener Arbeitsschritt
 
-- **Aktuelle Phase:** **Phase 1 – Transfermechanismus vervollständigen** (`IN_PROGRESS`)
-- **Slice 6b:** Code + Hardening `VERIFIED` und gemergt (PR #279 + #281); **nicht** `ACCEPTED`
-- **Slice 7:** `VERIFIED` und gemergt (PR #281, Verarbeitungsvertrag 2.1.0, S7-PO-01…05); **kein** operativer Status-Apply
-- **Operativer Inhalts-Apply / Preisstatus-Apply:** weiterhin `OPEN` / STOP ohne gesondertes PO-GO
-- **CRM-Transfer:** `READINESS` (Inventar + Variante B); Implementierung erst nach PO-GO
-- **Empfohlener nächster Implementierungsschritt:** CRM-Transfervertrag 1.0.0 (Variante B) nach Klärung PO-CRM-01/02 — **kein** Start ohne PO-GO; alternativ operativer Staging-Inhalts-Apply nur mit eigenem PO-GO inkl. Ebene-C-Nachweis
+- **Aktuelle Phase:** **Phase 2 – Fachliche Vollständigkeit lokal** (`IN_PROGRESS`)
+- **Phase 1:** technisch `VERIFIED` (Slice 6a/6b/7 + Hardening gemergt); **kein** ACCEPTED; operative Inhalts-/Preisstatus-Applies weiter `OPEN`/STOP
+- **CRM:** eigener Transfer `CANCELLED`; Bereitstellung über regulären Import in Phase 4 (`OPEN`); Importfunktion unverändert
+- **Buchbarkeitsmatrix:** erstellt (379 Zeilen); `READY=0`; Gaps Contest/Social/Events/Barter dokumentiert
+- **Operative Sicherheitsgates** (Provenienz, Ebene C, Exklusivität, Backup A/B, G1–G7): **weiterhin offen**, nicht erledigt
+- **Empfohlener nächster Implementierungsschritt:** **WP-P2-01 Contest-Zuordnung reparieren** — danach STOP bis nächstes PO-GO; kein operativer Staging-Apply ohne eigenes PO-GO
 
 ---
 
@@ -427,3 +447,4 @@ Noch **nicht** durch PO-MASTER-AUDIT abschließend entschieden bzw. nachzureiche
 | `1.2.1` | 2026-11-26 | Slice 6b Merge-Status nachgezogen: PR #279 MERGED (`171aad7…`); Post-Merge-CI `45806036882` grün; Staging-Apply/Slice 7/CRM weiter OPEN; Hardening-Nachweise ausstehend; kein ACCEPTED |
 | `1.3.0` | 2026-11-26 | Slice 7 + Slice-6b-Hardening `IMPLEMENTED` (Feature-Branch; Verarbeitungsvertrag 2.1.0; S7-PO-01…05); operativer Inhalts-/Status-Apply und CRM weiter OPEN; kein ACCEPTED |
 | `1.4.0` | 2026-11-26 | PR #281 MERGED (`91441bb…`); Slice 6b-Hardening + Slice 7 `VERIFIED`; CRM `READINESS` (Variante B); G1–G7 klassifiziert; operative Applies weiter OPEN/STOP; kein ACCEPTED |
+| `1.5.0` | 2026-12-02 | Phase 1 technisch `VERIFIED`; CRM-Transfermechanismus `CANCELLED` (PO-CRM-IMPORT-PATH-1 → regulärer Import, Phase 4); Phase 2 `IN_PROGRESS` mit Buchbarkeitsmatrix; operative Applies/Gates weiter OPEN/STOP; kein ACCEPTED |
