@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | Off-Air | `off_air` | `kind=spot_classic`, inherit, 4 Event-Kombis | `kind=free_position`, Override free_position | Repairer `dispo:repair-free-position-media` (Dry-Run PASS; Apply separat) |
 
-## 3. Barter (P2-PO-04 – Kennzeichnung/Methode entschieden; Abrechnung offen)
+## 3. Barter (P2-PO-04 / BAR-01…07 – BAR-04 = Variante A)
 
 | Medium | Key | Ist | Soll |
 |---|---|---|---|
