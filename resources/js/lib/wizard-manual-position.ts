@@ -11,7 +11,10 @@ import {
     type CalculationMethodOptions,
 } from '@/lib/calculation-method-draft';
 import { emptyFreePositionDraftFields } from '@/lib/free-position-wizard';
-import { emptySocialMediaDraftFields } from '@/lib/social-media-wizard';
+import {
+    emptySocialMediaDraftFields,
+    socialMediaDraftPatchAfterResolvedMethod,
+} from '@/lib/social-media-wizard';
 import {
     emptyOaTkpDraftFields,
     isSelectableForCalculationWizardPosition,
@@ -307,6 +310,11 @@ function buildSeedForInventoryMedium(
         ...emptyOaTkpDraftFields(year),
         ...emptyFreePositionDraftFields(),
         ...emptySocialMediaDraftFields(),
+        ...socialMediaDraftPatchAfterResolvedMethod(
+            { calculation_method_key: null },
+            methodState.calculation_method_key,
+            year,
+        ),
     };
 }
 

@@ -49,3 +49,6 @@ yarn-error.log
 /.zed
 /database/e2e-free-position-native-3.json
 /database/e2e-free-position-native-5-release.json
+/database/e2e-social-media-wp-p2-03.json
+/database/e2e-social-media-wp-p2-03.sqlite
+/database/e2e-social-media-wp-p2-03.sqlite-journal

@@ -1,15 +1,18 @@
 import { FREE_POSITION_METHOD_KEY } from '@/lib/free-position-wizard';
 import { OA_TKP_METHOD_KEY } from '@/lib/oa-tkp-wizard';
+import { SOCIAL_MEDIA_METHOD_KEY } from '@/lib/social-media-wizard';
 
 /** Spiegelt App\Support\DispoOrder\DispoPositionMethodClassifier (ohne volle Registry). */
 export const METHOD_KIND_OA_TKP = 'oa_tkp' as const;
 export const METHOD_KIND_FREE_POSITION = 'free_position' as const;
+export const METHOD_KIND_SOCIAL_MEDIA = 'social_media' as const;
 export const METHOD_KIND_SPOT_FAMILY = 'spot_family' as const;
 export const METHOD_KIND_INCONSISTENT = 'inconsistent' as const;
 
 export type DispoMethodClassification =
     | typeof METHOD_KIND_OA_TKP
     | typeof METHOD_KIND_FREE_POSITION
+    | typeof METHOD_KIND_SOCIAL_MEDIA
     | typeof METHOD_KIND_SPOT_FAMILY
     | typeof METHOD_KIND_INCONSISTENT;
 
@@ -82,6 +85,16 @@ export function classifyDispoMethodPair(
             : METHOD_KIND_INCONSISTENT;
     }
 
+    // WP-P2-03: Social Media nur als AND-Paar social_media×social_media.
+    const isSocialProfile = profile === 'social_media';
+    const isSocialMethod = method === SOCIAL_MEDIA_METHOD_KEY;
+
+    if (isSocialProfile || isSocialMethod) {
+        return isSocialProfile && isSocialMethod
+            ? METHOD_KIND_SOCIAL_MEDIA
+            : METHOD_KIND_INCONSISTENT;
+    }
+
     if (isKnownSpotFamilyPair(profile, method)) {
         return METHOD_KIND_SPOT_FAMILY;
     }
@@ -97,6 +110,7 @@ export function resolveDispoMethodClassification(position: {
     if (
         position.method_classification === METHOD_KIND_OA_TKP ||
         position.method_classification === METHOD_KIND_FREE_POSITION ||
+        position.method_classification === METHOD_KIND_SOCIAL_MEDIA ||
         position.method_classification === METHOD_KIND_SPOT_FAMILY ||
         position.method_classification === METHOD_KIND_INCONSISTENT
     ) {
@@ -124,6 +138,16 @@ export function isFreePositionMethodPair(position: {
 }): boolean {
     return (
         resolveDispoMethodClassification(position) === METHOD_KIND_FREE_POSITION
+    );
+}
+
+export function isSocialMediaMethodPair(position: {
+    method_classification?: DispoMethodClassification | null;
+    engine_profile_key?: string | null;
+    calculation_method_key?: string | null;
+}): boolean {
+    return (
+        resolveDispoMethodClassification(position) === METHOD_KIND_SOCIAL_MEDIA
     );
 }
 

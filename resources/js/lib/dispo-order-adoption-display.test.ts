@@ -147,4 +147,23 @@ describe('dispo-order-adoption-display', () => {
 
         expect(detail).toBe(METHOD_INCONSISTENCY_MESSAGE);
     });
+
+    it('formats Social Media without spot timing and accepts AND pair', () => {
+        const social = {
+            calculation_method_key: 'social_media',
+            engine_profile_key: 'social_media',
+            method_classification: 'social_media' as const,
+            adoptable: true,
+            media_gross: '750.00',
+            length_seconds: 0,
+            total_spot_count: 0,
+            time_ranges: [],
+        };
+
+        expect(isInconsistentAdoptionPosition(social)).toBe(false);
+        const detail = formatDispoAdoptionPositionDetail(social);
+        expect(detail).toContain('Social Media');
+        expect(detail).toContain('750,00');
+        expect(detail).not.toContain('Spots');
+    });
 });

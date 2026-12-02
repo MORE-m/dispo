@@ -400,6 +400,9 @@ class CalculationController extends Controller
             'positions.components',
             'positions.discounts',
             'positions.productionLines',
+            'positions.socialGroups',
+            'positions.socialLines',
+            'positions.socialBooster',
             'positions.inventory',
             'positions.oaPlatformAllocations',
             'positions.oaTargetingSelections',
@@ -412,20 +415,22 @@ class CalculationController extends Controller
             && ! OaTkpWizardCapability::pairIsReleased();
 
         $oaReloadByPositionId = [];
-        $hasStoredOaTkp = $calculation !== null
+        $hasStructuredReloadPositions = $calculation !== null
             && $calculation->positions->contains(
                 fn (CalculationPosition $position): bool => OaTkpWriterPositionResolver::isStoredOaTkp($position)
-                    || FreePositionWriterPositionResolver::isStored($position),
+                    || FreePositionWriterPositionResolver::isStored($position)
+                    || SocialMediaWriterPositionResolver::isStored($position),
             );
-        // Nur bei OA-/Free-Positionen: vermeidet unnötigen Reload-Pfad und bricht Spot/DF-3-Edit nicht.
-        if ($hasStoredOaTkp) {
+        // OA-/Free-/Social-Positionen: kanonischer Reload aus payloadFromCalculation.
+        if ($hasStructuredReloadPositions) {
             foreach ($this->writer->payloadFromCalculation($calculation)['positions'] ?? [] as $reloadPosition) {
                 if (! is_array($reloadPosition) || ! isset($reloadPosition['id'])) {
                     continue;
                 }
                 $storedPosition = $calculation->positions->firstWhere('id', (int) $reloadPosition['id']);
                 if (! OaTkpWriterPositionResolver::isStoredOaTkp($storedPosition)
-                    && ! FreePositionWriterPositionResolver::isStored($storedPosition)) {
+                    && ! FreePositionWriterPositionResolver::isStored($storedPosition)
+                    && ! SocialMediaWriterPositionResolver::isStored($storedPosition)) {
                     continue;
                 }
                 $oaReloadByPositionId[(int) $reloadPosition['id']] = $reloadPosition;

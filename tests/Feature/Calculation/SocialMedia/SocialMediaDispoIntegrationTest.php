@@ -83,7 +83,14 @@ class SocialMediaDispoIntegrationTest extends TestCase
 
         $this->assertSame(1, $position->productionLines()->count());
         $this->assertSame('40.00', (string) $position->productionLines()->firstOrFail()->nn_invest);
-        // Hinweis: Dispo-Produktionszeilen-Spiegel für Social bleibt nachzuziehen
-        // (Adopt sieht calc-production_lines in dieser Transaktion derzeit nicht zuverlässig).
+
+        // BL-P5-02a: Produktionszeilen liegen in productionLines(), nicht in positions().
+        $this->assertSame(1, $order->productionLines()->count());
+        $prod = $order->productionLines()->firstOrFail();
+        $this->assertSame(DispoOrderPosition::LINE_ROLE_PRODUCTION, $prod->line_role);
+        $this->assertSame('40.00', (string) $prod->nn_invest);
+        $this->assertSame('social_media_production', $prod->production_type);
+        $this->assertSame('Schnitt', $prod->production_label);
+        $this->assertSame('S', $prod->booking_code);
     }
 }

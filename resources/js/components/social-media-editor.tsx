@@ -130,6 +130,7 @@ export default function SocialMediaEditor({
                             type="button"
                             variant="outline"
                             size="sm"
+                            data-test={`social-add-line-${positionIndex}`}
                             onClick={() =>
                                 onChange({
                                     social_lines: [
@@ -187,6 +188,7 @@ export default function SocialMediaEditor({
                             <select
                                 className="rounded border px-2 py-1 md:col-span-2"
                                 disabled={!canEdit}
+                                data-test={`social-line-service-type-${positionIndex}-${index}`}
                                 value={line.social_service_type_id ?? ''}
                                 onChange={(e) =>
                                     applyServiceType(
@@ -205,6 +207,7 @@ export default function SocialMediaEditor({
                             <input
                                 className="rounded border px-2 py-1"
                                 disabled={!canEdit}
+                                data-test={`social-line-quantity-${positionIndex}-${index}`}
                                 placeholder="Menge"
                                 value={line.quantity}
                                 onChange={(e) =>
@@ -216,6 +219,7 @@ export default function SocialMediaEditor({
                             <input
                                 className="rounded border px-2 py-1"
                                 disabled={!canEdit}
+                                data-test={`social-line-unit-price-${positionIndex}-${index}`}
                                 placeholder="Einzelpreis"
                                 value={line.unit_price}
                                 onChange={(e) => {
@@ -273,6 +277,7 @@ export default function SocialMediaEditor({
                     <input
                         className="rounded border px-2 py-1"
                         disabled={!canEdit}
+                        data-test={`social-booster-amount-${positionIndex}`}
                         placeholder="Betrag"
                         value={position.social_booster.amount}
                         onChange={(e) =>
@@ -339,6 +344,7 @@ export default function SocialMediaEditor({
                             type="button"
                             variant="outline"
                             size="sm"
+                            data-test={`social-add-production-${positionIndex}`}
                             onClick={() =>
                                 onChange({
                                     production_lines: [
@@ -369,6 +375,7 @@ export default function SocialMediaEditor({
                     <div
                         key={line.client_key}
                         className="grid gap-2 md:grid-cols-5"
+                        data-test={`social-production-${positionIndex}-${index}`}
                     >
                         <select
                             className="rounded border px-2 py-1"
@@ -395,6 +402,7 @@ export default function SocialMediaEditor({
                         <input
                             className="rounded border px-2 py-1"
                             disabled={!canEdit}
+                            data-test={`social-production-label-${positionIndex}-${index}`}
                             placeholder="Bezeichnung"
                             value={line.label}
                             onChange={(e) => {
@@ -409,6 +417,7 @@ export default function SocialMediaEditor({
                         <input
                             className="rounded border px-2 py-1"
                             disabled={!canEdit}
+                            data-test={`social-production-quantity-${positionIndex}-${index}`}
                             placeholder="Menge"
                             value={line.quantity}
                             onChange={(e) => {
@@ -423,6 +432,7 @@ export default function SocialMediaEditor({
                         <input
                             className="rounded border px-2 py-1"
                             disabled={!canEdit}
+                            data-test={`social-production-unit-price-${positionIndex}-${index}`}
                             placeholder="Einzelpreis"
                             value={line.unit_price}
                             onChange={(e) => {

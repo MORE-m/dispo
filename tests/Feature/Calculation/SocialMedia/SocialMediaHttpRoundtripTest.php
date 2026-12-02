@@ -143,6 +143,70 @@ class SocialMediaHttpRoundtripTest extends TestCase
             ->assertJsonValidationErrors(['positions.0.ae_percent']);
     }
 
+
+    #[Test]
+    public function edit_page_reload_props_include_social_structure(): void
+    {
+        EngineProfileRegistry::fakeSocialMediaPairReleasedForTests();
+        $ctx = $this->seedSocialContext();
+
+        $this->actingAs($ctx['user'])
+            ->postJson(route('calculations.store'), $this->payload([$this->socialPosition($ctx)]))
+            ->assertRedirect();
+
+        $calculation = Calculation::query()->firstOrFail();
+
+        $this->actingAs($ctx['user'])
+            ->get(route('calculations.edit', $calculation))
+            ->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+                ->component('calculations/wizard')
+                ->has('calculation.positions.0.social_lines', 1)
+                ->where('calculation.positions.0.social_lines.0.quantity', '2.0000')
+                ->where('calculation.positions.0.social_booster.amount', '100.00')
+                ->where('calculation.positions.0.calculation_method_key', 'social_media'));
+    }
+
+    #[Test]
+    public function add_remove_line_and_keep_single_child_count(): void
+    {
+        EngineProfileRegistry::fakeSocialMediaPairReleasedForTests();
+        $ctx = $this->seedSocialContext();
+
+        $this->actingAs($ctx['user'])
+            ->postJson(route('calculations.store'), $this->payload([$this->socialPosition($ctx)]))
+            ->assertRedirect();
+
+        $calculation = Calculation::query()->firstOrFail();
+        $update = $this->httpUpdatePayload($calculation);
+        $extraKey = (string) str()->uuid();
+        $update['positions'][0]['social_lines'][] = [
+            'client_key' => $extraKey,
+            'social_group_client_key' => null,
+            'social_service_type_id' => (int) $ctx['serviceType']->id,
+            'service_type_code' => $ctx['serviceType']->code,
+            'description' => null,
+            'quantity' => '1',
+            'unit_price' => '250.00',
+            'price_source' => 'admin_list',
+            'planning_notes' => null,
+            'sort' => 20,
+        ];
+
+        $this->actingAs($ctx['user'])
+            ->putJson(route('calculations.update', $calculation), $update)
+            ->assertRedirect();
+        $this->assertSame(2, CalculationPositionSocialLine::query()->count());
+        $this->assertSame('750.00', (string) $calculation->fresh()->positions->firstOrFail()->media_gross);
+
+        $shrink = $this->httpUpdatePayload($calculation->fresh());
+        $shrink['positions'][0]['social_lines'] = [array_values($shrink['positions'][0]['social_lines'])[0]];
+        $this->actingAs($ctx['user'])
+            ->putJson(route('calculations.update', $calculation), $shrink)
+            ->assertRedirect();
+        $this->assertSame(1, CalculationPositionSocialLine::query()->count());
+    }
+
     #[Test]
     public function historical_agreed_price_survives_admin_list_change(): void
     {
