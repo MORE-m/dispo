@@ -1,8 +1,8 @@
 # PO-Entscheidungsvorlage – Social Media, Events, Barter
 
-Status: **Vorgeschlagen** (02.12.2026)  
+Status: **Teilweise abgelöst** durch P2-PO-02…04 (02.12.2026) – Restfragen in Readiness-Notizen  
 Grundlage: Anforderungskatalog SOC-001…006, EVT-001…003; Free-Position-Vertrag; keine neue Logik erfinden  
-Bereits fest: Rabatt/AE initial aus für Social-Medien im Katalog (`is_discountable=0`, `is_ae_eligible=0`); Go-live-Scope inkl. dieser Bereiche (PO-05)
+Bereits fest: Rabatt/AE initial aus für Social-Medien im Katalog (`is_discountable=0`, `is_ae_eligible=0`); Go-live-Scope inkl. dieser Bereiche (PO-05); **Events = Free Position (P2-PO-03)**; **Barter = reguläre Kalkulation + Kennzeichnung (P2-PO-04)**; **Social = Admin- + Individualpreise (P2-PO-02)**
 
 ---
 

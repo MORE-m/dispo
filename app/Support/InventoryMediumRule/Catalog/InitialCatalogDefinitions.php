@@ -99,7 +99,8 @@ final class InitialCatalogDefinitions
             $row('Tandem / Reminder', 'spot_tandem', CanonicalAdvertisingCategories::SPOTS, 60, CalculationKind::SpotClassic, SpotComponentProfile::Tandem),
             $row('Tridem', 'spot_tridem', CanonicalAdvertisingCategories::SPOTS, 70, CalculationKind::SpotClassic, SpotComponentProfile::Tridem),
             $row('Jobspot', 'jobspot', CanonicalAdvertisingCategories::SPOTS, 80),
-            $row('Gegengeschäft', 'barter', CanonicalAdvertisingCategories::BARTER, 90),
+            // P2-PO-04: Gegengeschäft regulär über Spot Average/Calendar (Medium-Override im Bootstrap/Repairer).
+            $row('Gegengeschäft', 'barter', CanonicalAdvertisingCategories::BARTER, 90, CalculationKind::SpotClassic),
             // PO-SWF-PROMO-1: Promo/Moderation auf eigenem SWF-Profil (historisch kind=null).
             $row('Promo/Moderation', 'promo_moderation', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 100, CalculationKind::SwfPromo),
             $row('Event-Tipp', 'event_tip', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 110),
@@ -130,7 +131,8 @@ final class InitialCatalogDefinitions
             $social('Online Instagram (Influencer)', 'online_instagram_influencer', 330),
             $row('Online Sondersendung', 'online_special_broadcast', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 340),
             $social('Online TikTok', 'online_tiktok', 350),
-            $row('Off-Air', 'off_air', CanonicalAdvertisingCategories::EVENTS_PROMOTION, 360),
+            // P2-PO-03: Off-Air / Events über Free Position (Override im Bootstrap/Repairer).
+            $row('Off-Air', 'off_air', CanonicalAdvertisingCategories::EVENTS_PROMOTION, 360, CalculationKind::FreePosition),
             $row('Pre-Stream', 'pre_stream', CanonicalAdvertisingCategories::ONLINE_AUDIO, 370),
             $row('In-Stream', 'in_stream', CanonicalAdvertisingCategories::ONLINE_AUDIO, 380),
             $row('Pre-Stream Influencer', 'pre_stream_influencer', CanonicalAdvertisingCategories::ONLINE_AUDIO, 390),
