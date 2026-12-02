@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * Setzt kind=social_media, Override-Mode und Assignment social_media×social_media.
  * Kein Apply auf dispo_mat_core in diesem Auftrag – nur isolierte Tests / späteres PO-GO.
+ * CI-Trigger: WP-P2-03 finaler HEAD.
  */
 final class SocialMediaMediumRepairer
 {
