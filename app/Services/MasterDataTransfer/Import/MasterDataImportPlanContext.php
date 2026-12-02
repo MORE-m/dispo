@@ -36,6 +36,9 @@ final class MasterDataImportPlanContext
     /** @var array<string, true> */
     private array $platforms = [];
 
+    /** @var array<string, true> */
+    private array $socialServiceTypes = [];
+
     /**
      * @param  array<string, mixed>  $packageData
      */
@@ -134,6 +137,16 @@ final class MasterDataImportPlanContext
     public function markPlatform(string $code): void
     {
         $this->platforms[$code] = true;
+    }
+
+    public function markSocialServiceType(string $code): void
+    {
+        $this->socialServiceTypes[$code] = true;
+    }
+
+    public function willHaveSocialServiceType(string $code): bool
+    {
+        return isset($this->socialServiceTypes[$code]);
     }
 
     public function willHavePlatform(string $code): bool

@@ -70,10 +70,11 @@ final class AdvertisingMediumLiveBookability
                 CalculationKind::OaTkp => EngineProfileRegistry::PROFILE_OA_TKP,
                 // NATIVE-1: Profil-Zuordnung bekannt; Pair planned → bleibt fail-closed.
                 CalculationKind::FreePosition => EngineProfileRegistry::PROFILE_FREE_POSITION,
+                CalculationKind::SocialMedia => EngineProfileRegistry::PROFILE_SOCIAL_MEDIA,
                 default => null,
             };
             if ($expectedProfile === null) {
-                return $this->blocked('Nur Spot Classic, Trailer, Allonge, Promo/Moderation und Gewinnspiel/Pay-Off sind derzeit für neue Kalkulationen freigegeben.');
+                return $this->blocked('Nur Spot Classic, Trailer, Allonge, Promo/Moderation, Gewinnspiel/Pay-Off, Freie Preisposition und Social Media sind derzeit für neue Kalkulationen freigegeben.');
             }
         }
 

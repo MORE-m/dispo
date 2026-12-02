@@ -154,6 +154,8 @@ class MasterDataTransferExporterV2Test extends TestCase
             'data/oa_adserver_surcharges.json',
             'data/price_lists.json',
             'data/production_price_lists.json',
+            'data/social_service_types.json',
+            'data/social_price_lists.json',
             'data/field_set_assignments.json',
         ] as $relative) {
             $this->assertSame([], $loaded['data'][$relative], $relative);

@@ -54,19 +54,48 @@ export default function SocialServiceTypesIndex({
                         form.post('/administration/social-leistungsarten');
                     }}
                 >
-                    <input className="rounded border px-3 py-2" placeholder="Schlüssel (code)" value={form.data.code} onChange={(e) => form.setData('code', e.target.value)} />
-                    <input className="rounded border px-3 py-2" placeholder="Anzeigename" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
-                    <select className="rounded border px-3 py-2" value={form.data.advertising_medium_id} onChange={(e) => form.setData('advertising_medium_id', Number(e.target.value))}>
+                    <input
+                        className="rounded border px-3 py-2"
+                        placeholder="Schlüssel (code)"
+                        value={form.data.code}
+                        onChange={(e) => form.setData('code', e.target.value)}
+                    />
+                    <input
+                        className="rounded border px-3 py-2"
+                        placeholder="Anzeigename"
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                    />
+                    <select
+                        className="rounded border px-3 py-2"
+                        value={form.data.advertising_medium_id}
+                        onChange={(e) =>
+                            form.setData(
+                                'advertising_medium_id',
+                                Number(e.target.value),
+                            )
+                        }
+                    >
                         {media.map((m) => (
-                            <option key={m.id} value={m.id}>{m.name} ({m.code})</option>
+                            <option key={m.id} value={m.id}>
+                                {m.name} ({m.code})
+                            </option>
                         ))}
                     </select>
-                    <select className="rounded border px-3 py-2" value={form.data.unit} onChange={(e) => form.setData('unit', e.target.value)}>
+                    <select
+                        className="rounded border px-3 py-2"
+                        value={form.data.unit}
+                        onChange={(e) => form.setData('unit', e.target.value)}
+                    >
                         {units.map((u) => (
-                            <option key={u.value} value={u.value}>{u.label}</option>
+                            <option key={u.value} value={u.value}>
+                                {u.label}
+                            </option>
                         ))}
                     </select>
-                    <Button type="submit" className="md:col-span-2">Anlegen</Button>
+                    <Button type="submit" className="md:col-span-2">
+                        Anlegen
+                    </Button>
                 </form>
 
                 <table className="w-full text-sm">
@@ -93,7 +122,15 @@ export default function SocialServiceTypesIndex({
                                         <button
                                             type="button"
                                             className="underline"
-                                            onClick={() => router.post(`/administration/social-leistungsarten/${type.id}/deaktivieren`, { lock_version: type.lock_version })}
+                                            onClick={() =>
+                                                router.post(
+                                                    `/administration/social-leistungsarten/${type.id}/deaktivieren`,
+                                                    {
+                                                        lock_version:
+                                                            type.lock_version,
+                                                    },
+                                                )
+                                            }
                                         >
                                             Deaktivieren
                                         </button>

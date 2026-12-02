@@ -3,23 +3,23 @@
 namespace App\Services\MasterDataTransfer;
 
 /**
- * EPIC-03-F: verbindlicher Scope und Formatvertrag für den vollständigen Fachdaten-Transfer (Schema 2.0.0).
+ * EPIC-03-F: verbindlicher Scope und Formatvertrag für den vollständigen Fachdaten-Transfer.
  *
- * Slice 1: Paketvertrag und Validierung. Inhaltlicher Import folgt in späteren Slices.
+ * Schema 2.1.0 (WP-P2-03): neue Pflicht-DATA_FILES für Social-Stammdaten
+ * (social_service_types, social_price_lists). Verarbeitung 2.2.0 ergänzt Preisstatus-Familie social.
  */
 final class MasterDataTransferContractV2
 {
     public const FORMAT = 'dispo-master-data-transfer';
 
-    public const SCHEMA_VERSION = '2.0.0';
+    public const SCHEMA_VERSION = '2.1.0';
 
     public const EPIC = 'EPIC-03-F';
 
     /**
-     * Verarbeitungsvertrag (Backup-Proof v2, Apply-Receipts, Preisstatus-Phase).
-     * Unabhängig vom Paketschema: SCHEMA_VERSION bleibt 2.0.0 (keine neuen Paketdaten).
+     * Verarbeitungsvertrag (Backup-Proof v2, Apply-Receipts, Preisstatus-Phase inkl. social).
      */
-    public const PROCESSING_CONTRACT_VERSION = '2.1.0';
+    public const PROCESSING_CONTRACT_VERSION = '2.2.0';
 
     public const MANIFEST_FILE = 'manifest.json';
 
@@ -49,6 +49,8 @@ final class MasterDataTransferContractV2
         'data/inventory_medium_rules.json',
         'data/price_lists.json',
         'data/production_price_lists.json',
+        'data/social_service_types.json',
+        'data/social_price_lists.json',
         'data/oa_platforms.json',
         'data/oa_platform_medium_rules.json',
         'data/oa_targeting_definitions.json',
@@ -178,6 +180,8 @@ final class MasterDataTransferContractV2
         'data/inventory_medium_rules.json',
         'data/price_lists.json',
         'data/production_price_lists.json',
+        'data/social_service_types.json',
+        'data/social_price_lists.json',
         'data/oa_platforms.json',
         'data/oa_platform_medium_rules.json',
         'data/oa_targeting_definitions.json',

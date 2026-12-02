@@ -489,6 +489,7 @@ trait OperationalV2Fixtures
             'source_price_status_summary' => [
                 'spot' => ['active' => 1, 'archived' => 0, 'draft' => 0],
                 'production' => ['active' => 1, 'archived' => 0, 'draft' => 0],
+                'social' => ['active' => 0, 'archived' => 0, 'draft' => 0],
                 'oa_tkp' => ['active' => 1, 'archived' => 0, 'draft' => 0],
             ],
             'files' => [],

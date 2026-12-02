@@ -368,7 +368,7 @@ final class MasterDataPackage
             $normalized = array_values(array_map('strval', $excluded));
             sort($normalized);
             if ($normalized !== MasterDataTransferContractV2::excludedTablesSorted()) {
-                $errors[] = 'excluded_tables weicht vom Vertrag 2.0.0 ab.';
+                $errors[] = 'excluded_tables weicht vom Vertrag '.MasterDataTransferContractV2::SCHEMA_VERSION.' ab.';
             }
         }
 

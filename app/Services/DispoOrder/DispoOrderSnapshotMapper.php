@@ -116,6 +116,7 @@ final class DispoOrderSnapshotMapper
         return match (DispoPositionMethodClassifier::classifyPosition($position)) {
             DispoPositionMethodClassifier::KIND_OA_TKP => $this->oaTkpPositionFromCalculationPosition($position, $sort),
             DispoPositionMethodClassifier::KIND_FREE_POSITION => $this->freePositionFromCalculationPosition($position, $sort),
+            DispoPositionMethodClassifier::KIND_SOCIAL_MEDIA => $this->socialMediaFromCalculationPosition($position, $sort),
             DispoPositionMethodClassifier::KIND_SPOT_FAMILY => $this->spotPositionFromCalculationPosition($position, $sort),
             default => throw ValidationException::withMessages([
                 'position_ids' => DispoPositionMethodClassifier::inconsistencyMessage(),
@@ -335,6 +336,27 @@ final class DispoOrderSnapshotMapper
     }
 
     /**
+     * WP-P2-03: Social-Media-Mediazeile; Struktur wird separat in Spiegel-Kinder kopiert.
+     *
+     * @return array<string, mixed>
+     */
+    private function socialMediaFromCalculationPosition(CalculationPosition $position, int $sort): array
+    {
+        $base = $this->freePositionFromCalculationPosition($position, $sort);
+        $base['nn_invest'] = (string) $position->nn_invest;
+        $base['production_gross'] = (string) ($position->production_gross ?? '0.00');
+        $base['production_nn_invest'] = (string) ($position->production_nn_invest ?? '0.00');
+        $base['effective_pay_factor_percent'] = $position->effective_pay_factor_percent === null
+            ? null
+            : (string) $position->effective_pay_factor_percent;
+        $base['effective_total_discount_percent'] = $position->effective_total_discount_percent === null
+            ? null
+            : (string) $position->effective_total_discount_percent;
+
+        return $base;
+    }
+
+    /**
      * PO-CALC-TKP-1D3a: OA-TKP-Mediazeile aus gespeicherten Calc-Werten (keine Neuberechnung).
      *
      * @return array<string, mixed>
@@ -478,8 +500,13 @@ final class DispoOrderSnapshotMapper
         }
         DispoPositionMethodClassifier::assertAdoptable($carrier);
 
-        $base = $this->spotPositionFromCalculationPosition($carrier, $sort);
-        $label = trim($line->label) !== '' ? $line->label : 'Spotproduktion';
+        $base = match ($carrierKind) {
+            DispoPositionMethodClassifier::KIND_SOCIAL_MEDIA => $this->socialMediaFromCalculationPosition($carrier, $sort),
+            default => $this->spotPositionFromCalculationPosition($carrier, $sort),
+        };
+        $label = trim($line->label) !== ''
+            ? $line->label
+            : ($carrierKind === DispoPositionMethodClassifier::KIND_SOCIAL_MEDIA ? 'Zusatzkosten' : 'Spotproduktion');
 
         return array_merge($base, [
             'line_role' => DispoOrderPosition::LINE_ROLE_PRODUCTION,

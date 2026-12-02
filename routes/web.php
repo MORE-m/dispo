@@ -47,6 +47,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('kalkulationen/vorschau', [CalculationController::class, 'preview'])->name('calculations.preview');
     Route::get('kalkulationen/oa-tkp/pricing-metadata', [CalculationController::class, 'oaTkpPricingMetadata'])
         ->name('calculations.oa-tkp.pricing-metadata');
+    Route::get('kalkulationen/social/pricing-metadata', [CalculationController::class, 'socialPricingMetadata'])
+        ->name('calculations.social.pricing-metadata');
     Route::post('kalkulationen/budget-vorschlag', [CalculationController::class, 'proposeBudget'])->name('calculations.budget-propose');
     Route::post('kalkulationen/feldschema', [CalculationController::class, 'fieldSchema'])
         ->name('calculations.field-schema');

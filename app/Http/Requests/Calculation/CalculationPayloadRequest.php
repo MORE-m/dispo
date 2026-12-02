@@ -23,6 +23,8 @@ use App\Services\Calculation\ComponentValidator;
 use App\Services\Calculation\DiscountValidator;
 use App\Services\Calculation\FreePosition\FreePositionEngine;
 use App\Services\Calculation\FreePosition\FreePositionWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
+use App\Enums\SocialPriceSource;
 use App\Services\Calculation\PlannerEntryValidator;
 use App\Services\Calculation\TimeRangeValidator;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
@@ -268,6 +270,27 @@ class CalculationPayloadRequest extends FormRequest
             // NATIVE-2: Free-Position-Ausgangspreis; methodensensitiv in withValidator geprüft
             // (Pflicht/Format nur für free_position, Ablehnung auf allen anderen Methoden).
             'positions.*.free_price' => ['sometimes', 'nullable'],
+            // WP-P2-03: Social Media Struktur (Detailprüfung in withValidator).
+            'positions.*.social_groups' => ['sometimes', 'nullable', 'array'],
+            'positions.*.social_groups.*.client_key' => ['nullable', 'string', 'max:64'],
+            'positions.*.social_groups.*.label' => ['nullable', 'string', 'max:120'],
+            'positions.*.social_groups.*.sort' => ['nullable', 'integer', 'min:0'],
+            'positions.*.social_lines' => ['sometimes', 'nullable', 'array'],
+            'positions.*.social_lines.*.client_key' => ['nullable', 'string', 'max:64'],
+            'positions.*.social_lines.*.social_group_client_key' => ['nullable', 'string', 'max:64'],
+            'positions.*.social_lines.*.social_service_type_id' => ['nullable', 'integer', 'min:1'],
+            'positions.*.social_lines.*.service_type_code' => ['nullable', 'string', 'max:64'],
+            'positions.*.social_lines.*.description' => ['nullable', 'string', 'max:500'],
+            'positions.*.social_lines.*.quantity' => ['nullable'],
+            'positions.*.social_lines.*.unit_price' => ['nullable'],
+            'positions.*.social_lines.*.price_source' => ['nullable', Rule::enum(SocialPriceSource::class)],
+            'positions.*.social_lines.*.planning_notes' => ['nullable', 'string', 'max:2000'],
+            'positions.*.social_lines.*.sort' => ['nullable', 'integer', 'min:0'],
+            'positions.*.social_booster' => ['sometimes', 'nullable', 'array'],
+            'positions.*.social_booster.amount' => ['nullable'],
+            'positions.*.social_booster.starts_on' => ['nullable', 'date'],
+            'positions.*.social_booster.ends_on' => ['nullable', 'date'],
+            'positions.*.social_booster.planning_notes' => ['nullable', 'string', 'max:2000'],
             'positions.*.oa_platform_allocations' => ['sometimes', 'nullable', 'array'],
             'positions.*.oa_platform_allocations.*.oa_platform_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'positions.*.oa_platform_allocations.*.platform_code' => ['sometimes', 'nullable', 'string', 'max:64'],
@@ -313,7 +336,8 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.production_lines.*.remark' => ['nullable', 'string', 'max:1000'],
             'positions.*.production_lines.*.sort' => ['nullable', 'integer', 'min:0'],
             'positions.*.production_lines.*.production_price_list_id' => ['nullable', 'integer', 'min:1'],
-            'positions.*.production_lines.*.unit_price' => ['prohibited'],
+            // WP-P2-03: unit_price für Social-Zusatzkosten erlaubt; Spot-Produktion weiter in withValidator verboten.
+            'positions.*.production_lines.*.unit_price' => ['sometimes', 'nullable'],
             'positions.*.production_lines.*.line_gross' => ['prohibited'],
             'positions.*.production_lines.*.is_discountable' => ['prohibited'],
             'positions.*.production_lines.*.is_ae_eligible' => ['prohibited'],
@@ -365,6 +389,7 @@ class CalculationPayloadRequest extends FormRequest
             $this->validateDynamicFieldKeys($validator);
             $this->validatePositionMethodKeys($validator);
             $this->validateFreePrice($validator);
+            $this->validateSocialMedia($validator);
             $this->validateLengthSecondsForNonTkp($validator);
             // PO-32b-1: leere Custom-Pflichtfelder blockieren Calc Create/Update
             // nicht allein deshalb; Snapshot-Regeln/Typvalidierung bleiben aktiv.
@@ -452,6 +477,9 @@ class CalculationPayloadRequest extends FormRequest
                 if (! $normalized['present'] && $this->isStoredFreePosition($position)) {
                     $method = SpotCalculationMethod::FreePosition;
                 }
+                if (! $normalized['present'] && $this->isStoredSocialMedia($position)) {
+                    $method = SpotCalculationMethod::SocialMedia;
+                }
 
                 // NATIVE-2: Freie Preisposition ohne Spot-Timing/Komponenten/Settlement/Länge.
                 if ($method === SpotCalculationMethod::FreePosition) {
@@ -468,6 +496,11 @@ class CalculationPayloadRequest extends FormRequest
                         }
                     }
 
+                    continue;
+                }
+
+                // WP-P2-03: Social Media ohne Spot-Timing/Komponenten/Settlement; Rabatte serverseitig aus.
+                if ($method === SpotCalculationMethod::SocialMedia) {
                     continue;
                 }
 
@@ -787,6 +820,114 @@ class CalculationPayloadRequest extends FormRequest
     }
 
     /**
+     * WP-P2-03: Social-Struktur methodensensitiv.
+     * - social_media: Fremdfelder und Rabatt/AE ablehnen; Zeilen an Resolver.
+     * - alle anderen Methoden: social_* (nicht leer) abweisen; unit_price auf production_lines bleibt verboten.
+     */
+    private function validateSocialMedia(Validator $validator): void
+    {
+        $normalizer = app(CalculationPositionMethodKeyNormalizer::class);
+
+        foreach ($this->input('positions', []) as $index => $position) {
+            if (! is_array($position)) {
+                continue;
+            }
+
+            try {
+                $normalized = $normalizer->normalize($position);
+            } catch (ValidationException) {
+                continue;
+            }
+
+            $isSocial = $this->isSocialMediaPayload($position, $normalized);
+
+            if (! $isSocial) {
+                foreach (['social_groups', 'social_lines', 'social_booster'] as $key) {
+                    $raw = $position[$key] ?? null;
+                    if ($key === 'social_booster') {
+                        if (is_array($raw) && $raw !== []) {
+                            $hasValue = false;
+                            foreach ($raw as $value) {
+                                if ($value !== null && $value !== '' && $value !== []) {
+                                    $hasValue = true;
+                                    break;
+                                }
+                            }
+                            if ($hasValue) {
+                                $validator->errors()->add(
+                                    "positions.{$index}.{$key}",
+                                    'Social-Felder sind nur für Social Media zulässig.',
+                                );
+                            }
+                        }
+                    } elseif (is_array($raw) && $raw !== []) {
+                        $validator->errors()->add(
+                            "positions.{$index}.{$key}",
+                            'Social-Felder sind nur für Social Media zulässig.',
+                        );
+                    }
+                }
+
+                foreach (is_array($position['production_lines'] ?? null) ? $position['production_lines'] : [] as $lineIndex => $line) {
+                    if (! is_array($line)) {
+                        continue;
+                    }
+                    if (array_key_exists('unit_price', $line) && $line['unit_price'] !== null && $line['unit_price'] !== '') {
+                        $validator->errors()->add(
+                            "positions.{$index}.production_lines.{$lineIndex}.unit_price",
+                            'Produktionspreise werden serverseitig gesetzt und dürfen nicht übermittelt werden.',
+                        );
+                    }
+                }
+
+                continue;
+            }
+
+            foreach (SocialMediaWriterPositionResolver::foreignFieldViolations($position) as $field => $message) {
+                $validator->errors()->add("positions.{$index}.{$field}", $message);
+            }
+
+            $lines = $position['social_lines'] ?? null;
+            if (! is_array($lines) || $lines === []) {
+                $validator->errors()->add(
+                    "positions.{$index}.social_lines",
+                    'Mindestens eine Social-Leistungszeile ist erforderlich.',
+                );
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     * @param  array{present: bool, key: string|null}  $normalized
+     */
+    private function isSocialMediaPayload(array $position, array $normalized): bool
+    {
+        if ($normalized['present']) {
+            return $normalized['key'] === SocialMediaWriterPositionResolver::METHOD_KEY;
+        }
+
+        return $this->isStoredSocialMedia($position);
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     */
+    private function isStoredSocialMedia(array $position): bool
+    {
+        $calculation = $this->route('calculation');
+        if (! $calculation instanceof Calculation || ! isset($position['id'])) {
+            return false;
+        }
+
+        $calculation->loadMissing('positions');
+
+        return SocialMediaWriterPositionResolver::isStored(
+            $calculation->positions->firstWhere('id', (int) $position['id']),
+        );
+    }
+
+    /**
      * PO-CALC-TKP-1D2a: Spotlänge bleibt Pflicht für Spot/SWF; TKP-Positionen ohne length_seconds.
      */
     private function validateLengthSecondsForNonTkp(Validator $validator): void
@@ -809,8 +950,11 @@ class CalculationPayloadRequest extends FormRequest
                 continue;
             }
 
-            // NATIVE-2: Freie Preisposition hat keine Spotlänge.
+            // NATIVE-2 / WP-P2-03: Free und Social haben keine Spotlänge.
             if ($this->isFreePositionPayload($position, $normalized)) {
+                continue;
+            }
+            if ($this->isSocialMediaPayload($position, $normalized)) {
                 continue;
             }
 

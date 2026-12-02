@@ -34,6 +34,14 @@ final class PriceListFingerprint
         ], JSON_THROW_ON_ERROR));
     }
 
+    public static function forSocial(string $unitPrice, string $unit): string
+    {
+        return hash('sha256', json_encode([
+            'unit_price' => $unitPrice,
+            'unit' => $unit,
+        ], JSON_THROW_ON_ERROR));
+    }
+
     /**
      * @param  list<array{inventory_code: string, medium_code: string, list_tkp: string, minimum_tkp: string}>  $items
      */

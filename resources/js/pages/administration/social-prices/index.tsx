@@ -3,7 +3,12 @@ import PageHeader from '@/components/heading-page';
 import { Button } from '@/components/ui/button';
 
 type Inventory = { id: number; code: string; name: string };
-type ServiceType = { id: number; code: string; name: string; advertising_medium_id: number };
+type ServiceType = {
+    id: number;
+    code: string;
+    name: string;
+    advertising_medium_id: number;
+};
 type PriceList = {
     id: number;
     name: string;
@@ -50,19 +55,57 @@ export default function SocialPricesIndex({
                         form.post('/administration/social-preise');
                     }}
                 >
-                    <select className="rounded border px-3 py-2" value={form.data.inventory_id} onChange={(e) => form.setData('inventory_id', Number(e.target.value))}>
+                    <select
+                        className="rounded border px-3 py-2"
+                        value={form.data.inventory_id}
+                        onChange={(e) =>
+                            form.setData('inventory_id', Number(e.target.value))
+                        }
+                    >
                         {inventories.map((i) => (
-                            <option key={i.id} value={i.id}>{i.name}</option>
+                            <option key={i.id} value={i.id}>
+                                {i.name}
+                            </option>
                         ))}
                     </select>
-                    <select className="rounded border px-3 py-2" value={form.data.social_service_type_id} onChange={(e) => form.setData('social_service_type_id', Number(e.target.value))}>
+                    <select
+                        className="rounded border px-3 py-2"
+                        value={form.data.social_service_type_id}
+                        onChange={(e) =>
+                            form.setData(
+                                'social_service_type_id',
+                                Number(e.target.value),
+                            )
+                        }
+                    >
                         {serviceTypes.map((t) => (
-                            <option key={t.id} value={t.id}>{t.name} ({t.code})</option>
+                            <option key={t.id} value={t.id}>
+                                {t.name} ({t.code})
+                            </option>
                         ))}
                     </select>
-                    <input className="rounded border px-3 py-2" type="number" value={form.data.year} onChange={(e) => form.setData('year', Number(e.target.value))} />
-                    <input className="rounded border px-3 py-2" placeholder="Name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
-                    <input className="rounded border px-3 py-2" placeholder="Einzelpreis" value={form.data.unit_price} onChange={(e) => form.setData('unit_price', e.target.value)} />
+                    <input
+                        className="rounded border px-3 py-2"
+                        type="number"
+                        value={form.data.year}
+                        onChange={(e) =>
+                            form.setData('year', Number(e.target.value))
+                        }
+                    />
+                    <input
+                        className="rounded border px-3 py-2"
+                        placeholder="Name"
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                    />
+                    <input
+                        className="rounded border px-3 py-2"
+                        placeholder="Einzelpreis"
+                        value={form.data.unit_price}
+                        onChange={(e) =>
+                            form.setData('unit_price', e.target.value)
+                        }
+                    />
                     <Button type="submit">Entwurf anlegen</Button>
                 </form>
 
@@ -92,7 +135,15 @@ export default function SocialPricesIndex({
                                         <button
                                             type="button"
                                             className="underline"
-                                            onClick={() => router.post(`/administration/social-preise/${list.id}/aktivieren`, { lock_version: list.lock_version })}
+                                            onClick={() =>
+                                                router.post(
+                                                    `/administration/social-preise/${list.id}/aktivieren`,
+                                                    {
+                                                        lock_version:
+                                                            list.lock_version,
+                                                    },
+                                                )
+                                            }
                                         >
                                             Aktivieren
                                         </button>

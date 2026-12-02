@@ -2361,6 +2361,7 @@ final class CalculationWriter
             $positions[] = [
                 ...$this->oaTkpPayloadFields($position),
                 ...$this->freePositionPayloadFields($position),
+                ...$this->socialMediaPayloadFields($position),
                 'id' => $position->id,
                 'client_key' => $position->client_key,
                 'inventory_id' => $position->inventory_id,
@@ -2503,6 +2504,66 @@ final class CalculationWriter
             'calculation_method_key' => $position->calculation_method_key,
             'engine_profile_key' => $position->engine_profile_key,
             'free_price' => Decimal::roundMoney((string) $position->media_gross),
+        ];
+    }
+
+    /**
+     * WP-P2-03: Reload-Felder für Social Media (Leistungen, Gruppen, Booster).
+     *
+     * @return array<string, mixed>
+     */
+    private function socialMediaPayloadFields(CalculationPosition $position): array
+    {
+        if (! SocialMediaWriterPositionResolver::isStored($position)) {
+            return [];
+        }
+
+        $position->loadMissing(['socialGroups', 'socialLines', 'socialBooster']);
+
+        return [
+            'calculation_method_key' => $position->calculation_method_key,
+            'engine_profile_key' => $position->engine_profile_key,
+            'social_booster_amount' => Decimal::roundMoney((string) ($position->social_booster_amount ?? '0')),
+            'social_groups' => $position->socialGroups->map(static fn ($group): array => [
+                'id' => $group->id,
+                'client_key' => $group->client_key,
+                'label' => $group->label,
+                'sort' => (int) $group->sort,
+            ])->values()->all(),
+            'social_lines' => $position->socialLines->map(static fn ($line): array => [
+                'id' => $line->id,
+                'client_key' => $line->client_key,
+                'social_group_id' => $line->social_group_id,
+                'social_service_type_id' => $line->social_service_type_id,
+                'service_type_code' => $line->service_type_code,
+                'service_type_name' => $line->service_type_name,
+                'description' => $line->description,
+                'quantity' => (string) $line->quantity,
+                'unit' => $line->unit,
+                'unit_price' => Decimal::roundMoney((string) $line->unit_price),
+                'list_unit_price' => $line->list_unit_price === null
+                    ? null
+                    : Decimal::roundMoney((string) $line->list_unit_price),
+                'price_source' => $line->price_source->value,
+                'social_price_list_id' => $line->social_price_list_id,
+                'social_price_list_version' => $line->social_price_list_version,
+                'social_price_list_year' => $line->social_price_list_year,
+                'social_price_list_revision' => $line->social_price_list_revision,
+                'line_total' => Decimal::roundMoney((string) $line->line_total),
+                'planning_notes' => $line->planning_notes,
+                'sort' => (int) $line->sort,
+            ])->values()->all(),
+            'social_booster' => $position->socialBooster === null ? [
+                'amount' => '0.00',
+                'starts_on' => null,
+                'ends_on' => null,
+                'planning_notes' => null,
+            ] : [
+                'amount' => Decimal::roundMoney((string) $position->socialBooster->amount),
+                'starts_on' => optional($position->socialBooster->starts_on)?->toDateString(),
+                'ends_on' => optional($position->socialBooster->ends_on)?->toDateString(),
+                'planning_notes' => $position->socialBooster->planning_notes,
+            ],
         ];
     }
 
@@ -3094,6 +3155,9 @@ final class CalculationWriter
             'positions.plannerEntries',
             'positions.components',
             'positions.productionLines',
+            'positions.socialGroups',
+            'positions.socialLines',
+            'positions.socialBooster',
             'positions.oaPlatformAllocations',
             'positions.oaTargetingSelections',
         ];

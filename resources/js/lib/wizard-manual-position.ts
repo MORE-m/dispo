@@ -11,6 +11,7 @@ import {
     type CalculationMethodOptions,
 } from '@/lib/calculation-method-draft';
 import { emptyFreePositionDraftFields } from '@/lib/free-position-wizard';
+import { emptySocialMediaDraftFields } from '@/lib/social-media-wizard';
 import {
     emptyOaTkpDraftFields,
     isSelectableForCalculationWizardPosition,
@@ -93,7 +94,8 @@ export type ManualPositionDraftSeed = {
     >['pricing_settlement_mode'];
     fixed_price_nn_input: string;
 } & ReturnType<typeof emptyOaTkpDraftFields> &
-    ReturnType<typeof emptyFreePositionDraftFields>;
+    ReturnType<typeof emptyFreePositionDraftFields> &
+    ReturnType<typeof emptySocialMediaDraftFields>;
 
 export function newManualPositionClientKey(): string {
     return crypto.randomUUID();
@@ -175,6 +177,7 @@ export function createEmptyManualPositionDraft(
         ...defaultPricingSettlementDraft(),
         ...emptyOaTkpDraftFields(year),
         ...emptyFreePositionDraftFields(),
+        ...emptySocialMediaDraftFields(),
     };
 }
 
@@ -303,6 +306,7 @@ function buildSeedForInventoryMedium(
         ...defaultPricingSettlementDraft(),
         ...emptyOaTkpDraftFields(year),
         ...emptyFreePositionDraftFields(),
+        ...emptySocialMediaDraftFields(),
     };
 }
 

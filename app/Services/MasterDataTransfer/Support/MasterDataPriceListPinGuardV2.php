@@ -8,6 +8,8 @@ use App\Models\OaTkpPriceListItem;
 use App\Models\PriceList;
 use App\Models\PriceListItem;
 use App\Models\ProductionPriceList;
+use App\Models\SocialPriceList;
+use App\Models\SocialServiceType;
 use App\Services\MasterDataTransfer\MasterDataTransferException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +41,7 @@ final class MasterDataPriceListPinGuardV2
             $lists[$key] = match ($binding['kind']) {
                 'spot' => $this->captureSpotList($binding['price_list_id']),
                 'production' => $this->captureProductionList($binding['price_list_id']),
+                'social' => $this->captureSocialList($binding['price_list_id']),
                 'oa_tkp' => $this->captureOaTkpList($binding['price_list_id']),
                 default => throw new MasterDataTransferException('Unbekannte Pin-Art: '.$binding['kind']),
             };
@@ -121,6 +124,14 @@ final class MasterDataPriceListPinGuardV2
             $biz = (string) ($row['inventory_code'] ?? '').'|'.(string) ($row['production_type'] ?? '').'|'.(int) ($row['year'] ?? 0).'|'.(int) ($row['revision_number'] ?? 0);
             $prodByKey[$biz] = $row;
         }
+        $socialByKey = [];
+        foreach ($packageData['data/social_price_lists.json'] ?? [] as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $biz = (string) ($row['inventory_code'] ?? '').'|'.(string) ($row['medium_code'] ?? '').'|'.(string) ($row['service_type_code'] ?? '').'|'.(int) ($row['year'] ?? 0).'|'.(int) ($row['revision_number'] ?? 0);
+            $socialByKey[$biz] = $row;
+        }
         $oaByKey = [];
         foreach ($packageData['data/oa_tkp_price_lists.json'] ?? [] as $row) {
             if (! is_array($row)) {
@@ -175,6 +186,21 @@ final class MasterDataPriceListPinGuardV2
                 $meta = PriceListFingerprint::productionMetadataTuple((string) $pkg['name'], (string) $pkg['version']);
                 if ($fp !== $list['fingerprint'] || $meta !== $list['metadata']) {
                     $conflicts[] = 'Gepinnte Produktionspreisliste weicht vom Paket ab: '.$biz;
+                }
+            } elseif ($kind === 'social') {
+                $biz = (string) $list['business_key'];
+                $pkg = $socialByKey[$biz] ?? null;
+                if ($pkg === null) {
+                    continue;
+                }
+                $unit = MasterDataExportDecimal::canonicalize(
+                    $pkg['unit_price'],
+                    MasterDataExportDecimal::MONEY_SCALE,
+                );
+                $fp = PriceListFingerprint::forSocial($unit, (string) $pkg['unit']);
+                $meta = PriceListFingerprint::productionMetadataTuple((string) $pkg['name'], (string) $pkg['version']);
+                if ($fp !== $list['fingerprint'] || $meta !== $list['metadata']) {
+                    $conflicts[] = 'Gepinnte Social-Preisliste weicht vom Paket ab: '.$biz;
                 }
             } elseif ($kind === 'oa_tkp') {
                 $biz = (string) $list['business_key'];
@@ -252,6 +278,21 @@ final class MasterDataPriceListPinGuardV2
                         'column' => 'production_price_list_id',
                         'kind' => 'production',
                         'price_list_id' => (int) $row->production_price_list_id,
+                    ];
+                }
+            }
+        }
+
+
+        if (Schema::hasTable('calculation_position_social_lines')
+            && Schema::hasColumn('calculation_position_social_lines', 'social_price_list_id')) {
+            foreach (DB::table('calculation_position_social_lines')->orderBy('id')->get(['id', 'social_price_list_id']) as $row) {
+                if ($row->social_price_list_id !== null) {
+                    $bindings[] = [
+                        'source' => 'calculation_position_social_lines:'.$row->id,
+                        'column' => 'social_price_list_id',
+                        'kind' => 'social',
+                        'price_list_id' => (int) $row->social_price_list_id,
                     ];
                 }
             }
@@ -377,6 +418,31 @@ final class MasterDataPriceListPinGuardV2
     /**
      * @return array<string, mixed>
      */
+    private function captureSocialList(int $id): array
+    {
+        $list = SocialPriceList::query()->find($id);
+        if ($list === null) {
+            throw new MasterDataTransferException('Gepinnte Social-Preisliste fehlt: '.$id);
+        }
+        $inventoryCode = (string) Inventory::query()->whereKey($list->inventory_id)->value('code');
+        $mediumCode = (string) \App\Models\AdvertisingMedium::query()->whereKey($list->advertising_medium_id)->value('code');
+        $serviceTypeCode = (string) SocialServiceType::query()->whereKey($list->social_service_type_id)->value('code');
+        $unitPrice = MasterDataExportDecimal::canonicalize(
+            $list->getAttributes()['unit_price'] ?? $list->unit_price,
+            MasterDataExportDecimal::MONEY_SCALE,
+        );
+
+        return [
+            'kind' => 'social',
+            'id' => (int) $list->id,
+            'business_key' => $inventoryCode.'|'.$mediumCode.'|'.$serviceTypeCode.'|'.(int) $list->year.'|'.(int) $list->revision_number,
+            'status' => $list->status->value,
+            'version' => (string) $list->version,
+            'metadata' => PriceListFingerprint::productionMetadataTuple((string) $list->name, (string) $list->version),
+            'fingerprint' => PriceListFingerprint::forSocial($unitPrice, $list->unit->value),
+        ];
+    }
+
     private function captureOaTkpList(int $id): array
     {
         $list = OaTkpPriceList::query()->find($id);
