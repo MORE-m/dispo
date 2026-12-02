@@ -83,6 +83,24 @@ function newClientKey(prefix: string): string {
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Sichere Skalar→String-Konversion für Reload-Props (kein Object-toString). */
+function scalarString(value: unknown, fallback = ''): string {
+    if (value === null || value === undefined) {
+        return fallback;
+    }
+    if (typeof value === 'string') {
+        return value;
+    }
+    if (
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        typeof value === 'bigint'
+    ) {
+        return String(value);
+    }
+    return fallback;
+}
+
 export function createEmptySocialLine(sort = 10): SocialLineDraft {
     return {
         client_key: newClientKey('line'),
@@ -295,8 +313,8 @@ export function hydrateSocialMediaFromSaved(position: {
     production_lines?: Array<Record<string, unknown>> | null;
 }): SocialMediaDraftFields {
     const groups = (position.social_groups ?? []).map((g, index) => ({
-        client_key: String(g.client_key ?? `group-${index + 1}`),
-        label: String(g.label ?? ''),
+        client_key: scalarString(g.client_key, `group-${index + 1}`),
+        label: scalarString(g.label),
         sort: Number(g.sort ?? (index + 1) * 10),
     }));
 
@@ -316,53 +334,51 @@ export function hydrateSocialMediaFromSaved(position: {
                 ? line.social_group_id
                 : null;
         return {
-            client_key: String(line.client_key ?? `line-${index + 1}`),
+            client_key: scalarString(line.client_key, `line-${index + 1}`),
             social_group_client_key:
                 groupId !== null ? (groupById.get(groupId) ?? null) : null,
             social_service_type_id:
                 typeof line.social_service_type_id === 'number'
                     ? line.social_service_type_id
                     : null,
-            service_type_code: String(line.service_type_code ?? ''),
-            service_type_name: String(line.service_type_name ?? ''),
-            description: String(line.description ?? ''),
-            quantity: String(line.quantity ?? '1'),
-            unit: String(line.unit ?? 'piece'),
-            unit_price: String(line.unit_price ?? ''),
+            service_type_code: scalarString(line.service_type_code),
+            service_type_name: scalarString(line.service_type_name),
+            description: scalarString(line.description),
+            quantity: scalarString(line.quantity, '1'),
+            unit: scalarString(line.unit, 'piece'),
+            unit_price: scalarString(line.unit_price),
             list_unit_price:
                 line.list_unit_price === null ||
                 line.list_unit_price === undefined
                     ? null
-                    : String(line.list_unit_price),
+                    : scalarString(line.list_unit_price),
             price_source:
                 line.price_source === 'admin_list'
                     ? 'admin_list'
                     : 'individual',
-            planning_notes: String(line.planning_notes ?? ''),
+            planning_notes: scalarString(line.planning_notes),
             sort: Number(line.sort ?? (index + 1) * 10),
         } satisfies SocialLineDraft;
     });
 
     const boosterRaw = position.social_booster ?? {};
     const booster: SocialBoosterDraft = {
-        amount:
-            boosterRaw.amount === null || boosterRaw.amount === undefined
-                ? ''
-                : String(boosterRaw.amount),
-        starts_on: String(boosterRaw.starts_on ?? ''),
-        ends_on: String(boosterRaw.ends_on ?? ''),
-        planning_notes: String(boosterRaw.planning_notes ?? ''),
+        amount: scalarString(boosterRaw.amount),
+        starts_on: scalarString(boosterRaw.starts_on),
+        ends_on: scalarString(boosterRaw.ends_on),
+        planning_notes: scalarString(boosterRaw.planning_notes),
     };
 
     const production = (position.production_lines ?? []).map((line, index) => ({
-        client_key: String(line.client_key ?? `prod-${index + 1}`),
-        production_type: String(
-            line.production_type ?? 'social_media_production',
+        client_key: scalarString(line.client_key, `prod-${index + 1}`),
+        production_type: scalarString(
+            line.production_type,
+            'social_media_production',
         ),
-        label: String(line.label ?? ''),
-        quantity: String(line.quantity ?? '1'),
-        unit_price: String(line.unit_price ?? ''),
-        remark: String(line.remark ?? ''),
+        label: scalarString(line.label),
+        quantity: scalarString(line.quantity, '1'),
+        unit_price: scalarString(line.unit_price),
+        remark: scalarString(line.remark),
         sort: Number(line.sort ?? (index + 1) * 10),
     }));
 
