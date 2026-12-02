@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.8.0` (2026-12-02)  
+**Version:** `1.8.1` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05  
-**Basis-SHA (Dokumentationsstand):** `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` (`origin/main` nach PR #286)  
+**Basis-SHA (Dokumentationsstand):** `e411a2011519b41647bbd755b2eaf0ca1693f7c7` (`origin/main` nach PR #288)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -419,7 +419,7 @@ Noch offen bzw. nachzureichen:
 | `main` nach PR #286 | `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` | Phase-2 Buchbarkeit P2-PO-01…05 gemergt |
 | Feature-CI PR #286 | Run `46893285843` | ci/mysql/e2e-spt008 success (nach PHPStan-Fix) |
 | Post-Merge-CI main | Run `46901203798` | Push nach Merge #286 |
-| Contest lokaler Apply | Backup `local-backups/wp-p2-01-contest-apply-20261202-131436` | PASS; Contest bookable |
+| Contest lokaler Apply | Backup `local-backups/wp-p2-01-contest-apply-20261202-131436`; Docs [`PO-GO-WP-P2-01-contest-apply-2026-12-02.md`](../readiness/PO-GO-WP-P2-01-contest-apply-2026-12-02.md) | PASS; 8/8 LiveBookability; PR #285 abgelöst |
 | Off-Air lokaler Apply | Backup `local-backups/wp-p2-offair-apply-20261202-151929` | PASS; Off-Air free_position bookable |
 | Abschlussbericht Off-Air | [`PO-GO-PHASE2-offair-apply-abschluss`](../readiness/PO-GO-PHASE2-offair-apply-abschluss-2026-12-02.md) | A–J |
 | `main` nach PR #284 | `d8a3a23cc70b816e68b146659bc9792379d17e8e` | Contest-Repairer gemergt |
@@ -455,6 +455,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.8.1` | 2026-12-02 | Contest-Apply-Closure-Evidenz aus PR #285 nachgezogen; Matrix-Rechnung Zwischenstand 379 (P140/B141/NA90) verifiziert; PR #285 zur Schließung empfohlen |
 | `1.8.0` | 2026-12-02 | PR #286 MERGED; Off-Air Apply lokal PASS; Matrix nach Contest+Off-Air PARTIAL 148 / BLOCKED 137 / n=383; Barter-Apply weiter OPEN; Social/SWF PO-Detail offen; Phase 2 IN_PROGRESS; Phase-4 Gates erhalten |
 | `1.7.0` | 2026-12-02 | P2-PO-01…05; Contest Apply lokal PASS; Spot-Festpreis = Settlement bestätigt; Events/Barter Repairer IMPLEMENTED (Dry-Run); Social/SWF Vorlagen; Matrix 52× NA; nächster Schritt = gebündelte PO-Fragen |
 | `1.0.0` | 2026-11-26 | Erste verbindliche Fassung nach PO-MASTER-AUDIT; Ablösung widersprechender Go-live-Abgrenzungen dokumentiert |
