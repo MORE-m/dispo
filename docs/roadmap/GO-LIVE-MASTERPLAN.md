@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.0` (2026-12-02)  
+**Version:** `1.9.1` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A  
-**Basis-SHA (Dokumentationsstand):** `fcd77da3034dc0b51b3ee56dd02cc219cc7a4d39` (`origin/main` nach PR #294)  
+**Basis-SHA (Dokumentationsstand):** `58625e01fcad6ffde853626ac84c80bbd2aba4ee` (`origin/main` nach PR #296)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -425,6 +425,7 @@ Noch offen bzw. nachzureichen:
 | Post-Merge-CI main (#286) | Run `46901203798` | **success** (ci/mysql/e2e-spt008) |
 | Docs Off-Air-Nachzug | PR [#288](https://github.com/MORE-m/dispo/pull/288) MERGED / `e411a20…` | Masterplan 1.8.0 + Matrix; Post-Merge-CI `46902216988` success |
 | Contest lokaler Apply | Backup `local-backups/wp-p2-01-contest-apply-20261202-131436` | PASS; Contest bookable |
+| Contest-Apply-Evidenz | [`PO-GO-WP-P2-01-contest-apply-2026-12-02.md`](../readiness/PO-GO-WP-P2-01-contest-apply-2026-12-02.md) | aus PR #285/#289 nachgezogen; PRs schließen |
 | Off-Air lokaler Apply | Backup `local-backups/wp-p2-offair-apply-20261202-151929` | PASS; Off-Air free_position bookable |
 | Abschlussbericht Off-Air | [`PO-GO-PHASE2-offair-apply-abschluss`](../readiness/PO-GO-PHASE2-offair-apply-abschluss-2026-12-02.md) | A–J |
 | `main` nach PR #284 | `d8a3a23cc70b816e68b146659bc9792379d17e8e` | Contest-Repairer gemergt |
@@ -460,6 +461,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.1` | 2026-12-02 | Contest-Apply-Evidenz aus PR #285/#289 auf aktuellen Stand nachgezogen; Matrix-Rechenkette ohne Doppelzählung; Matrix-Ist PARTIAL 164 / n=391 unverändert; #285/#289 schließen; Phase 2 IN_PROGRESS |
 | `1.9.0` | 2026-12-02 | PR #294 MERGED; Barter Apply lokal PASS; Matrix PARTIAL 164 / UNKNOWN 0 / n=391; BAR-07 teilweise; Phase 2 IN_PROGRESS; nächster Schritt Social/SWF |
 | `1.8.3` | 2026-12-02 | BAR-04 Variante A verbindlich; BAR-07 teilweise dokumentiert; Closure/Apply-Pfad #294; Phase 2 IN_PROGRESS |
 | `1.8.2` | 2026-12-02 | WP-P2-05: BAR-01…07 dokumentiert; BAR-04 OPEN mit Varianten A/B/C (Empfehlung A); Dry-Run erneut PASS; isolierte Barter-Tests; kein Apply; Matrix-Ist unverändert; Phase 2 IN_PROGRESS |
