@@ -160,7 +160,7 @@ final class FreePositionMediumRepairer
         }
 
         $changes = [
-            'kind: '.($kindRaw?->value ?? 'null').' → free_position',
+            'kind: '.($kindRaw === null ? 'null' : $kindRaw->value).' → free_position',
             'calculation_method_mode: inherit → override',
             'default_calculation_method_id: null → free_position',
             'medium_method: free_position @ free_position (sort 10)',
