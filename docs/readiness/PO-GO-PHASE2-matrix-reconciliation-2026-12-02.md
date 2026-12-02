@@ -68,4 +68,19 @@ Nach lokalem Off-Air-Apply (`local-backups/wp-p2-offair-apply-20261202-151929`, 
 
 Festpreis-Settlement bleibt über Average/Calendar abgebildet; die 52 Method-Key-Zeilen sind `NOT_APPLICABLE`, nicht READY.
 
-Barter-Zeilen unverändert `BLOCKED` (kein Apply). Social/übrige SWF unverändert.
+### Ist nach Barter-Apply (02.12.2026, lokal `dispo_mat_core`)
+
+- **8×** `barter` × `average` × Spot-Inventare: zuvor `UNKNOWN(G)` → **`PARTIAL(H)`**
+- **8×** `barter` × `calendar` neu als `PARTIAL(H)` (analog Contest-Calendar-Nachzug)
+- Mode `override`; LiveBookability bookable; Kennzeichen `Gegengeschäft (B)` erhalten; READY erst nach Fachabnahme
+
+| Status | Anzahl | Hinweis |
+|---|---:|---|
+| READY | 0 | unverändert |
+| PARTIAL | **164** | 148 + 8 avg + 8 cal |
+| BLOCKED | **137** | unverändert |
+| UNKNOWN | **0** | 8 Barter UNKNOWN behoben |
+| NOT_APPLICABLE | 90 | unverändert |
+| **Gesamt** | **391** | +8 Calendar-Zeilen |
+
+Social/übrige SWF unverändert. BAR-04 = Variante A (keine Matrixwirkung auf Faktura).

@@ -52,7 +52,9 @@ Barter ist **keine** eigene Berechnungsmethode.
 
 Die Werbeleistung wird mit der jeweils regulären, fachlich vorgesehenen Kalkulationsmethode berechnet. Der Charakter als Gegengeschäft wird **separat gekennzeichnet**.
 
-**Nicht automatisch autorisiert:** Rechnungsbetrag 0 €, Rabatt 100 %, Wegfall AE, Steuerlogik, automatische Verrechnung einer Gegenleistung – sofern nicht bereits verbindlich geregelt (siehe gesonderte Abrechnungsvorlage).
+Detailentscheidungen **BAR-01…07:** [`BAR-01-07-barter-gegengeschaeft.md`](BAR-01-07-barter-gegengeschaeft.md). **BAR-04 = Variante A** (Fakturierung Meridian manuell; keine Tool-Invoice-Logik).
+
+**Nicht autorisiert:** Rechnungsbetrag 0 €, Rabatt 100 %, Wegfall AE, Steuerlogik, automatische Verrechnung einer Gegenleistung.
 
 ---
 

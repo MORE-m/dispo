@@ -48,8 +48,9 @@ ohne die Entscheidung zu ersetzen.
 | [PO-BLP502-1-datenlieferung](PO-BLP502-1-datenlieferung.md) | Operative Spotproduktionspreise je Inventar | **Lokal umgesetzt** (`dispo_mat_core`; Deploy offen) |
 | [PO-BLP203-1](PO-BLP203-1-crm-salesforce-meridian.md) | CRM Salesforce/Meridian Erst-Slice (`BL-P2-03a`) | **Akzeptiert** (A1…H1 + **D1**; `main` PR #133/#134) |
 | [PO-BLP203-1-datenlieferung](PO-BLP203-1-datenlieferung.md) | Lokale CRM-Einrichtung (Export/Migration/Import) | **A/B/C lokal erledigt** (`dispo_mat_core`; Deploy offen) |
-| [GO-LIVE-MASTERPLAN](../roadmap/GO-LIVE-MASTERPLAN.md) | Zentraler Go-live-Fahrplan + PO-01…PO-07 (PO-MASTER-AUDIT) | **Verbindlich ab 26.11.2026**; Stand `1.7.0` (02.12.2026); führend für Readiness/Implementierung/Review/Deploy |
+| [GO-LIVE-MASTERPLAN](../roadmap/GO-LIVE-MASTERPLAN.md) | Zentraler Go-live-Fahrplan + PO-01…PO-07 (PO-MASTER-AUDIT) | **Verbindlich ab 26.11.2026**; Stand `1.9.0` (02.12.2026); führend für Readiness/Implementierung/Review/Deploy |
 | [P2-PO-01…05](P2-PO-01-05-phase2-buchbarkeit.md) | Spot-Festpreis, Social, Events, Barter, SWF | **Verbindlich** (02.12.2026) |
+| [BAR-01…07](BAR-01-07-barter-gegengeschaeft.md) | Gegengeschäft; BAR-04 = Variante A; BAR-07 teilweise | **Verbindlich** (02.12.2026) |
 | [PO-CRM-IMPORT-PATH-1](PO-CRM-IMPORT-PATH-1-regulaerer-import.md) | CRM-Stammdaten über regulären Import; kein eigener Transfer | **Akzeptiert / verbindlich** (02.12.2026); löst CRM-Transfer-Readiness/Variante B als Implementierungsgrundlage ab |
 | [PO-GO-SOCIAL-EVENTS-BARTER-1](PO-GO-SOCIAL-EVENTS-BARTER-1-entscheidungsvorlage.md) | Gebündelte PO-Vorlage Social / Events / Barter | **Teilweise abgelöst** durch P2-PO-02…04; Restfragen in Readiness-Notizen |
 | [Buchbarkeitsmatrix Phase 2](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) | Inventar × Werbemittel × Methode (PO-06) | 379 Zeilen; P2-PO-01 Matrix-Nachzug Festpreis-Method-Key → NA |

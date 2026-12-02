@@ -194,10 +194,11 @@ Vorhanden active für 8 Spot-/Kombi-Inventare in **2026 und 2027**.
 
 | Aspekt | Stand |
 |---|---|
-| Existiert | Medium + 8 aktive Regeln auf Spot-Inventaren; Kategorie `barter` |
-| Fachvertrag | Anforderungskatalog: „eigene Auswertungs- und Buchungslogik“ – **keine** belastbare Methodenentscheidung |
-| Status | **UNKNOWN** / Ursache **G** |
-| PO-Entscheidung | Berechnung, Settlement, Auswertung, ob Spot-Engine/Free-Position/neu |
+| Existiert | Medium + 8 aktive Regeln auf Spot-Inventaren; Kategorie `barter`; Kennzeichen `Gegengeschäft (B)` |
+| Fachvertrag | **BAR-01…07** / P2-PO-04: reguläre Spot Average/Calendar + Kennzeichnung; keine eigene Engine; **BAR-04 = Variante A** |
+| Code | Repairer/Bootstrap Override; PR #294 MERGED; Apply lokal PASS 02.12.2026 |
+| Status (Ist-Matrix) | **PARTIAL(H)** average+calendar × 8 Inventare; kein READY ohne Fachabnahme |
+| Offen | Fachabnahme; BAR-07 Anwender-UI |
 
 ---
 

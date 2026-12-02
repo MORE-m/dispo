@@ -1,11 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.8.2` (2026-12-02)  
+**Version:** `1.9.0` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; WP-P2-03 Social S01–S07  
-**Basis-SHA (Dokumentationsstand):** `e411a20` (`origin/main` nach PR #288); Social-Feature auf Draft-PR #287  
-
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07  
+**Basis-SHA (Dokumentationsstand):** `58625e01fcad6ffde853626ac84c80bbd2aba4ee` (`origin/main` nach PR #296); Social Draft-PR #287
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -243,12 +242,12 @@ Acceptance-Gate Phase 1 (technisch):
 
 | Arbeitspaket | Status |
 |---|---|
-| Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `VERIFIED` (Docs; kein ACCEPTED) – Ist n=383; READY=0; PARTIAL=148; BLOCKED=137; UNKNOWN=8; NA=90 (52× Method-Key `fixed_price`) |
+| Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `VERIFIED` (Docs; kein ACCEPTED) – Ist n=391; READY=0; PARTIAL=164; BLOCKED=137; UNKNOWN=0; NA=90 |
 | Contest-Zuordnung WP-P2-01 | `VERIFIED` lokal (PR #284 MERGED; Apply auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme) |
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
-| P2-PO-04 Barter Kennzeichnung/Methode | `IMPLEMENTED` (Override-Repairer + Bootstrap; Dry-Run PASS; **kein** Apply; Abrechnung offen) |
-| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: CI `ci`/`mysql`/`e2e-spt008` grün @ `83222aa`; Config-Dry-Run; kein Apply/Merge/ACCEPTED |
+| P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 teilweise; PARTIAL bis Fachabnahme) |
+| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: Feature-HEAD `426006a`; Config-Dry-Run; main integriert; kein Apply/Merge/ACCEPTED |
 | P2-PO-05 SWF Einzelzuordnung | `READINESS` – Entscheidungsmatrix; keine pauschale Reparatur |
 
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
@@ -256,13 +255,14 @@ Acceptance-Gate Phase 1 (technisch):
 
 Acceptance-Gate Phase 2:
 
-- [x] Buchbarkeitsmatrix erstellt (CSV/JSON) und gegen lokalen Bestand geprüft (Reconciliation Contest+Festpreis+Off-Air)
+- [x] Buchbarkeitsmatrix erstellt (CSV/JSON) und gegen lokalen Bestand geprüft (Reconciliation Contest+Festpreis+Off-Air+Barter)
 - [x] Je Bereich Contest/Social/Events/Barter Gap mit Ursachenklassifikation vorgelegt
 - [x] P2-PO-01…05 dokumentiert ([`P2-PO-01-05`](../entscheidungen/P2-PO-01-05-phase2-buchbarkeit.md))
 - [x] Off-Air Config-Apply lokal + technische Abnahmeevidenz (isolierte Tests; PARTIAL, kein READY/ACCEPTED)
 - [ ] Social-Struktur-/Preisfamilien-Fragen und SWF-Gruppen A–D entschieden
-- [ ] Barter-Abrechnung entschieden
-- [ ] Barter-Config-Apply (separates PO-GO) + Abnahmeevidenz
+- [x] BAR-01…07 entschieden ([`BAR-01-07`](../entscheidungen/BAR-01-07-barter-gegengeschaeft.md)); BAR-04 = Variante A
+- [x] BAR-07 teilweise: Datenvertrag/Admin-Filter ja; Calc-/Dispo-Index-Filter und REP-Modul nein (Scope bleibt)
+- [x] Barter-Config-Apply lokal + technische Abnahmeevidenz ([Abschluss](../readiness/PO-GO-PHASE2-barter-apply-abschluss-2026-12-02.md); PARTIAL, kein READY)
 - [ ] Keine eigenmächtige Berechnungslogik ohne PO-Entscheidung
 - [ ] Blocker behoben bzw. bewusst `NOT_APPLICABLE` / abgenommen
 
@@ -355,8 +355,8 @@ Acceptance-Gate:
 
 | Prio | Aufgabe | Phase | Status |
 |---:|---|---|---|
-| 1 | **PO: SWF-Gruppen A–D + Social-Strukturfragen + Barter-Abrechnung** (gebündelt) | 2 | `READINESS` |
-| 2 | Separates PO-GO: lokaler Apply Barter Override (Dry-Run PASS; Off-Air Apply erledigt) | 2 | `OPEN` |
+| 1 | PO: SWF-Gruppen A–D + Social-Strukturfragen (Social-PR #287 parallel) | 2 | `READINESS` |
+| 2 | BAR-07 Anwender-Auswertung (Calc/Dispo-Filter oder REP) | 2/later | `OPEN` |
 | 3 | Social Preisfamilie/Positionsmodell nach PO-Antworten implementieren | 2 | `BLOCKED` (wartet auf PO) |
 | 4 | Produktionspreise 2027 fehlende 7 Inventare liefern/pflegen (PO-04) | 3 | `OPEN` |
 | 5 | Operativer Inhalts-Apply Staging (eigenes PO-GO; Ebene C, Exklusivität, Provenienz, Backup A/B) | 1/4 | `OPEN` |
@@ -373,11 +373,11 @@ Acceptance-Gate:
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events Off-Air lokal applied; Barter Code+Dry-Run ohne Apply; Social Draft-PR #287 (kein Apply); Abrechnung/SWF offen |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter lokal applied (PARTIAL); Social Draft-PR #287 (kein Apply/Merge); SWF/BAR-07 Anwender-UI offen |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | lokal entschärft | Apply PASS 02.12.2026; PARTIAL bis Fachabnahme |
 
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
-| GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix n=383; READY=0; PARTIAL=148; BLOCKED=137 |
+| GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix n=391; READY=0; PARTIAL=164; BLOCKED=137; UNKNOWN=0 |
 | GLB-07 | Staging-Sicherheitslage jenseits Basic Auth | mittel | offen | PO-03 Prüfungen |
 | GLB-08 | UAT-Bereinigung ohne automatische Löschung | mittel | offen | PO-02 Verfahren + PO-GO |
 | GLB-09 | Betriebs-/Deploy-Readiness (BL-P11-01 / ADR-003) | hoch | offen | Phase 8/9 |
@@ -403,16 +403,15 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. **Social:** WP-P2-03 Draft-PR #287 CI grün (`83222aa` / Run `46928209706`); Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
+1. **Social:** WP-P2-03 Draft-PR #287; Feature-HEAD vor Main-Merge `426006a`; Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
 2. **SWF-Gruppen A–D** individuelle Kind/Profil/Methoden (P2-PO-05 Matrix).
-3. **Barter-Abrechnung** (Rechnung/Gegenwert/AE/Steuer) – Kennzeichnung/Methode entschieden.
-
+3. ~~**BAR-04 Fakturierung**~~ – **erledigt Variante A** (02.12.2026).
 4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
 5. Zeitpunkt und Verfahren der Staging-Testdatenbereinigung vor UAT (nur mit PO-GO).
 6. Explizite Go-live-Freigabe (Phase 9).
 7. G1 Proof-Max-Age, G3 Schutzbegriff, G6 HMAC-Rotation (siehe §16.9-Tabelle) – **weiterhin offen**, nicht erledigt.
 
-**Erledigt / abgelöst (02.12.2026):** CRM-Transfer Implementierungs-GO (PO-CRM-IMPORT-PATH-1); Spot-Festpreis Method-Key vs Settlement (**P2-PO-01** = Settlement / BL-P4-02d); Events Free Position (**P2-PO-03**); Barter keine eigene Engine (**P2-PO-04** Kennzeichnungspfad).
+**Erledigt / abgelöst (02.12.2026):** CRM-Transfer Implementierungs-GO (PO-CRM-IMPORT-PATH-1); Spot-Festpreis Method-Key vs Settlement (**P2-PO-01** = Settlement / BL-P4-02d); Events Free Position (**P2-PO-03**); Barter keine eigene Engine (**P2-PO-04**); **BAR-01…07** inkl. **BAR-04 Variante A** (Meridian manuell; keine Tool-Fakturierung).
 
 ---
 
@@ -420,9 +419,13 @@ Noch offen bzw. nachzureichen:
 
 | Bezug | PR / SHA | Anmerkung |
 |---|---|---|
+| `main` nach PR #294 | `fcd77da3034dc0b51b3ee56dd02cc219cc7a4d39` | Barter Closure BAR-04-A; Feature-CI `46935945471` |
+| Barter lokaler Apply | Backup `local-backups/wp-p2-05-barter-apply-20261202-203034` | PASS; 8 Inventare × avg/cal bookable |
+| Abschlussbericht Barter | [`PO-GO-PHASE2-barter-apply-abschluss`](../readiness/PO-GO-PHASE2-barter-apply-abschluss-2026-12-02.md) | A–9 |
 | `main` nach PR #286 | `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` | Phase-2 Buchbarkeit P2-PO-01…05 gemergt |
 | Feature-CI PR #286 | Run `46893285843` | ci/mysql/e2e-spt008 success (nach PHPStan-Fix) |
-| Post-Merge-CI main | Run `46901203798` | Push nach Merge #286 |
+| Post-Merge-CI main (#286) | Run `46901203798` | **success** (ci/mysql/e2e-spt008) |
+| Docs Off-Air-Nachzug | PR [#288](https://github.com/MORE-m/dispo/pull/288) MERGED / `e411a20…` | Masterplan 1.8.0 + Matrix; Post-Merge-CI `46902216988` success |
 | Contest lokaler Apply | Backup `local-backups/wp-p2-01-contest-apply-20261202-131436` | PASS; Contest bookable |
 | Off-Air lokaler Apply | Backup `local-backups/wp-p2-offair-apply-20261202-151929` | PASS; Off-Air free_position bookable |
 | Abschlussbericht Off-Air | [`PO-GO-PHASE2-offair-apply-abschluss`](../readiness/PO-GO-PHASE2-offair-apply-abschluss-2026-12-02.md) | A–J |
@@ -448,10 +451,11 @@ Noch offen bzw. nachzureichen:
 - **Phase 1:** technisch `VERIFIED`; operative Staging-Applies weiter `OPEN`/STOP
 - **Contest:** lokal applied (PASS); PARTIAL bis Abnahme
 - **Off-Air/Events:** lokal applied (PASS); PARTIAL bis Fachabnahme; kein READY/ACCEPTED
-- **Barter:** Repairer vorhanden; Apply weiter STOP bis Abrechnung entschieden
-- **Buchbarkeitsmatrix:** n=383; `READY=0`; PARTIAL=148; BLOCKED=137; 52× Festpreis-Method-Key → `NOT_APPLICABLE`
-- **Empfohlener nächster PO-Arbeitsschritt:** **gebündelte Entscheidung SWF-Gruppen A–D + Social-Strukturfragen + Barter-Abrechnung**
-- Anschließend: separates PO-GO nur für lokalen Barter-Apply (nach Abrechnungsentscheidung)
+- **Barter:** lokal applied (PASS); BAR-04-A; BAR-07 teilweise; PARTIAL bis Fachabnahme; kein READY/ACCEPTED
+- **BAR-07:** teilweise (Datenvertrag ja; Anwender-Calc/Dispo-Filter und REP offen)
+- **Buchbarkeitsmatrix:** n=391; `READY=0`; PARTIAL=164; BLOCKED=137; UNKNOWN=0; NA=90
+- **Social (WP-P2-03):** Draft-PR #287 `IN_PROGRESS`; main (Barter/`1.9.0`) integriert; kein Apply/Merge ohne separates PO-GO
+- **Empfohlener nächster PO-Arbeitsschritt:** **SWF-Gruppen A–D + Social** (PR #287 parallel)
 
 ---
 
@@ -459,6 +463,10 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.0` | 2026-12-02 | main (PR #296 / Barter Closure) in Draft-PR #287 integriert; Masterplan/`1.9.0` und Matrix n=391 geschützt; Social-Implementierung unverworfen; kein Apply/Merge/ACCEPTED |
+| `1.9.0` | 2026-12-02 | PR #294 MERGED; Barter Apply lokal PASS; Matrix PARTIAL 164 / UNKNOWN 0 / n=391; BAR-07 teilweise; Phase 2 IN_PROGRESS; nächster Schritt Social/SWF |
+| `1.8.3` | 2026-12-02 | BAR-04 Variante A verbindlich; BAR-07 teilweise dokumentiert; Closure/Apply-Pfad #294; Phase 2 IN_PROGRESS |
+| `1.8.2` | 2026-12-02 | WP-P2-05: BAR-01…07 dokumentiert; BAR-04 OPEN mit Varianten A/B/C (Empfehlung A); Dry-Run erneut PASS; isolierte Barter-Tests; kein Apply; Matrix-Ist unverändert; Phase 2 IN_PROGRESS |
 | `1.8.0` | 2026-12-02 | PR #286 MERGED; Off-Air Apply lokal PASS; Matrix nach Contest+Off-Air PARTIAL 148 / BLOCKED 137 / n=383; Barter-Apply weiter OPEN; Social/SWF PO-Detail offen; Phase 2 IN_PROGRESS; Phase-4 Gates erhalten |
 | `1.8.2` | 2026-12-02 | WP-P2-03 Draft-PR #287: CI `ci`/`mysql`/`e2e-spt008` grün @ `83222aa` (Run `46928209706`); Phase 2 `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
 | `1.8.1` | 2026-12-02 | WP-P2-03 Draft-PR #287: Social Wizard/Persistenz/Dispo/MDT/E2E; Config-Dry-Run; Merge main (#286/#288); Phase 2 `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |

@@ -1,0 +1,47 @@
+{
+    "status": "PASS",
+    "mode": "dry-run",
+    "media": [
+        {
+            "code": "barter",
+            "label": "Gegengeschäft",
+            "medium_id": 9,
+            "outcome": "installed_fresh",
+            "before": {
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "spot_classic",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ spot_classic (sort 10)",
+                "medium_method: calendar @ spot_classic (sort 20)"
+            ]
+        }
+    ],
+    "unchanged": [],
+    "changed": [
+        "barter"
+    ],
+    "conflicts": [],
+    "message": "PASS: Dry-Run ohne Datenänderung."
+}
