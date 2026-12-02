@@ -182,7 +182,13 @@ final class SocialMediaEngine
             ]);
         }
 
-        return Decimal::of($normalized);
+        if (! is_numeric($normalized)) {
+            throw ValidationException::withMessages([
+                "social_lines.{$index}.quantity" => 'Menge muss numerisch sein (max. 4 Nachkommastellen).',
+            ]);
+        }
+
+        return $normalized;
     }
 
     /**

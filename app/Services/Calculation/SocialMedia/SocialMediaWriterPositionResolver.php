@@ -662,7 +662,13 @@ final class SocialMediaWriterPositionResolver
             ]);
         }
 
-        return Decimal::of($normalized);
+        if (! is_numeric($normalized)) {
+            throw ValidationException::withMessages([
+                $field => 'Menge muss numerisch sein (max. 4 Nachkommastellen).',
+            ]);
+        }
+
+        return $normalized;
     }
 
     /**
@@ -676,19 +682,18 @@ final class SocialMediaWriterPositionResolver
                 $field => 'Einzelpreis muss numerisch sein (max. 2 Nachkommastellen).',
             ]);
         }
-        $value = Decimal::of($normalized);
-        if (! $allowZero && Decimal::cmp($value, '0') <= 0) {
+        if (! $allowZero && Decimal::cmp($normalized, '0') <= 0) {
             throw ValidationException::withMessages([
                 $field => 'Einzelpreis muss größer als 0 sein.',
             ]);
         }
-        if ($allowZero && Decimal::cmp($value, '0') < 0) {
+        if ($allowZero && Decimal::cmp($normalized, '0') < 0) {
             throw ValidationException::withMessages([
                 $field => 'Betrag darf nicht negativ sein.',
             ]);
         }
 
-        return Decimal::roundMoney($value);
+        return Decimal::roundMoney($normalized);
     }
 
     private static function isFilled(mixed $value): bool
