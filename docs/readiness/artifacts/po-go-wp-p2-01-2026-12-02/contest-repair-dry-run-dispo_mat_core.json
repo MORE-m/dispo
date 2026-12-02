@@ -1,0 +1,136 @@
+{
+    "status": "PASS",
+    "mode": "dry-run",
+    "media": [
+        {
+            "code": "allonge",
+            "label": "Allonge",
+            "medium_id": 16,
+            "outcome": "unchanged",
+            "before": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_allonge",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": []
+        },
+        {
+            "code": "promo_moderation",
+            "label": "Promo",
+            "medium_id": 10,
+            "outcome": "unchanged",
+            "before": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_promo",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": []
+        },
+        {
+            "code": "contest_payoff",
+            "label": "Contest",
+            "medium_id": 21,
+            "outcome": "installed_fresh",
+            "before": {
+                "calculation_method_mode": "inherit",
+                "default_calculation_method_id": null,
+                "methods": []
+            },
+            "after": {
+                "calculation_method_mode": "override",
+                "default_calculation_method_id": 1,
+                "methods": [
+                    {
+                        "method_id": 1,
+                        "engine_profile_key": "swf_contest",
+                        "is_active": true,
+                        "sort": 10
+                    },
+                    {
+                        "method_id": 2,
+                        "engine_profile_key": "swf_contest",
+                        "is_active": true,
+                        "sort": 20
+                    }
+                ]
+            },
+            "changes": [
+                "calculation_method_mode: inherit → override",
+                "default_calculation_method_id: null → average",
+                "medium_method: average @ swf_contest (sort 10)",
+                "medium_method: calendar @ swf_contest (sort 20)"
+            ]
+        }
+    ],
+    "unchanged": [
+        "allonge",
+        "promo_moderation"
+    ],
+    "changed": [
+        "contest_payoff"
+    ],
+    "conflicts": [],
+    "message": "PASS: Dry-Run ohne Datenänderung."
+}

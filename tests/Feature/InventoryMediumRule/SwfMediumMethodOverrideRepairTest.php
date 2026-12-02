@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * PO-REFOCUS-6: Gezielte Reparatur Allonge + Promo Methoden-Overrides.
+ * PO-REFOCUS-6 / WP-P2-01: Gezielte Reparatur Allonge + Promo + Contest Methoden-Overrides.
  */
 class SwfMediumMethodOverrideRepairTest extends TestCase
 {
@@ -51,18 +51,19 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
     }
 
     #[Test]
-    public function repair_installs_allonge_and_promo_overrides_from_inherit(): void
+    public function repair_installs_allonge_promo_and_contest_overrides_from_inherit(): void
     {
         $this->seedBrokenSwfOverrides();
 
         $report = app(SwfMediumMethodOverrideRepairer::class)->repair(dryRun: false);
 
         $this->assertSame('PASS', $report['status']);
-        $this->assertEqualsCanonicalizing(['allonge', 'promo_moderation'], $report['changed']);
+        $this->assertEqualsCanonicalizing(['allonge', 'promo_moderation', 'contest_payoff'], $report['changed']);
         $this->assertSame([], $report['unchanged']);
 
         $this->assertOverrideState('allonge', EngineProfileRegistry::PROFILE_SWF_ALLONGE);
         $this->assertOverrideState('promo_moderation', EngineProfileRegistry::PROFILE_SWF_PROMO);
+        $this->assertOverrideState('contest_payoff', EngineProfileRegistry::PROFILE_SWF_CONTEST);
     }
 
     #[Test]
@@ -74,7 +75,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $report = app(SwfMediumMethodOverrideRepairer::class)->repair(dryRun: false);
 
         $this->assertSame('PASS', $report['status']);
-        $this->assertEqualsCanonicalizing(['allonge', 'promo_moderation'], $report['unchanged']);
+        $this->assertEqualsCanonicalizing(['allonge', 'promo_moderation', 'contest_payoff'], $report['unchanged']);
         $this->assertSame([], $report['changed']);
     }
 
@@ -102,13 +103,12 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
     }
 
     #[Test]
-    public function trailer_contest_category_rules_prices_and_methods_stay_untouched(): void
+    public function trailer_category_rules_prices_and_methods_stay_untouched(): void
     {
         $this->seedBrokenSwfOverrides();
         app(CombinationMatrixImporter::class)->import();
 
         $trailerBefore = $this->mediumFingerprint('trailer_station_voice');
-        $contestBefore = $this->mediumFingerprint('contest_payoff');
         $categoryBefore = AdvertisingCategoryCalculationMethod::query()
             ->orderBy('id')
             ->get(['advertising_category_id', 'calculation_method_id', 'engine_profile_key', 'is_active', 'sort'])
@@ -131,7 +131,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         app(SwfMediumMethodOverrideRepairer::class)->repair(dryRun: false);
 
         $this->assertSame($trailerBefore, $this->mediumFingerprint('trailer_station_voice'));
-        $this->assertSame($contestBefore, $this->mediumFingerprint('contest_payoff'));
+        $this->assertOverrideState('contest_payoff', EngineProfileRegistry::PROFILE_SWF_CONTEST);
         $this->assertSame(
             $categoryBefore,
             AdvertisingCategoryCalculationMethod::query()
@@ -169,9 +169,12 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $bookability = app(AdvertisingMediumLiveBookability::class);
         $allonge = AdvertisingMedium::query()->where('code', 'allonge')->firstOrFail();
         $promo = AdvertisingMedium::query()->where('code', 'promo_moderation')->firstOrFail();
+        $contest = AdvertisingMedium::query()->where('code', 'contest_payoff')->firstOrFail();
 
         $allongeEval = $bookability->evaluate($allonge);
         $promoEval = $bookability->evaluate($promo);
+        $contestEval = $bookability->evaluate($contest);
+        $contestCalendar = $bookability->evaluate($contest, 'calendar');
 
         $this->assertTrue($allongeEval->isBookableForNewPositions);
         $this->assertSame('average', $allongeEval->calculationMethodKey);
@@ -180,6 +183,13 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $this->assertTrue($promoEval->isBookableForNewPositions);
         $this->assertSame('average', $promoEval->calculationMethodKey);
         $this->assertSame(EngineProfileRegistry::PROFILE_SWF_PROMO, $promoEval->engineProfileKey);
+
+        $this->assertTrue($contestEval->isBookableForNewPositions);
+        $this->assertSame('average', $contestEval->calculationMethodKey);
+        $this->assertSame(EngineProfileRegistry::PROFILE_SWF_CONTEST, $contestEval->engineProfileKey);
+        $this->assertTrue($contestCalendar->isBookableForNewPositions);
+        $this->assertSame('calendar', $contestCalendar->calculationMethodKey);
+        $this->assertSame(EngineProfileRegistry::PROFILE_SWF_CONTEST, $contestCalendar->engineProfileKey);
     }
 
     #[Test]
@@ -188,6 +198,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $this->seedBrokenSwfOverrides();
         $beforeAllonge = $this->mediumFingerprint('allonge');
         $beforePromo = $this->mediumFingerprint('promo_moderation');
+        $beforeContest = $this->mediumFingerprint('contest_payoff');
         $mmBefore = AdvertisingMediumCalculationMethod::query()->count();
 
         $db = (string) config('database.connections.'.config('database.default').'.database');
@@ -200,9 +211,11 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $this->assertSame(0, $exit);
         $this->assertSame($beforeAllonge, $this->mediumFingerprint('allonge'));
         $this->assertSame($beforePromo, $this->mediumFingerprint('promo_moderation'));
+        $this->assertSame($beforeContest, $this->mediumFingerprint('contest_payoff'));
         $this->assertSame($mmBefore, AdvertisingMediumCalculationMethod::query()->count());
         $output = Artisan::output();
         $this->assertStringContainsString('PASS', $output);
+        $this->assertStringContainsString('contest_payoff', $output);
         $this->assertStringContainsString('Report persistiert:', $output);
         $this->assertNotEmpty(glob($this->tmp.'/swf-method-override-repair-*.json'));
     }
@@ -370,19 +383,12 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
     public function schema_100_export_includes_repaired_medium_overrides(): void
     {
         $this->seedBrokenSwfOverrides();
-        // Contest absichtlich im defekten Inherit-Zustand belassen – darf nicht mitrepariert werden.
-        $contest = AdvertisingMedium::query()->where('code', 'contest_payoff')->firstOrFail();
-        AdvertisingMediumCalculationMethod::query()->where('advertising_medium_id', $contest->id)->delete();
-        $contest->calculation_method_mode = CalculationMethodMode::Inherit;
-        $contest->default_calculation_method_id = null;
-        $contest->save();
-        $contestBefore = $this->mediumFingerprint('contest_payoff');
 
         app(CombinationMatrixImporter::class)->import();
         $this->seedSpotPricesForCodes(['inv_radio_hamburg']);
         app(SwfMediumMethodOverrideRepairer::class)->repair(dryRun: false);
 
-        $this->assertSame($contestBefore, $this->mediumFingerprint('contest_payoff'));
+        $this->assertOverrideState('contest_payoff', EngineProfileRegistry::PROFILE_SWF_CONTEST);
 
         $exportPath = $this->tmp.'/export';
         $result = app(MasterDataExporter::class)->export($exportPath, ['inv_radio_hamburg'], 'refocus6');
@@ -400,6 +406,8 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
         $this->assertSame('average', $byCode['allonge']['default_calculation_method_key']);
         $this->assertSame('override', $byCode['promo_moderation']['calculation_method_mode']);
         $this->assertSame('average', $byCode['promo_moderation']['default_calculation_method_key']);
+        $this->assertSame('override', $byCode['contest_payoff']['calculation_method_mode']);
+        $this->assertSame('average', $byCode['contest_payoff']['default_calculation_method_key']);
 
         $allongeMethods = array_values(array_filter(
             $methods,
@@ -434,8 +442,15 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
             array_column($promoMethods, 'engine_profile_key'),
         );
 
-        $this->assertSame('inherit', $byCode['contest_payoff']['calculation_method_mode']);
-        $this->assertSame([], $contestMethods);
+        $this->assertCount(2, $contestMethods);
+        $this->assertEqualsCanonicalizing(
+            ['average', 'calendar'],
+            array_column($contestMethods, 'calculation_method_key'),
+        );
+        $this->assertSame(
+            [EngineProfileRegistry::PROFILE_SWF_CONTEST, EngineProfileRegistry::PROFILE_SWF_CONTEST],
+            array_column($contestMethods, 'engine_profile_key'),
+        );
     }
 
     #[Test]
@@ -445,6 +460,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
 
         $this->assertOverrideState('allonge', EngineProfileRegistry::PROFILE_SWF_ALLONGE);
         $this->assertOverrideState('promo_moderation', EngineProfileRegistry::PROFILE_SWF_PROMO);
+        $this->assertOverrideState('contest_payoff', EngineProfileRegistry::PROFILE_SWF_CONTEST);
         $this->assertSame(
             SwfLengthMediumOverrideEnsurer::OUTCOME_UNCHANGED,
             app(SwfLengthMediumOverrideEnsurer::class)->ensure(
@@ -460,7 +476,7 @@ class SwfMediumMethodOverrideRepairTest extends TestCase
     {
         app(InitialCatalogBootstrapper::class)->bootstrap();
 
-        foreach (['allonge', 'promo_moderation'] as $code) {
+        foreach (['allonge', 'promo_moderation', 'contest_payoff'] as $code) {
             $medium = AdvertisingMedium::query()->where('code', $code)->firstOrFail();
             AdvertisingMediumCalculationMethod::query()
                 ->where('advertising_medium_id', $medium->id)

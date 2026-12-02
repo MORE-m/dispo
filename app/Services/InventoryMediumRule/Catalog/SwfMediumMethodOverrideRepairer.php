@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * PO-REFOCUS-6: Gezielte Reparatur nur für allonge + promo_moderation.
- * Kein vollständiger Initialkatalog-Bootstrap.
+ * PO-REFOCUS-6 / WP-P2-01: Gezielte Reparatur für allonge, promo_moderation, contest_payoff.
+ * Kein vollständiger Initialkatalog-Bootstrap. Keine neuen Engines.
  */
 final class SwfMediumMethodOverrideRepairer
 {
     /** @var list<string> */
-    public const TARGET_CODES = ['allonge', 'promo_moderation'];
+    public const TARGET_CODES = ['allonge', 'promo_moderation', 'contest_payoff'];
 
     public function __construct(
         private readonly SwfLengthMediumOverrideEnsurer $ensurer,
@@ -109,6 +109,12 @@ final class SwfMediumMethodOverrideRepairer
                 'kind' => CalculationKind::SwfPromo,
                 'profile' => EngineProfileRegistry::PROFILE_SWF_PROMO,
                 'label' => 'Promo',
+            ],
+            [
+                'code' => 'contest_payoff',
+                'kind' => CalculationKind::SwfContest,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_CONTEST,
+                'label' => 'Contest',
             ],
         ];
     }

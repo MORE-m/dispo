@@ -76,6 +76,8 @@ export default defineConfig({
             'resources/js/**/*.test.tsx',
             'tests/e2e/**',
             'resources/views/mail/*',
+            'docs/readiness/artifacts/**',
+            'local-backups/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

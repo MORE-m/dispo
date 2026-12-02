@@ -7,10 +7,10 @@
 **Quelle:** lokale DB `dispo_mat_core` (ausschließlich lesend) + Code-Registry/LiveBookability  
 **Status:** Readiness abgeschlossen – **kein** ACCEPTED, **keine** Daten-/Codeänderung, **STOP** bis nächstes PO-GO
 
-Maschinenlesbare Matrix (CSV/JSON):
+Maschinenlesbare Matrix:
 
-- Werden mit WP-P2-01 unter `docs/readiness/artifacts/po-go-phase2-buchbarkeit-2026-12-02/` nachgezogen (Docs-PR bewusst nur Markdown, damit CI `paths-ignore` greift; Production-Audit `ws` blockiert sonst unrelated).
-- Inhaltliche Aggregation und Methodik stehen vollständig in diesem Dokument.
+- [`artifacts/po-go-phase2-buchbarkeit-2026-12-02/buchbarkeitsmatrix-inventar-x-werbemittel-x-methode.csv`](artifacts/po-go-phase2-buchbarkeit-2026-12-02/buchbarkeitsmatrix-inventar-x-werbemittel-x-methode.csv)
+- [`artifacts/po-go-phase2-buchbarkeit-2026-12-02/buchbarkeitsmatrix-inventar-x-werbemittel-x-methode.json`](artifacts/po-go-phase2-buchbarkeit-2026-12-02/buchbarkeitsmatrix-inventar-x-werbemittel-x-methode.json)
 
 ---
 
