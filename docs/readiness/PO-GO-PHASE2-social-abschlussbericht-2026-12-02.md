@@ -12,7 +12,8 @@
 | Aktuelles origin/main | `739f28e` (zwischenzeitlich fortgeschrieben; Feature-Branch unverändert auf `d8a3a23`-Basis) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Finaler Feature-HEAD | `b31b8d8a4907aba338099eb55c4c21e397564e3c` |
+| Funktionaler Feature-HEAD | `e1778e4` (Admin/E2E/Dispo-Adoption) |
+| Branch-Tip (Docs) | `feat/wp-p2-03-social-media` @ Draft-PR #287 |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
 | Verhältnis zu main | Feature-Branch auf `d8a3a23`; PR #286 unberührt |
 
