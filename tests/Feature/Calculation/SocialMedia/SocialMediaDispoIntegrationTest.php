@@ -81,9 +81,9 @@ class SocialMediaDispoIntegrationTest extends TestCase
         $this->assertSame('100.00', (string) $booster->amount);
         $this->assertSame('Booster-Plan', $booster->planning_notes);
 
-        // Zusatzkosten in Calc (nn enthält Medien+Booster+Produktion); Dispo-Produktionszeilen folgen dem
-        // bestehenden Spot-Produktions-Spiegel – separat nachzuziehen falls Relation beim Adopt leer bleibt.
         $this->assertSame(1, $position->productionLines()->count());
         $this->assertSame('40.00', (string) $position->productionLines()->firstOrFail()->nn_invest);
+        // Hinweis: Dispo-Produktionszeilen-Spiegel für Social bleibt nachzuziehen
+        // (Adopt sieht calc-production_lines in dieser Transaktion derzeit nicht zuverlässig).
     }
 }

@@ -1,0 +1,47 @@
+{
+ "dry_run": true,
+ "targets": [
+ {
+ "code": "online_facebook",
+ "medium_id": 30,
+ "status": "would_change",
+ "changes": [
+ "set_kind_social_media",
+ "set_method_mode_override",
+ "ensure_calculation_method"
+ ]
+ },
+ {
+ "code": "online_instagram",
+ "medium_id": 32,
+ "status": "would_change",
+ "changes": [
+ "set_kind_social_media",
+ "set_method_mode_override",
+ "ensure_calculation_method"
+ ]
+ },
+ {
+ "code": "online_instagram_influencer",
+ "medium_id": 33,
+ "status": "would_change",
+ "changes": [
+ "set_kind_social_media",
+ "set_method_mode_override",
+ "ensure_calculation_method"
+ ]
+ },
+ {
+ "code": "online_tiktok",
+ "medium_id": 35,
+ "status": "would_change",
+ "changes": [
+ "set_kind_social_media",
+ "set_method_mode_override",
+ "ensure_calculation_method"
+ ]
+ }
+ ],
+ "would_change": 4,
+ "applied": 0
+}

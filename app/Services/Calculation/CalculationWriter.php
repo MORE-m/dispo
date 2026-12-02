@@ -475,7 +475,12 @@ final class CalculationWriter
             }
 
             if ($isSocial) {
-                $this->deleteSpotChildren($position);
+                // Timing/OA-Reste entfernen – Produktionszeilen nicht vor dem Sync löschen
+                // (deleteSpotChildren würde production_lines mitlöschen).
+                $position->planRows()->delete();
+                $position->timeRanges()->delete();
+                $this->deletePlannerEntries($position);
+                $position->components()->delete();
                 $position->oaPlatformAllocations()->delete();
                 $position->oaTargetingSelections()->delete();
                 $position->unsetRelation('oaPlatformAllocations');

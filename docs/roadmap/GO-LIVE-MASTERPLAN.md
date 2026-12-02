@@ -1,7 +1,7 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.7.0` (2026-12-02)  
+**Version:** `1.7.1` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
 **Quelle:** PO-MASTER-AUDIT / verbindliche PO-Entscheidungen vom 26.11.2026; CRM-Pfad PO-CRM-IMPORT-PATH-1 (02.12.2026); WP-P2-01; WP-P2-03 Social S01–S07  
 **Basis-SHA (Dokumentationsstand):** `d8a3a23cc70b816e68b146659bc9792379d17e8e` (`origin/main` nach PR #284)  
@@ -245,7 +245,7 @@ Acceptance-Gate Phase 1 (technisch):
 | Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `VERIFIED` (Docs; kein ACCEPTED) – [`PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md`](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) |
 | Contest-Zuordnung WP-P2-01 (Repairer + Dry-Run) | `IMPLEMENTED` (Code/Draft-PR; **kein** lokaler Apply; kein ACCEPTED) |
 | Social / Events / Barter PO-Vorlage | teilweise abgelöst – siehe P2-PO-02…04 |
-| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – S01–S07 GO; Draft-Implementierung `feat/wp-p2-03-social-media`; kein Apply/ACCEPTED |
+| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Wizard/Persistenz/Dispo/MDT 2.1.0 auf `feat/wp-p2-03-social-media`; Config-Dry-Run vorhanden; kein Apply/Merge/ACCEPTED |
 | SWF `kind=spot_classic`-Cluster | `READINESS` (Gruppe B; keine pauschale Reparatur) |
 | Spot-Festpreis vs Settlement | `READINESS` – Abgrenzung dokumentiert; keine Freischaltung |
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
@@ -395,7 +395,7 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. **Social:** S01–S07 entschieden (`P2-PO-02-S01-S07-social-media.md`); Implementierung WP-P2-03 Draft; UI/Dispo/MDT-Exporter/Tests und Config-Apply offen.
+1. **Social:** WP-P2-03 Draft erweitert (Wizard, Persistenz, Dispo-Kinder, MDT Schema 2.1.0, Feature-Tests); Config-Dry-Run gegen `dispo_mat_core` schreibfrei; Apply/E2E/CI-Abschluss/Abnahme offen.
 2. SWF-Cluster mit `kind=spot_classic`: Spot-Engine vs. SWF-Profil vs. Free-Position je Mediumgruppe.
 3. Ob/wann Spot-Methode `fixed_price` (`spot_classic×fixed_price`) für Go-live released wird.
 4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
@@ -453,3 +453,4 @@ Noch offen bzw. nachzureichen:
 | `1.5.0` | 2026-12-02 | Phase 1 technisch `VERIFIED`; CRM-Transfermechanismus `CANCELLED` (PO-CRM-IMPORT-PATH-1 → regulärer Import, Phase 4); Phase 2 `IN_PROGRESS` mit Buchbarkeitsmatrix; operative Applies/Gates weiter OPEN/STOP; kein ACCEPTED |
 | `1.6.0` | 2026-12-02 | WP-P2-01: Contest-Repairer `IMPLEMENTED` (Dry-Run PASS, kein lokaler Apply); Matrix-Artefakte; Social/Events/Barter-Vorlage; Spot-Festpreis-Abgrenzung; Preise-2027-Liste; nächster Schritt = PO-GO für Apply |
 | `1.7.0` | 2026-12-02 | WP-P2-03 Social: S01–S07 GO; Datenmodell/Engine/Admin-Draft auf `feat/wp-p2-03-social-media` (Base `d8a3a23`); Phase 2 weiter `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
+| `1.7.1` | 2026-12-02 | WP-P2-03: Wizard/Persistenz/Dispo/MDT 2.1.0 + Feature-Tests; Config-Dry-Run Report; Phase 2 `IN_PROGRESS`; kein Apply/Merge |
