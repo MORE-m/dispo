@@ -198,7 +198,7 @@ Vorhanden active für 8 Spot-/Kombi-Inventare in **2026 und 2027**.
 | Fachvertrag | **BAR-01…07** / P2-PO-04: reguläre Spot Average/Calendar + Kennzeichnung; keine eigene Engine; **BAR-04 = Variante A** |
 | Code | Repairer/Bootstrap Override vorhanden; Dry-Run PASS; **kein** Apply → lokal weiter `inherit` / nicht buchbar |
 | Status (Ist-Matrix) | weiter **BLOCKED**/`UNKNOWN` bis Apply; danach erwartet PARTIAL(H), kein READY ohne Abnahme |
-| Offen | BAR-04 Variante A/B/C; lokaler Apply nur mit separat PO-GO |
+| Offen | Lokaler Apply nach Merge+CI (PO-GO erteilt; CI blockiert durch Actions-Outage) |
 
 ---
 
