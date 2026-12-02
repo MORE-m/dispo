@@ -9,17 +9,17 @@
 | Feld | Wert |
 |---|---|
 | Base-SHA (Branch-Start) | `d8a3a23` |
-| Aktuelles origin/main | `e411a20` (PR #286/#288 gemerged; Feature enthält Merge) |
+| Aktuelles origin/main | `58625e0` (PR #296 / Barter Closure; Feature enthält Merge) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Feature-HEAD (CI-verifiziert) | `83222aa` |
-| Tip (Docs 1.8.2) | `c393e1c` |
-| Merge-Base mit main | `e411a20` |
+| Feature-HEAD (CI-verifiziert vorher) | `83222aa` |
+| Tip nach Main-Merge | `f516d45` |
+| Merge-Base mit main | `58625e0` |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
-| CI-Run (funktional final) | https://github.com/MORE-m/dispo/actions/runs/46928209706 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `83222aa`) |
-| Verhältnis zu main | up-to-date mit `origin/main` (`e411a20`); PR #286-Arbeit unberührt |
+| CI-Run (funktional final vor Main-Merge) | https://github.com/MORE-m/dispo/actions/runs/46928209706 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `83222aa`) |
+| Verhältnis zu main | Merge `origin/main` (`58625e0`) integriert; Contest/Off-Air/Barter/`1.9.0`/Matrix n=391 geschützt |
 
-Kern-Commits: `01ac239` Kern → `26597c5` Wizard/Dispo/MDT → `e1778e4` Admin/E2E → `0d91ae1` Merge main → CI-Fixes → `83222aa` Playwright-Ignore.
+Kern-Commits: `01ac239` Kern → `26597c5` Wizard/Dispo/MDT → `e1778e4` Admin/E2E → `0d91ae1` Merge main → CI-Fixes → `83222aa` Playwright-Ignore → `426006a` Docs-Tip-Trennung → `f516d45` Merge main Barter/`1.9.0`.
 
 ## B. Funktionsumfang je Auftragsteil
 
@@ -65,12 +65,12 @@ Screenshots: `calc-multi-lines.png`, `calc-booster-extras.png`, `calc-reopened.p
 
 ## G. Gesamtprojekt
 
-- Masterplan **1.8.2**, Matrix Social-Abschnitt aktualisiert  
+- Masterplan **1.9.0** (Barter Closure übernommen), Matrix-Ist n=391 / PARTIAL 164 geschützt  
 - Lokal **nicht buchbar** bis Migration + Config-Apply + Stammdaten  
 - Screenshots Admin: `admin-service-types.png`, `admin-prices.png`  
-- **Merge-Empfehlung:** Draft belassen bis PO-Abnahme (Screenshots) und explizites Merge-GO  
-- **Genau ein nächster Schritt:** PO-Abnahme der sechs Screenshots und Merge-GO für PR #287  
+- **Merge-Empfehlung:** Draft belassen bis Post-Merge-CI @ `f516d45` grün, PO-Abnahme (Screenshots) und explizites Merge-GO  
+- **Genau ein nächster Schritt:** CI @ Main-Merge-HEAD abwarten, dann PO-Abnahme der sechs Screenshots und Merge-GO für PR #287  
 
 ## STOP
 
-Kein Merge #287 · kein Eingriff #286 · kein Deployment · kein Config-Apply · keine realen Preise.
+Kein Merge #287 · kein Deployment · kein Config-Apply · keine realen Preise · keine Contest-/Off-Air-/Barter-Reparatur.
