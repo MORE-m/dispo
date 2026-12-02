@@ -121,6 +121,7 @@ class CalculationPosition extends Model
         'media_gross',
         'production_gross',
         'production_nn_invest',
+        'social_booster_amount',
         'position_discount_amount',
         'order_discount_amount',
         'ae_amount',
@@ -156,6 +157,7 @@ class CalculationPosition extends Model
             'media_gross' => 'decimal:2',
             'production_gross' => 'decimal:2',
             'production_nn_invest' => 'decimal:2',
+            'social_booster_amount' => 'decimal:2',
             'position_discount_amount' => 'decimal:2',
             'order_discount_amount' => 'decimal:2',
             'ae_amount' => 'decimal:2',
@@ -266,6 +268,34 @@ class CalculationPosition extends Model
         return $this->hasMany(CalculationPositionProductionLine::class)
             ->orderBy('sort')
             ->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<CalculationPositionSocialGroup, $this>
+     */
+    public function socialGroups(): HasMany
+    {
+        return $this->hasMany(CalculationPositionSocialGroup::class)
+            ->orderBy('sort')
+            ->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<CalculationPositionSocialLine, $this>
+     */
+    public function socialLines(): HasMany
+    {
+        return $this->hasMany(CalculationPositionSocialLine::class)
+            ->orderBy('sort')
+            ->orderBy('id');
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne<CalculationPositionSocialBooster, $this>
+     */
+    public function socialBooster(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(CalculationPositionSocialBooster::class);
     }
 
     /**

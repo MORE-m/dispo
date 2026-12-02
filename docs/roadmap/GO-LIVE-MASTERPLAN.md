@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.6.0` (2026-12-02)  
+**Version:** `1.7.0` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
-**Quelle:** PO-MASTER-AUDIT / verbindliche PO-Entscheidungen vom 26.11.2026; CRM-Pfad PO-CRM-IMPORT-PATH-1 (02.12.2026); WP-P2-01  
-**Basis-SHA (Dokumentationsstand):** `6e11c131570de86cd399559d567d40924f8c239c` (`origin/main` nach PR #283)  
+**Quelle:** PO-MASTER-AUDIT / verbindliche PO-Entscheidungen vom 26.11.2026; CRM-Pfad PO-CRM-IMPORT-PATH-1 (02.12.2026); WP-P2-01; WP-P2-03 Social S01–S07  
+**Basis-SHA (Dokumentationsstand):** `d8a3a23cc70b816e68b146659bc9792379d17e8e` (`origin/main` nach PR #284)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -244,7 +244,8 @@ Acceptance-Gate Phase 1 (technisch):
 |---|---|
 | Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `VERIFIED` (Docs; kein ACCEPTED) – [`PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md`](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) |
 | Contest-Zuordnung WP-P2-01 (Repairer + Dry-Run) | `IMPLEMENTED` (Code/Draft-PR; **kein** lokaler Apply; kein ACCEPTED) |
-| Social / Events / Barter PO-Vorlage | `READINESS` – [`PO-GO-SOCIAL-EVENTS-BARTER-1`](../entscheidungen/PO-GO-SOCIAL-EVENTS-BARTER-1-entscheidungsvorlage.md) |
+| Social / Events / Barter PO-Vorlage | teilweise abgelöst – siehe P2-PO-02…04 |
+| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – S01–S07 GO; Draft-Implementierung `feat/wp-p2-03-social-media`; kein Apply/ACCEPTED |
 | SWF `kind=spot_classic`-Cluster | `READINESS` (Gruppe B; keine pauschale Reparatur) |
 | Spot-Festpreis vs Settlement | `READINESS` – Abgrenzung dokumentiert; keine Freischaltung |
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
@@ -365,7 +366,7 @@ Acceptance-Gate:
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | offen | PO-05; Gap vorgelegt; PO-Fragen offen |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Social S01–S07 entschieden + Code-IN_PROGRESS; Events/Barter/Apply/Abnahme offen |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | Repair vorbereitet | Dry-Run PASS; Apply erst nach PO-GO; danach PARTIAL bis Abnahme |
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
 | GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix erstellt (379); 0 READY; viele BLOCKED/PARTIAL |
@@ -394,7 +395,7 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. Fachliche Berechnungslogik / Preisregeln / Engine-Mapping für **Social Media**, **Events** und **Barter** – gesammelt vorlegen, nicht spekulieren (siehe Gap in Buchbarkeitsmatrix).
+1. **Social:** S01–S07 entschieden (`P2-PO-02-S01-S07-social-media.md`); Implementierung WP-P2-03 Draft; UI/Dispo/MDT-Exporter/Tests und Config-Apply offen.
 2. SWF-Cluster mit `kind=spot_classic`: Spot-Engine vs. SWF-Profil vs. Free-Position je Mediumgruppe.
 3. Ob/wann Spot-Methode `fixed_price` (`spot_classic×fixed_price`) für Go-live released wird.
 4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
@@ -451,3 +452,4 @@ Noch offen bzw. nachzureichen:
 | `1.4.0` | 2026-11-26 | PR #281 MERGED (`91441bb…`); Slice 6b-Hardening + Slice 7 `VERIFIED`; CRM `READINESS` (Variante B); G1–G7 klassifiziert; operative Applies weiter OPEN/STOP; kein ACCEPTED |
 | `1.5.0` | 2026-12-02 | Phase 1 technisch `VERIFIED`; CRM-Transfermechanismus `CANCELLED` (PO-CRM-IMPORT-PATH-1 → regulärer Import, Phase 4); Phase 2 `IN_PROGRESS` mit Buchbarkeitsmatrix; operative Applies/Gates weiter OPEN/STOP; kein ACCEPTED |
 | `1.6.0` | 2026-12-02 | WP-P2-01: Contest-Repairer `IMPLEMENTED` (Dry-Run PASS, kein lokaler Apply); Matrix-Artefakte; Social/Events/Barter-Vorlage; Spot-Festpreis-Abgrenzung; Preise-2027-Liste; nächster Schritt = PO-GO für Apply |
+| `1.7.0` | 2026-12-02 | WP-P2-03 Social: S01–S07 GO; Datenmodell/Engine/Admin-Draft auf `feat/wp-p2-03-social-media` (Base `d8a3a23`); Phase 2 weiter `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |

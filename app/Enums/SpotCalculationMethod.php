@@ -17,6 +17,9 @@ enum SpotCalculationMethod: string
     /** PO-OA-NATIVE-1: Freie Preisposition (Legacy-Spiegel; Registry planned). */
     case FreePosition = 'free_position';
 
+    /** WP-P2-03 / P2-PO-02: Social Media (Legacy-Spiegel für spot_method-Spalte). */
+    case SocialMedia = 'social_media';
+
     public function label(): string
     {
         return match ($this) {
@@ -25,6 +28,7 @@ enum SpotCalculationMethod: string
             self::FixedPrice => 'Festpreis',
             self::Tkp => 'TKP',
             self::FreePosition => 'Freie Preisposition',
+            self::SocialMedia => 'Social Media',
         };
     }
 
