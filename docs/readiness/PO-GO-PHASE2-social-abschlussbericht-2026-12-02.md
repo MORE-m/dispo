@@ -12,10 +12,11 @@
 | Aktuelles origin/main | `e411a20` (PR #286/#288 gemerged; Feature enthält Merge) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Feature-HEAD | `83222aa` |
+| Feature-HEAD (CI-verifiziert) | `83222aa` |
+| Tip (Docs 1.8.2) | `c393e1c` |
 | Merge-Base mit main | `e411a20` |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
-| CI-Run (final) | https://github.com/MORE-m/dispo/actions/runs/46928209706 (`ci`/`mysql`/`e2e-spt008` SUCCESS) |
+| CI-Run (funktional final) | https://github.com/MORE-m/dispo/actions/runs/46928209706 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `83222aa`) |
 | Verhältnis zu main | up-to-date mit `origin/main` (`e411a20`); PR #286-Arbeit unberührt |
 
 Kern-Commits: `01ac239` Kern → `26597c5` Wizard/Dispo/MDT → `e1778e4` Admin/E2E → `0d91ae1` Merge main → CI-Fixes → `83222aa` Playwright-Ignore.
