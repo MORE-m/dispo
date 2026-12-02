@@ -44,7 +44,8 @@
 | PR | [#286](https://github.com/MORE-m/dispo/pull/286) MERGED |
 | Merge-SHA | `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` |
 | Merge-Zeit | 2026-12-02T14:19:10Z |
-| Post-Merge-CI Run | `46901203798` (Push `main`) – siehe Masterplan-Nachzug bei Abschluss |
+| Post-Merge-CI Run | `46901203798` (Push `main`) – **success** (ci / mysql / e2e-spt008) |
+| Docs-Nachzug PR #288 | Merge-SHA `e411a2011519b41647bbd755b2eaf0ca1693f7c7`; Post-Merge-CI `46902216988` **success** |
 
 ---
 
