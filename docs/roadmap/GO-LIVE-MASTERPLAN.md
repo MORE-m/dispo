@@ -418,7 +418,8 @@ Noch offen bzw. nachzureichen:
 |---|---|---|
 | `main` nach PR #286 | `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` | Phase-2 Buchbarkeit P2-PO-01…05 gemergt |
 | Feature-CI PR #286 | Run `46893285843` | ci/mysql/e2e-spt008 success (nach PHPStan-Fix) |
-| Post-Merge-CI main | Run `46901203798` | Push nach Merge #286 |
+| Post-Merge-CI main (#286) | Run `46901203798` | **success** (ci/mysql/e2e-spt008) |
+| Docs Off-Air-Nachzug | PR [#288](https://github.com/MORE-m/dispo/pull/288) MERGED / `e411a20…` | Masterplan 1.8.0 + Matrix; Post-Merge-CI `46902216988` success |
 | Contest lokaler Apply | Backup `local-backups/wp-p2-01-contest-apply-20261202-131436` | PASS; Contest bookable |
 | Off-Air lokaler Apply | Backup `local-backups/wp-p2-offair-apply-20261202-151929` | PASS; Off-Air free_position bookable |
 | Abschlussbericht Off-Air | [`PO-GO-PHASE2-offair-apply-abschluss`](../readiness/PO-GO-PHASE2-offair-apply-abschluss-2026-12-02.md) | A–J |
