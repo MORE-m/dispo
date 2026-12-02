@@ -63,4 +63,3 @@ class BarterSpotMysqlTest extends TestCase
         }
     }
 }
-
