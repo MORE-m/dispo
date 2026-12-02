@@ -1,8 +1,8 @@
 # Phase 2 – Social Media Architektur (P2-PO-02)
 
-**Status:** PO-GO WP-P2-03 – S01–S07 entschieden; Implementierung auf `feat/wp-p2-03-social-media` (Basis origin/main)  
+**Status:** PO-GO WP-P2-03 – S01–S07 entschieden; Implementierung auf `feat/wp-p2-03-social-media` (Draft-PR #287)  
 **Datum:** 2026-12-02  
-**Verbindlich:** P2-PO-02, SOC-001…006
+**Verbindlich:** P2-PO-02, SOC-001…006; `docs/entscheidungen/P2-PO-02-S01-S07-social-media.md`
 
 ## 1. Entschieden
 
@@ -14,25 +14,25 @@
 - Keine Spotsekundenpreise zweckentfremden.
 - Keine bloße Free-Position-Freischaltung, wenn Pakete/Booster/Influencer verloren gehen.
 
-## 2. Ist-Zustand lokal
+## 2. Ist-Zustand lokal (`dispo_mat_core`)
 
 | Medium | Kind | Methoden | Rabatt/AE |
 |---|---|---|---|
-| `online_facebook` / `instagram` / `instagram_influencer` / `tiktok` | `spot_classic` inherit | keine (Kategorie `social_online` ohne Assignments) | 0 / 0 |
+| `online_facebook` / `instagram` / `instagram_influencer` / `tiktok` | noch `spot_classic` inherit bis Config-Apply | keine operativen Assignments bis Repair-Apply | 0 / 0 |
 
-Keine Social-Preisfamilie, keine Booster-Zeile, keine Influencer-Unterpositions-Persistenz.
+Config-Dry-Run WP-P2-03: 4× `would_change`, `applied=0`. Keine realen Social-Standardpreise.
 
-## 3. Empfohlene Zielarchitektur (noch nicht vollständig gebaut)
+## 3. Zielarchitektur (in Draft-PR #287 umgesetzt)
 
-1. **Positionsmodell:** strukturierte Social-Position mit Elementzeilen (Menge × Einzelpreis) und optionalen Influencer-Unterzeilen.
-2. **Preisquelle je Zeile:** `admin_list` | `individual` (nachvollziehbar, Snapshot-gebunden).
-3. **Admin-Preise:** eigene Social-Preisfamilie (natürlicher Schlüssel: Inventar × Medium/Plattform × Leistungsart × Preisjahr) – **nur** wenn vorhandene Preisfamilien nachweislich nicht reichen; Transfer-Kompatibilität Pflicht.
-4. **Booster:** separate Zeile/Feld, nicht Produktionskosten.
-5. **Engine:** Free-Position-Kern für Geldbetrag wiederverwenden; Social-Struktur **darüber**, keine zweite Geldberechnungsengine.
+1. **Positionsmodell:** strukturierte Social-Position mit Elementzeilen und optionalen Influencer-Unterzeilen.
+2. **Preisquelle je Zeile:** `admin_list` | `individual` (Snapshot-gebunden).
+3. **Admin-Preise:** Social-Preisfamilie (Inventar × Leistungsart × Jahr × Revision).
+4. **Booster:** separate Zeile, nicht Produktionskosten.
+5. **Engine:** Profil/Kind/Methode `social_media`; Geldberechnung über Commercial-Kern.
 
 ## 4. PO-Fragen – abgelöst durch S01–S07
 
-Siehe `docs/entscheidungen/P2-PO-02-S01-S07-social-media.md`. Offene Strukturfragen aus diesem Dokument sind durch S01–S07 verbindlich beantwortet.
+Siehe `docs/entscheidungen/P2-PO-02-S01-S07-social-media.md`.
 
 ## 5. Implementierungsleitplanken (WP-P2-03)
 

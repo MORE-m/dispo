@@ -62,7 +62,7 @@ class InitialCatalogMatCoreBootstrapTest extends TestCase
             $categoryKey = AdvertisingCategory::query()->whereKey($medium->category_id)->value('key');
             $this->assertSame($definition['category_key'], $categoryKey);
             $this->assertSame($definition['kind']?->value, $medium->kind?->value);
-            if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'native_ad'], true)
+            if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'native_ad', 'off_air', 'barter'], true)
                 || OaTkpCoreMedia::contains($definition['code'])
             ) {
                 $this->assertSame(CalculationMethodMode::Override, $medium->calculation_method_mode);
@@ -86,9 +86,9 @@ class InitialCatalogMatCoreBootstrapTest extends TestCase
                 ->get()
                 ->pluck('calculationMethod.key')
                 ->all();
-            if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff'], true)) {
+            if (in_array($definition['code'], ['allonge', 'promo_moderation', 'contest_payoff', 'barter'], true)) {
                 $this->assertSame(['average', 'calendar'], $methodKeys, $definition['code']);
-            } elseif ($definition['code'] === 'native_ad') {
+            } elseif ($definition['code'] === 'native_ad' || $definition['code'] === 'off_air') {
                 $this->assertSame(['free_position'], $methodKeys, $definition['code']);
             } elseif (OaTkpCoreMedia::contains($definition['code'])) {
                 $this->assertSame(['tkp'], $methodKeys, $definition['code']);
