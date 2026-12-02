@@ -208,6 +208,28 @@ test.describe('WP-P2-03 Social Media Browser Workflow', () => {
             page.locator('[data-test="social-media-summary-0"]'),
         ).toContainText('Medienpreis');
 
+        // Screenshots: mehrere Leistungen (Vollseite) + Booster/Zusatzkosten (Viewport)
+        await page.screenshot({
+            path: path.join(
+                root,
+                'docs/readiness/artifacts/wp-p2-03-social/calc-multi-lines.png',
+            ),
+            fullPage: true,
+        });
+        await page
+            .locator('[data-test="social-booster-amount-0"]')
+            .scrollIntoViewIfNeeded();
+        await page
+            .locator('[data-test="social-production-label-0-0"]')
+            .scrollIntoViewIfNeeded();
+        await page.screenshot({
+            path: path.join(
+                root,
+                'docs/readiness/artifacts/wp-p2-03-social/calc-booster-extras.png',
+            ),
+            fullPage: false,
+        });
+
         const calcId = await saveCalculation(page);
 
         const positionId = Number(
