@@ -6,6 +6,7 @@
 
 import { emptyOaTkpDraftFields } from '@/lib/oa-tkp-wizard';
 import { emptyFreePositionDraftFields } from '@/lib/free-position-wizard';
+import type { ProductionLineDraft } from '@/lib/production-lines';
 
 export const SOCIAL_MEDIA_METHOD_KEY = 'social_media';
 
@@ -44,15 +45,8 @@ export type SocialMediaDraftFields = {
     social_groups: SocialGroupDraft[];
     social_lines: SocialLineDraft[];
     social_booster: SocialBoosterDraft;
-    production_lines: Array<{
-        client_key: string;
-        production_type: string;
-        label: string;
-        quantity: string;
-        unit_price: string;
-        remark: string;
-        sort: number;
-    }>;
+    /** Zusatzkosten; teilt PositionDraft.production_lines (erweitert um Social-Felder). */
+    production_lines: ProductionLineDraft[];
 };
 
 export function isSocialMedia(position: {
@@ -70,11 +64,21 @@ export function emptySocialBooster(): SocialBoosterDraft {
     };
 }
 
-export function emptySocialMediaDraftFields(): SocialMediaDraftFields {
+/** Nur Social-Kernfelder – überschreibt keine Spot-`production_lines`. */
+export function emptySocialMediaCoreFields(): Pick<
+    SocialMediaDraftFields,
+    'social_groups' | 'social_lines' | 'social_booster'
+> {
     return {
         social_groups: [],
         social_lines: [],
         social_booster: emptySocialBooster(),
+    };
+}
+
+export function emptySocialMediaDraftFields(): SocialMediaDraftFields {
+    return {
+        ...emptySocialMediaCoreFields(),
         production_lines: [],
     };
 }
@@ -291,16 +295,17 @@ export function buildSocialMediaPayload(position: {
         production_lines: position.production_lines
             .filter(
                 (line) =>
-                    line.unit_price.trim() !== '' || line.label.trim() !== '',
+                    (line.unit_price ?? '').trim() !== '' ||
+                    line.label.trim() !== '',
             )
-            .map((line) => ({
+            .map((line, index) => ({
                 client_key: line.client_key,
                 production_type: line.production_type,
                 label: line.label,
                 quantity: (line.quantity || '1').replace(',', '.'),
                 unit_price: (line.unit_price || '0').replace(',', '.'),
                 remark: line.remark || null,
-                sort: line.sort,
+                sort: line.sort ?? (index + 1) * 10,
             })),
         dynamic_field_values: position.dynamic_field_values,
     };

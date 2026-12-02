@@ -12,12 +12,12 @@
 | Aktuelles origin/main | `e411a20` (PR #286/#288 gemerged; Feature enthält Merge) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Feature-HEAD | `b317d54` (+ Folgeslices Screenshots/Docs auf Tip) |
+| Feature-HEAD | siehe Tip nach CI-Fix (TypeScript/`vp check`/Screenshots) |
 | Merge-Base mit main | `e411a20` |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
 | Verhältnis zu main | up-to-date mit `origin/main` (`e411a20`); PR #286-Arbeit unberührt |
 
-Kern-Commits: `01ac239` Kern → `26597c5` Wizard/Dispo/MDT → `e1778e4` Admin/E2E/Dispo-Adoption → `0d91ae1` Merge main → `b317d54` CI-Fix Schema 2.1.0/Format.
+Kern-Commits: `01ac239` Kern → `26597c5` Wizard/Dispo/MDT → `e1778e4` Admin/E2E/Dispo-Adoption → `0d91ae1` Merge main → `b317d54` Schema 2.1.0 → `181effb` no-base-to-string → Tip: ProductionLine-/Wizard-Typen.
 
 ## B. Funktionsumfang je Auftragsteil
 

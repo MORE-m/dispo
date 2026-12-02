@@ -137,6 +137,7 @@ import SocialMediaEditor from '@/components/social-media-editor';
 import {
     buildSocialMediaPayload,
     draftBlocksSocialMediaPreview,
+    emptySocialMediaCoreFields,
     emptySocialMediaDraftFields,
     hydrateSocialMediaFromSaved,
     isSocialMedia,
@@ -519,6 +520,11 @@ type Totals = {
         method_result?: {
             method: string;
             tkp?: OaTkpMethodResult;
+            social_media?: {
+                booster_amount?: string | null;
+                media_gross?: string | null;
+                [key: string]: unknown;
+            };
         } | null;
     }[];
     special_approval_reasons?: Array<{
@@ -1474,9 +1480,6 @@ export default function CalculationWizard({
                         return meta;
                     })(),
                     ...pricingSettlementDraftFromSaved(position),
-                    production_lines: productionLinesFromSaved(
-                        position.production_lines,
-                    ),
                     ...(isTkpPosition({
                         calculation_method_key:
                             methodState.calculation_method_key,
@@ -1494,7 +1497,12 @@ export default function CalculationWizard({
                             methodState.calculation_method_key,
                     })
                         ? hydrateSocialMediaFromSaved(position)
-                        : emptySocialMediaDraftFields()),
+                        : {
+                              ...emptySocialMediaCoreFields(),
+                              production_lines: productionLinesFromSaved(
+                                  position.production_lines,
+                              ),
+                          }),
                 };
             });
         }
@@ -1945,6 +1953,10 @@ export default function CalculationWizard({
                       if (isSocialMedia(position)) {
                           return buildSocialMediaPayload({
                               ...position,
+                              inventory_id: position.inventory_id as number,
+                              advertising_medium_id:
+                                  position.advertising_medium_id as number,
+                              production_lines: position.production_lines ?? [],
                               dynamic_field_values:
                                   dynamicFieldValues as Record<
                                       string,
@@ -4666,9 +4678,17 @@ export default function CalculationWizard({
                                                                             position.price_year ??
                                                                             new Date().getFullYear()
                                                                         }
-                                                                        position={
-                                                                            position
-                                                                        }
+                                                                        position={{
+                                                                            social_groups:
+                                                                                position.social_groups,
+                                                                            social_lines:
+                                                                                position.social_lines,
+                                                                            social_booster:
+                                                                                position.social_booster,
+                                                                            production_lines:
+                                                                                position.production_lines ??
+                                                                                [],
+                                                                        }}
                                                                         mediaGross={
                                                                             totals
                                                                                 ?.positions?.[

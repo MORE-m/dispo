@@ -27,12 +27,23 @@ type Props = {
     advertisingMediumId: number;
     priceYear: number;
     position: SocialMediaDraftFields;
-    fieldErrors: Record<string, string>;
+    fieldErrors: Record<string, string | string[] | undefined>;
     canEdit: boolean;
     mediaGross?: string | null;
     boosterAmount?: string | null;
     onChange: (patch: Partial<SocialMediaDraftFields>) => void;
 };
+
+function firstError(
+    fieldErrors: Props['fieldErrors'],
+    key: string,
+): string | undefined {
+    const value = fieldErrors[key];
+    if (Array.isArray(value)) {
+        return value[0];
+    }
+    return value;
+}
 
 type MetadataResponse = {
     service_types: ServiceTypeOption[];
@@ -148,9 +159,9 @@ export default function SocialMediaEditor({
                     )}
                 </div>
 
-                {fieldErrors[`${prefix}.social_lines`] && (
+                {firstError(fieldErrors, `${prefix}.social_lines`) && (
                     <p className="text-destructive text-sm">
-                        {fieldErrors[`${prefix}.social_lines`]}
+                        {firstError(fieldErrors, `${prefix}.social_lines`)}
                     </p>
                 )}
 
@@ -434,7 +445,7 @@ export default function SocialMediaEditor({
                             disabled={!canEdit}
                             data-test={`social-production-unit-price-${positionIndex}-${index}`}
                             placeholder="Einzelpreis"
-                            value={line.unit_price}
+                            value={line.unit_price ?? ''}
                             onChange={(e) => {
                                 const next = [...position.production_lines];
                                 next[index] = {
