@@ -247,7 +247,7 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
 | P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 teilweise; PARTIAL bis Fachabnahme) |
-| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: Feature-HEAD `426006a`; Config-Dry-Run; main integriert; kein Apply/Merge/ACCEPTED |
+| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: CI grün @ `c31e458` (Run `46955774443`); Config-Dry-Run; kein Apply/Merge/ACCEPTED |
 | P2-PO-05 SWF Einzelzuordnung | `READINESS` – Entscheidungsmatrix; keine pauschale Reparatur |
 
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
@@ -403,7 +403,7 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. **Social:** WP-P2-03 Draft-PR #287; Feature-HEAD vor Main-Merge `426006a`; Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
+1. **Social:** WP-P2-03 Draft-PR #287; CI grün @ `c31e458` (Run `46955774443`); Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
 2. **SWF-Gruppen A–D** individuelle Kind/Profil/Methoden (P2-PO-05 Matrix).
 3. ~~**BAR-04 Fakturierung**~~ – **erledigt Variante A** (02.12.2026).
 4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
@@ -455,8 +455,8 @@ Noch offen bzw. nachzureichen:
 - **Barter:** lokal applied (PASS); BAR-04-A; BAR-07 teilweise; PARTIAL bis Fachabnahme; kein READY/ACCEPTED
 - **BAR-07:** teilweise (Datenvertrag ja; Anwender-Calc/Dispo-Filter und REP offen)
 - **Buchbarkeitsmatrix:** n=391; `READY=0`; PARTIAL=164; BLOCKED=137; UNKNOWN=0; NA=90
-- **Social (WP-P2-03):** Draft-PR #287 `IN_PROGRESS`; main (Barter/`1.9.0`) integriert; kein Apply/Merge ohne separates PO-GO
-- **Empfohlener nächster PO-Arbeitsschritt:** **SWF-Gruppen A–D + Social** (PR #287 parallel)
+- **Social (WP-P2-03):** Draft-PR #287 `IN_PROGRESS`; CI grün @ `c31e458`; kein Apply/Merge ohne separates PO-GO
+- **Empfohlener nächster PO-Arbeitsschritt:** **PO-Abnahme Screenshots + Merge-GO #287** bzw. SWF-Gruppen A–D
 
 ---
 
