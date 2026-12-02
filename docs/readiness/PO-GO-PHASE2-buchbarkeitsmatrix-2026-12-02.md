@@ -63,13 +63,15 @@ Granularität: **aktive/inaktive Inventar × Werbemittel-Regel × fachlich vorge
 |---|---:|
 | Matrixzeilen gesamt | **379** |
 | davon aktive Regeln | 341 |
-| `PARTIAL` | **136** |
-| `BLOCKED` | **197** |
+| `PARTIAL` | **140** |
+| `BLOCKED` | **193** |
 | `UNKNOWN` | **8** |
 | `NOT_APPLICABLE` | **38** |
 | `READY` | **0** |
 
 `READY` wird bewusst **nicht** vergeben: es fehlt die flächendeckende fachliche Verifikation je Inventar (Ursache H), auch wenn LiveBookability und Preise greifen.
+
+**WP-P2-01 Post-Apply (02.12.2026):** 4 Contest×average-Zeilen BLOCKED→PARTIAL (Ursache C→H). Abweichung zur früher erwarteten −8/+8: Calendar-Contest war in der Basis-Matrix nicht als eigene BLOCKED-Zeilen geführt (nur Average); Calendar ist nach Apply LiveBookability-PASS, aber nicht als zusätzliche Matrixzeilen nachgezogen.
 
 ### Ursachenklassen (aktive + inaktive Zeilen)
 
@@ -77,12 +79,12 @@ Granularität: **aktive/inaktive Inventar × Werbemittel-Regel × fachlich vorge
 |---|---|---:|
 | A | Stammdaten fehlen/fehlerhaft | 0 (in dieser Auswertung; Preis/Config getrennt) |
 | B | Fehlende Preise | 0 in Aggregation (Social/Events-Preis fehlt, aber aktuell hinter C/F verdeckt) |
-| C | Fehlende Aktivierung/Zuordnung/Kind-Mismatch | **145** |
+| C | Fehlende Aktivierung/Zuordnung/Kind-Mismatch | **141** |
 | D | Guard/Registry blockiert (u. a. Spot-Festpreis planned) | **52** |
 | E | Softwarefehler | 0 nachgewiesen |
 | F | Fehlende Implementierung | in Gap-Analyse (Social/Events/Barter) – siehe Abschnitt 6 |
 | G | Offene PO-Entscheidung | **8** (Barter) |
-| H | Fehlende Testevidenz | **136** |
+| H | Fehlende Testevidenz | **140** |
 | I | Fachlich nicht vorgesehen / Regel inaktiv | **38** |
 
 ---
@@ -99,7 +101,7 @@ Spot-Kern (`spot_*`, `jobspot`), Trailer, Allonge, Promo, OA-Core (5 Medien `kin
 
 | Cluster | Beispielmedien | Ursache | Kurzbefund |
 |---|---|---|---|
-| Contest | `contest_payoff` | **C** | `kind=swf_contest`, aber `inherit` ohne Medium-Override → Kategorieprofil `swf_trailer` mismatch |
+| Contest | `contest_payoff` | **H** (nach WP-P2-01 Apply) | Medium-Override `average`+`calendar` @ `swf_contest`; LiveBookability PASS; flächendeckende Fachabnahme offen |
 | SWF ohne Spezial-Kind | Abbinder, Opener, Bumper, Visuals, Influencer-Spots, … | **C** | `kind=spot_classic` + Kategorie `special_advertising_formats` mit Profil `swf_trailer` → mismatch |
 | Social | Facebook/Instagram/TikTok | **C** (+ **F**/**G**/**B**) | keine Kategorie-Methoden; Kind unpassend; keine Social-Engine/Preisliste |
 | Events | `off_air` | **C** (+ **F**/**G**/**B**) | Kategorie ohne Methoden; Kind `spot_classic`; keine Event-Verdrahtung |
@@ -163,11 +165,11 @@ Vorhanden active für 8 Spot-/Kombi-Inventare in **2026 und 2027**.
 | Aspekt | Stand |
 |---|---|
 | Existiert | Katalogmedium, 4 aktive Regeln (RH, ROCK, OLDIE, CARAVAN), Länge 25 s, Aufschlag +50 % |
-| Fachvertrag | `PO-SWF-CONTEST-1` – nur Average, Profil `swf_contest` |
-| Engine | Registry `swf_contest×average` **released** |
-| Blocker jetzt | **C** – Override/Zuordnung fehlt (`inherit` → Profil mismatch) |
-| Fehlende Software | Nein für Average-Kern; Calendar laut Vertrag OUT |
-| PO-Entscheidung | Keine neue Logik nötig; Konfigurations-/Datenkorrektur |
+| Fachvertrag | `PO-SWF-CONTEST-1` + Calendar-Zuordnung laut `PO-SWF-CALENDAR-1` / Repairer |
+| Engine | Registry `swf_contest×average` **released**; Calendar-Assignment aktiv nach Apply |
+| Blocker jetzt | **behoben lokal** (WP-P2-01 Apply 02.12.2026); Matrix 4×average → PARTIAL/H |
+| Fehlende Software | Nein |
+| Verbleibend | Flächendeckende Fachabnahme Save/Reopen/Dispo je Inventar (kein READY) |
 
 ### 6.2 Social Media (`online_facebook`, `online_instagram`, `online_instagram_influencer`, `online_tiktok`)
 
@@ -207,7 +209,7 @@ Gebündelt (nicht je Inventar-Zeile):
 
 | ID | Paket | Phase | Ursache | Umfang | Acceptance (Kurz) |
 |---|---|---|---|---|---|
-| WP-P2-01 | Contest-Zuordnung reparieren | 2 | C | Medium-Override `contest_payoff` → `average/swf_contest` + Default; Smoke Calc/Dispo auf 4 Inventaren | LiveBookability BOOKABLE; Speichern/Öffnen/Dispo |
+| WP-P2-01 | Contest-Zuordnung reparieren | 2 | C→H | Apply lokal `VERIFIED` (PR #284 + `dispo_mat_core`); LiveBookability 4 Inv. × avg/cal PASS | Fachabnahme Save/Reopen/Dispo offen (PARTIAL) |
 | WP-P2-02 | SWF-Medien Kind/Profil-Klärung | 2 | C+G | Alle SWF mit `kind=spot_classic`: fachliche Entscheidung je Cluster (Spot-Engine vs. SWF-Profil vs. Free-Position) | PO-Entscheidungstabelle; danach Config oder kleine Fixes |
 | WP-P2-03 | Spot-Festpreis Release-Entscheid | 2 | D+G | Ob/wann `spot_classic×fixed_price` released; sonst Scope-Klarstellung | Registry-Status + Tests oder bewusste Go-live-Abgrenzung |
 | WP-P2-04 | Social Readiness → PO-Fragen | 2 | F+G+B | SOC-Modell, Engine-Mapping, Preisliste, Felder | Entscheidungsvorlage; **keine** erfundene Logik |

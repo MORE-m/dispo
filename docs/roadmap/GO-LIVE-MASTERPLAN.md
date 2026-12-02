@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.6.0` (2026-12-02)  
+**Version:** `1.6.1` (2026-12-02)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
 **Quelle:** PO-MASTER-AUDIT / verbindliche PO-Entscheidungen vom 26.11.2026; CRM-Pfad PO-CRM-IMPORT-PATH-1 (02.12.2026); WP-P2-01  
-**Basis-SHA (Dokumentationsstand):** `6e11c131570de86cd399559d567d40924f8c239c` (`origin/main` nach PR #283)  
+**Basis-SHA (Dokumentationsstand):** `d8a3a23cc70b816e68b146659bc9792379d17e8e` (`origin/main` nach PR #284)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -243,7 +243,7 @@ Acceptance-Gate Phase 1 (technisch):
 | Arbeitspaket | Status |
 |---|---|
 | Buchbarkeitsmatrix Inventar × Werbemittel × Methode (PO-06) | `VERIFIED` (Docs; kein ACCEPTED) – [`PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md`](../readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md) |
-| Contest-Zuordnung WP-P2-01 (Repairer + Dry-Run) | `IMPLEMENTED` (Code/Draft-PR; **kein** lokaler Apply; kein ACCEPTED) |
+| Contest-Zuordnung WP-P2-01 (Repairer + lokaler Apply) | `VERIFIED` lokal (PR #284 + Apply `dispo_mat_core`; LiveBookability PASS; kein ACCEPTED/READY) |
 | Social / Events / Barter PO-Vorlage | `READINESS` – [`PO-GO-SOCIAL-EVENTS-BARTER-1`](../entscheidungen/PO-GO-SOCIAL-EVENTS-BARTER-1-entscheidungsvorlage.md) |
 | SWF `kind=spot_classic`-Cluster | `READINESS` (Gruppe B; keine pauschale Reparatur) |
 | Spot-Festpreis vs Settlement | `READINESS` – Abgrenzung dokumentiert; keine Freischaltung |
@@ -347,10 +347,10 @@ Acceptance-Gate:
 
 | Prio | Aufgabe | Phase | Status |
 |---:|---|---|---|
-| 1 | **Separates PO-GO: lokaler Contest-Repair-Apply** (`dispo:repair-swf-method-overrides --apply`) anhand Dry-Run-Vorschau | 2 | `OPEN` |
-| 2 | SWF-Kind/Profil-Klärung (Gruppe B) + Social/Events/Barter Entscheidungen | 2 | `READINESS` |
-| 3 | Spot-Festpreis Method vs Settlement entscheiden | 2 | `READINESS` |
-| 4 | Produktionspreise 2027 fehlende 7 Inventare liefern/pflegen (PO-04) | 3 | `OPEN` |
+| 1 | SWF-Kind/Profil-Klärung (Gruppe B) + Social/Events/Barter Entscheidungen | 2 | `READINESS` |
+| 2 | Spot-Festpreis Method vs Settlement entscheiden | 2 | `READINESS` |
+| 3 | Produktionspreise 2027 fehlende 7 Inventare liefern/pflegen (PO-04) | 3 | `OPEN` |
+| 4 | Contest-Fachabnahme Save/Reopen/Dispo (PARTIAL→READY-Kandidat) | 2 | `OPEN` |
 | 5 | Operativer Inhalts-Apply Staging (eigenes PO-GO; Ebene C, Exklusivität, Provenienz, Backup A/B) | 1/4 | `OPEN` |
 | 6 | Operativer Preisstatus-Apply (nach Inhalts-Apply + Backup B) | 1/4 | `OPEN` |
 | 7 | Regulärer CRM-Import Staging (PO-CRM-IMPORT-PATH-1; Datei+Qualität+Referenzen) | 4 | `OPEN` |
@@ -366,7 +366,7 @@ Acceptance-Gate:
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
 | GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | offen | PO-05; Gap vorgelegt; PO-Fragen offen |
-| GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | Repair vorbereitet | Dry-Run PASS; Apply erst nach PO-GO; danach PARTIAL bis Abnahme |
+| GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | entschärft lokal | Apply PASS; 8× LiveBookability OK; Matrix Contest×avg PARTIAL/H; Fachabnahme offen |
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
 | GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix erstellt (379); 0 READY; viele BLOCKED/PARTIAL |
 | GLB-07 | Staging-Sicherheitslage jenseits Basic Auth | mittel | offen | PO-03 Prüfungen |
@@ -411,7 +411,8 @@ Noch offen bzw. nachzureichen:
 | Bezug | PR / SHA | Anmerkung |
 |---|---|---|
 | Dokumentationsbasis Masterplan 1.5.0 | `6e11c131570de86cd399559d567d40924f8c239c` | `main` nach PR #283 |
-| WP-P2-01 Contest-Repair | Draft-PR (dieser Branch) | Apply auf `dispo_mat_core` weiter STOP |
+| WP-P2-01 Contest-Repair Code | PR [#284](https://github.com/MORE-m/dispo/pull/284) MERGED / `d8a3a23cc70b816e68b146659bc9792379d17e8e` | Feature-CI `46856233880` PASS |
+| WP-P2-01 Contest Apply lokal | `dispo_mat_core` 02.12.2026 | Backup `local-backups/wp-p2-01-contest-apply-20261202-131436/`; Staging STOP |
 | EPIC-03-F Vertrag 2.0.0 | Docs auf `main` (u. a. PR #276 Operational Readiness) | technisch abgenommen |
 | Slice 6a Dry-Run CLI | PR #277 / Merge in Basislinie | Voraussetzung für operativen Dry-Run |
 | Slice 6b Apply | PR [#279](https://github.com/MORE-m/dispo/pull/279) MERGED / Merge-SHA `171aad700ee2cd0a43e8e434a042fa16fcb28d09` | Feature-/Post-Merge-CI pass; Staging-Apply weiter STOP |
@@ -432,10 +433,10 @@ Noch offen bzw. nachzureichen:
 - **Aktuelle Phase:** **Phase 2 – Fachliche Vollständigkeit lokal** (`IN_PROGRESS`)
 - **Phase 1:** technisch `VERIFIED` (Slice 6a/6b/7 + Hardening gemergt); **kein** ACCEPTED; operative Inhalts-/Preisstatus-Applies weiter `OPEN`/STOP
 - **CRM:** eigener Transfer `CANCELLED`; Bereitstellung über regulären Import in Phase 4 (`OPEN`); Importfunktion unverändert
-- **Buchbarkeitsmatrix:** erstellt (379 Zeilen); `READY=0`; Gaps Contest/Social/Events/Barter dokumentiert
+- **Buchbarkeitsmatrix:** 379 Zeilen; nach Contest-Apply `PARTIAL=140`, `BLOCKED=193`, `READY=0`
 - **Operative Sicherheitsgates** (Provenienz, Ebene C, Exklusivität, Backup A/B, G1–G7): **weiterhin offen**, nicht erledigt
-- **Empfohlener nächster Arbeitsschritt:** **Separates PO-GO für lokalen Contest-Repair-Apply** auf `dispo_mat_core` (Dry-Run-Report liegt vor) — kein Apply ohne GO; kein Staging-Apply
-- WP-P2-01 Code/Docs: Contest in `dispo:repair-swf-method-overrides`; Matrix-Artefakte; Social/Events/Barter-Vorlage; Preise-2027-Liste
+- **Empfohlener nächster Arbeitsschritt:** **PO-Entscheidungen SWF-Gruppe-B + Social/Events/Barter** (Vorlagen liegen vor) — alternativ Contest-Fachabnahme Save/Reopen/Dispo
+- WP-P2-01: Code gemergt, lokaler Contest-Apply `VERIFIED`; Staging-Apply weiter STOP
 
 ---
 
@@ -451,3 +452,4 @@ Noch offen bzw. nachzureichen:
 | `1.4.0` | 2026-11-26 | PR #281 MERGED (`91441bb…`); Slice 6b-Hardening + Slice 7 `VERIFIED`; CRM `READINESS` (Variante B); G1–G7 klassifiziert; operative Applies weiter OPEN/STOP; kein ACCEPTED |
 | `1.5.0` | 2026-12-02 | Phase 1 technisch `VERIFIED`; CRM-Transfermechanismus `CANCELLED` (PO-CRM-IMPORT-PATH-1 → regulärer Import, Phase 4); Phase 2 `IN_PROGRESS` mit Buchbarkeitsmatrix; operative Applies/Gates weiter OPEN/STOP; kein ACCEPTED |
 | `1.6.0` | 2026-12-02 | WP-P2-01: Contest-Repairer `IMPLEMENTED` (Dry-Run PASS, kein lokaler Apply); Matrix-Artefakte; Social/Events/Barter-Vorlage; Spot-Festpreis-Abgrenzung; Preise-2027-Liste; nächster Schritt = PO-GO für Apply |
+| `1.6.1` | 2026-12-02 | PR #284 MERGED; lokaler Contest-Apply auf `dispo_mat_core` `VERIFIED`; Matrix PARTIAL 140 / BLOCKED 193; GLB-04 entschärft; Staging weiter STOP |

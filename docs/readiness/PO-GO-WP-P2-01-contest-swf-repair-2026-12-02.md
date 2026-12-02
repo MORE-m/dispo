@@ -65,13 +65,14 @@ Erwartetes Profil aus `kind=spot_classic`: `spot_classic` → LiveBookability-Mi
 
 ## 4. Matrix-Differenz (Contest)
 
-| Zustand | Contest-Zeilen | Status |
+| Zustand | Contest-Zeilen in Matrix | Status |
 |---|---|---|
-| 1. Aktueller lokaler Bestand | 8 (4 inv × avg/cal) | BLOCKED / C |
-| 2. Isolierter Teststand nach Repair | 8 | PARTIAL / H (LiveBookability OK) |
-| 3. Erwartet nach freigegebenem lokalem Apply | 8 | PARTIAL / H (READY=0 bis Abnahme) |
+| 1. Vor Apply (Basis-Artefakt) | 4 × average | BLOCKED / C |
+| 2. Isolierter Teststand | LiveBookability 4 Inv. × avg/cal = 8 | PASS |
+| 3. Nach lokalem Apply | 4 × average in Matrix | PARTIAL / H (READY=0) |
 
-Gesamtmatrix 379 Zeilen bleibt Grundlage; nach Apply: BLOCKED −8, PARTIAL +8 (erwartete Delta-Rechnung).
+Gesamtmatrix 379 Zeilen: BLOCKED 197→**193**, PARTIAL 136→**140**.  
+Hinweis: frühere −8/+8-Schätzung zählte Calendar-Kombinationen mit; Calendar war in der Basis-Matrix nicht als eigene BLOCKED-Zeilen geführt.
 
 ## 5. Spot-Festpreis vs. Settlement (Kurz)
 
