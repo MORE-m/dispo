@@ -1,21 +1,37 @@
-# Buchbarkeitsmatrix – Reconciliation Contest + Festpreis + Off-Air
+# Buchbarkeitsmatrix – Reconciliation Contest + Festpreis + Off-Air + Barter
 
 **Datum:** 2026-12-02  
 **Artefakt:** `artifacts/po-go-phase2-buchbarkeit-2026-12-02/`  
-**Basis-SHA Code:** `739f28e3ff74d2e0fe6c8e01bfe1581fc3888f37` (PR #286 MERGED)
+**Basis-SHA Code:** `58625e01fcad6ffde853626ac84c80bbd2aba4ee` (`main` nach PR #296)  
+**Contest-Apply-Evidenz:** [`PO-GO-WP-P2-01-contest-apply-2026-12-02.md`](PO-GO-WP-P2-01-contest-apply-2026-12-02.md) (aus PR #285/#289 nachgezogen; PRs nicht mergen)
 
-## Ausgang (Artefakt vor Contest-Nachzug)
+## Rechnerische Kette ohne Doppelzählung (Einzelzeilen)
+
+Ausgang Basis-Artefakt: READY 0 / PARTIAL 136 / BLOCKED 197 / UNKNOWN 8 / NOT_APPLICABLE 38 / **379**.
+
+| Schritt | Δ PARTIAL | Δ BLOCKED | Δ UNKNOWN | Δ NA | Gesamt |
+|---|---:|---:|---:|---:|---:|
+| Contest×average Apply (4 Zeilen C→H) | +4 | −4 | 0 | 0 | 379 |
+| P2-PO-01 Festpreis Method-Key (52 Zeilen → NA) | 0 | −52 | 0 | +52 | 379 |
+| **Zwischenstand vor weiteren Applies** | **140** | **141** | **8** | **90** | **379** |
+| Contest×calendar nachgezogen (neu; nie BLOCKED im Artefakt) | +4 | 0 | 0 | 0 | **383** |
+| Off-Air Apply (4 Zeilen) | +4 | −4 | 0 | 0 | **383** |
+| Barter Apply (8 avg UNKNOWN→P + 8 cal neu) | +16 | 0 | −8 | 0 | **391** |
+
+Der Zwischenstand READY 0 / PARTIAL 140 / BLOCKED 141 / UNKNOWN 8 / NOT_APPLICABLE 90 / Gesamt 379 ist zeilenweise verifiziert. Führender Ist-Stand nach Barter: **PARTIAL 164 / BLOCKED 137 / UNKNOWN 0 / NA 90 / n=391**.
+
+## Ausgang (historischer Snapshot nach Festpreis, vor Contest-Calendar)
 
 | Status | Anzahl |
 |---|---:|
 | READY | 0 |
-| PARTIAL | 136 |
-| BLOCKED | 145 |
+| PARTIAL | 140 |
+| BLOCKED | 141 |
 | UNKNOWN | 8 |
 | NOT_APPLICABLE | 90 |
 | **Gesamt** | **379** |
 
-Davon bereits: 52× Method-Key `fixed_price` Ursache D → `NOT_APPLICABLE` (P2-PO-01).
+Davon: 52× Method-Key `fixed_price` → `NOT_APPLICABLE` (P2-PO-01). Zusätzlich bleiben 15× andere `fixed_price`-Zeilen `BLOCKED` (Ursache C; nicht Teil der 52 NA).
 
 ## Contest-Befund (Zeilenevidenz)
 
