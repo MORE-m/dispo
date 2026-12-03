@@ -1,6 +1,6 @@
 # WP-P2-03 Social Media – Abschlussbericht (Draft-PR #287)
 
-**Datum:** 2026-12-02  
+**Datum:** 2026-12-03  
 **Phase 2:** `IN_PROGRESS` – kein ACCEPTED  
 **STOP:** kein Merge, kein Apply, keine realen Preise/Migrationen
 
@@ -12,12 +12,12 @@
 | Aktuelles origin/main | `6d53287` (nach PR #297 Contest-Evidenz; Feature enthält Merges) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Feature-HEAD | `c31e458` |
+| Feature-HEAD | `909fb64` (+ Docs/S7-Cleanup nach Review) |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
-| CI-Run (final) | https://github.com/MORE-m/dispo/actions/runs/46955774443 (`ci`/`mysql`/`e2e-spt008` SUCCESS) |
+| CI-Run (final vor Review-Cleanup) | https://github.com/MORE-m/dispo/actions/runs/46968897867 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `909fb64`) |
 | Verhältnis zu main | up-to-date inkl. Barter/`1.9.0` und Contest-Evidenz/`1.9.1` |
 
-Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → `83222aa` → Main-Merges Barter/Contest → `c31e458`.
+Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → Main-Merges Barter/Contest → `909fb64`.
 
 ## B. Funktionsumfang je Auftragsteil
 
@@ -26,12 +26,12 @@ Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → `83222aa` �
 | A Wizard/Calculator | ja | Feature + E2E + CI | – |
 | B Persistenz-Roundtrip | ja | Feature + CI | – |
 | C Dispo-Übernahme | ja | Feature + E2E + CI | – |
-| D Kaufmännisch | getrennt ausgewiesen | Engine/Feature | Vertragslücke: Weiterberechnung Zusatzkosten ohne Vertragsgrundlage fail-closed |
-| E MDT | Schema 2.1.0 | Feature + CI | Slice-7 Preisstatus nur falls nötig |
+| D Kaufmännisch | getrennt ausgewiesen | Engine/Feature | siehe §H Vertragslücke (kein Merge-Blocker) |
+| E MDT | Schema 2.1.0 / Verarbeitung 2.2.0 | Feature + CI | operativer Transfer-Apply weiter STOP |
 | F Admin | CRUD/Preise/Rechte | Feature + CI | – |
 | G Config | Repairer Dry-Run | `would_change=4`, `applied=0` | kein Apply |
-| H Tests | Unit/Feature/Admin/MDT/E2E | CI grün @ `c31e458` | – |
-| I Screenshots | isolierte E2E-Artefakte | 6 Dateien unter `docs/readiness/artifacts/wp-p2-03-social/` | – |
+| H Tests | Unit/Feature/Admin/MDT/E2E | CI grün @ `909fb64` | – |
+| I Screenshots | isolierte E2E-Artefakte | 6 Dateien unter `docs/readiness/artifacts/wp-p2-03-social/` | PO-Abnahme offen |
 
 ## C. Wizard und Calculator
 
@@ -40,22 +40,38 @@ Screenshots: `calc-multi-lines.png`, `calc-booster-extras.png`, `calc-reopened.p
 
 ## D. Persistenz und Dispo
 
-Reload-Props inkl. Social-Kinder; Dispo-Spiegel + `productionLines()`; Frontend `social_media`; Screenshot `e2e-dispo-order.png`.
+Reload-Props inkl. Social-Kinder; Dispo-Spiegel + `productionLines()`; Frontend `social_media`; Buchungskennzeichen-Freeze `US` (E2E/Feature); Screenshot `e2e-dispo-order.png`.
 
 ## E. Master Data Transfer
 
-Stammdaten Leistungsarten + Social-Preislisten (Schema **2.1.0**); Bewegungsdaten excluded; Receipt an `SCHEMA_VERSION`.
+- Paketschema **2.1.0** (`social_service_types.json`, `social_price_lists.json`)
+- Verarbeitungsvertrag **2.2.0** (Preisstatus-Familie `social`, One-Active, Pin-/Referenzschutz)
+- Inhalts-Apply schreibt Social-Preislisten als `draft`
+- Calc-/Dispo-Social-Kinder in `EXCLUDED_TABLES` (keine Bewegungsdaten)
+- Apply-Receipt an `SCHEMA_VERSION` gebunden; alte 2.0.0-Pakete bleiben über Legacy-Pfad lesbar/validierbar
 
 ## F. Qualitätssicherung
 
-CI final: **`ci` · `mysql` · `e2e-spt008` SUCCESS** – Run `46955774443` @ `c31e458`.
+CI final: **`ci` · `mysql` · `e2e-spt008` SUCCESS** – Run `46968897867` @ `909fb64`.  
+Social-E2E bleibt isoliert (`playwright.po-social-media-wp-p2-03.config.ts`) und im PR-Workflow als eigener Schritt erhalten. Temporäre `.social-ci-bump` entfernt.
 
 ## G. Gesamtprojekt
 
-- Masterplan **1.9.1**, Phase 2 `IN_PROGRESS`  
+- Masterplan **1.9.1**, Phase 2 `IN_PROGRESS`, Matrix n=391 unverändert  
 - Lokal **nicht buchbar** bis Migration + Config-Apply + Stammdaten  
-- **Merge-Empfehlung:** Draft belassen bis PO-Abnahme und explizites Merge-GO  
-- **Genau ein nächster Schritt:** PO-Abnahme der sechs Screenshots und Merge-GO für PR #287  
+- **Merge-Empfehlung:** Merge-fähig nach PO-Abnahme Screenshots + explizites Merge-GO; Apply separat  
+- Empfohlene Reihenfolge vs SWF #292: **erst #287, dann #292** (Compatibility/`SocialMedia`-Kind)
+
+## H. Kaufmännische Vertragslücke (exakt)
+
+| Bestandteil | Regelung | Kundenpreis (`nnInvest`) | Hinweis |
+|---|---|---|---|
+| Medien-/Leistungspreis | SOC-001/002/005/007; Free-Kern; Rabatt/AE **aus** | fließt ein (`mediaNnInvest`) | Admin- oder Individualpreis |
+| Booster | S03/SOC-004/006; Betrag + Laufzeit + Planungshinweise; **nicht** `production_type` | fließt additiv ein (`boosterAmount`) | nicht rabatt-/AE-fähig |
+| Zusatzkosten / `production_lines` | S04; PRO-Typen außer Spotproduktion; Kennzeichen S | fließen additiv ein (`productionNnInvest`) | nicht rabatt-/AE-fähig |
+| Steuer / Weiterberechnung an Agentur/Kunde | **nicht** im PO-Vertrag spezifiziert | – | **fail-closed:** keine erfundenen Regeln; Beträge werden ausgewiesen und addiert, aber ohne eigene Steuer-/Weiterberechnungslogik |
+
+**Blocker-Klassifikation:** fachliche Abnahme-/Dokumentationslücke, **kein** Code-Merge-Blocker und **kein** Config-Apply-Blocker für die Social-Medien-Freischaltung. Merge/Apply dürfen nicht stillschweigend neue kaufmännische Regeln einführen.
 
 ## STOP
 

@@ -247,7 +247,7 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
 | P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 teilweise; PARTIAL bis Fachabnahme) |
-| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: CI grün @ `c31e458` (Run `46955774443`); Config-Dry-Run; kein Apply/Merge/ACCEPTED |
+| P2-PO-02 Social (WP-P2-03) | `IN_PROGRESS` – Draft-PR #287: CI grün @ `909fb64` (Run `46968897867`); Final-Review S1–S7; Config-Dry-Run; kein Apply/Merge/ACCEPTED |
 | P2-PO-05 SWF Einzelzuordnung | `READINESS` – Entscheidungsmatrix; keine pauschale Reparatur |
 
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
