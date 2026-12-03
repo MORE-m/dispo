@@ -4,7 +4,7 @@
 **Version:** `1.9.3` (2026-12-03)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 03.12.2026)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06  
-**Basis-SHA (Dokumentationsstand):** `f3c6f563753aeb3602493777411a47413c5233f4` (`origin/main` nach PR #292)
+**Basis-SHA (Dokumentationsstand):** `f3c6f563753aeb3602493777411a47413c5233f4` (`origin/main` nach PR #292)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
