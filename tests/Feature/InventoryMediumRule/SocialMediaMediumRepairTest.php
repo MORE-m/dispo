@@ -62,7 +62,7 @@ class SocialMediaMediumRepairTest extends TestCase
         $this->assertSame($spotBefore, $this->mediumFingerprint('spot_classic_guard'));
         foreach (SocialMediaMediumRepairer::TARGET_CODES as $code) {
             $medium = AdvertisingMedium::query()->where('code', $code)->firstOrFail();
-            $this->assertNull($medium->kind);
+            $this->assertSame(CalculationKind::SpotClassic, $medium->kind);
             $this->assertSame(CalculationMethodMode::Inherit, $medium->calculation_method_mode);
         }
         $this->assertNotEmpty(glob($this->tmp.'/social-media-repair-*.json'));
@@ -153,6 +153,22 @@ class SocialMediaMediumRepairTest extends TestCase
         $this->assertSame($mmBefore, AdvertisingMediumCalculationMethod::query()->count());
         $this->assertSame($fbBefore, $this->mediumFingerprint('online_facebook'));
         $this->assertNull(CalculationMethod::query()->where('key', 'social_media')->first());
+    }
+
+    #[Test]
+    public function spot_classic_outside_fresh_inherit_stops(): void
+    {
+        $this->seedBrokenSocialTargets();
+        $facebook = AdvertisingMedium::query()->where('code', 'online_facebook')->firstOrFail();
+        $facebook->calculation_method_mode = CalculationMethodMode::Override;
+        $facebook->save();
+
+        $igBefore = $this->mediumFingerprint('online_instagram');
+        $report = app(SocialMediaMediumRepairer::class)->repair(dryRun: false);
+
+        $this->assertSame('STOP', $report['status']);
+        $this->assertStringContainsString('Fresh-Inherit', $report['conflicts'][0] ?? '');
+        $this->assertSame($igBefore, $this->mediumFingerprint('online_instagram'));
     }
 
     #[Test]
@@ -313,7 +329,8 @@ class SocialMediaMediumRepairTest extends TestCase
                 'category_id' => $category->id,
                 'code' => $code,
                 'name' => 'Social '.$code,
-                'kind' => null,
+                // Lokaler mat_core-Iststand: historisch spot_classic + inherit/leer.
+                'kind' => CalculationKind::SpotClassic,
                 'calculation_method_mode' => CalculationMethodMode::Inherit,
                 'default_calculation_method_id' => null,
                 'is_discountable' => false,

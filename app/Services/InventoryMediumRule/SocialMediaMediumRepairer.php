@@ -222,7 +222,9 @@ final class SocialMediaMediumRepairer
         Collection $assignments,
     ): void {
         $kind = $medium->kind;
-        $kindOk = $kind === null || $kind === CalculationKind::SocialMedia;
+        $kindOk = $kind === null
+            || $kind === CalculationKind::SocialMedia
+            || $kind === CalculationKind::SpotClassic;
         if (! $kindOk) {
             throw new RuntimeException(
                 "Social-Medium „{$code}“ hat unerwartete Berechnungsart „{$kind->value}“ und wird nicht überschrieben.",
@@ -252,6 +254,17 @@ final class SocialMediaMediumRepairer
                     .($defaultKey ?? 'n/a').'“ und wird nicht überschrieben.',
                 );
             }
+        }
+
+        $isFreshInherit = $medium->calculation_method_mode === CalculationMethodMode::Inherit
+            && $medium->default_calculation_method_id === null
+            && $assignments->isEmpty();
+
+        // Historischer Katalog: Social-Codes oft noch spot_classic + inherit/leer → Fresh-Realign erlaubt.
+        if ($kind === CalculationKind::SpotClassic && ! $isFreshInherit) {
+            throw new RuntimeException(
+                "Social-Medium „{$code}“ hat kind=spot_classic außerhalb Fresh-Inherit und wird nicht überschrieben.",
+            );
         }
 
         if ($medium->calculation_method_mode === CalculationMethodMode::Override
