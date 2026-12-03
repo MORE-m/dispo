@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.2` (2026-12-03)  
+**Version:** `1.9.3` (2026-12-03)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 03.12.2026)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06  
-**Basis-SHA (Dokumentationsstand):** `30336584bca6b70ce9185d7fe78e72c5af9163e5` (`origin/main` nach PR #287)
+**Basis-SHA (Dokumentationsstand):** `f3c6f563753aeb3602493777411a47413c5233f4` (`origin/main` nach PR #292)
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -247,8 +247,8 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
 | P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 teilweise; PARTIAL bis Fachabnahme) |
-| P2-PO-02 Social (WP-P2-03) | `IMPLEMENTED` – PR #287 MERGED (`3033658…`); S1–S7 (S4 PARTIAL); Config-Apply/ACCEPTED offen |
-| P2-PO-05 SWF Einzelzuordnung | `IMPLEMENTED` – WP-P2-06: 17 Zuordnungen + Dry-Run PASS; Social integriert; **kein** Apply; `special_broadcast` PO-DETAIL-OPEN |
+| P2-PO-02 Social (WP-P2-03) | `IMPLEMENTED` – PR #287 MERGED (`3033658…`); Post-Merge-CI `47112480936` SUCCESS; S4 PARTIAL; Config-Apply/ACCEPTED offen |
+| P2-PO-05 SWF Einzelzuordnung | `IMPLEMENTED` – PR #292 MERGED (`f3c6f56…`); 17 Zuordnungen; Integrations-CI `47112613869` SUCCESS; **kein** Apply; `special_broadcast` PO-DETAIL-OPEN |
 
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
 | Weitere Audit-Blocker fachlich | `OPEN` |
@@ -459,9 +459,11 @@ Noch offen bzw. nachzureichen:
 - **Barter:** lokal applied (PASS); BAR-04-A; BAR-07 teilweise; PARTIAL bis Fachabnahme; kein READY/ACCEPTED
 - **BAR-07:** teilweise (Datenvertrag ja; Anwender-Calc/Dispo-Filter und REP offen)
 - **Social (WP-P2-03):** PR #287 MERGED; S4 Abnahmelücke; Migration + Config-Apply + Stammdaten STOP bis PO-GO
-- **WP-P2-06 SWF individuell:** 17 Medien `IMPLEMENTED` (Dry-Run PASS); Social integriert; Apply STOP; `special_broadcast` PO-DETAIL-OPEN
+- **WP-P2-06 SWF individuell:** PR #292 MERGED; 17 Medien code-seitig; Apply STOP; `special_broadcast` PO-DETAIL-OPEN
+- **BAR-07:** teilweise (unverändert)
 - **Buchbarkeitsmatrix:** n=391; `READY=0`; PARTIAL=164; BLOCKED=137; UNKNOWN=0; NA=90 (keine Apply-Nachzüge)
-- **Empfohlener nächster PO-Arbeitsschritt:** **Integrations-CI #292, Merge #292, danach separates Apply-GO (Social+SWF)**
+- **Aktivierungsplan (schreibfrei):** [`PO-GO-PHASE2-social-swf-local-activation-plan-2026-12-03`](../readiness/PO-GO-PHASE2-social-swf-local-activation-plan-2026-12-03.md)
+- **Empfohlener nächster PO-Arbeitsschritt:** **Separates operatives PO-GO für lokalen Backup + Social-Migration + Social-/SWF-Config-Applies**
 
 ---
 
@@ -469,6 +471,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.3` | 2026-12-03 | PR #287 + #292 MERGED; Integrations-CI grün; lokaler Aktivierungsplan Social+SWF; Matrix n=391 unverändert; Applies/Migration STOP; S4 + BAR-07 + special_broadcast offen; Phase 2 IN_PROGRESS |
 | `1.9.2` | 2026-12-03 | PR #287 MERGED (Social); WP-P2-06 integriert SocialMedia-Kind/Kompatibilität; 17 SWF-Zuordnungen erhalten; Matrix n=391 unverändert; Applies STOP; Phase 2 IN_PROGRESS |
 | `1.9.1` | 2026-12-02 | Contest-Apply-Evidenz aus PR #285/#289 auf aktuellen Stand nachgezogen; Matrix-Rechenkette ohne Doppelzählung; Matrix-Ist PARTIAL 164 / n=391 unverändert; #285/#289 schließen; Phase 2 IN_PROGRESS |
 | `1.9.0` | 2026-12-02 | main (Barter/`1.9.0`, Matrix n=391) in WP-P2-06 integriert; 17 SWF-Zuordnungen unverworfen; `special_broadcast` PO-DETAIL-OPEN; kein Apply/Merge ohne PO-GO |
