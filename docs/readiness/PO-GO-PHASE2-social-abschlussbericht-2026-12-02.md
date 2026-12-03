@@ -12,12 +12,13 @@
 | Aktuelles origin/main | `6d53287` (nach PR #297 Contest-Evidenz; Feature enthält Merges) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Feature-HEAD | `909fb64` (+ Docs/S7-Cleanup nach Review) |
+| Feature-HEAD | `dfb80d8` |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
-| CI-Run (final vor Review-Cleanup) | https://github.com/MORE-m/dispo/actions/runs/46968897867 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `909fb64`) |
+| CI-Run (fachlich final vor Sec-Bump) | https://github.com/MORE-m/dispo/actions/runs/46968897867 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `909fb64`) |
+| Sec-Bump | Laravel `13.42.0`→`13.45.0` gegen GHSA-cq3g-fj94-c8p3; CI am neuen HEAD ausstehend |
 | Verhältnis zu main | up-to-date inkl. Barter/`1.9.0` und Contest-Evidenz/`1.9.1` |
 
-Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → Main-Merges Barter/Contest → `909fb64`.
+Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → Main-Merges → `909fb64` → Docs/S7 → Laravel-Sec-Bump `dfb80d8`.
 
 ## B. Funktionsumfang je Auftragsteil
 
