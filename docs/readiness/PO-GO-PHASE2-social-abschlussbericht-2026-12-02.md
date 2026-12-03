@@ -12,13 +12,13 @@
 | Aktuelles origin/main | `6d53287` (nach PR #297 Contest-Evidenz; Feature enthält Merges) |
 | Branch | `feat/wp-p2-03-social-media` |
 | Worktree | `dispo-wt-wp-p2-03-social-media` |
-| Feature-HEAD | `dfb80d8` |
+| Feature-HEAD | `2a43375` |
 | Draft-PR | https://github.com/MORE-m/dispo/pull/287 |
-| CI-Run (fachlich final vor Sec-Bump) | https://github.com/MORE-m/dispo/actions/runs/46968897867 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `909fb64`) |
-| Sec-Bump | Laravel `13.42.0`→`13.45.0` gegen GHSA-cq3g-fj94-c8p3; CI am neuen HEAD ausstehend |
-| Verhältnis zu main | up-to-date inkl. Barter/`1.9.0` und Contest-Evidenz/`1.9.1` |
+| CI-Run (Merge-GO) | https://github.com/MORE-m/dispo/actions/runs/47080955813 (`ci`/`mysql`/`e2e-spt008` SUCCESS @ `2a43375`) |
+| Sec-Bump | Laravel `13.42.0`→`13.45.0` gegen GHSA-cq3g-fj94-c8p3 (im HEAD enthalten) |
+| Verhältnis zu main | up-to-date inkl. Barter/`1.9.0` und Contest-Evidenz/`1.9.1` (`6d53287`) |
 
-Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → Main-Merges → `909fb64` → Docs/S7 → Laravel-Sec-Bump `dfb80d8`.
+Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → Main-Merges → `909fb64` → Docs/S7 → Laravel-Sec-Bump → `2a43375`.
 
 ## B. Funktionsumfang je Auftragsteil
 
@@ -31,7 +31,7 @@ Kern: `01ac239` → Wizard/Dispo/MDT → Admin/E2E → CI-Fixes → Main-Merges 
 | E MDT | Schema 2.1.0 / Verarbeitung 2.2.0 | Feature + CI | operativer Transfer-Apply weiter STOP |
 | F Admin | CRUD/Preise/Rechte | Feature + CI | – |
 | G Config | Repairer Dry-Run | `would_change=4`, `applied=0` | kein Apply |
-| H Tests | Unit/Feature/Admin/MDT/E2E | CI grün @ `909fb64` | – |
+| H Tests | Unit/Feature/Admin/MDT/E2E | CI grün @ `2a43375` | – |
 | I Screenshots | isolierte E2E-Artefakte | 6 Dateien unter `docs/readiness/artifacts/wp-p2-03-social/` | PO-Abnahme offen |
 
 ## C. Wizard und Calculator
@@ -53,8 +53,9 @@ Reload-Props inkl. Social-Kinder; Dispo-Spiegel + `productionLines()`; Frontend 
 
 ## F. Qualitätssicherung
 
-CI final: **`ci` · `mysql` · `e2e-spt008` SUCCESS** – Run `46968897867` @ `909fb64`.  
-Social-E2E bleibt isoliert (`playwright.po-social-media-wp-p2-03.config.ts`) und im PR-Workflow als eigener Schritt erhalten. Temporäre `.social-ci-bump` entfernt.
+CI Merge-GO: **`ci` · `mysql` · `e2e-spt008` SUCCESS** – Run `47080955813` @ `2a43375`.  
+Social-E2E bleibt isoliert (`playwright.po-social-media-wp-p2-03.config.ts`) und im PR-Workflow als eigener Schritt erhalten. Temporäre `.social-ci-bump` entfernt.  
+PO-Screenshot-Freigabe für Merge erteilt (03.12.2026); keine vollständige Fachabnahme; kein Apply-GO. S4 bleibt Abnahmelücke.
 
 ## G. Gesamtprojekt
 
