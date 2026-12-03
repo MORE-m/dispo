@@ -3,13 +3,16 @@
 namespace Tests\Feature\InventoryMediumRule;
 
 use App\Enums\CalculationKind;
+use App\Enums\CalculationMethodMode;
 use App\Enums\Role;
 use App\Models\AdvertisingCategory;
 use App\Models\AdvertisingCategoryCalculationMethod;
 use App\Models\AdvertisingMedium;
+use App\Models\AdvertisingMediumCalculationMethod;
 use App\Models\InventoryMediumRule;
 use App\Models\User;
 use App\Services\InventoryMediumRule\Catalog\InitialCatalogBootstrapper;
+use App\Services\InventoryMediumRule\Catalog\SwfMediumMethodOverrideRepairer;
 use App\Services\InventoryMediumRule\Import\CombinationMatrixImporter;
 use App\Support\Advertising\AdvertisingMediumLiveBookability;
 use App\Support\Advertising\CanonicalAdvertisingCategories;
@@ -32,13 +35,70 @@ class SwfTrailerMatCoreCatalogTest extends TestCase
     {
         app(InitialCatalogBootstrapper::class)->bootstrap();
 
+        // P2-PO-05 / WP-P2-06: freigegebene SWF-Medien in special_advertising_formats mit Kind.
+        $expectedWithKind = [
+            'abbinder',
+            'allonge',
+            'bumper',
+            'closer',
+            'contest_payoff',
+            'event_announcement',
+            'event_tip',
+            'influencer_single_spot',
+            'influencer_spot',
+            'infomercial_professional_tip',
+            'online_ad_container',
+            'online_gws',
+            'online_special_broadcast',
+            'opener',
+            'preseller',
+            'presenting_spot',
+            'promo_moderation',
+            'stinger',
+            'trailer_station_voice',
+            'visual_dot_de_spot',
+            'visual_single_spot',
+        ];
         $withKind = AdvertisingMedium::query()
             ->whereHas('category', fn ($q) => $q->where('key', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS))
             ->whereNotNull('kind')
             ->pluck('code')
             ->all();
         sort($withKind);
-        $this->assertSame(['allonge', 'contest_payoff', 'promo_moderation', 'trailer_station_voice'], $withKind);
+        $this->assertSame($expectedWithKind, $withKind);
+
+        foreach (SwfMediumMethodOverrideRepairer::TRAILER_FAMILY_CODES as $code) {
+            $this->assertSame(
+                CalculationKind::SwfTrailer,
+                AdvertisingMedium::query()->where('code', $code)->firstOrFail()->kind,
+                $code,
+            );
+        }
+        foreach ([
+            ...SwfMediumMethodOverrideRepairer::SPOT_CLASSIC_CODES,
+            ...SwfMediumMethodOverrideRepairer::SINGLE_CODES,
+        ] as $code) {
+            $this->assertSame(
+                CalculationKind::SpotClassic,
+                AdvertisingMedium::query()->where('code', $code)->firstOrFail()->kind,
+                $code,
+            );
+        }
+        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast'] as $code) {
+            $this->assertSame(
+                CalculationKind::FreePosition,
+                AdvertisingMedium::query()->where('code', $code)->firstOrFail()->kind,
+                $code,
+            );
+        }
+
+        // Gruppe E: special_broadcast unverändert ohne Kind / ohne Medium-Override.
+        $special = AdvertisingMedium::query()->where('code', 'special_broadcast')->firstOrFail();
+        $this->assertNull($special->kind);
+        $this->assertSame(CalculationMethodMode::Inherit, $special->calculation_method_mode);
+        $this->assertSame(0, AdvertisingMediumCalculationMethod::query()
+            ->where('advertising_medium_id', $special->id)
+            ->count());
 
         $swf = AdvertisingCategory::query()
             ->where('key', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS)
@@ -48,7 +108,7 @@ class SwfTrailerMatCoreCatalogTest extends TestCase
             ->with('calculationMethod')
             ->orderBy('sort')
             ->get();
-        // PO-SWF-CALENDAR-1: average + calendar am Profil swf_trailer.
+        // PO-SWF-CALENDAR-1: average + calendar am Profil swf_trailer (Kategorie-Vertrag für Trailer Station Voice).
         $this->assertCount(2, $assignments);
         $this->assertSame(['average', 'calendar'], $assignments->pluck('calculationMethod.key')->all());
         $this->assertSame(['swf_trailer', 'swf_trailer'], $assignments->pluck('engine_profile_key')->all());
@@ -59,20 +119,34 @@ class SwfTrailerMatCoreCatalogTest extends TestCase
             2,
             AdvertisingCategoryCalculationMethod::query()->where('advertising_category_id', $swf->id)->count(),
         );
+        $withKindAgain = AdvertisingMedium::query()
+            ->whereHas('category', fn ($q) => $q->where('key', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS))
+            ->whereNotNull('kind')
+            ->pluck('code')
+            ->all();
+        sort($withKindAgain);
+        $this->assertSame($expectedWithKind, $withKindAgain);
 
         $bookability = app(AdvertisingMediumLiveBookability::class);
         $trailer = AdvertisingMedium::query()->where('code', 'trailer_station_voice')->firstOrFail();
         $this->assertSame(CalculationKind::SwfTrailer, $trailer->kind);
+        $this->assertSame(CalculationMethodMode::Inherit, $trailer->calculation_method_mode);
         $this->assertTrue($bookability->evaluate($trailer)->isBookableForNewPositions);
 
         $promo = AdvertisingMedium::query()->where('code', 'promo_moderation')->firstOrFail();
         $this->assertSame(CalculationKind::SwfPromo, $promo->kind);
         $this->assertTrue($bookability->evaluate($promo)->isBookableForNewPositions);
 
-        foreach (['preseller', 'abbinder', 'opener', 'stinger', 'bumper'] as $code) {
-            $other = AdvertisingMedium::query()->where('code', $code)->firstOrFail();
-            $this->assertNull($other->kind, $code);
-            $this->assertFalse($bookability->evaluate($other)->isBookableForNewPositions, $code);
+        $allonge = AdvertisingMedium::query()->where('code', 'allonge')->firstOrFail();
+        $this->assertSame(CalculationKind::SwfAllonge, $allonge->kind);
+        $contest = AdvertisingMedium::query()->where('code', 'contest_payoff')->firstOrFail();
+        $this->assertSame(CalculationKind::SwfContest, $contest->kind);
+
+        // Nicht freigegebene / Social-Medien in SOCIAL_ONLINE bleiben ohne Kind.
+        foreach (['online_facebook', 'online_instagram', 'online_tiktok'] as $code) {
+            $social = AdvertisingMedium::query()->where('code', $code)->firstOrFail();
+            $this->assertNull($social->kind, $code);
+            $this->assertFalse($bookability->evaluate($social)->isBookableForNewPositions, $code);
         }
     }
 

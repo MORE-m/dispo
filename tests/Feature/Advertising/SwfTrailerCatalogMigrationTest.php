@@ -164,9 +164,32 @@ class SwfTrailerCatalogMigrationTest extends TestCase
             CalculationKind::SwfTrailer,
             CanonicalAdvertisingCategories::SPOTS,
         ));
-        $this->assertFalse(AdvertisingKindCategoryCompatibility::isCompatible(
+
+        // P2-PO-05 / WP-P2-06: SpotClassic ist für freigegebene SWF-Spot-/Single-Medien
+        // in special_advertising_formats (sowie spots + barter) erlaubt – nicht pauschal überall.
+        $this->assertTrue(AdvertisingKindCategoryCompatibility::isCompatible(
+            CalculationKind::SpotClassic,
+            CanonicalAdvertisingCategories::SPOTS,
+        ));
+        $this->assertTrue(AdvertisingKindCategoryCompatibility::isCompatible(
             CalculationKind::SpotClassic,
             CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS,
+        ));
+        $this->assertTrue(AdvertisingKindCategoryCompatibility::isCompatible(
+            CalculationKind::SpotClassic,
+            CanonicalAdvertisingCategories::BARTER,
+        ));
+        $this->assertFalse(AdvertisingKindCategoryCompatibility::isCompatible(
+            CalculationKind::SpotClassic,
+            CanonicalAdvertisingCategories::ONLINE_AUDIO,
+        ));
+        $this->assertFalse(AdvertisingKindCategoryCompatibility::isCompatible(
+            CalculationKind::SpotClassic,
+            CanonicalAdvertisingCategories::EVENTS_PROMOTION,
+        ));
+        $this->assertFalse(AdvertisingKindCategoryCompatibility::isCompatible(
+            CalculationKind::SpotClassic,
+            CanonicalAdvertisingCategories::SOCIAL_ONLINE,
         ));
     }
 
