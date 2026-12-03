@@ -377,7 +377,7 @@ Acceptance-Gate:
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter lokal applied (PARTIAL); Social Draft-PR #287 (kein Apply/Merge); SWF/BAR-07 Anwender-UI offen |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter lokal applied (PARTIAL); Social #287 + SWF #292 MERGED (kein Apply); S4 Abnahmelücke; BAR-07 Anwender-UI offen |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | lokal entschärft | Apply PASS 02.12.2026; PARTIAL bis Fachabnahme |
 
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
@@ -407,8 +407,8 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. **Social:** WP-P2-03 Draft-PR #287; CI grün @ `c31e458` (Run `46955774443`); Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
-2. **SWF-Gruppen A–D** individuelle Kind/Profil/Methoden (P2-PO-05 Matrix).
+1. **Social Apply + Stammdaten:** PR #287 MERGED; Migration/`dispo:repair-social-media-media` + Leistungsarten/Preise STOP bis PO-GO; S4 Abnahmelücke; S01–S07 entschieden.
+2. **SWF Config-Apply (17 Zuordnungen):** PR #292 MERGED; Apply STOP; `special_broadcast` PO-DETAIL-OPEN.
 3. ~~**BAR-04 Fakturierung**~~ – **erledigt Variante A** (02.12.2026).
 4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
 5. Zeitpunkt und Verfahren der Staging-Testdatenbereinigung vor UAT (nur mit PO-GO).
@@ -423,6 +423,9 @@ Noch offen bzw. nachzureichen:
 
 | Bezug | PR / SHA | Anmerkung |
 |---|---|---|
+| `main` nach PR #292 | `f3c6f563753aeb3602493777411a47413c5233f4` | SWF WP-P2-06; Integrations-CI `47112613869`; Post-Merge-CI `47123630292` |
+| Social Merge PR #287 | `30336584bca6b70ce9185d7fe78e72c5af9163e5` | Post-Merge-CI `47112480936` SUCCESS; S4 PARTIAL |
+| Aktivierungsplan Social+SWF | [`PO-GO-PHASE2-social-swf-local-activation-plan-2026-12-03`](../readiness/PO-GO-PHASE2-social-swf-local-activation-plan-2026-12-03.md) | schreibfrei; kein Apply-GO |
 | `main` nach PR #294 | `fcd77da3034dc0b51b3ee56dd02cc219cc7a4d39` | Barter Closure BAR-04-A; Feature-CI `46935945471` |
 | Barter lokaler Apply | Backup `local-backups/wp-p2-05-barter-apply-20261202-203034` | PASS; 8 Inventare × avg/cal bookable |
 | Abschlussbericht Barter | [`PO-GO-PHASE2-barter-apply-abschluss`](../readiness/PO-GO-PHASE2-barter-apply-abschluss-2026-12-02.md) | A–9 |
