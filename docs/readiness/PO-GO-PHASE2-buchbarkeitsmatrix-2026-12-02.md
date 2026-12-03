@@ -174,11 +174,11 @@ Vorhanden active für 8 Spot-/Kombi-Inventare in **2026 und 2027**.
 | Aspekt | Stand |
 |---|---|
 | Existiert | 4 Medien, Regeln auf 3–4 Inventaren, `is_discountable=0`, `is_ae_eligible=0` |
-| Fachvertrag | SOC-001…006 (Festpreis, Pakete, Influencer-Unterpositionen, Booster) |
-| Wiederverwendbar? | `fixed_price` (Spot, planned) **oder** `free_position` – **nicht** spekulativ verdrahten |
-| Implementierung | Keine Social-Engine, keine Kategorie-Methoden, Kind `spot_classic` unpassend |
-| Stammdaten/Preise | Element-/Boosterpreise fehlen |
-| PO-Entscheidungen | Mapping Methode/Engine; Paket-/Influencer-Modell; Preislieferung |
+| Fachvertrag | S01–S07 / SOC-001…006; `P2-PO-02-S01-S07-social-media.md` |
+| Code-Stand (WP-P2-03 Draft PR #287) | Engine/Profil/Methode `social_media` released/v1; Admin Leistungsarten/Preise; Wizard; Persistenz; Dispo-Spiegel; MDT 2.1.0 |
+| Lokal `dispo_mat_core` Ist | **nicht buchbar** – Kind/Override/Assignment fehlen (Config-Dry-Run: 4× `would_change`, `applied=0`); keine Social-Standardpreise |
+| Stammdaten/Preise | Lieferliste vorhanden; **keine** realen Preise; Apply/Migration STOP |
+| Nächster operativer Schritt (nach Merge-GO) | Migration → Config-Apply → Stammdatenpflege → erneute Matrix |
 
 ### 6.3 Events (`off_air` + Event-Kombis)
 

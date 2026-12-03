@@ -38,6 +38,8 @@ use App\Services\Calculation\Decimal;
 use App\Services\Calculation\FreePosition\FreePositionWriterPositionResolver;
 use App\Services\Calculation\OaTkp\OaTkpPricingMetadataService;
 use App\Services\Calculation\OaTkp\OaTkpWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialPricingMetadataService;
 use App\Services\DispoOrder\DispoOrderRevisionContext;
 use App\Services\DynamicField\CalculationDynamicFieldWriter;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
@@ -74,6 +76,7 @@ class CalculationController extends Controller
         private readonly AdvertisingMediumLiveBookability $liveBookability = new AdvertisingMediumLiveBookability,
         private readonly AdvertisingMediumCalculationMethodOptionsResolver $methodOptionsResolver = new AdvertisingMediumCalculationMethodOptionsResolver,
         private readonly OaTkpPricingMetadataService $oaTkpPricingMetadata = new OaTkpPricingMetadataService,
+        private readonly SocialPricingMetadataService $socialPricingMetadata = new SocialPricingMetadataService,
     ) {}
 
     public function index(Request $request): Response
@@ -221,6 +224,19 @@ class CalculationController extends Controller
      * Neue Kalkulationen: Live Gen-3-Basis; mit `advertising_medium_id` das
      * positionsbezogene Live-Schema im Werbemittelkontext.
      */
+    public function socialPricingMetadata(Request $request): JsonResponse
+    {
+        $this->authorize('create', Calculation::class);
+
+        $inventoryId = (int) $request->query('inventory_id');
+        $mediumId = (int) $request->query('advertising_medium_id');
+        $year = (int) $request->query('year', date('Y'));
+
+        return response()->json(
+            $this->socialPricingMetadata->resolve($inventoryId, $mediumId, $year),
+        );
+    }
+
     public function fieldSchema(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -383,6 +399,9 @@ class CalculationController extends Controller
             'positions.components',
             'positions.discounts',
             'positions.productionLines',
+            'positions.socialGroups',
+            'positions.socialLines',
+            'positions.socialBooster',
             'positions.inventory',
             'positions.oaPlatformAllocations',
             'positions.oaTargetingSelections',
@@ -395,20 +414,22 @@ class CalculationController extends Controller
             && ! OaTkpWizardCapability::pairIsReleased();
 
         $oaReloadByPositionId = [];
-        $hasStoredOaTkp = $calculation !== null
+        $hasStructuredReloadPositions = $calculation !== null
             && $calculation->positions->contains(
                 fn (CalculationPosition $position): bool => OaTkpWriterPositionResolver::isStoredOaTkp($position)
-                    || FreePositionWriterPositionResolver::isStored($position),
+                    || FreePositionWriterPositionResolver::isStored($position)
+                    || SocialMediaWriterPositionResolver::isStored($position),
             );
-        // Nur bei OA-/Free-Positionen: vermeidet unnötigen Reload-Pfad und bricht Spot/DF-3-Edit nicht.
-        if ($hasStoredOaTkp) {
+        // OA-/Free-/Social-Positionen: kanonischer Reload aus payloadFromCalculation.
+        if ($hasStructuredReloadPositions) {
             foreach ($this->writer->payloadFromCalculation($calculation)['positions'] ?? [] as $reloadPosition) {
                 if (! is_array($reloadPosition) || ! isset($reloadPosition['id'])) {
                     continue;
                 }
                 $storedPosition = $calculation->positions->firstWhere('id', (int) $reloadPosition['id']);
                 if (! OaTkpWriterPositionResolver::isStoredOaTkp($storedPosition)
-                    && ! FreePositionWriterPositionResolver::isStored($storedPosition)) {
+                    && ! FreePositionWriterPositionResolver::isStored($storedPosition)
+                    && ! SocialMediaWriterPositionResolver::isStored($storedPosition)) {
                     continue;
                 }
                 $oaReloadByPositionId[(int) $reloadPosition['id']] = $reloadPosition;
@@ -871,6 +892,16 @@ class CalculationController extends Controller
                         return array_merge($base, [
                             'engine_profile_key' => $oaReload['engine_profile_key'] ?? $position->engine_profile_key,
                             'free_price' => $oaReload['free_price'] ?? null,
+                        ]);
+                    }
+
+                    if (SocialMediaWriterPositionResolver::isStored($position)) {
+                        return array_merge($base, [
+                            'engine_profile_key' => $oaReload['engine_profile_key'] ?? $position->engine_profile_key,
+                            'social_groups' => $oaReload['social_groups'] ?? [],
+                            'social_lines' => $oaReload['social_lines'] ?? [],
+                            'social_booster' => $oaReload['social_booster'] ?? null,
+                            'social_booster_amount' => $oaReload['social_booster_amount'] ?? null,
                         ]);
                     }
 

@@ -348,6 +348,18 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      - name: Browser WP-P2-03 Social Media workflow isolated tests
+        run: npx playwright test -c playwright.po-social-media-wp-p2-03.config.ts --retries=0
+
+      - name: Upload WP-P2-03 Social Media failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: po-social-media-wp-p2-03-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/po-social-media-wp-p2-03/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Browser PO-SWF-PROMO-1 isolated tests
         run: npx playwright test -c playwright.po-swf-promo-1.config.ts --retries=0
 

@@ -35,6 +35,9 @@ final class AdvertisingKindCategoryCompatibility
                 CanonicalAdvertisingCategories::ONLINE_AUDIO,
                 CanonicalAdvertisingCategories::EVENTS_PROMOTION,
             ],
+            CalculationKind::SocialMedia => [
+                CanonicalAdvertisingCategories::SOCIAL_ONLINE,
+            ],
         };
     }
 

@@ -9,6 +9,8 @@ use App\Models\OaTkpPriceListItem;
 use App\Models\PriceList;
 use App\Models\PriceListItem;
 use App\Models\ProductionPriceList;
+use App\Models\SocialPriceList;
+use App\Models\SocialServiceType;
 use App\Services\MasterDataTransfer\MasterDataTransferException;
 use Illuminate\Support\Facades\DB;
 use PDO;
@@ -28,7 +30,9 @@ final class MasterDataPriceListIndexV2
 
     public const FAMILY_OA_TKP = 'oa_tkp';
 
-    public const FAMILIES = [self::FAMILY_SPOT, self::FAMILY_PRODUCTION, self::FAMILY_OA_TKP];
+    public const FAMILY_SOCIAL = 'social';
+
+    public const FAMILIES = [self::FAMILY_SPOT, self::FAMILY_PRODUCTION, self::FAMILY_SOCIAL, self::FAMILY_OA_TKP];
 
     /**
      * Preislisten-Einträge aus dem (validierten) Paket, deterministisch sortiert.
@@ -89,6 +93,33 @@ final class MasterDataPriceListIndexV2
                 'revision' => $revision,
                 'inventory_code' => $inventoryCode,
                 'production_type' => $type,
+            ];
+        }
+
+        foreach ($data['data/social_price_lists.json'] ?? [] as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $inventoryCode = (string) ($row['inventory_code'] ?? '');
+            $mediumCode = (string) ($row['medium_code'] ?? '');
+            $serviceTypeCode = (string) ($row['service_type_code'] ?? '');
+            $year = (int) ($row['year'] ?? 0);
+            $revision = (int) ($row['revision_number'] ?? 0);
+            $unit = MasterDataExportDecimal::canonicalize($row['unit_price'] ?? null, MasterDataExportDecimal::MONEY_SCALE);
+            $unitCode = (string) ($row['unit'] ?? '');
+            $entries[] = [
+                'family' => self::FAMILY_SOCIAL,
+                'key' => self::socialKey($inventoryCode, $mediumCode, $serviceTypeCode, $year, $revision),
+                'slot' => self::socialSlot($inventoryCode, $mediumCode, $serviceTypeCode, $year),
+                'source_status' => (string) ($row['source_status'] ?? ''),
+                'fingerprint' => PriceListFingerprint::forSocial($unit, $unitCode),
+                'metadata' => PriceListFingerprint::productionMetadataTuple((string) $row['name'], (string) $row['version']),
+                'year' => $year,
+                'revision' => $revision,
+                'inventory_code' => $inventoryCode,
+                'production_type' => null,
+                'medium_code' => $mediumCode,
+                'service_type_code' => $serviceTypeCode,
             ];
         }
 
@@ -167,7 +198,7 @@ final class MasterDataPriceListIndexV2
     /**
      * Staging-Liste zum Paketeintrag (oder null, wenn nicht vorhanden).
      *
-     * @param  array{family: string, year: int, revision: int, inventory_code: ?string, production_type: ?string}  $entry
+     * @param  array{family: string, year: int, revision: int, inventory_code: ?string, production_type: ?string, medium_code?: ?string, service_type_code?: ?string}  $entry
      * @return array<string, mixed>|null
      */
     public function stagingFor(array $entry): ?array
@@ -201,6 +232,25 @@ final class MasterDataPriceListIndexV2
 
                     return $list === null ? null : $this->snapshotProduction($list, (string) $inventory->code);
 
+                case self::FAMILY_SOCIAL:
+                    $inventory = Inventory::query()->where('code', (string) $entry['inventory_code'])->first();
+                    $medium = AdvertisingMedium::query()->where('code', (string) ($entry['medium_code'] ?? ''))->first();
+                    $serviceType = SocialServiceType::query()->where('code', (string) ($entry['service_type_code'] ?? ''))->first();
+                    if ($inventory === null || $medium === null || $serviceType === null) {
+                        return null;
+                    }
+                    $list = SocialPriceList::query()
+                        ->where('inventory_id', $inventory->id)
+                        ->where('advertising_medium_id', $medium->id)
+                        ->where('social_service_type_id', $serviceType->id)
+                        ->where('year', $entry['year'])
+                        ->where('revision_number', $entry['revision'])
+                        ->first();
+
+                    return $list === null
+                        ? null
+                        : $this->snapshotSocial($list, (string) $inventory->code, (string) $medium->code, (string) $serviceType->code);
+
                 case self::FAMILY_OA_TKP:
                     $list = OaTkpPriceList::query()
                         ->where('year', $entry['year'])
@@ -217,7 +267,7 @@ final class MasterDataPriceListIndexV2
     /**
      * Alle aktiven Staging-Listen im selben Slot (inkl. der Liste selbst, falls aktiv).
      *
-     * @param  array{family: string, year: int, inventory_code: ?string, production_type: ?string}  $entry
+     * @param  array{family: string, year: int, inventory_code: ?string, production_type: ?string, medium_code?: ?string, service_type_code?: ?string}  $entry
      * @return list<array<string, mixed>>
      */
     public function activeInSlot(array $entry): array
@@ -245,6 +295,22 @@ final class MasterDataPriceListIndexV2
                         ->where('year', $entry['year'])
                         ->where('status', 'active')->orderBy('id')->get() as $list) {
                         $out[] = $this->snapshotProduction($list, (string) $inventory->code);
+                    }
+                    break;
+                case self::FAMILY_SOCIAL:
+                    $inventory = Inventory::query()->where('code', (string) $entry['inventory_code'])->first();
+                    $medium = AdvertisingMedium::query()->where('code', (string) ($entry['medium_code'] ?? ''))->first();
+                    $serviceType = SocialServiceType::query()->where('code', (string) ($entry['service_type_code'] ?? ''))->first();
+                    if ($inventory === null || $medium === null || $serviceType === null) {
+                        return [];
+                    }
+                    foreach (SocialPriceList::query()
+                        ->where('inventory_id', $inventory->id)
+                        ->where('advertising_medium_id', $medium->id)
+                        ->where('social_service_type_id', $serviceType->id)
+                        ->where('year', $entry['year'])
+                        ->where('status', 'active')->orderBy('id')->get() as $list) {
+                        $out[] = $this->snapshotSocial($list, (string) $inventory->code, (string) $medium->code, (string) $serviceType->code);
                     }
                     break;
                 case self::FAMILY_OA_TKP:
@@ -334,6 +400,39 @@ final class MasterDataPriceListIndexV2
             'metadata' => PriceListFingerprint::spotMetadataTuple((string) $list->name, (string) $list->version, $list->valid_from?->toDateString()),
             'items' => $items,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function snapshotSocial(SocialPriceList $list, string $inventoryCode, string $mediumCode, string $serviceTypeCode): array
+    {
+        $unitPrice = MasterDataExportDecimal::canonicalize($list->getAttributes()['unit_price'], MasterDataExportDecimal::MONEY_SCALE);
+        $unit = $list->unit->value;
+
+        return [
+            'family' => self::FAMILY_SOCIAL,
+            'id' => (int) $list->id,
+            'key' => self::socialKey($inventoryCode, $mediumCode, $serviceTypeCode, (int) $list->year, (int) $list->revision_number),
+            'slot' => self::socialSlot($inventoryCode, $mediumCode, $serviceTypeCode, (int) $list->year),
+            'status' => $list->status->value,
+            'lock_version' => (int) $list->lock_version,
+            'fingerprint' => PriceListFingerprint::forSocial($unitPrice, $unit),
+            'metadata' => PriceListFingerprint::productionMetadataTuple((string) $list->name, (string) $list->version),
+            'unit_price' => $unitPrice,
+            'medium_code' => $mediumCode,
+            'service_type_code' => $serviceTypeCode,
+        ];
+    }
+
+    public static function socialKey(string $inventoryCode, string $mediumCode, string $serviceTypeCode, int $year, int $revision): string
+    {
+        return sprintf('%s|%s|%s|%d|r%d', $inventoryCode, $mediumCode, $serviceTypeCode, $year, $revision);
+    }
+
+    public static function socialSlot(string $inventoryCode, string $mediumCode, string $serviceTypeCode, int $year): string
+    {
+        return sprintf('%s|%s|%s|%d', $inventoryCode, $mediumCode, $serviceTypeCode, $year);
     }
 
     public static function spotKey(string $inventoryCode, int $year, int $revision): string

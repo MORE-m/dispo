@@ -24,6 +24,9 @@ use App\Models\CalculationPositionOaPlatformAllocation;
 use App\Models\CalculationPositionOaTargetingSelection;
 use App\Models\CalculationPositionPlannerEntry;
 use App\Models\CalculationPositionProductionLine;
+use App\Models\CalculationPositionSocialBooster;
+use App\Models\CalculationPositionSocialGroup;
+use App\Models\CalculationPositionSocialLine;
 use App\Models\CalculationPositionTimeRange;
 use App\Models\ConfigurationSnapshot;
 use App\Models\Inventory;
@@ -43,6 +46,10 @@ use App\Services\Calculation\OaTkp\OaTkpPositionInput;
 use App\Services\Calculation\OaTkp\OaTkpPositionResult;
 use App\Services\Calculation\OaTkp\OaTkpTargetingSelectionInput;
 use App\Services\Calculation\OaTkp\OaTkpWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialMediaEngine;
+use App\Services\Calculation\SocialMedia\SocialMediaInput;
+use App\Services\Calculation\SocialMedia\SocialMediaResult;
+use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
 use App\Services\Crm\CrmOrderHeaderBinder;
 use App\Services\DynamicField\CalculationDynamicFieldWriter;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
@@ -78,6 +85,8 @@ final class CalculationWriter
         private readonly SpecialApprovalAssessor $specialApproval = new SpecialApprovalAssessor,
         private readonly FreePositionWriterPositionResolver $freePositions = new FreePositionWriterPositionResolver,
         private readonly FreePositionEngine $freeEngine = new FreePositionEngine,
+        private readonly SocialMediaWriterPositionResolver $socialPositions = new SocialMediaWriterPositionResolver,
+        private readonly SocialMediaEngine $socialEngine = new SocialMediaEngine,
     ) {}
 
     /**
@@ -307,11 +316,14 @@ final class CalculationWriter
         $oaResults = [];
         /** @var array<int, FreePositionResult> $freeResults */
         $freeResults = [];
-        $totals = $this->totalsFromResolved($resolved, $payload, $user, $isCreate ? null : $calculation, $oaResults, $freeResults);
+        /** @var array<int, SocialMediaResult> $socialResults */
+        $socialResults = [];
+        $totals = $this->totalsFromResolved($resolved, $payload, $user, $isCreate ? null : $calculation, $oaResults, $freeResults, $socialResults);
 
         foreach ($resolved as $index => $item) {
             if (($item['is_oa_tkp'] ?? false) !== true
                 && ($item['is_free_position'] ?? false) !== true
+                && ($item['is_social_media'] ?? false) !== true
                 && $item['needs_spot_redistribution']
                 && $item['time_ranges'] !== []
             ) {
@@ -349,9 +361,12 @@ final class CalculationWriter
 
             $isOa = ($item['is_oa_tkp'] ?? false) === true;
             $isFree = ($item['is_free_position'] ?? false) === true;
+            $isSocial = ($item['is_social_media'] ?? false) === true;
             $position = $existing ?? new CalculationPosition;
             if ($isOa) {
                 $this->fillOaTkpPosition($position, $item, $oaResults[$index], $clientKey, $index);
+            } elseif ($isSocial) {
+                $this->fillSocialMediaPosition($position, $item, $socialResults[$index], $clientKey, $index);
             } elseif ($isFree) {
                 $this->fillFreePositionPosition($position, $item, $freeResults[$index], $clientKey, $index);
             } else {
@@ -449,11 +464,30 @@ final class CalculationWriter
             if ($isFree) {
                 // NATIVE-2: kein Plan-/Komponenten-/Produktionspfad; Spot- und OA-Reste entfernen.
                 $this->deleteSpotChildren($position);
+                $this->deleteSocialChildren($position);
                 $position->oaPlatformAllocations()->delete();
                 $position->oaTargetingSelections()->delete();
                 $position->unsetRelation('oaPlatformAllocations');
                 $position->unsetRelation('oaTargetingSelections');
                 $this->syncPositionDiscounts($position, $item['position_discounts']);
+
+                continue;
+            }
+
+            if ($isSocial) {
+                // Timing/OA-Reste entfernen – Produktionszeilen nicht vor dem Sync löschen
+                // (deleteSpotChildren würde production_lines mitlöschen).
+                $position->planRows()->delete();
+                $position->timeRanges()->delete();
+                $this->deletePlannerEntries($position);
+                $position->components()->delete();
+                $position->oaPlatformAllocations()->delete();
+                $position->oaTargetingSelections()->delete();
+                $position->unsetRelation('oaPlatformAllocations');
+                $position->unsetRelation('oaTargetingSelections');
+                $this->syncSocialStructure($position, $socialResults[$index]);
+                $this->syncProductionLines($position, $totals->positions[$index]);
+                $this->syncPositionDiscounts($position, []);
 
                 continue;
             }
@@ -490,6 +524,9 @@ final class CalculationWriter
                     $this->deletePlannerEntries($orphan);
                     $orphan->components()->delete();
                     $orphan->productionLines()->delete();
+                    $orphan->socialLines()->delete();
+                    $orphan->socialGroups()->delete();
+                    $orphan->socialBooster()->delete();
                     $orphan->oaPlatformAllocations()->delete();
                     $orphan->oaTargetingSelections()->delete();
                     $orphan->discounts()->delete();
@@ -505,7 +542,8 @@ final class CalculationWriter
 
         if ($calculation->positions->contains(
             fn (CalculationPosition $position): bool => $this->isOaTkpStoredPosition($position)
-                || FreePositionWriterPositionResolver::isStored($position),
+                || FreePositionWriterPositionResolver::isStored($position)
+                || SocialMediaWriterPositionResolver::isStored($position),
         )) {
             $this->reassessSpecialApprovalFromStoredPositions($calculation);
         }
@@ -1031,7 +1069,10 @@ final class CalculationWriter
         $inputs = [];
 
         foreach ($resolved as $index => $item) {
-            if (($item['is_oa_tkp'] ?? false) === true || ($item['is_free_position'] ?? false) === true) {
+            if (($item['is_oa_tkp'] ?? false) === true
+                || ($item['is_free_position'] ?? false) === true
+                || ($item['is_social_media'] ?? false) === true
+            ) {
                 continue;
             }
             $inputs[] = $this->positionInputFromResolved($payload, (int) $index, $item, $existing);
@@ -1100,8 +1141,9 @@ final class CalculationWriter
         $resolved = $this->resolvedPositions($payload, $existing);
         $oaResults = [];
         $freeResults = [];
+        $socialResults = [];
 
-        return $this->totalsFromResolved($resolved, $payload, $user, $existing, $oaResults, $freeResults);
+        return $this->totalsFromResolved($resolved, $payload, $user, $existing, $oaResults, $freeResults, $socialResults);
     }
 
     /**
@@ -1111,6 +1153,7 @@ final class CalculationWriter
      * @param  array<string, mixed>  $payload
      * @param  array<int, OaTkpPositionResult>  $oaResults  Index → OA-Ergebnis (Out-Parameter für fillAndPersist)
      * @param  array<int, FreePositionResult>  $freeResults  Index → Free-Ergebnis (Out-Parameter für fillAndPersist)
+     * @param  array<int, SocialMediaResult>  $socialResults  Index → Social-Ergebnis (Out-Parameter für fillAndPersist)
      */
     private function totalsFromResolved(
         array $resolved,
@@ -1119,9 +1162,11 @@ final class CalculationWriter
         ?Calculation $existing,
         array &$oaResults,
         array &$freeResults = [],
+        array &$socialResults = [],
     ): CalculationTotals {
         $oaResults = [];
         $freeResults = [];
+        $socialResults = [];
         $target = $payload['target_budget_nn'] ?? null;
         $targetString = $target === null || $target === '' ? null : (string) $target;
         $limit = $user->discount_limit_percent === null ? null : (string) $user->discount_limit_percent;
@@ -1132,9 +1177,15 @@ final class CalculationWriter
         $spotInputs = [];
         $hasOa = false;
         $hasFree = false;
+        $hasSocial = false;
         foreach ($resolved as $index => $item) {
             if (($item['is_oa_tkp'] ?? false) === true) {
                 $hasOa = true;
+
+                continue;
+            }
+            if (($item['is_social_media'] ?? false) === true) {
+                $hasSocial = true;
 
                 continue;
             }
@@ -1146,7 +1197,7 @@ final class CalculationWriter
             $spotInputs[] = $this->positionInputFromResolved($payload, (int) $index, $item, $existing);
         }
 
-        if (! $hasOa && ! $hasFree) {
+        if (! $hasOa && ! $hasFree && ! $hasSocial) {
             return $this->engine->calculate($spotInputs, $orderPercent, $targetString, $limit, $orderDiscounts, $aeEnabled);
         }
 
@@ -1169,6 +1220,29 @@ final class CalculationWriter
 
         $spotCursor = 0;
         foreach ($resolved as $index => $item) {
+            if (($item['is_social_media'] ?? false) === true) {
+                /** @var SocialMediaInput $socialInput */
+                $socialInput = $item['social_input'];
+                $social = $this->socialEngine->calculatePosition(
+                    $socialInput,
+                    $item['production_line_payloads'] ?? [],
+                );
+                $socialResults[(int) $index] = $social;
+                $positions[] = $this->positionResultFromSocial($social);
+
+                $mediaGross = Decimal::roundMoney(Decimal::add($mediaGross, $social->mediaGross));
+                $positionDiscountTotal = Decimal::roundMoney(Decimal::add($positionDiscountTotal, $social->positionDiscountAmount));
+                $orderDiscountTotal = Decimal::roundMoney(Decimal::add($orderDiscountTotal, $social->orderDiscountAmount));
+                $aeTotal = Decimal::roundMoney(Decimal::add($aeTotal, $social->aeAmount));
+                $nnInvest = Decimal::roundMoney(Decimal::add($nnInvest, $social->nnInvest));
+                $afterPositionTotal = Decimal::roundMoney(Decimal::add($afterPositionTotal, $social->afterPositionDiscount));
+                $afterOrderTotal = Decimal::roundMoney(Decimal::add($afterOrderTotal, $social->afterOrderDiscount));
+                $orderDiscountBreakdownBase = Decimal::roundMoney(
+                    Decimal::add($orderDiscountBreakdownBase, $social->afterPositionDiscount),
+                );
+
+                continue;
+            }
             if (($item['is_free_position'] ?? false) === true) {
                 // NATIVE-2: Free nutzt FreePositionEngine mit denselben Auftragsrabatten (je Position einmal).
                 /** @var FreePositionInput $freeInput */
@@ -1540,6 +1614,13 @@ final class CalculationWriter
                 continue;
             }
 
+            // WP-P2-03: Social Media (nach OA, vor Free/Spot).
+            if (SocialMediaWriterPositionResolver::isSocialMediaRequest($position, $existingPosition)) {
+                $resolved[] = $this->socialPositions->resolve($position, $existingPosition, (int) $index, $payload);
+
+                continue;
+            }
+
             // NATIVE-2: Freie Preisposition (nach OA, vor Spot); kein Medium-Code-Branching.
             if (FreePositionWriterPositionResolver::isFreePositionRequest($position, $existingPosition)) {
                 $resolved[] = $this->freePositions->resolve($position, $existingPosition, (int) $index, $payload);
@@ -1556,6 +1637,12 @@ final class CalculationWriter
             if (FreePositionWriterPositionResolver::isStored($existingPosition)) {
                 throw ValidationException::withMessages([
                     "positions.{$index}" => 'Eine Freie Preisposition kann nicht auf eine andere Berechnungsmethode umgestellt werden.',
+                ]);
+            }
+
+            if (SocialMediaWriterPositionResolver::isStored($existingPosition)) {
+                throw ValidationException::withMessages([
+                    "positions.{$index}" => 'Eine Social-Media-Position kann nicht auf eine andere Berechnungsmethode umgestellt werden.',
                 ]);
             }
 
@@ -2280,6 +2367,7 @@ final class CalculationWriter
             $positions[] = [
                 ...$this->oaTkpPayloadFields($position),
                 ...$this->freePositionPayloadFields($position),
+                ...$this->socialMediaPayloadFields($position),
                 'id' => $position->id,
                 'client_key' => $position->client_key,
                 'inventory_id' => $position->inventory_id,
@@ -2422,6 +2510,66 @@ final class CalculationWriter
             'calculation_method_key' => $position->calculation_method_key,
             'engine_profile_key' => $position->engine_profile_key,
             'free_price' => Decimal::roundMoney((string) $position->media_gross),
+        ];
+    }
+
+    /**
+     * WP-P2-03: Reload-Felder für Social Media (Leistungen, Gruppen, Booster).
+     *
+     * @return array<string, mixed>
+     */
+    private function socialMediaPayloadFields(CalculationPosition $position): array
+    {
+        if (! SocialMediaWriterPositionResolver::isStored($position)) {
+            return [];
+        }
+
+        $position->loadMissing(['socialGroups', 'socialLines', 'socialBooster']);
+
+        return [
+            'calculation_method_key' => $position->calculation_method_key,
+            'engine_profile_key' => $position->engine_profile_key,
+            'social_booster_amount' => Decimal::roundMoney((string) ($position->social_booster_amount ?? '0')),
+            'social_groups' => $position->socialGroups->map(static fn ($group): array => [
+                'id' => $group->id,
+                'client_key' => $group->client_key,
+                'label' => $group->label,
+                'sort' => (int) $group->sort,
+            ])->values()->all(),
+            'social_lines' => $position->socialLines->map(static fn ($line): array => [
+                'id' => $line->id,
+                'client_key' => $line->client_key,
+                'social_group_id' => $line->social_group_id,
+                'social_service_type_id' => $line->social_service_type_id,
+                'service_type_code' => $line->service_type_code,
+                'service_type_name' => $line->service_type_name,
+                'description' => $line->description,
+                'quantity' => (string) $line->quantity,
+                'unit' => $line->unit,
+                'unit_price' => Decimal::roundMoney((string) $line->unit_price),
+                'list_unit_price' => $line->list_unit_price === null
+                    ? null
+                    : Decimal::roundMoney((string) $line->list_unit_price),
+                'price_source' => $line->price_source->value,
+                'social_price_list_id' => $line->social_price_list_id,
+                'social_price_list_version' => $line->social_price_list_version,
+                'social_price_list_year' => $line->social_price_list_year,
+                'social_price_list_revision' => $line->social_price_list_revision,
+                'line_total' => Decimal::roundMoney((string) $line->line_total),
+                'planning_notes' => $line->planning_notes,
+                'sort' => (int) $line->sort,
+            ])->values()->all(),
+            'social_booster' => $position->socialBooster === null ? [
+                'amount' => '0.00',
+                'starts_on' => null,
+                'ends_on' => null,
+                'planning_notes' => null,
+            ] : [
+                'amount' => Decimal::roundMoney((string) $position->socialBooster->amount),
+                'starts_on' => optional($position->socialBooster->starts_on)?->toDateString(),
+                'ends_on' => optional($position->socialBooster->ends_on)?->toDateString(),
+                'planning_notes' => $position->socialBooster->planning_notes,
+            ],
         ];
     }
 
@@ -3013,6 +3161,9 @@ final class CalculationWriter
             'positions.plannerEntries',
             'positions.components',
             'positions.productionLines',
+            'positions.socialGroups',
+            'positions.socialLines',
+            'positions.socialBooster',
             'positions.oaPlatformAllocations',
             'positions.oaTargetingSelections',
         ];
@@ -3402,5 +3553,154 @@ final class CalculationWriter
             $lockedCalculation->budget_proposal_status = BudgetProposalStatus::Stale;
             $lockedCalculation->save();
         });
+    }
+
+    /**
+     * WP-P2-03: Social-Media-Felder; media_gross = Summe Leistungen; Booster separat.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function fillSocialMediaPosition(
+        CalculationPosition $position,
+        array $item,
+        SocialMediaResult $social,
+        string $clientKey,
+        int $index,
+    ): void {
+        $position->forceFill([
+            'client_key' => $clientKey,
+            'inventory_id' => $item['inventory']->id,
+            'advertising_medium_id' => $item['medium']->id,
+            'inventory_medium_rule_id' => $item['inventory_medium_rule_id'],
+            'booking_code' => $item['booking_code'] ?? null,
+            'planning_responsibility_key' => $item['planning_responsibility_key'] ?? null,
+            'planning_responsibility_label' => $item['planning_responsibility_label'] ?? null,
+            'combination_hint_text' => $item['combination_hint_text'] ?? null,
+            'price_list_id' => null,
+            'price_list_version' => null,
+            'kind' => $item['freeze']->legacyKind(),
+            'spot_method' => $item['freeze']->legacySpotMethod(),
+            'length_seconds' => 0,
+            'total_spot_count' => 0,
+            'needs_spot_redistribution' => false,
+            'component_calculation_strategy' => null,
+            'component_profile' => null,
+            'average_second_price' => null,
+            'length_index' => null,
+            'surcharge_percent' => '0',
+            'position_discount_percent' => '0',
+            'ae_percent' => '0',
+            'is_discountable' => false,
+            'is_ae_eligible' => false,
+            'media_gross' => $social->mediaGross,
+            'production_gross' => $social->productionGross,
+            'production_nn_invest' => $social->productionNnInvest,
+            'social_booster_amount' => $social->boosterAmount,
+            'position_discount_amount' => $social->positionDiscountAmount,
+            'order_discount_amount' => $social->orderDiscountAmount,
+            'ae_amount' => $social->aeAmount,
+            'nn_invest' => $social->nnInvest,
+            'pricing_settlement_mode' => PricingSettlementMode::Normal->value,
+            'fixed_price_nn' => null,
+            'effective_pay_factor_percent' => $social->effectivePayFactorPercent,
+            'effective_total_discount_percent' => $social->effectiveDiscountPercent,
+            'sort' => $index,
+        ]);
+    }
+
+    private function deleteSocialChildren(CalculationPosition $position): void
+    {
+        $position->socialLines()->delete();
+        $position->socialGroups()->delete();
+        $position->socialBooster()->delete();
+        $position->unsetRelation('socialLines');
+        $position->unsetRelation('socialGroups');
+        $position->unsetRelation('socialBooster');
+    }
+
+    private function syncSocialStructure(CalculationPosition $position, SocialMediaResult $social): void
+    {
+        $this->deleteSocialChildren($position);
+
+        $groupIdBySortKey = [];
+        foreach ($social->groups as $group) {
+            $created = CalculationPositionSocialGroup::query()->create([
+                'calculation_position_id' => $position->id,
+                'client_key' => $group->clientKey,
+                'label' => $group->label,
+                'sort' => $group->sort,
+            ]);
+            $groupIdBySortKey[$group->sortKey] = (int) $created->id;
+        }
+
+        foreach ($social->lines as $line) {
+            $groupId = $line->socialGroupSortKey !== null
+                ? ($groupIdBySortKey[$line->socialGroupSortKey] ?? null)
+                : null;
+
+            CalculationPositionSocialLine::query()->create([
+                'calculation_position_id' => $position->id,
+                'social_group_id' => $groupId,
+                'client_key' => $line->clientKey,
+                'social_service_type_id' => $line->serviceTypeId,
+                'service_type_code' => $line->serviceTypeCode,
+                'service_type_name' => $line->serviceTypeName,
+                'description' => $line->description,
+                'quantity' => $line->quantity,
+                'unit' => $line->unit,
+                'unit_price' => $line->unitPrice,
+                'list_unit_price' => $line->listUnitPrice,
+                'price_source' => $line->priceSource->value,
+                'social_price_list_id' => $line->socialPriceListId,
+                'social_price_list_version' => $line->socialPriceListVersion,
+                'social_price_list_year' => $line->socialPriceListYear,
+                'social_price_list_revision' => $line->socialPriceListRevision,
+                'line_total' => $line->lineTotal,
+                'planning_notes' => $line->planningNotes,
+                'sort' => $line->sort,
+            ]);
+        }
+
+        CalculationPositionSocialBooster::query()->create([
+            'calculation_position_id' => $position->id,
+            'amount' => $social->booster->amount,
+            'starts_on' => $social->booster->startsOn,
+            'ends_on' => $social->booster->endsOn,
+            'planning_notes' => $social->booster->planningNotes,
+        ]);
+    }
+
+    private function positionResultFromSocial(SocialMediaResult $social): PositionResult
+    {
+        return new PositionResult(
+            mediaGross: $social->mediaGross,
+            positionDiscountAmount: $social->positionDiscountAmount,
+            afterPositionDiscount: $social->afterPositionDiscount,
+            orderDiscountAmount: $social->orderDiscountAmount,
+            afterOrderDiscount: $social->afterOrderDiscount,
+            aeAmount: $social->aeAmount,
+            nnInvest: $social->nnInvest,
+            effectiveDiscountPercent: $social->effectiveDiscountPercent,
+            spotCount: 0,
+            lengthIndex: 100,
+            rows: [],
+            positionDiscounts: [],
+            orderDiscounts: [],
+            pricingSettlementMode: PricingSettlementMode::Normal,
+            fixedPriceNn: null,
+            effectivePayFactorPercent: $social->effectivePayFactorPercent,
+            productionGross: $social->productionGross,
+            productionNnInvest: $social->productionNnInvest,
+            productionLines: $social->productionLines,
+            methodResult: [
+                'method' => SocialMediaWriterPositionResolver::METHOD_KEY,
+                'social_media' => [
+                    'booster_amount' => $social->boosterAmount,
+                    'line_count' => count($social->lines),
+                    'is_discountable' => false,
+                    'is_ae_eligible' => false,
+                ],
+            ],
+        );
     }
 }

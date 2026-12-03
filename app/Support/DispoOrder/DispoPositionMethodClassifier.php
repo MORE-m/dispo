@@ -6,6 +6,7 @@ use App\Models\CalculationPosition;
 use App\Models\DispoOrderPosition;
 use App\Services\Calculation\FreePosition\FreePositionWriterPositionResolver;
 use App\Services\Calculation\OaTkp\OaTkpWriterPositionResolver;
+use App\Services\Calculation\SocialMedia\SocialMediaWriterPositionResolver;
 use App\Support\Calculation\EngineProfileRegistry;
 use Illuminate\Validation\ValidationException;
 
@@ -22,6 +23,8 @@ final class DispoPositionMethodClassifier
     public const string KIND_OA_TKP = 'oa_tkp';
 
     public const string KIND_FREE_POSITION = 'free_position';
+
+    public const string KIND_SOCIAL_MEDIA = 'social_media';
 
     public const string KIND_SPOT_FAMILY = 'spot_family';
 
@@ -74,6 +77,21 @@ final class DispoPositionMethodClassifier
             return self::KIND_INCONSISTENT;
         }
 
+        $isSocialProfile = $profile === EngineProfileRegistry::PROFILE_SOCIAL_MEDIA;
+        $isSocialMethod = $method === SocialMediaWriterPositionResolver::METHOD_KEY;
+
+        if ($isSocialProfile || $isSocialMethod) {
+            if (
+                $isSocialProfile
+                && $isSocialMethod
+                && EngineProfileRegistry::hasMethodForProfile($profile, $method)
+            ) {
+                return self::KIND_SOCIAL_MEDIA;
+            }
+
+            return self::KIND_INCONSISTENT;
+        }
+
         if (EngineProfileRegistry::hasMethodForProfile($profile, $method)) {
             return self::KIND_SPOT_FAMILY;
         }
@@ -97,6 +115,11 @@ final class DispoPositionMethodClassifier
     public static function isFreePosition(?string $engineProfileKey, ?string $calculationMethodKey): bool
     {
         return self::classify($engineProfileKey, $calculationMethodKey) === self::KIND_FREE_POSITION;
+    }
+
+    public static function isSocialMedia(?string $engineProfileKey, ?string $calculationMethodKey): bool
+    {
+        return self::classify($engineProfileKey, $calculationMethodKey) === self::KIND_SOCIAL_MEDIA;
     }
 
     public static function isSpotFamily(?string $engineProfileKey, ?string $calculationMethodKey): bool

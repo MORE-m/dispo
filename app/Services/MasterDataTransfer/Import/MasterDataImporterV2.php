@@ -14,6 +14,7 @@ use App\Enums\InventoryType;
 use App\Enums\OaTargetingCategory;
 use App\Enums\PriceListStatus;
 use App\Enums\ProductionType;
+use App\Enums\SocialServiceUnit;
 use App\Enums\SpotComponentProfile;
 use App\Models\AdvertisingCategory;
 use App\Models\AdvertisingCategoryCalculationMethod;
@@ -40,6 +41,8 @@ use App\Models\Organization;
 use App\Models\PriceList;
 use App\Models\PriceListItem;
 use App\Models\ProductionPriceList;
+use App\Models\SocialPriceList;
+use App\Models\SocialServiceType;
 use App\Models\User;
 use App\Services\MasterDataTransfer\MasterDataTransferContractV2;
 use App\Services\MasterDataTransfer\MasterDataTransferException;
@@ -664,28 +667,36 @@ final class MasterDataImporterV2
         MasterDataImportPlanContext $context,
     ): array {
         $ops = [];
-        $ops = array_merge($ops, $this->planOrganization($data['data/organization.json'], $report));
-        $ops = array_merge($ops, $this->planCalculationMethods($data['data/calculation_methods.json'], $report, $context));
-        $ops = array_merge($ops, $this->planCategories($data['data/advertising_categories.json'], $report, $context));
-        $ops = array_merge($ops, $this->planMedia($data['data/advertising_media.json'], $report, $context));
-        $ops = array_merge($ops, $this->planInventories($data['data/inventories.json'], $report, $context));
-        $ops = array_merge($ops, $this->planCategoryMethods($data['data/advertising_category_calculation_methods.json'], $report, $context));
-        $ops = array_merge($ops, $this->planMediumMethods($data['data/advertising_medium_calculation_methods.json'], $report, $context));
-        $ops = array_merge($ops, $this->planRules($data['data/inventory_medium_rules.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldDefinitions($data['data/field_definitions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldDefinitionRevisions($data['data/field_definition_revisions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldDefinitionRevisionOptions($data['data/field_definition_revision_options.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldSets($data['data/field_sets.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldSetVersions($data['data/field_set_versions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldSetVersionFields($data['data/field_set_version_fields.json'], $report, $context));
-        $ops = array_merge($ops, $this->planFieldRules($data['data/field_rules.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaPlatforms($data['data/oa_platforms.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaPlatformMediumRules($data['data/oa_platform_medium_rules.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaTargetingDefinitions($data['data/oa_targeting_definitions.json'], $report, $context));
-        $ops = array_merge($ops, $this->planPriceLists($data['data/price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planProductionPriceLists($data['data/production_price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaTkpPriceLists($data['data/oa_tkp_price_lists.json'], $report, $context));
-        $ops = array_merge($ops, $this->planOaAdserverSurcharges($data['data/oa_adserver_surcharges.json'], $report, $context));
+        foreach ([
+            $this->planOrganization($data['data/organization.json'], $report),
+            $this->planCalculationMethods($data['data/calculation_methods.json'], $report, $context),
+            $this->planCategories($data['data/advertising_categories.json'], $report, $context),
+            $this->planMedia($data['data/advertising_media.json'], $report, $context),
+            $this->planInventories($data['data/inventories.json'], $report, $context),
+            $this->planCategoryMethods($data['data/advertising_category_calculation_methods.json'], $report, $context),
+            $this->planMediumMethods($data['data/advertising_medium_calculation_methods.json'], $report, $context),
+            $this->planRules($data['data/inventory_medium_rules.json'], $report, $context),
+            $this->planFieldDefinitions($data['data/field_definitions.json'], $report, $context),
+            $this->planFieldDefinitionRevisions($data['data/field_definition_revisions.json'], $report, $context),
+            $this->planFieldDefinitionRevisionOptions($data['data/field_definition_revision_options.json'], $report, $context),
+            $this->planFieldSets($data['data/field_sets.json'], $report, $context),
+            $this->planFieldSetVersions($data['data/field_set_versions.json'], $report, $context),
+            $this->planFieldSetVersionFields($data['data/field_set_version_fields.json'], $report, $context),
+            $this->planFieldRules($data['data/field_rules.json'], $report, $context),
+            $this->planOaPlatforms($data['data/oa_platforms.json'], $report, $context),
+            $this->planOaPlatformMediumRules($data['data/oa_platform_medium_rules.json'], $report, $context),
+            $this->planOaTargetingDefinitions($data['data/oa_targeting_definitions.json'], $report, $context),
+            $this->planPriceLists($data['data/price_lists.json'], $report, $context),
+            $this->planProductionPriceLists($data['data/production_price_lists.json'], $report, $context),
+            $this->planSocialServiceTypes($data['data/social_service_types.json'], $report, $context),
+            $this->planSocialPriceLists($data['data/social_price_lists.json'], $report, $context),
+            $this->planOaTkpPriceLists($data['data/oa_tkp_price_lists.json'], $report, $context),
+            $this->planOaAdserverSurcharges($data['data/oa_adserver_surcharges.json'], $report, $context),
+        ] as $chunk) {
+            foreach ($chunk as $op) {
+                $ops[] = $op;
+            }
+        }
 
         return $ops;
     }
@@ -1663,6 +1674,198 @@ final class MasterDataImporterV2
                     'unit_price' => $unitPrice,
                     'is_discountable' => $isDiscountable,
                     'is_ae_eligible' => $isAeEligible,
+                    'lock_version' => 1,
+                    'published_at' => null,
+                    'archived_at' => null,
+                ])->save();
+            });
+        }
+
+        return $ops;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<MasterDataPlannedWriteV2>
+     */
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<MasterDataPlannedWriteV2>
+     */
+    private function planSocialServiceTypes(
+        array $rows,
+        MasterDataImportReport $report,
+        MasterDataImportPlanContext $context,
+    ): array {
+        $ops = [];
+        foreach ($rows as $row) {
+            $code = (string) ($row['code'] ?? '');
+            if ($code === '') {
+                $report->conflict('social_service_type.code fehlt.');
+
+                continue;
+            }
+            $mediumCode = (string) ($row['medium_code'] ?? '');
+            if (! $this->mediumResolvable($mediumCode, $context, $report)) {
+                continue;
+            }
+            $unit = SocialServiceUnit::tryFrom((string) ($row['unit'] ?? ''));
+            if ($unit === null) {
+                $report->conflict('social_service_type.unit ungültig: '.$code);
+
+                continue;
+            }
+            $payload = [
+                'name' => (string) $row['name'],
+                'description' => $row['description'] ?? null,
+                'unit' => $unit,
+                'sort' => (int) $row['sort'],
+                'is_active' => (bool) $row['is_active'],
+            ];
+            $existing = SocialServiceType::query()->where('code', $code)->first();
+            if ($existing === null) {
+                $report->add('social_service_type', $code, 'create');
+                $context->markSocialServiceType($code);
+                $ops[] = $this->plannedWrite('social_service_types', 'create', function () use ($code, $mediumCode, $payload): void {
+                    $medium = AdvertisingMedium::query()->where('code', $mediumCode)->first();
+                    if ($medium === null) {
+                        throw new MasterDataTransferException('social_service_type Medium fehlt: '.$mediumCode);
+                    }
+                    SocialServiceType::query()->create([
+                        'code' => $code,
+                        'advertising_medium_id' => $medium->id,
+                        'lock_version' => 1,
+                        ...$payload,
+                    ]);
+                });
+
+                continue;
+            }
+            $actualMediumCode = (string) AdvertisingMedium::query()->whereKey($existing->advertising_medium_id)->value('code');
+            $actual = [
+                'name' => $existing->name,
+                'description' => $existing->description,
+                'unit' => $existing->unit,
+                'sort' => (int) $existing->sort,
+                'is_active' => (bool) $existing->is_active,
+            ];
+            if ($actual !== $payload || $actualMediumCode !== $mediumCode) {
+                $report->conflict('social_service_type Konflikt: '.$code);
+
+                continue;
+            }
+            $report->add('social_service_type', $code, 'unchanged');
+            $context->markSocialServiceType($code);
+        }
+
+        return $ops;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<MasterDataPlannedWriteV2>
+     */
+    private function planSocialPriceLists(
+        array $rows,
+        MasterDataImportReport $report,
+        MasterDataImportPlanContext $context,
+    ): array {
+        $ops = [];
+        foreach ($rows as $row) {
+            $inventoryCode = (string) ($row['inventory_code'] ?? '');
+            $mediumCode = (string) ($row['medium_code'] ?? '');
+            $serviceTypeCode = (string) ($row['service_type_code'] ?? '');
+            $year = (int) ($row['year'] ?? 0);
+            $revision = (int) ($row['revision_number'] ?? 0);
+            $unit = SocialServiceUnit::tryFrom((string) ($row['unit'] ?? ''));
+            if ($unit === null) {
+                $report->conflict('social_price_list.unit ungültig: '.$serviceTypeCode);
+
+                continue;
+            }
+            if (! $this->inventoryResolvable($inventoryCode, $context, $report)) {
+                continue;
+            }
+            if (! $this->mediumResolvable($mediumCode, $context, $report)) {
+                continue;
+            }
+            if (! $context->willHaveSocialServiceType($serviceTypeCode)
+                && SocialServiceType::query()->where('code', $serviceTypeCode)->doesntExist()) {
+                $report->conflict('social_price_list service_type fehlt: '.$serviceTypeCode);
+
+                continue;
+            }
+
+            $unitPrice = MasterDataExportDecimal::canonicalize(
+                $row['unit_price'] ?? null,
+                MasterDataExportDecimal::MONEY_SCALE,
+            );
+            $fingerprint = PriceListFingerprint::forSocial($unitPrice, $unit->value);
+            $version = (string) $row['version'];
+            $meta = PriceListFingerprint::productionMetadataTuple((string) $row['name'], $version);
+            $key = sprintf('%s|%s|%s|%d|r%d', $inventoryCode, $mediumCode, $serviceTypeCode, $year, $revision);
+
+            $inventory = Inventory::query()->where('code', $inventoryCode)->first();
+            $medium = AdvertisingMedium::query()->where('code', $mediumCode)->first();
+            $serviceType = SocialServiceType::query()->where('code', $serviceTypeCode)->first();
+
+            if ($inventory !== null && $medium !== null && $serviceType !== null) {
+                $sameRevision = SocialPriceList::query()
+                    ->where('inventory_id', $inventory->id)
+                    ->where('advertising_medium_id', $medium->id)
+                    ->where('social_service_type_id', $serviceType->id)
+                    ->where('year', $year)
+                    ->where('revision_number', $revision)
+                    ->first();
+
+                if ($sameRevision !== null) {
+                    $existingFp = PriceListFingerprint::forSocial(
+                        MasterDataExportDecimal::canonicalize($this->rawDecimalAttribute($sameRevision, 'unit_price'), MasterDataExportDecimal::MONEY_SCALE),
+                        $sameRevision->unit->value,
+                    );
+                    $existingMeta = PriceListFingerprint::productionMetadataTuple((string) $sameRevision->name, (string) $sameRevision->version);
+                    if ($existingFp === $fingerprint && $existingMeta === $meta) {
+                        $report->add('social_price_list', $key, 'unchanged');
+
+                        continue;
+                    }
+                    $report->conflict('social_price_list Konflikt: '.$key);
+
+                    continue;
+                }
+            }
+
+            $name = (string) $row['name'];
+            $report->add('social_price_list', $key, 'create', 'status=draft');
+            $ops[] = $this->plannedWrite('social_price_lists', 'create', function () use ($inventoryCode, $mediumCode, $serviceTypeCode, $year, $revision, $version, $name, $unitPrice, $unit, $key): void {
+                $inventory = Inventory::query()->where('code', $inventoryCode)->first();
+                $medium = AdvertisingMedium::query()->where('code', $mediumCode)->first();
+                $serviceType = SocialServiceType::query()->where('code', $serviceTypeCode)->first();
+                if ($inventory === null || $medium === null || $serviceType === null) {
+                    throw new MasterDataTransferException('social_price_list Referenz fehlt: '.$key);
+                }
+                if (SocialPriceList::query()
+                    ->where('inventory_id', $inventory->id)
+                    ->where('advertising_medium_id', $medium->id)
+                    ->where('social_service_type_id', $serviceType->id)
+                    ->where('year', $year)
+                    ->where('revision_number', $revision)
+                    ->exists()) {
+                    throw new MasterDataTransferException('social_price_list existiert bereits: '.$key);
+                }
+                $list = new SocialPriceList;
+                $list->forceFill([
+                    'inventory_id' => $inventory->id,
+                    'advertising_medium_id' => $medium->id,
+                    'social_service_type_id' => $serviceType->id,
+                    'year' => $year,
+                    'name' => $name,
+                    'version' => $version,
+                    'revision_number' => $revision,
+                    'status' => PriceListStatus::Draft,
+                    'unit' => $unit,
+                    'unit_price' => $unitPrice,
                     'lock_version' => 1,
                     'published_at' => null,
                     'archived_at' => null,

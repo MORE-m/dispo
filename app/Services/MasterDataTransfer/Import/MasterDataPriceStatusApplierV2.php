@@ -2,10 +2,13 @@
 
 namespace App\Services\MasterDataTransfer\Import;
 
+use App\Models\AdvertisingMedium;
 use App\Models\Inventory;
 use App\Models\OaTkpPriceList;
 use App\Models\PriceList;
 use App\Models\ProductionPriceList;
+use App\Models\SocialPriceList;
+use App\Models\SocialServiceType;
 use App\Services\MasterDataTransfer\MasterDataTransferContractV2;
 use App\Services\MasterDataTransfer\MasterDataTransferException;
 use App\Services\MasterDataTransfer\Support\MasterDataApplyReceiptV2;
@@ -36,6 +39,7 @@ final class MasterDataPriceStatusApplierV2
     private const STATUS_TABLES = [
         MasterDataPriceListIndexV2::FAMILY_SPOT => 'price_lists',
         MasterDataPriceListIndexV2::FAMILY_PRODUCTION => 'production_price_lists',
+        MasterDataPriceListIndexV2::FAMILY_SOCIAL => 'social_price_lists',
         MasterDataPriceListIndexV2::FAMILY_OA_TKP => 'oa_tkp_price_lists',
     ];
 
@@ -319,6 +323,23 @@ final class MasterDataPriceStatusApplierV2
                             ->where('year', $year)->orderBy('id')->lockForUpdate()->get();
                     }
                     break;
+                case MasterDataPriceListIndexV2::FAMILY_SOCIAL:
+                    $parts = explode('|', (string) $row['slot']);
+                    // inventory|medium|serviceType|year
+                    if (count($parts) >= 4) {
+                        $inventory = Inventory::query()->where('code', $parts[0])->lockForUpdate()->first();
+                        $medium = AdvertisingMedium::query()->where('code', $parts[1])->lockForUpdate()->first();
+                        $serviceType = SocialServiceType::query()->where('code', $parts[2])->lockForUpdate()->first();
+                        if ($inventory !== null && $medium !== null && $serviceType !== null) {
+                            SocialPriceList::query()
+                                ->where('inventory_id', $inventory->id)
+                                ->where('advertising_medium_id', $medium->id)
+                                ->where('social_service_type_id', $serviceType->id)
+                                ->where('year', (int) $parts[3])
+                                ->orderBy('id')->lockForUpdate()->get();
+                        }
+                    }
+                    break;
                 case MasterDataPriceListIndexV2::FAMILY_OA_TKP:
                     OaTkpPriceList::query()->where('year', $year)->orderBy('id')->lockForUpdate()->get();
                     break;
@@ -512,7 +533,7 @@ final class MasterDataPriceStatusApplierV2
             if (preg_match('/^(insert|update|delete|replace|alter|drop|create|truncate|rename|grant|revoke|call|load)\b/', $sql) !== 1) {
                 continue;
             }
-            if (preg_match('/^update\s+["`]?(price_lists|production_price_lists|oa_tkp_price_lists)["`]?\s+set\s+(.+?)\s+where\s/s', $sql, $m) !== 1) {
+            if (preg_match('/^update\s+["`]?(price_lists|production_price_lists|social_price_lists|oa_tkp_price_lists)["`]?\s+set\s+(.+?)\s+where\s/s', $sql, $m) !== 1) {
                 throw new MasterDataTransferException('Statusphase STOP: nicht erlaubte Schreiboperation: '.mb_substr(preg_replace('/\s+/', ' ', $sql) ?? $sql, 0, 120));
             }
             preg_match_all('/["`]?([a-z_]+)["`]?\s*=/', $m[2], $columns);

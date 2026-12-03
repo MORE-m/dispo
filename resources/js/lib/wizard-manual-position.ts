@@ -12,6 +12,10 @@ import {
 } from '@/lib/calculation-method-draft';
 import { emptyFreePositionDraftFields } from '@/lib/free-position-wizard';
 import {
+    emptySocialMediaDraftFields,
+    socialMediaDraftPatchAfterResolvedMethod,
+} from '@/lib/social-media-wizard';
+import {
     emptyOaTkpDraftFields,
     isSelectableForCalculationWizardPosition,
 } from '@/lib/oa-tkp-wizard';
@@ -59,17 +63,17 @@ export type ManualPositionDraftSeed = {
     historical_calculation_method_key: string | null;
     historical_calculation_method_name: string | null;
     length_seconds: number;
-    components: [];
+    components: never[];
     component_calculation_strategy: null;
     total_spot_count: number;
     position_discount_percent: string;
     ae_percent: string;
-    plan_rows: [];
+    plan_rows: never[];
     time_ranges: ReturnType<typeof initialTimingFieldsForMethod>['time_ranges'];
     planner_entries: ReturnType<
         typeof initialTimingFieldsForMethod
     >['planner_entries'];
-    position_discounts: [];
+    position_discounts: never[];
     period_open: boolean;
     flight_period_start: string;
     flight_period_end: string;
@@ -93,7 +97,8 @@ export type ManualPositionDraftSeed = {
     >['pricing_settlement_mode'];
     fixed_price_nn_input: string;
 } & ReturnType<typeof emptyOaTkpDraftFields> &
-    ReturnType<typeof emptyFreePositionDraftFields>;
+    ReturnType<typeof emptyFreePositionDraftFields> &
+    ReturnType<typeof emptySocialMediaDraftFields>;
 
 export function newManualPositionClientKey(): string {
     return crypto.randomUUID();
@@ -145,15 +150,15 @@ export function createEmptyManualPositionDraft(
         historical_calculation_method_key: null,
         historical_calculation_method_name: null,
         length_seconds: 0,
-        components: [],
+        components: [] as [],
         component_calculation_strategy: null,
         total_spot_count: 0,
         position_discount_percent: '0',
         ae_percent: '0',
-        plan_rows: [],
+        plan_rows: [] as [],
         time_ranges: [],
         planner_entries: [],
-        position_discounts: [],
+        position_discounts: [] as [],
         period_open: true,
         flight_period_start: '',
         flight_period_end: '',
@@ -175,6 +180,7 @@ export function createEmptyManualPositionDraft(
         ...defaultPricingSettlementDraft(),
         ...emptyOaTkpDraftFields(year),
         ...emptyFreePositionDraftFields(),
+        ...emptySocialMediaDraftFields(),
     };
 }
 
@@ -267,13 +273,13 @@ function buildSeedForInventoryMedium(
         ...methodState,
         length_seconds:
             rule.default_length_seconds ?? medium.default_length_seconds,
-        components: [],
+        components: [] as [],
         component_calculation_strategy: null,
         position_discount_percent: '0',
         ae_percent: '0',
-        plan_rows: [],
+        plan_rows: [] as [],
         ...initialTimingFieldsForMethod(methodState.calculation_method_key),
-        position_discounts: [],
+        position_discounts: [] as [],
         period_open: true,
         flight_period_start: '',
         flight_period_end: '',
@@ -303,6 +309,12 @@ function buildSeedForInventoryMedium(
         ...defaultPricingSettlementDraft(),
         ...emptyOaTkpDraftFields(year),
         ...emptyFreePositionDraftFields(),
+        ...emptySocialMediaDraftFields(),
+        ...socialMediaDraftPatchAfterResolvedMethod(
+            { calculation_method_key: null },
+            methodState.calculation_method_key,
+            year,
+        ),
     };
 }
 

@@ -97,11 +97,17 @@ final class Decimal
         return bccomp(self::of($left), self::of($right), $scale);
     }
 
+    /**
+     * @return numeric-string
+     */
     public static function roundMoney(string $value): string
     {
         return self::roundHalfUp($value, self::MONEY_SCALE);
     }
 
+    /**
+     * @return numeric-string
+     */
     public static function roundPrice(string $value): string
     {
         return self::roundHalfUp($value, self::PRICE_SCALE);
@@ -117,6 +123,9 @@ final class Decimal
         return self::sub('1', self::percentFactor($percent));
     }
 
+    /**
+     * @return numeric-string
+     */
     private static function roundHalfUp(string $value, int $scale): string
     {
         $normalized = self::of($value);
@@ -137,9 +146,16 @@ final class Decimal
 
         $divisor = bcpow('10', (string) $scale, 0);
         $rounded = bcdiv(self::of($truncated), $divisor, $scale);
+        if ($negative && self::cmp($rounded, '0') !== 0) {
+            $signed = '-'.$rounded;
+        } else {
+            $signed = $rounded;
+        }
 
-        return $negative && self::cmp($rounded, '0') !== 0
-            ? '-'.$rounded
-            : $rounded;
+        if (! is_numeric($signed)) {
+            throw new InvalidArgumentException('Ungültiger Dezimalwert.');
+        }
+
+        return $signed;
     }
 }
