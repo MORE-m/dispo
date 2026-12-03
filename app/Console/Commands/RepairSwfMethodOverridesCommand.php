@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * PO-REFOCUS-6 / WP-P2-01: Gezielte SWF-Methoden-Overrides für Allonge, Promo und Contest reparieren.
+ * PO-REFOCUS-6 / WP-P2-01 / WP-P2-06: SWF-Methoden-Overrides inkl. individueller Zuordnungen.
  */
 class RepairSwfMethodOverridesCommand extends Command
 {
@@ -18,7 +18,7 @@ class RepairSwfMethodOverridesCommand extends Command
         {--confirm-database= : Muss exakt konfigurierter und verbundener DB entsprechen}
         {--report-dir= : Optionaler Report-Ordner (Default: storage/logs)}';
 
-    protected $description = 'PO-REFOCUS-6/WP-P2-01: Allonge/Promo/Contest Medium-Methoden-Overrides gezielt reparieren';
+    protected $description = 'PO-REFOCUS-6/WP-P2-01/WP-P2-06: Allonge/Promo/Contest + individuelle SWF Average/Calendar-Overrides reparieren';
 
     public function handle(SwfMediumMethodOverrideRepairer $repairer): int
     {

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * P2-PO-03: Off-Air auf Free Position reparieren (Dry-Run / Apply).
+ * P2-PO-03 / WP-P2-06: Off-Air + Online-Sonderwerbeformen auf Free Position reparieren.
  */
 class RepairFreePositionMediaCommand extends Command
 {
@@ -18,7 +18,7 @@ class RepairFreePositionMediaCommand extends Command
         {--confirm-database= : Muss exakt konfigurierter und verbundener DB entsprechen}
         {--report-dir= : Optionaler Report-Ordner (Default: storage/logs)}';
 
-    protected $description = 'P2-PO-03: Off-Air/Events Free-Position Medium-Zuordnung reparieren';
+    protected $description = 'P2-PO-03/WP-P2-06: Off-Air und Online-Sonderwerbeformen Free-Position Medium-Zuordnung reparieren';
 
     public function handle(FreePositionMediumRepairer $repairer): int
     {

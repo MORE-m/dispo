@@ -103,33 +103,38 @@ final class InitialCatalogDefinitions
             $row('Gegengeschäft', 'barter', CanonicalAdvertisingCategories::BARTER, 90, CalculationKind::SpotClassic),
             // PO-SWF-PROMO-1: Promo/Moderation auf eigenem SWF-Profil (historisch kind=null).
             $row('Promo/Moderation', 'promo_moderation', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 100, CalculationKind::SwfPromo),
-            $row('Event-Tipp', 'event_tip', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 110),
-            $row('Veranstaltungstipp', 'event_announcement', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 120),
-            $row('Preseller', 'preseller', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 130),
-            // BL-P5-01a: einziges SWF-Medium mit Berechnungsart (Trailer × Durchschnitt, ohne Spotlängenindex).
+            // WP-P2-06 Gruppe A: Trailer-Logik (Medium-Override average/calendar @ swf_trailer).
+            $row('Event-Tipp', 'event_tip', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 110, CalculationKind::SwfTrailer),
+            $row('Veranstaltungstipp', 'event_announcement', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 120, CalculationKind::SwfTrailer),
+            $row('Preseller', 'preseller', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 130, CalculationKind::SwfTrailer),
+            // BL-P5-01a: Trailer Station Voice (Kategorie-Methoden inherit; eigenständige Identität).
             $row('Trailer/Vorpr. Element Station Voice', 'trailer_station_voice', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 140, CalculationKind::SwfTrailer),
-            $row('Abbinder', 'abbinder', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 150),
+            $row('Abbinder', 'abbinder', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 150, CalculationKind::SwfTrailer),
             // PO-ALLONGE-1: einziges weiteres SWF-Medium mit Berechnungsart (Allonge × Durchschnitt).
             $row('Allonge', 'allonge', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 160, CalculationKind::SwfAllonge),
-            $row('Opener', 'opener', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 170),
-            $row('Bumper', 'bumper', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 180),
-            $row('Stinger', 'stinger', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 190),
-            $row('Closer', 'closer', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 200),
+            $row('Opener', 'opener', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 170, CalculationKind::SwfTrailer),
+            $row('Bumper', 'bumper', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 180, CalculationKind::SwfTrailer),
+            $row('Stinger', 'stinger', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 190, CalculationKind::SwfTrailer),
+            $row('Closer', 'closer', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 200, CalculationKind::SwfTrailer),
             // PO-SWF-CONTEST-1: Gewinnspiel/Pay-Off auf eigenem SWF-Profil (historisch kind=null).
             $row('Gewinnspiel/Pay-Off', 'contest_payoff', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 210, CalculationKind::SwfContest),
+            // WP-P2-06 Gruppe E: Sondersendung 4×90 – PO-DETAIL-OPEN, keine Freischaltung.
             $row('Sondersendung (4x90Sek)', 'special_broadcast', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 220),
-            $row('Influencer-Spot', 'influencer_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 230),
-            $row('Influencer-Spot als Single-Spot', 'influencer_single_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 240),
-            $row('Infomercial / Profi-Tipp', 'infomercial_professional_tip', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 250),
-            $row('Visual-Spot als Single-Spot', 'visual_single_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 260),
-            $row('Visual-Spot mit .de-Nennung', 'visual_dot_de_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 270),
-            $row('Presenting-Spot', 'presenting_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 280),
-            $row('Online Anzeigencontainer', 'online_ad_container', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 290),
+            // WP-P2-06 Gruppe B: Spot Classic mit Sekundenindex.
+            $row('Influencer-Spot', 'influencer_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 230, CalculationKind::SpotClassic),
+            // WP-P2-06 Gruppe C: Single über spot_classic-Pfad (bestehende Aufschläge, kein neuer Engine-Key).
+            $row('Influencer-Spot als Single-Spot', 'influencer_single_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 240, CalculationKind::SpotClassic),
+            $row('Infomercial / Profi-Tipp', 'infomercial_professional_tip', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 250, CalculationKind::SpotClassic),
+            $row('Visual-Spot als Single-Spot', 'visual_single_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 260, CalculationKind::SpotClassic),
+            $row('Visual-Spot mit .de-Nennung', 'visual_dot_de_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 270, CalculationKind::SpotClassic),
+            $row('Presenting-Spot', 'presenting_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 280, CalculationKind::SpotClassic),
+            // WP-P2-06 Gruppe D: Online-Sonderwerbeformen über Free Position.
+            $row('Online Anzeigencontainer', 'online_ad_container', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 290, CalculationKind::FreePosition),
             $social('Online Facebook', 'online_facebook', 300),
-            $row('Online GWS', 'online_gws', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 310),
+            $row('Online GWS', 'online_gws', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 310, CalculationKind::FreePosition),
             $social('Online Instagram', 'online_instagram', 320),
             $social('Online Instagram (Influencer)', 'online_instagram_influencer', 330),
-            $row('Online Sondersendung', 'online_special_broadcast', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 340),
+            $row('Online Sondersendung', 'online_special_broadcast', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 340, CalculationKind::FreePosition),
             $social('Online TikTok', 'online_tiktok', 350),
             // P2-PO-03: Off-Air / Events über Free Position (Override im Bootstrap/Repairer).
             $row('Off-Air', 'off_air', CanonicalAdvertisingCategories::EVENTS_PROMOTION, 360, CalculationKind::FreePosition),

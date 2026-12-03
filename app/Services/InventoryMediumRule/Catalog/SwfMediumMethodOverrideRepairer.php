@@ -8,13 +8,62 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * PO-REFOCUS-6 / WP-P2-01: Gezielte Reparatur für allonge, promo_moderation, contest_payoff.
+ * PO-REFOCUS-6 / WP-P2-01 / WP-P2-06: Gezielte Reparatur für Allonge, Promo, Contest
+ * sowie individuelle SWF-Zuordnungen (Trailer-Familie, Spot Classic, Single).
  * Kein vollständiger Initialkatalog-Bootstrap. Keine neuen Engines.
+ * `special_broadcast` bleibt bewusst außerhalb der TARGET_CODES.
  */
 final class SwfMediumMethodOverrideRepairer
 {
     /** @var list<string> */
-    public const TARGET_CODES = ['allonge', 'promo_moderation', 'contest_payoff'];
+    public const TARGET_CODES = [
+        'allonge',
+        'promo_moderation',
+        'contest_payoff',
+        // WP-P2-06 Gruppe A – Trailer-Logik
+        'abbinder',
+        'opener',
+        'bumper',
+        'stinger',
+        'closer',
+        'event_tip',
+        'event_announcement',
+        'preseller',
+        // WP-P2-06 Gruppe B – Spot Classic
+        'influencer_spot',
+        'infomercial_professional_tip',
+        'visual_dot_de_spot',
+        'presenting_spot',
+        // WP-P2-06 Gruppe C – Single (spot_classic-Pfad, bestehende Aufschläge)
+        'influencer_single_spot',
+        'visual_single_spot',
+    ];
+
+    /** @var list<string> */
+    public const TRAILER_FAMILY_CODES = [
+        'abbinder',
+        'opener',
+        'bumper',
+        'stinger',
+        'closer',
+        'event_tip',
+        'event_announcement',
+        'preseller',
+    ];
+
+    /** @var list<string> */
+    public const SPOT_CLASSIC_CODES = [
+        'influencer_spot',
+        'infomercial_professional_tip',
+        'visual_dot_de_spot',
+        'presenting_spot',
+    ];
+
+    /** @var list<string> */
+    public const SINGLE_CODES = [
+        'influencer_single_spot',
+        'visual_single_spot',
+    ];
 
     public function __construct(
         private readonly SwfLengthMediumOverrideEnsurer $ensurer,
@@ -115,6 +164,90 @@ final class SwfMediumMethodOverrideRepairer
                 'kind' => CalculationKind::SwfContest,
                 'profile' => EngineProfileRegistry::PROFILE_SWF_CONTEST,
                 'label' => 'Contest',
+            ],
+            [
+                'code' => 'abbinder',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Abbinder',
+            ],
+            [
+                'code' => 'opener',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Opener',
+            ],
+            [
+                'code' => 'bumper',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Bumper',
+            ],
+            [
+                'code' => 'stinger',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Stinger',
+            ],
+            [
+                'code' => 'closer',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Closer',
+            ],
+            [
+                'code' => 'event_tip',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Event-Tipp',
+            ],
+            [
+                'code' => 'event_announcement',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Veranstaltungstipp',
+            ],
+            [
+                'code' => 'preseller',
+                'kind' => CalculationKind::SwfTrailer,
+                'profile' => EngineProfileRegistry::PROFILE_SWF_TRAILER,
+                'label' => 'Preseller',
+            ],
+            [
+                'code' => 'influencer_spot',
+                'kind' => CalculationKind::SpotClassic,
+                'profile' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                'label' => 'Influencer-Spot',
+            ],
+            [
+                'code' => 'infomercial_professional_tip',
+                'kind' => CalculationKind::SpotClassic,
+                'profile' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                'label' => 'Infomercial',
+            ],
+            [
+                'code' => 'visual_dot_de_spot',
+                'kind' => CalculationKind::SpotClassic,
+                'profile' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                'label' => 'Visual-Spot .de',
+            ],
+            [
+                'code' => 'presenting_spot',
+                'kind' => CalculationKind::SpotClassic,
+                'profile' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                'label' => 'Presenting-Spot',
+            ],
+            [
+                'code' => 'influencer_single_spot',
+                'kind' => CalculationKind::SpotClassic,
+                'profile' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                'label' => 'Influencer-Single',
+            ],
+            [
+                'code' => 'visual_single_spot',
+                'kind' => CalculationKind::SpotClassic,
+                'profile' => EngineProfileRegistry::PROFILE_SPOT_CLASSIC,
+                'label' => 'Visual-Single',
             ],
         ];
     }

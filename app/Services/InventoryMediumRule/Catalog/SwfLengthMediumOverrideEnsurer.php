@@ -11,8 +11,9 @@ use Illuminate\Support\Collection;
 use RuntimeException;
 
 /**
- * PO-REFOCUS-6 / PO-SWF-CALENDAR-1: Average+Calendar-Override an einem SWF-Längenmedium.
+ * PO-REFOCUS-6 / PO-SWF-CALENDAR-1 / WP-P2-06: Average+Calendar-Override an einem SWF-/Spot-Längenmedium.
  * Idempotent. Bekannte Vorzustände: frisch (inherit/leer) oder nur Average; sonst fail-closed.
+ * WP-P2-06: gezielte Kind-Angleichung von spot_classic/null → Soll-Kind nur im Fresh-Install.
  */
 final class SwfLengthMediumOverrideEnsurer
 {
@@ -56,7 +57,10 @@ final class SwfLengthMediumOverrideEnsurer
             ];
         }
 
-        if ($medium->kind !== $expectedKind) {
+        $kindMatches = $medium->kind === $expectedKind;
+        $kindCanRealign = $medium->kind === CalculationKind::SpotClassic || $medium->kind === null;
+
+        if (! $kindMatches && ! $kindCanRealign) {
             throw new RuntimeException(
                 "{$label}-Medium hat nicht die Berechnungsart {$expectedKind->value}. Bootstrap überschreibt das nicht.",
             );
@@ -88,8 +92,9 @@ final class SwfLengthMediumOverrideEnsurer
                 && (int) $row->sort === 20,
         );
 
-        // Strikter Sollzustand: genau Average@10 + Calendar@20, Default average, Override, keine Extra-Zeilen.
-        $matches = $medium->calculation_method_mode === CalculationMethodMode::Override
+        // Strikter Sollzustand: Kind, genau Average@10 + Calendar@20, Default average, Override, keine Extra-Zeilen.
+        $matches = $kindMatches
+            && $medium->calculation_method_mode === CalculationMethodMode::Override
             && (int) $medium->default_calculation_method_id === (int) $average->id
             && $hasAverageExact
             && $hasCalendarExact
@@ -105,12 +110,14 @@ final class SwfLengthMediumOverrideEnsurer
             ];
         }
 
+        // Kind bereits oben fail-closed geprüft ($kindMatches ∨ $kindCanRealign).
         $canInstallFresh = $medium->calculation_method_mode === CalculationMethodMode::Inherit
             && $medium->default_calculation_method_id === null
             && $assignments->isEmpty();
 
-        // Bekannter Migrations-Vorzustand: nur Average mit sort=10 am Soll-Profil.
-        $canUpgradeAverageOnly = $medium->calculation_method_mode === CalculationMethodMode::Override
+        // Bekannter Migrations-Vorzustand: nur Average mit sort=10 am Soll-Profil (Kind muss bereits passen).
+        $canUpgradeAverageOnly = $kindMatches
+            && $medium->calculation_method_mode === CalculationMethodMode::Override
             && (int) $medium->default_calculation_method_id === (int) $average->id
             && $hasAverageExact
             && ! $hasCalendarExact
@@ -124,6 +131,12 @@ final class SwfLengthMediumOverrideEnsurer
 
         $outcome = $canInstallFresh ? self::OUTCOME_INSTALLED_FRESH : self::OUTCOME_UPGRADED_CALENDAR;
         $changes = [];
+        $needsKindRealign = $canInstallFresh && ! $kindMatches;
+
+        if ($needsKindRealign) {
+            $fromKind = $medium->kind === null ? 'null' : $medium->kind->value;
+            $changes[] = "kind: {$fromKind} → {$expectedKind->value}";
+        }
 
         if ($canInstallFresh) {
             $changes[] = 'calculation_method_mode: inherit → override';
@@ -133,16 +146,24 @@ final class SwfLengthMediumOverrideEnsurer
         $changes[] = "medium_method: calendar @ {$engineProfile} (sort 20)";
 
         if ($dryRun) {
+            $after = $this->plannedSnapshot((int) $average->id, (int) $calendar->id, $engineProfile, $before, $canInstallFresh);
+            if ($needsKindRealign) {
+                $after['kind'] = $expectedKind->value;
+            }
+
             return [
                 'outcome' => $outcome,
                 'medium_id' => (int) $medium->id,
                 'before' => $before,
-                'after' => $this->plannedSnapshot((int) $average->id, (int) $calendar->id, $engineProfile, $before, $canInstallFresh),
+                'after' => $after,
                 'changes' => $changes,
             ];
         }
 
         if ($canInstallFresh) {
+            if ($needsKindRealign) {
+                $medium->kind = $expectedKind;
+            }
             $medium->calculation_method_mode = CalculationMethodMode::Override;
             $medium->default_calculation_method_id = $average->id;
             $medium->save();
@@ -184,6 +205,7 @@ final class SwfLengthMediumOverrideEnsurer
     /**
      * @param  Collection<int, AdvertisingMediumCalculationMethod>  $assignments
      * @return array{
+     *     kind: string|null,
      *     calculation_method_mode: string,
      *     default_calculation_method_id: int|null,
      *     methods: list<array{method_id: int, engine_profile_key: string, is_active: bool, sort: int}>
@@ -192,6 +214,7 @@ final class SwfLengthMediumOverrideEnsurer
     private function snapshot(AdvertisingMedium $medium, Collection $assignments): array
     {
         return [
+            'kind' => $medium->kind?->value,
             'calculation_method_mode' => $medium->calculation_method_mode->value,
             'default_calculation_method_id' => $medium->default_calculation_method_id === null
                 ? null
@@ -211,11 +234,13 @@ final class SwfLengthMediumOverrideEnsurer
 
     /**
      * @param  array{
+     *     kind?: string|null,
      *     calculation_method_mode: string,
      *     default_calculation_method_id: int|null,
      *     methods: list<array{method_id: int, engine_profile_key: string, is_active: bool, sort: int}>
      * }  $before
      * @return array{
+     *     kind: string|null,
      *     calculation_method_mode: string,
      *     default_calculation_method_id: int|null,
      *     methods: list<array{method_id: int, engine_profile_key: string, is_active: bool, sort: int}>
@@ -245,6 +270,7 @@ final class SwfLengthMediumOverrideEnsurer
         ];
 
         return [
+            'kind' => $before['kind'] ?? null,
             'calculation_method_mode' => CalculationMethodMode::Override->value,
             'default_calculation_method_id' => $averageId,
             'methods' => $methods,

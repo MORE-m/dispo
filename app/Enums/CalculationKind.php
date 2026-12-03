@@ -6,7 +6,7 @@ enum CalculationKind: string
 {
     case SpotClassic = 'spot_classic';
 
-    /** BL-P5-01a / SWF-001–SWF-005: Trailer (nur trailer_station_voice), kein Spotlängenindex. */
+    /** BL-P5-01a / WP-P2-06: Trailer-Logik (trailer_station_voice + Trailer-Familie), kein Spotlängenindex. */
     case SwfTrailer = 'swf_trailer';
 
     /** PO-ALLONGE-1: SWF-Medium Allonge (nur allonge × Durchschnitt), kein Spotlängenindex. */
@@ -25,8 +25,8 @@ enum CalculationKind: string
     case OaTkp = 'oa_tkp';
 
     /**
-     * PO-OA-NATIVE-1 / NATIVE-1: generische freie Preisposition (User-Ausgangspreis).
-     * Native-Ad nutzt später dieses Kind; Pair bleibt planned/nicht released.
+     * PO-OA-NATIVE-1 / NATIVE-5 / P2-PO-03 / WP-P2-06: generische freie Preisposition.
+     * Native-Ad, Off-Air und Online-Sonderwerbeformen (nicht Social).
      */
     case FreePosition = 'free_position';
 
