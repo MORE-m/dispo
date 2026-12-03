@@ -28,6 +28,8 @@ use App\Models\OaTkpPriceList;
 use App\Models\Organization;
 use App\Models\PriceList;
 use App\Models\ProductionPriceList;
+use App\Models\SocialPriceList;
+use App\Models\SocialServiceType;
 use App\Services\MasterDataTransfer\MasterDataTransferContractV2;
 use App\Services\MasterDataTransfer\MasterDataTransferException;
 use App\Services\MasterDataTransfer\Support\MasterDataExportDecimal;
@@ -123,6 +125,8 @@ final class MasterDataExporterV2
         $rules = InventoryMediumRule::query()->get();
         $priceLists = PriceList::query()->with('items')->get();
         $productionLists = ProductionPriceList::query()->get();
+        $socialServiceTypes = SocialServiceType::query()->get();
+        $socialPriceLists = SocialPriceList::query()->get();
 
         $oaPlatforms = OaPlatform::query()->get();
         $oaPlatformById = $oaPlatforms->keyBy('id');
@@ -337,6 +341,51 @@ final class MasterDataExporterV2
                         ),
                         'is_discountable' => (bool) $list->is_discountable,
                         'is_ae_eligible' => (bool) $list->is_ae_eligible,
+                    ];
+                },
+            )->values()->all(),
+            'data/social_service_types.json' => $socialServiceTypes->map(
+                function (SocialServiceType $type) use ($mediaById) {
+                    $medium = $mediaById->get($type->advertising_medium_id);
+                    if ($medium === null) {
+                        throw new MasterDataTransferException('Social-Leistungsart ohne Medium: '.$type->code);
+                    }
+
+                    return [
+                        'code' => $type->code,
+                        'name' => $type->name,
+                        'description' => $type->description,
+                        'medium_code' => $medium->code,
+                        'unit' => $type->unit->value,
+                        'sort' => (int) $type->sort,
+                        'is_active' => (bool) $type->is_active,
+                    ];
+                },
+            )->values()->all(),
+            'data/social_price_lists.json' => $socialPriceLists->map(
+                function (SocialPriceList $list) use ($inventoryById, $mediaById, $socialServiceTypes) {
+                    $inventory = $inventoryById->get($list->inventory_id);
+                    $medium = $mediaById->get($list->advertising_medium_id);
+                    $serviceType = $socialServiceTypes->firstWhere('id', $list->social_service_type_id);
+                    if ($inventory === null || $medium === null || $serviceType === null) {
+                        throw new MasterDataTransferException('Social-Preisliste unauflösbar.');
+                    }
+
+                    return [
+                        'inventory_code' => $inventory->code,
+                        'medium_code' => $medium->code,
+                        'service_type_code' => $serviceType->code,
+                        'year' => (int) $list->year,
+                        'revision_number' => (int) $list->revision_number,
+                        'name' => $list->name,
+                        'version' => (string) $list->version,
+                        'source_status' => $list->status->value,
+                        'import_status' => 'draft',
+                        'unit' => $list->unit->value,
+                        'unit_price' => MasterDataExportDecimal::canonicalize(
+                            $this->rawDecimalAttribute($list, 'unit_price'),
+                            MasterDataExportDecimal::MONEY_SCALE,
+                        ),
                     ];
                 },
             )->values()->all(),
@@ -601,6 +650,7 @@ final class MasterDataExporterV2
             'source_price_status_summary' => [
                 'spot' => $this->statusSummary($priceLists),
                 'production' => $this->statusSummary($productionLists),
+                'social' => $this->statusSummary($socialPriceLists),
                 'oa_tkp' => $this->statusSummary($oaTkpLists),
             ],
         ];
@@ -647,6 +697,14 @@ final class MasterDataExporterV2
         $files['data/production_price_lists.json'] = $this->sortByBusinessKeys(
             $files['data/production_price_lists.json'],
             ['inventory_code', 'production_type', 'year', 'revision_number'],
+        );
+        $files['data/social_service_types.json'] = $this->sortByBusinessKeys(
+            $files['data/social_service_types.json'],
+            ['code'],
+        );
+        $files['data/social_price_lists.json'] = $this->sortByBusinessKeys(
+            $files['data/social_price_lists.json'],
+            ['inventory_code', 'medium_code', 'service_type_code', 'year', 'revision_number'],
         );
         $files['data/oa_platforms.json'] = $this->sortByBusinessKeys(
             $files['data/oa_platforms.json'],

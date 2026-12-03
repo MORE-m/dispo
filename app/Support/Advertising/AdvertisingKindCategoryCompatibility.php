@@ -17,6 +17,7 @@ use Illuminate\Validation\ValidationException;
  * PO-CALC-TKP-1B: OaTkp an „online_audio“ (interne Persistenz; Bookability planned).
  * PO-OA-NATIVE-1 / P2-PO-03 / WP-P2-06: FreePosition an online_audio, events_promotion
  * und special_advertising_formats (Online-Sonderwerbeformen).
+ * WP-P2-03: SocialMedia ausschließlich an „social_online“.
  */
 final class AdvertisingKindCategoryCompatibility
 {
@@ -40,6 +41,9 @@ final class AdvertisingKindCategoryCompatibility
                 CanonicalAdvertisingCategories::ONLINE_AUDIO,
                 CanonicalAdvertisingCategories::EVENTS_PROMOTION,
                 CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS,
+            ],
+            CalculationKind::SocialMedia => [
+                CanonicalAdvertisingCategories::SOCIAL_ONLINE,
             ],
         };
     }

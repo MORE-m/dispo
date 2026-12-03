@@ -885,6 +885,8 @@ class MasterDataTransferImporterV2PhaseBTest extends TestCase
             'data/advertising_medium_calculation_methods.json' => [],
             'data/price_lists.json' => [],
             'data/production_price_lists.json' => [],
+            'data/social_service_types.json' => [],
+            'data/social_price_lists.json' => [],
         ];
 
         $manifest = [

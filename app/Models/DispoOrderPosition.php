@@ -9,6 +9,7 @@ use App\Enums\SpotComponentProfile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -250,5 +251,29 @@ class DispoOrderPosition extends Model
     public function fieldValues(): HasMany
     {
         return $this->hasMany(DispoOrderPositionFieldValue::class);
+    }
+
+    /**
+     * @return HasMany<DispoOrderPositionSocialGroup, $this>
+     */
+    public function socialGroups(): HasMany
+    {
+        return $this->hasMany(DispoOrderPositionSocialGroup::class)->orderBy('sort');
+    }
+
+    /**
+     * @return HasMany<DispoOrderPositionSocialLine, $this>
+     */
+    public function socialLines(): HasMany
+    {
+        return $this->hasMany(DispoOrderPositionSocialLine::class)->orderBy('sort');
+    }
+
+    /**
+     * @return HasOne<DispoOrderPositionSocialBooster, $this>
+     */
+    public function socialBooster(): HasOne
+    {
+        return $this->hasOne(DispoOrderPositionSocialBooster::class);
     }
 }

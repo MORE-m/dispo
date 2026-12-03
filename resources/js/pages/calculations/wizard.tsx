@@ -133,6 +133,17 @@ import {
     hydrateFreePositionFromSaved,
     isFreePosition,
 } from '@/lib/free-position-wizard';
+import SocialMediaEditor from '@/components/social-media-editor';
+import {
+    buildSocialMediaPayload,
+    draftBlocksSocialMediaPreview,
+    emptySocialMediaCoreFields,
+    emptySocialMediaDraftFields,
+    hydrateSocialMediaFromSaved,
+    isSocialMedia,
+    socialMediaDraftPatchAfterResolvedMethod,
+    socialMediaDraftPatchOnMethodSelect,
+} from '@/lib/social-media-wizard';
 import { shouldShowSpotPriceYearControls } from '@/lib/spot-price-year-visibility';
 import { rebindPositionOnInventoryChange } from '@/lib/wizard-inventory-rebind';
 import {
@@ -356,6 +367,10 @@ type PositionDraft = {
     original_oa_price_year: number | null;
     /** NATIVE-3: Freie Preisposition – Rohinput für „Preis“ (Payload: free_price). */
     free_price_input: string;
+    /** WP-P2-03 Social Media */
+    social_groups: import('@/lib/social-media-wizard').SocialGroupDraft[];
+    social_lines: import('@/lib/social-media-wizard').SocialLineDraft[];
+    social_booster: import('@/lib/social-media-wizard').SocialBoosterDraft;
 };
 
 type PeriodValue = { start: string | null; end: string | null } | null;
@@ -505,6 +520,11 @@ type Totals = {
         method_result?: {
             method: string;
             tkp?: OaTkpMethodResult;
+            social_media?: {
+                booster_amount?: string | null;
+                media_gross?: string | null;
+                [key: string]: unknown;
+            };
         } | null;
     }[];
     special_approval_reasons?: Array<{
@@ -1460,9 +1480,6 @@ export default function CalculationWizard({
                         return meta;
                     })(),
                     ...pricingSettlementDraftFromSaved(position),
-                    production_lines: productionLinesFromSaved(
-                        position.production_lines,
-                    ),
                     ...(isTkpPosition({
                         calculation_method_key:
                             methodState.calculation_method_key,
@@ -1475,6 +1492,17 @@ export default function CalculationWizard({
                     })
                         ? hydrateFreePositionFromSaved(position)
                         : emptyFreePositionDraftFields()),
+                    ...(isSocialMedia({
+                        calculation_method_key:
+                            methodState.calculation_method_key,
+                    })
+                        ? hydrateSocialMediaFromSaved(position)
+                        : {
+                              ...emptySocialMediaCoreFields(),
+                              production_lines: productionLinesFromSaved(
+                                  position.production_lines,
+                              ),
+                          }),
                 };
             });
         }
@@ -1921,6 +1949,26 @@ export default function CalculationWizard({
                           ).payload,
                       };
 
+                      // WP-P2-03: Social vor Free/Spot.
+                      if (isSocialMedia(position)) {
+                          return buildSocialMediaPayload({
+                              ...position,
+                              inventory_id: position.inventory_id as number,
+                              advertising_medium_id:
+                                  position.advertising_medium_id as number,
+                              production_lines: position.production_lines ?? [],
+                              dynamic_field_values:
+                                  dynamicFieldValues as Record<
+                                      string,
+                                      | string
+                                      | number
+                                      | boolean
+                                      | null
+                                      | Record<string, string | null>
+                                  >,
+                          });
+                      }
+
                       // NATIVE-3: Free vor dem Spot-Builder; server-authoritativ, nur free_price.
                       if (isFreePosition(position)) {
                           return buildFreePositionPayload({
@@ -2181,6 +2229,9 @@ export default function CalculationWizard({
                     positions.filter(hasManualPositionIds),
                 ) ||
                     draftBlocksFreePositionPreview(
+                        positions.filter(hasManualPositionIds),
+                    ) ||
+                    draftBlocksSocialMediaPreview(
                         positions.filter(hasManualPositionIds),
                     ))),
     });
@@ -2584,7 +2635,7 @@ export default function CalculationWizard({
                         }
                     }
 
-                    // NATIVE-3: Mediumwechsel über Inventar – Free-Reste räumen.
+                    // NATIVE-3 / WP-P2-03: Mediumwechsel – Free/Social-Reste räumen.
                     if (
                         next.advertising_medium_id !==
                         item.advertising_medium_id
@@ -2596,7 +2647,17 @@ export default function CalculationWizard({
                                       next.calculation_method_key,
                                   )
                                 : {}),
+                            ...(isSocialMedia(item) && !isSocialMedia(next)
+                                ? initialTimingFieldsForMethod(
+                                      next.calculation_method_key,
+                                  )
+                                : {}),
                             ...freePositionDraftPatchAfterResolvedMethod(
+                                item,
+                                next.calculation_method_key,
+                                item.price_year,
+                            ),
+                            ...socialMediaDraftPatchAfterResolvedMethod(
                                 item,
                                 next.calculation_method_key,
                                 item.price_year,
@@ -2668,7 +2729,21 @@ export default function CalculationWizard({
                                   methodState.calculation_method_key,
                               )
                             : {}),
+                        ...(isSocialMedia(item) &&
+                        !isSocialMedia({
+                            calculation_method_key:
+                                methodState.calculation_method_key,
+                        })
+                            ? initialTimingFieldsForMethod(
+                                  methodState.calculation_method_key,
+                              )
+                            : {}),
                         ...freePositionDraftPatchAfterResolvedMethod(
+                            item,
+                            methodState.calculation_method_key,
+                            item.price_year,
+                        ),
+                        ...socialMediaDraftPatchAfterResolvedMethod(
                             item,
                             methodState.calculation_method_key,
                             item.price_year,
@@ -3186,6 +3261,7 @@ export default function CalculationWizard({
                             defaultPriceYear(catalog, item.inventory_id),
                     ),
                     ...emptyFreePositionDraftFields(),
+                    ...emptySocialMediaDraftFields(),
                 };
             }),
         );
@@ -4013,8 +4089,11 @@ export default function CalculationWizard({
                                                                             })()}
                                                                         </select>
                                                                     </FormField>
-                                                                    {/* NATIVE-3: Länge/Allonge/Preisjahr gehören nicht zur Freien Preisposition. */}
+                                                                    {/* NATIVE-3 / WP-P2-03: Länge gehört nicht zu Free/Social. */}
                                                                     {!isFreePosition(
+                                                                        position,
+                                                                    ) &&
+                                                                    !isSocialMedia(
                                                                         position,
                                                                     ) ? (
                                                                         <>
@@ -4465,6 +4544,11 @@ export default function CalculationWizard({
                                                                                     key,
                                                                                     position.price_year,
                                                                                 ),
+                                                                                ...socialMediaDraftPatchOnMethodSelect(
+                                                                                    position,
+                                                                                    key,
+                                                                                    position.price_year,
+                                                                                ),
                                                                             },
                                                                         );
                                                                     }}
@@ -4577,10 +4661,74 @@ export default function CalculationWizard({
                                                                     />
                                                                 ) : null}
 
+                                                                {isSocialMedia(
+                                                                    position,
+                                                                ) ? (
+                                                                    <SocialMediaEditor
+                                                                        positionIndex={
+                                                                            index
+                                                                        }
+                                                                        inventoryId={
+                                                                            position.inventory_id
+                                                                        }
+                                                                        advertisingMediumId={
+                                                                            position.advertising_medium_id
+                                                                        }
+                                                                        priceYear={
+                                                                            position.price_year ??
+                                                                            new Date().getFullYear()
+                                                                        }
+                                                                        position={{
+                                                                            social_groups:
+                                                                                position.social_groups,
+                                                                            social_lines:
+                                                                                position.social_lines,
+                                                                            social_booster:
+                                                                                position.social_booster,
+                                                                            production_lines:
+                                                                                position.production_lines ??
+                                                                                [],
+                                                                        }}
+                                                                        mediaGross={
+                                                                            totals
+                                                                                ?.positions?.[
+                                                                                index
+                                                                            ]
+                                                                                ?.media_gross
+                                                                        }
+                                                                        boosterAmount={
+                                                                            totals
+                                                                                ?.positions?.[
+                                                                                index
+                                                                            ]
+                                                                                ?.method_result
+                                                                                ?.social_media
+                                                                                ?.booster_amount
+                                                                        }
+                                                                        fieldErrors={
+                                                                            fieldErrors
+                                                                        }
+                                                                        canEdit={
+                                                                            canEdit
+                                                                        }
+                                                                        onChange={(
+                                                                            patch,
+                                                                        ) =>
+                                                                            updatePosition(
+                                                                                index,
+                                                                                patch,
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                ) : null}
+
                                                                 {!isTkpPosition(
                                                                     position,
                                                                 ) &&
                                                                 !isFreePosition(
+                                                                    position,
+                                                                ) &&
+                                                                !isSocialMedia(
                                                                     position,
                                                                 ) ? (
                                                                     <>
@@ -5433,6 +5581,10 @@ export default function CalculationWizard({
                                                         types={discountTypes}
                                                         canEdit={canEdit}
                                                         disabled={
+                                                            // WP-P2-03: Social – Rabatt immer aus (SOC-005).
+                                                            isSocialMedia(
+                                                                position,
+                                                            ) ||
                                                             // NATIVE-3: Free – nur Regel/Medium-Flag, keine Produktionszeilen.
                                                             (isFreePosition(
                                                                 position,
@@ -5451,6 +5603,9 @@ export default function CalculationWizard({
                                                             (!isFreePosition(
                                                                 position,
                                                             ) &&
+                                                                !isSocialMedia(
+                                                                    position,
+                                                                ) &&
                                                                 rule?.is_discountable ===
                                                                     false &&
                                                                 !(
@@ -5509,7 +5664,8 @@ export default function CalculationWizard({
                                                     ) : null}
                                                     {!isFreePosition(
                                                         position,
-                                                    ) ? (
+                                                    ) &&
+                                                    !isSocialMedia(position) ? (
                                                         <ProductionLinesEditor
                                                             positionIndex={
                                                                 index

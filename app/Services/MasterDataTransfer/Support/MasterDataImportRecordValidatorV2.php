@@ -14,6 +14,7 @@ use App\Enums\FieldType;
 use App\Enums\InventoryType;
 use App\Enums\OaTargetingCategory;
 use App\Enums\ProductionType;
+use App\Enums\SocialServiceUnit;
 use App\Enums\SpotComponentProfile;
 use App\Services\MasterDataTransfer\MasterDataTransferContractV2;
 use App\Services\MasterDataTransfer\MasterDataTransferException;
@@ -80,6 +81,8 @@ final class MasterDataImportRecordValidatorV2
         $this->validateOaTargetingDefinitions($data['data/oa_targeting_definitions.json']);
         $this->validatePriceLists($data['data/price_lists.json'], $inventories);
         $this->validateProductionPriceLists($data['data/production_price_lists.json'], $inventories);
+        $this->validateSocialServiceTypes($data['data/social_service_types.json'], $media);
+        $this->validateSocialPriceLists($data['data/social_price_lists.json'], $inventories, $media, $data['data/social_service_types.json'] ?? []);
         $this->validateOaTkpPriceLists(
             $data['data/oa_tkp_price_lists.json'],
             $inventories,
@@ -975,6 +978,101 @@ final class MasterDataImportRecordValidatorV2
             $this->requireDecimal($row, 'unit_price', MasterDataExportDecimal::MONEY_SCALE, 'production['.$i.']');
             $this->requireBool($row, 'is_discountable', 'production['.$i.']');
             $this->requireBool($row, 'is_ae_eligible', 'production['.$i.']');
+        }
+    }
+
+    /**
+     * @param  array<string, true>  $media
+     */
+    private function validateSocialServiceTypes(mixed $rows, array $media): void
+    {
+        if (! is_array($rows) || ! array_is_list($rows)) {
+            $this->errors[] = 'data/social_service_types.json muss ein Array sein.';
+
+            return;
+        }
+        $seen = [];
+        foreach ($rows as $i => $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $allowed = ['code', 'name', 'description', 'medium_code', 'unit', 'sort', 'is_active'];
+            $this->assertAllowedKeys($row, $allowed, 'social_service_types['.$i.']');
+            $code = $this->requireNonEmptyString($row, 'code', 'social_service_types['.$i.']');
+            $this->requireNonEmptyString($row, 'name', 'social_service_types['.$i.']');
+            $mediumCode = $this->requireNonEmptyString($row, 'medium_code', 'social_service_types['.$i.']');
+            $this->requireEnum($row, 'unit', SocialServiceUnit::class, 'social_service_types['.$i.']');
+            $this->requireInt($row, 'sort', 'social_service_types['.$i.']');
+            $this->requireBool($row, 'is_active', 'social_service_types['.$i.']');
+            if ($code === null) {
+                continue;
+            }
+            if (isset($seen[$code])) {
+                $this->errors[] = 'Doppelte Social-Leistungsart: '.$code;
+            }
+            $seen[$code] = true;
+            if ($mediumCode !== null && ! isset($media[$mediumCode])) {
+                $this->errors[] = 'medium_code unbekannt in Social-Leistungsart: '.$mediumCode;
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, true>  $inventories
+     * @param  array<string, true>  $media
+     */
+    private function validateSocialPriceLists(mixed $rows, array $inventories, array $media, mixed $serviceTypeRows): void
+    {
+        if (! is_array($rows) || ! array_is_list($rows)) {
+            $this->errors[] = 'data/social_price_lists.json muss ein Array sein.';
+
+            return;
+        }
+        $serviceTypes = [];
+        if (is_array($serviceTypeRows) && array_is_list($serviceTypeRows)) {
+            foreach ($serviceTypeRows as $st) {
+                if (is_array($st) && isset($st['code']) && is_string($st['code']) && $st['code'] !== '') {
+                    $serviceTypes[$st['code']] = true;
+                }
+            }
+        }
+        $seen = [];
+        foreach ($rows as $i => $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $allowed = [
+                'inventory_code', 'medium_code', 'service_type_code', 'year', 'revision_number',
+                'name', 'version', 'source_status', 'import_status', 'unit', 'unit_price',
+            ];
+            $this->assertAllowedKeys($row, $allowed, 'social_price_lists['.$i.']');
+            $inventoryCode = $this->requireNonEmptyString($row, 'inventory_code', 'social_price_lists['.$i.']');
+            $mediumCode = $this->requireNonEmptyString($row, 'medium_code', 'social_price_lists['.$i.']');
+            $serviceTypeCode = $this->requireNonEmptyString($row, 'service_type_code', 'social_price_lists['.$i.']');
+            $this->requireInt($row, 'year', 'social_price_lists['.$i.']');
+            $this->requireInt($row, 'revision_number', 'social_price_lists['.$i.']');
+            $this->requireEnum($row, 'unit', SocialServiceUnit::class, 'social_price_lists['.$i.']');
+            $this->validatePriceStatusFields($row, 'social_price_lists['.$i.']');
+            $this->requireDecimal($row, 'unit_price', MasterDataExportDecimal::MONEY_SCALE, 'social_price_lists['.$i.']');
+            if ($inventoryCode === null || $mediumCode === null || $serviceTypeCode === null) {
+                continue;
+            }
+            if (! isset($inventories[$inventoryCode])) {
+                $this->errors[] = 'inventory_code unbekannt in Social-Preisliste: '.$inventoryCode;
+            }
+            if (! isset($media[$mediumCode])) {
+                $this->errors[] = 'medium_code unbekannt in Social-Preisliste: '.$mediumCode;
+            }
+            if (! isset($serviceTypes[$serviceTypeCode])) {
+                $this->errors[] = 'service_type_code unbekannt in Social-Preisliste: '.$serviceTypeCode;
+            }
+            $year = (int) ($row['year'] ?? 0);
+            $revision = (int) ($row['revision_number'] ?? 0);
+            $biz = $inventoryCode.'|'.$mediumCode.'|'.$serviceTypeCode.'|'.$year.'|'.$revision;
+            if (isset($seen[$biz])) {
+                $this->errors[] = 'Doppelte Social-Preisliste: '.$biz;
+            }
+            $seen[$biz] = true;
         }
     }
 

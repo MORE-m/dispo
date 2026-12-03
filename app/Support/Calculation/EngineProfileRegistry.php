@@ -55,6 +55,12 @@ final class EngineProfileRegistry
     public const PROFILE_FREE_POSITION = 'free_position';
 
     /**
+     * WP-P2-03 / P2-PO-02: Social Media mit strukturierten Leistungspositionen.
+     * Pair social_media×social_media = released/v1 (Geldberechnung über Commercial-Kern).
+     */
+    public const PROFILE_SOCIAL_MEDIA = 'social_media';
+
+    /**
      * Test-only: simuliert Domain-Release für oa_tkp×tkp ohne produktiven CATALOG-Flip.
      * null = Katalog; gesetztes Array = Override nur für dieses Paar.
      *
@@ -79,6 +85,17 @@ final class EngineProfileRegistry
     private static ?array $freePositionPairOverrideForTests = null;
 
     /**
+     * Test-only (WP-P2-03): social_media×social_media als released/v1 simulieren.
+     *
+     * @var array{
+     *     pair_status: EngineCapabilityStatus,
+     *     current_released_version: string|null,
+     *     versions: array<string, EngineCapabilityStatus>
+     * }|null
+     */
+    private static ?array $socialMediaPairOverrideForTests = null;
+
+    /**
      * Kanonischer Katalog. Altversionen dürfen später nicht entfernt werden.
      *
      * @var array<string, array<string, array{
@@ -101,6 +118,16 @@ final class EngineProfileRegistry
         // NATIVE-5: Free Position v1 produktiv freigegeben (Native-Ad Initial-Medium).
         self::PROFILE_FREE_POSITION => [
             'free_position' => [
+                'pair_status' => EngineCapabilityStatus::Released,
+                'current_released_version' => 'v1',
+                'versions' => [
+                    'v1' => EngineCapabilityStatus::Released,
+                ],
+            ],
+        ],
+        // WP-P2-03: Social Media v1 freigegeben (Struktur + Commercial-Kern).
+        self::PROFILE_SOCIAL_MEDIA => [
+            'social_media' => [
                 'pair_status' => EngineCapabilityStatus::Released,
                 'current_released_version' => 'v1',
                 'versions' => [
@@ -332,6 +359,34 @@ final class EngineProfileRegistry
     }
 
     /**
+     * Test-only (WP-P2-03): social_media×social_media als released/v1 simulieren.
+     */
+    public static function fakeSocialMediaPairReleasedForTests(): void
+    {
+        if (! app()->runningUnitTests()) {
+            throw new \LogicException(
+                'Social-Media Registry-Pair-Fake ist nur in Unit-/Feature-Tests erlaubt.',
+            );
+        }
+
+        self::$socialMediaPairOverrideForTests = [
+            'pair_status' => EngineCapabilityStatus::Released,
+            'current_released_version' => 'v1',
+            'versions' => [
+                'v1' => EngineCapabilityStatus::Released,
+            ],
+        ];
+    }
+
+    /**
+     * Test-only: Social-Media-Pair-Override zurücksetzen (tearDown).
+     */
+    public static function clearSocialMediaPairFakeForTests(): void
+    {
+        self::$socialMediaPairOverrideForTests = null;
+    }
+
+    /**
      * Fachlicher Pair-Status für neue Vorgänge.
      */
     public static function pairStatus(string $engineProfileKey, string $calculationMethodKey): EngineCapabilityStatus
@@ -517,6 +572,14 @@ final class EngineProfileRegistry
             && $calculationMethodKey === 'free_position'
         ) {
             return self::$freePositionPairOverrideForTests;
+        }
+
+        if (
+            self::$socialMediaPairOverrideForTests !== null
+            && $engineProfileKey === self::PROFILE_SOCIAL_MEDIA
+            && $calculationMethodKey === 'social_media'
+        ) {
+            return self::$socialMediaPairOverrideForTests;
         }
 
         return self::catalog()[$engineProfileKey][$calculationMethodKey];

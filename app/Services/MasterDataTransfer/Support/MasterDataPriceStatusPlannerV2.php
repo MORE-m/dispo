@@ -292,6 +292,14 @@ final class MasterDataPriceStatusPlannerV2
 
                 return null;
 
+            case MasterDataPriceListIndexV2::FAMILY_SOCIAL:
+                $unit = (string) ($staging['unit_price'] ?? '');
+                if (preg_match('/^\d{1,12}\.\d{2}$/', $unit) !== 1) {
+                    return 'Social-Standardpreis fehlt oder ist ungültig.';
+                }
+
+                return null;
+
             case MasterDataPriceListIndexV2::FAMILY_OA_TKP:
                 $model = OaTkpPriceList::query()->find((int) $staging['id']);
                 if (! $model instanceof OaTkpPriceList) {

@@ -8,6 +8,9 @@ use App\Models\Calculation;
 use App\Models\CalculationPosition;
 use App\Models\DispoOrder;
 use App\Models\DispoOrderPosition;
+use App\Models\DispoOrderPositionSocialBooster;
+use App\Models\DispoOrderPositionSocialGroup;
+use App\Models\DispoOrderPositionSocialLine;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\DynamicField\DispoOrderDynamicFieldWriter;
@@ -165,6 +168,9 @@ final class DispoOrderWriter
             'positions.timeRanges',
             'positions.discounts',
             'positions.productionLines',
+            'positions.socialGroups.lines',
+            'positions.socialLines',
+            'positions.socialBooster',
         ]);
 
         if ($calculation->positions->isEmpty()) {
@@ -242,8 +248,16 @@ final class DispoOrderWriter
             $orderPosition->save();
             $sort++;
 
+            if (DispoPositionMethodClassifier::isSocialMedia(
+                $position->engine_profile_key,
+                $position->calculation_method_key,
+            )) {
+                $this->syncSocialChildren($orderPosition, $position);
+            }
+
             // BL-P5-02a: Produktionszeilen des gewählten Trägers folgen automatisch (nicht separat wählbar).
-            foreach ($position->productionLines as $line) {
+            // Relation bewusst neu laden (Collection-Subset kann stale/leere Eager-Loads tragen).
+            foreach ($position->productionLines()->orderBy('sort')->get() as $line) {
                 $productionPosition = new DispoOrderPosition;
                 $productionPosition->dispo_order_id = $order->id;
                 $productionPosition->fill($this->mapper->productionFromLine($position, $line, $sort));
@@ -367,6 +381,9 @@ final class DispoOrderWriter
         $order->refresh();
         $order->load([
             'positions.fieldValues',
+            'positions.socialGroups.lines',
+            'positions.socialLines',
+            'positions.socialBooster',
             'fieldValues',
             'configurationSnapshot.fieldDefinitions',
             'creator',
@@ -377,5 +394,60 @@ final class DispoOrderWriter
         ]);
 
         return $order;
+    }
+
+    /**
+     * WP-P2-03: Social-Struktur in Dispo-Spiegel kinder kopieren.
+     */
+    private function syncSocialChildren(DispoOrderPosition $orderPosition, CalculationPosition $position): void
+    {
+        $position->loadMissing(['socialGroups.lines', 'socialLines', 'socialBooster']);
+
+        $groupIdMap = [];
+        foreach ($position->socialGroups as $group) {
+            $created = DispoOrderPositionSocialGroup::query()->create([
+                'dispo_order_position_id' => $orderPosition->id,
+                'client_key' => $group->client_key,
+                'label' => $group->label,
+                'sort' => $group->sort,
+            ]);
+            $groupIdMap[(int) $group->id] = (int) $created->id;
+        }
+
+        foreach ($position->socialLines as $line) {
+            $groupId = $line->social_group_id !== null
+                ? ($groupIdMap[(int) $line->social_group_id] ?? null)
+                : null;
+
+            DispoOrderPositionSocialLine::query()->create([
+                'dispo_order_position_id' => $orderPosition->id,
+                'social_group_id' => $groupId,
+                'client_key' => $line->client_key,
+                'service_type_code' => $line->service_type_code,
+                'service_type_name' => $line->service_type_name,
+                'description' => $line->description,
+                'quantity' => $line->quantity,
+                'unit' => $line->unit,
+                'unit_price' => $line->unit_price,
+                'list_unit_price' => $line->list_unit_price,
+                'price_source' => $line->price_source->value,
+                'social_price_list_version' => $line->social_price_list_version,
+                'social_price_list_year' => $line->social_price_list_year,
+                'social_price_list_revision' => $line->social_price_list_revision,
+                'line_total' => $line->line_total,
+                'planning_notes' => $line->planning_notes,
+                'sort' => $line->sort,
+            ]);
+        }
+
+        if ($position->socialBooster !== null) {
+            DispoOrderPositionSocialBooster::query()->create([
+                'dispo_order_position_id' => $orderPosition->id,
+                'amount' => $position->socialBooster->amount,
+                'starts_on' => $position->socialBooster->starts_on,
+                'ends_on' => $position->socialBooster->ends_on,
+                'planning_notes' => $position->socialBooster->planning_notes,
+            ]);
+        }
     }
 }

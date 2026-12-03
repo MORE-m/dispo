@@ -5,6 +5,7 @@ import {
     isFreePositionMethodPair,
     isInconsistentMethodPair,
     isOaTkpMethodPair,
+    isSocialMediaMethodPair,
     METHOD_INCONSISTENCY_MESSAGE,
     type DispoMethodClassification,
 } from '@/lib/dispo-position-method-classification';
@@ -65,6 +66,9 @@ export function isInconsistentAdoptionPosition(
 
 /** NATIVE-4: Free Position ohne Spot-/Längen-Scheinwerte. */
 export const FREE_POSITION_DISPLAY_LABEL = 'Freie Preisposition';
+
+/** WP-P2-03: Social Media ohne Spot-/Längen-Scheinwerte. */
+export const SOCIAL_MEDIA_DISPLAY_LABEL = 'Social Media';
 
 export function isFreePositionAdoptionPosition(
     position: Pick<
@@ -155,6 +159,14 @@ export function formatDispoAdoptionPositionDetail(
         return gross === null
             ? FREE_POSITION_DISPLAY_LABEL
             : `${FREE_POSITION_DISPLAY_LABEL} · ${gross}`;
+    }
+
+    if (isSocialMediaMethodPair(position)) {
+        const gross = formatFreePositionMoney(position.media_gross);
+
+        return gross === null
+            ? SOCIAL_MEDIA_DISPLAY_LABEL
+            : `${SOCIAL_MEDIA_DISPLAY_LABEL} · ${gross}`;
     }
 
     return `${position.total_spot_count} Spots · ${position.length_seconds}s · ${formatPositionTiming(position)}`;

@@ -21,6 +21,8 @@ use App\Http\Controllers\Administration\OnlineAudio\OaTkpPriceListAdminControlle
 use App\Http\Controllers\Administration\PriceListAdminController;
 use App\Http\Controllers\Administration\PriceListImportController;
 use App\Http\Controllers\Administration\ProductionPriceListAdminController;
+use App\Http\Controllers\Administration\SocialPriceListAdminController;
+use App\Http\Controllers\Administration\SocialServiceTypeAdminController;
 use App\Http\Controllers\Administration\SpecialApproveRightAdminController;
 use App\Http\Controllers\Administration\UserAdminController;
 use App\Http\Controllers\AdministrationAccessController;
@@ -47,6 +49,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('kalkulationen/vorschau', [CalculationController::class, 'preview'])->name('calculations.preview');
     Route::get('kalkulationen/oa-tkp/pricing-metadata', [CalculationController::class, 'oaTkpPricingMetadata'])
         ->name('calculations.oa-tkp.pricing-metadata');
+    Route::get('kalkulationen/social/pricing-metadata', [CalculationController::class, 'socialPricingMetadata'])
+        ->name('calculations.social.pricing-metadata');
     Route::post('kalkulationen/budget-vorschlag', [CalculationController::class, 'proposeBudget'])->name('calculations.budget-propose');
     Route::post('kalkulationen/feldschema', [CalculationController::class, 'fieldSchema'])
         ->name('calculations.field-schema');
@@ -320,6 +324,24 @@ Route::middleware(['auth'])->group(function () {
             ->name('administration.production-prices.archive');
         Route::post('administration/produktionspreise/{productionPriceList}/kopieren', [ProductionPriceListAdminController::class, 'copy'])
             ->name('administration.production-prices.copy');
+
+        Route::get('administration/social-leistungsarten', [SocialServiceTypeAdminController::class, 'index'])
+            ->name('administration.social-service-types.index');
+        Route::post('administration/social-leistungsarten', [SocialServiceTypeAdminController::class, 'store'])
+            ->name('administration.social-service-types.store');
+        Route::put('administration/social-leistungsarten/{socialServiceType}', [SocialServiceTypeAdminController::class, 'update'])
+            ->name('administration.social-service-types.update');
+        Route::post('administration/social-leistungsarten/{socialServiceType}/deaktivieren', [SocialServiceTypeAdminController::class, 'deactivate'])
+            ->name('administration.social-service-types.deactivate');
+
+        Route::get('administration/social-preise', [SocialPriceListAdminController::class, 'index'])
+            ->name('administration.social-prices.index');
+        Route::post('administration/social-preise', [SocialPriceListAdminController::class, 'store'])
+            ->name('administration.social-prices.store');
+        Route::put('administration/social-preise/{socialPriceList}', [SocialPriceListAdminController::class, 'update'])
+            ->name('administration.social-prices.update');
+        Route::post('administration/social-preise/{socialPriceList}/aktivieren', [SocialPriceListAdminController::class, 'activate'])
+            ->name('administration.social-prices.activate');
 
         // PO-CALC-TKP-1D4c-4d: OA-TKP Admin-UI (Inertia) + JSON-API aus 4c – Admin-only
         Route::middleware(['can:manage-oa-tkp-master-data'])->group(function () {

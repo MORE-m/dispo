@@ -199,6 +199,10 @@ final class CalculationEngine
             SpotCalculationMethod::FreePosition => throw new \InvalidArgumentException(
                 'Kalkulationsart free_position gehört zur FreePositionEngine, nicht zur Spot-CalculationEngine.',
             ),
+            // WP-P2-03: eigener Rechenkern SocialMediaEngine — Spot-Engine bleibt fail-closed.
+            SpotCalculationMethod::SocialMedia => throw new \InvalidArgumentException(
+                'Kalkulationsart social_media gehört zur SocialMediaEngine, nicht zur Spot-CalculationEngine.',
+            ),
         };
     }
 

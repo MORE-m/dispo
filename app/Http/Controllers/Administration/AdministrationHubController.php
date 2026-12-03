@@ -69,6 +69,20 @@ class AdministrationHubController extends Controller
                     'available' => true,
                 ],
                 [
+                    'key' => 'social-service-types',
+                    'title' => 'Social-Leistungsarten',
+                    'description' => 'Leistungsarten je Social-Medium pflegen (WP-P2-03 / S02).',
+                    'href' => '/administration/social-leistungsarten',
+                    'available' => true,
+                ],
+                [
+                    'key' => 'social-prices',
+                    'title' => 'Social-Standardpreise',
+                    'description' => 'Admin-Standardpreise je Inventar, Leistungsart und Preisjahr (P2-PO-02).',
+                    'href' => '/administration/social-preise',
+                    'available' => true,
+                ],
+                [
                     'key' => 'online-audio',
                     'title' => 'Online Audio',
                     'description' => 'OA-TKP-Preislisten, Targetings, Plattformen und Medienzuordnungen pflegen (nur Admin).',

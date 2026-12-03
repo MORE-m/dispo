@@ -6,11 +6,18 @@
  */
 export type ProductionLineDraft = {
     client_key: string;
-    production_type: 'spot_production';
+    /**
+     * Spot: `spot_production`.
+     * Social (WP-P2-03): u. a. `social_media_production` / `external_costs` / `influencer_production`.
+     */
+    production_type: string;
     label: string;
     /** Eingabe als Text (Komma oder Punkt), Standard 0. */
     quantity: string;
     remark: string;
+    /** Social-Zusatzkosten: vereinbarter Einzelpreis (Spot: Server liefert den Preis). */
+    unit_price?: string;
+    sort?: number;
 };
 
 /** Server-Ergebnis je Zeile (read-only). */
@@ -84,7 +91,7 @@ export function productionLinesPayload(
 }> {
     return (lines ?? []).map((line, sort) => ({
         client_key: line.client_key,
-        production_type: line.production_type,
+        production_type: 'spot_production' as const,
         label: line.label.trim() === '' ? DEFAULT_PRODUCTION_LABEL : line.label,
         quantity: line.quantity.trim() === '' ? '0' : line.quantity.trim(),
         remark: line.remark.trim() === '' ? null : line.remark,

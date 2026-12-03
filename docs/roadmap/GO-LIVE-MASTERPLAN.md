@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.1` (2026-12-02)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 02.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-06  
-**Basis-SHA (Dokumentationsstand):** `6d53287edc91fe0f6d857bcec1e8ba08bc22ce36` (`origin/main` nach PR #297)
+**Version:** `1.9.2` (2026-12-03)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 03.12.2026)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06  
+**Basis-SHA (Dokumentationsstand):** `30336584bca6b70ce9185d7fe78e72c5af9163e5` (`origin/main` nach PR #287)
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
 ---
@@ -247,8 +247,9 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
 | P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 teilweise; PARTIAL bis Fachabnahme) |
-| P2-PO-02 Social | `IN_PROGRESS` – S01–S07 entschieden; Draft-PR #287 (kein Apply/Merge ohne PO-GO) |
-| P2-PO-05 SWF Einzelzuordnung | `IMPLEMENTED` – WP-P2-06: 17 Zuordnungen + Dry-Run PASS; **kein** Apply; `special_broadcast` PO-DETAIL-OPEN |
+| P2-PO-02 Social (WP-P2-03) | `IMPLEMENTED` – PR #287 MERGED (`3033658…`); S1–S7 (S4 PARTIAL); Config-Apply/ACCEPTED offen |
+| P2-PO-05 SWF Einzelzuordnung | `IMPLEMENTED` – WP-P2-06: 17 Zuordnungen + Dry-Run PASS; Social integriert; **kein** Apply; `special_broadcast` PO-DETAIL-OPEN |
+
 | Vorgesehene Berechnungsmethoden vollständig | `IN_PROGRESS` |
 | Weitere Audit-Blocker fachlich | `OPEN` |
 
@@ -259,7 +260,8 @@ Acceptance-Gate Phase 2:
 - [x] P2-PO-01…05 dokumentiert ([`P2-PO-01-05`](../entscheidungen/P2-PO-01-05-phase2-buchbarkeit.md))
 - [x] Off-Air Config-Apply lokal + technische Abnahmeevidenz (isolierte Tests; PARTIAL, kein READY/ACCEPTED)
 - [x] SWF-Gruppen A–D individuell entschieden und technisch vorbereitet (WP-P2-06; Apply separat)
-- [ ] Social-Struktur-/Preisfamilien-Implementierung (WP-P2-03 / PR #287; Merge/Apply nur mit PO-GO)
+- [x] Social-Struktur-/Preisfamilien-Implementierung (WP-P2-03 / PR #287 MERGED; Apply separat)
+- [ ] Social Config-Apply + Stammdaten (separates PO-GO); S4 Abnahmelücke bleibt
 - [x] BAR-01…07 entschieden ([`BAR-01-07`](../entscheidungen/BAR-01-07-barter-gegengeschaeft.md)); BAR-04 = Variante A
 - [x] BAR-07 teilweise: Datenvertrag/Admin-Filter ja; Calc-/Dispo-Index-Filter und REP-Modul nein (Scope bleibt)
 - [x] Barter-Config-Apply lokal + technische Abnahmeevidenz ([Abschluss](../readiness/PO-GO-PHASE2-barter-apply-abschluss-2026-12-02.md); PARTIAL, kein READY)
@@ -375,8 +377,9 @@ Acceptance-Gate:
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter lokal applied (PARTIAL); Social/SWF offen; BAR-07 Anwender-UI offen |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter lokal applied (PARTIAL); Social Draft-PR #287 (kein Apply/Merge); SWF/BAR-07 Anwender-UI offen |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | lokal entschärft | Apply PASS 02.12.2026; PARTIAL bis Fachabnahme |
+
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
 | GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix n=391; READY=0; PARTIAL=164; BLOCKED=137; UNKNOWN=0 |
 | GLB-07 | Staging-Sicherheitslage jenseits Basic Auth | mittel | offen | PO-03 Prüfungen |
@@ -404,7 +407,7 @@ Acceptance-Gate:
 
 Noch offen bzw. nachzureichen:
 
-1. **Social:** Struktur Preisfamilie/Elemente/Booster/Influencer (siehe Social-Architektur-Notiz); P2-PO-02 Preisvarianten sind entschieden.
+1. **Social:** WP-P2-03 Draft-PR #287; CI grün @ `c31e458` (Run `46955774443`); Config-Dry-Run schreibfrei; Apply/Merge/Abnahme offen. S01–S07 entschieden.
 2. **SWF-Gruppen A–D** individuelle Kind/Profil/Methoden (P2-PO-05 Matrix).
 3. ~~**BAR-04 Fakturierung**~~ – **erledigt Variante A** (02.12.2026).
 4. Ob/wie `PO-STD-V2` und `PO-OA-BUDGET-V2` für den erweiterten Go-live-Scope angepasst werden.
@@ -455,10 +458,10 @@ Noch offen bzw. nachzureichen:
 - **Off-Air/Events:** lokal applied (PASS); PARTIAL bis Fachabnahme; kein READY/ACCEPTED
 - **Barter:** lokal applied (PASS); BAR-04-A; BAR-07 teilweise; PARTIAL bis Fachabnahme; kein READY/ACCEPTED
 - **BAR-07:** teilweise (Datenvertrag ja; Anwender-Calc/Dispo-Filter und REP offen)
-- **WP-P2-06 SWF individuell:** 17 Medien `IMPLEMENTED` (Dry-Run PASS); Apply STOP; `special_broadcast` PO-DETAIL-OPEN
-- **Social:** Draft-PR #287 parallel; kein Merge ohne PO-GO
-- **Buchbarkeitsmatrix:** n=391; `READY=0`; PARTIAL=164; BLOCKED=137; UNKNOWN=0; NA=90 (SWF-Apply noch nicht nachgezogen)
-- **Empfohlener nächster PO-Arbeitsschritt:** **Review WP-P2-06 Draft-PR #292 + Social #287; Merges/Applies nur mit separatem PO-GO**
+- **Social (WP-P2-03):** PR #287 MERGED; S4 Abnahmelücke; Migration + Config-Apply + Stammdaten STOP bis PO-GO
+- **WP-P2-06 SWF individuell:** 17 Medien `IMPLEMENTED` (Dry-Run PASS); Social integriert; Apply STOP; `special_broadcast` PO-DETAIL-OPEN
+- **Buchbarkeitsmatrix:** n=391; `READY=0`; PARTIAL=164; BLOCKED=137; UNKNOWN=0; NA=90 (keine Apply-Nachzüge)
+- **Empfohlener nächster PO-Arbeitsschritt:** **Integrations-CI #292, Merge #292, danach separates Apply-GO (Social+SWF)**
 
 ---
 
@@ -466,13 +469,17 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.2` | 2026-12-03 | PR #287 MERGED (Social); WP-P2-06 integriert SocialMedia-Kind/Kompatibilität; 17 SWF-Zuordnungen erhalten; Matrix n=391 unverändert; Applies STOP; Phase 2 IN_PROGRESS |
 | `1.9.1` | 2026-12-02 | Contest-Apply-Evidenz aus PR #285/#289 auf aktuellen Stand nachgezogen; Matrix-Rechenkette ohne Doppelzählung; Matrix-Ist PARTIAL 164 / n=391 unverändert; #285/#289 schließen; Phase 2 IN_PROGRESS |
 | `1.9.0` | 2026-12-02 | main (Barter/`1.9.0`, Matrix n=391) in WP-P2-06 integriert; 17 SWF-Zuordnungen unverworfen; `special_broadcast` PO-DETAIL-OPEN; kein Apply/Merge ohne PO-GO |
+| `1.9.0` | 2026-12-02 | main (PR #296 / Barter Closure) in Draft-PR #287 integriert; Masterplan/`1.9.0` und Matrix n=391 geschützt; Social-Implementierung unverworfen; kein Apply/Merge/ACCEPTED |
 | `1.9.0` | 2026-12-02 | PR #294 MERGED; Barter Apply lokal PASS; Matrix PARTIAL 164 / UNKNOWN 0 / n=391; BAR-07 teilweise; Phase 2 IN_PROGRESS; nächster Schritt Social/SWF |
 | `1.9.0` | 2026-12-02 | WP-P2-06: P2-PO-05 konkretisiert (17 SWF-Zuordnungen); Repairer/Bootstrap/Tests; Dry-Run `dispo_mat_core` PASS; kein Apply; `special_broadcast` PO-DETAIL-OPEN; Matrix-Ist unverändert bis Apply; Phase 2 IN_PROGRESS |
 | `1.8.3` | 2026-12-02 | BAR-04 Variante A verbindlich; BAR-07 teilweise dokumentiert; Closure/Apply-Pfad #294; Phase 2 IN_PROGRESS |
 | `1.8.2` | 2026-12-02 | WP-P2-05: BAR-01…07 dokumentiert; BAR-04 OPEN mit Varianten A/B/C (Empfehlung A); Dry-Run erneut PASS; isolierte Barter-Tests; kein Apply; Matrix-Ist unverändert; Phase 2 IN_PROGRESS |
 | `1.8.0` | 2026-12-02 | PR #286 MERGED; Off-Air Apply lokal PASS; Matrix nach Contest+Off-Air PARTIAL 148 / BLOCKED 137 / n=383; Barter-Apply weiter OPEN; Social/SWF PO-Detail offen; Phase 2 IN_PROGRESS; Phase-4 Gates erhalten |
+| `1.8.2` | 2026-12-02 | WP-P2-03 Draft-PR #287: CI `ci`/`mysql`/`e2e-spt008` grün @ `83222aa` (Run `46928209706`); Phase 2 `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
+| `1.8.1` | 2026-12-02 | WP-P2-03 Draft-PR #287: Social Wizard/Persistenz/Dispo/MDT/E2E; Config-Dry-Run; Merge main (#286/#288); Phase 2 `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
 | `1.7.0` | 2026-12-02 | P2-PO-01…05; Contest Apply lokal PASS; Spot-Festpreis = Settlement bestätigt; Events/Barter Repairer IMPLEMENTED (Dry-Run); Social/SWF Vorlagen; Matrix 52× NA; nächster Schritt = gebündelte PO-Fragen |
 | `1.0.0` | 2026-11-26 | Erste verbindliche Fassung nach PO-MASTER-AUDIT; Ablösung widersprechender Go-live-Abgrenzungen dokumentiert |
 | `1.1.0` | 2026-11-26 | Slice 6b auf `IMPLEMENTED` gesetzt (Draft-PR #279); Tabellenklassifikation verlinkt; Staging-Apply weiter STOP; Phase 1 weiter `IN_PROGRESS` |
@@ -482,3 +489,5 @@ Noch offen bzw. nachzureichen:
 | `1.4.0` | 2026-11-26 | PR #281 MERGED (`91441bb…`); Slice 6b-Hardening + Slice 7 `VERIFIED`; CRM `READINESS` (Variante B); G1–G7 klassifiziert; operative Applies weiter OPEN/STOP; kein ACCEPTED |
 | `1.5.0` | 2026-12-02 | Phase 1 technisch `VERIFIED`; CRM-Transfermechanismus `CANCELLED` (PO-CRM-IMPORT-PATH-1 → regulärer Import, Phase 4); Phase 2 `IN_PROGRESS` mit Buchbarkeitsmatrix; operative Applies/Gates weiter OPEN/STOP; kein ACCEPTED |
 | `1.6.0` | 2026-12-02 | WP-P2-01: Contest-Repairer `IMPLEMENTED` (Dry-Run PASS, kein lokaler Apply); Matrix-Artefakte; Social/Events/Barter-Vorlage; Spot-Festpreis-Abgrenzung; Preise-2027-Liste; nächster Schritt = PO-GO für Apply |
+| `1.7.0` | 2026-12-02 | WP-P2-03 Social: S01–S07 GO; Datenmodell/Engine/Admin-Draft auf `feat/wp-p2-03-social-media` (Base `d8a3a23`); Phase 2 weiter `IN_PROGRESS`; kein Apply/Merge/ACCEPTED |
+| `1.7.1` | 2026-12-02 | WP-P2-03: Wizard/Persistenz/Dispo/MDT 2.1.0 + Feature-Tests; Config-Dry-Run Report; Phase 2 `IN_PROGRESS`; kein Apply/Merge |

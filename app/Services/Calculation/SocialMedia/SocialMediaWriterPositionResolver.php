@@ -1,0 +1,707 @@
+<?php
+
+namespace App\Services\Calculation\SocialMedia;
+
+use App\Enums\CalculationKind;
+use App\Enums\CalculationMethodMode;
+use App\Enums\EngineCapabilityStatus;
+use App\Enums\PriceListStatus;
+use App\Enums\PricingSettlementMode;
+use App\Enums\ProductionType;
+use App\Enums\SocialPriceSource;
+use App\Enums\SpotCalculationMethod;
+use App\Models\AdvertisingMedium;
+use App\Models\CalculationPosition;
+use App\Models\Inventory;
+use App\Models\InventoryMediumRule;
+use App\Models\SocialPriceList;
+use App\Models\SocialServiceType;
+use App\Services\Calculation\Decimal;
+use App\Support\Calculation\CalculationMethodFreezeDescriptor;
+use App\Support\Calculation\CalculationPositionMethodKeyNormalizer;
+use App\Support\Calculation\EngineProfileRegistry;
+use App\Support\InventoryMediumRule\InventoryMediumRuleOperativeContract;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * WP-P2-03: löst Social-Media-Payload-Positionen für den CalculationWriter auf.
+ *
+ * Server-autoritativ: Rabatt/AE für Medienpreis immer aus; Preisquelle und
+ * Listen-Snapshots werden serverseitig gesetzt. Kein Medium-Code-Branching:
+ * Berechtigung über kind=social_media und Methoden-Zuordnung.
+ */
+final class SocialMediaWriterPositionResolver
+{
+    public const METHOD_KEY = 'social_media';
+
+    public const PAIR_NOT_RELEASED_MESSAGE = 'Kalkulationsart Social Media ist noch nicht freigegeben.';
+
+    /**
+     * @param  array<string, mixed>  $position
+     */
+    public static function payloadSignals(array $position): bool
+    {
+        $intent = (new CalculationPositionMethodKeyNormalizer)->normalize($position);
+
+        return $intent['present'] && $intent['key'] === self::METHOD_KEY;
+    }
+
+    public static function isStored(?CalculationPosition $existing): bool
+    {
+        if ($existing === null) {
+            return false;
+        }
+
+        return (string) ($existing->engine_profile_key ?? '') === EngineProfileRegistry::PROFILE_SOCIAL_MEDIA
+            && (string) ($existing->calculation_method_key ?? '') === self::METHOD_KEY;
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     */
+    public static function isSocialMediaRequest(array $position, ?CalculationPosition $existing): bool
+    {
+        $intent = (new CalculationPositionMethodKeyNormalizer)->normalize($position);
+
+        if ($intent['present']) {
+            return $intent['key'] === self::METHOD_KEY;
+        }
+
+        return self::isStored($existing);
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     * @return array<string, string>
+     */
+    public static function foreignFieldViolations(array $position): array
+    {
+        $errors = [];
+        $message = 'Dieses Feld wird für Social Media nicht unterstützt.';
+
+        foreach ([
+            'components',
+            'plan_rows',
+            'time_ranges',
+            'planner_entries',
+            'oa_platform_allocations',
+            'oa_targeting_selections',
+            'free_price',
+        ] as $key) {
+            if ($key === 'free_price') {
+                if (self::isFilled($position[$key] ?? null)) {
+                    $errors[$key] = $message;
+                }
+
+                continue;
+            }
+            if (isset($position[$key]) && is_array($position[$key]) && $position[$key] !== []) {
+                $errors[$key] = $message;
+            }
+        }
+
+        foreach ([
+            'basis_tkp',
+            'impressions',
+            'expected_price_list_id',
+            'expected_oa_tkp_price_list_id',
+            'component_calculation_strategy',
+            'component_profile',
+        ] as $key) {
+            if (self::isFilled($position[$key] ?? null)) {
+                $errors[$key] = $message;
+            }
+        }
+
+        if (isset($position['total_spot_count']) && (int) $position['total_spot_count'] > 0) {
+            $errors['total_spot_count'] = $message;
+        }
+
+        $mode = $position['pricing_settlement_mode'] ?? null;
+        if (self::isFilled($mode) && (string) $mode !== PricingSettlementMode::Normal->value) {
+            $errors['pricing_settlement_mode'] = $message;
+        }
+
+        if (self::isFilled($position['fixed_price_nn'] ?? null)) {
+            $errors['fixed_price_nn'] = $message;
+        }
+
+        // SOC-005 / S07: Rabatt-/AE-Manipulation serverseitig abweisen.
+        $discounts = $position['position_discounts'] ?? [];
+        if (is_array($discounts) && $discounts !== []) {
+            $errors['position_discounts'] = 'Rabatte sind für Social-Media-Leistungen deaktiviert.';
+        }
+        $legacyDiscount = (string) ($position['position_discount_percent'] ?? '0');
+        if (Decimal::cmp($legacyDiscount === '' ? '0' : $legacyDiscount, '0') > 0) {
+            $errors['position_discount_percent'] = 'Rabatte sind für Social-Media-Leistungen deaktiviert.';
+        }
+        $aePercent = (string) ($position['ae_percent'] ?? '0');
+        if (Decimal::cmp($aePercent === '' ? '0' : $aePercent, '0') > 0) {
+            $errors['ae_percent'] = 'AE ist für Social-Media-Leistungen deaktiviert.';
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function resolve(array $position, ?CalculationPosition $existing, int $index, array $payload = []): array
+    {
+        $prefix = "positions.{$index}";
+
+        if ($existing !== null && ! self::isStored($existing)) {
+            throw ValidationException::withMessages([
+                $prefix => 'Eine bestehende Position kann nicht auf Social Media umgestellt werden. Bitte eine neue Position anlegen.',
+            ]);
+        }
+
+        $this->assertPairReleased($prefix);
+
+        $inventoryId = (int) ($position['inventory_id'] ?? 0);
+        $mediumId = (int) ($position['advertising_medium_id'] ?? 0);
+
+        $inventory = Inventory::query()->find($inventoryId);
+        if ($inventory === null) {
+            throw ValidationException::withMessages([
+                "{$prefix}.inventory_id" => 'Sender oder Kombi ist unbekannt.',
+            ]);
+        }
+
+        $medium = AdvertisingMedium::query()->find($mediumId);
+        if ($medium === null) {
+            throw ValidationException::withMessages([
+                "{$prefix}.advertising_medium_id" => 'Das Werbemittel ist unbekannt.',
+            ]);
+        }
+
+        $samePair = $existing !== null
+            && (int) $existing->inventory_id === (int) $inventory->id
+            && (int) $existing->advertising_medium_id === (int) $medium->id;
+
+        if (! $samePair) {
+            if (! $inventory->is_active) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.inventory_id" => 'Sender oder Kombi ist unbekannt oder inaktiv.',
+                ]);
+            }
+            $this->assertMediumHasSocialAssignment($medium, $prefix);
+        }
+
+        $freeze = $this->resolveFreeze($existing, $prefix);
+
+        $rule = InventoryMediumRule::query()
+            ->where('inventory_id', $inventory->id)
+            ->where('advertising_medium_id', $medium->id)
+            ->where('is_active', true)
+            ->first();
+
+        if ($samePair) {
+            $combination = InventoryMediumRuleOperativeContract::freezeFromStoredPosition(
+                $existing->booking_code ?? null,
+                $existing->planning_responsibility_key ?? null,
+                $existing->planning_responsibility_label ?? null,
+                $existing->combination_hint_text ?? null,
+            );
+            $ruleId = $existing->inventory_medium_rule_id !== null ? (int) $existing->inventory_medium_rule_id : null;
+        } else {
+            if ($rule === null) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.inventory_id" => 'Die Kombination Sender/Werbemittel ist nicht zulässig.',
+                ]);
+            }
+            InventoryMediumRuleOperativeContract::assertAllowedForPlanning($rule, "{$prefix}.inventory_id");
+            $combination = [
+                'booking_code' => null,
+                'planning_responsibility_key' => null,
+                'planning_responsibility_label' => null,
+                'combination_hint_text' => null,
+            ];
+            if (InventoryMediumRuleOperativeContract::normalizeBookingCode($rule->booking_code) !== null
+                && InventoryMediumRuleOperativeContract::normalizePlanningKey($rule->planning_responsibility_key) !== null
+            ) {
+                $combination = InventoryMediumRuleOperativeContract::freezeFromRule($rule);
+            }
+            $ruleId = (int) $rule->id;
+        }
+
+        foreach (self::foreignFieldViolations($position) as $field => $message) {
+            throw ValidationException::withMessages(["{$prefix}.{$field}" => $message]);
+        }
+
+        [$groups, $groupKeyByClient] = $this->normalizeGroups($position, $prefix);
+        $lines = $this->normalizeLines($position, $medium, $inventory, $groupKeyByClient, $prefix);
+        $booster = $this->normalizeBooster($position, $prefix);
+        $productionLines = $this->normalizeProductionLines($position, $prefix);
+
+        $input = new SocialMediaInput(
+            groups: $groups,
+            lines: $lines,
+            booster: $booster,
+            aePercent: '0',
+            isDiscountable: false,
+            isAeEligible: false,
+            positionKey: null,
+            inventoryName: (string) $inventory->name,
+        );
+
+        return [
+            'is_social_media' => true,
+            'freeze' => $freeze,
+            'inventory' => $inventory,
+            'medium' => $medium,
+            'social_input' => $input,
+            'production_line_payloads' => $productionLines,
+            'inventory_medium_rule_id' => $ruleId,
+            'booking_code' => $combination['booking_code'],
+            'planning_responsibility_key' => $combination['planning_responsibility_key'],
+            'planning_responsibility_label' => $combination['planning_responsibility_label'],
+            'combination_hint_text' => $combination['combination_hint_text'],
+            'is_discountable' => false,
+            'is_ae_eligible' => false,
+            'position_discounts' => [],
+            'ae_percent' => '0',
+            'priceList' => null,
+            'spot_method' => SpotCalculationMethod::SocialMedia,
+            'length_seconds' => 0,
+            'total_spot_count' => 0,
+            'rows' => [],
+            'time_ranges' => [],
+            'planner_entries' => [],
+            'components' => [],
+            'component_calculation_strategy' => null,
+            'component_profile' => null,
+            'production_lines' => $productionLines,
+            'production_ae_percent' => '0',
+            'needs_spot_redistribution' => false,
+            'pricing_settlement_mode' => PricingSettlementMode::Normal,
+            'fixed_price_nn' => null,
+            'surcharge_percent' => '0',
+            'rule' => $rule,
+        ];
+    }
+
+    private function assertPairReleased(string $prefix): void
+    {
+        $pair = EngineProfileRegistry::pairStatus(EngineProfileRegistry::PROFILE_SOCIAL_MEDIA, self::METHOD_KEY);
+        $current = EngineProfileRegistry::currentReleasedVersion(
+            EngineProfileRegistry::PROFILE_SOCIAL_MEDIA,
+            self::METHOD_KEY,
+        );
+
+        if ($pair !== EngineCapabilityStatus::Released || $current !== SocialMediaEngine::ALGORITHM_VERSION) {
+            throw ValidationException::withMessages([
+                $prefix => self::PAIR_NOT_RELEASED_MESSAGE,
+            ]);
+        }
+    }
+
+    private function resolveFreeze(?CalculationPosition $existing, string $prefix): CalculationMethodFreezeDescriptor
+    {
+        if ($existing !== null) {
+            $stored = (string) ($existing->algorithm_version ?? '');
+            if ($stored !== SocialMediaEngine::ALGORITHM_VERSION) {
+                throw ValidationException::withMessages([
+                    $prefix => 'Die eingefrorene Algorithmusversion der Social-Media-Position ist unbekannt und kann nicht ausgeführt werden.',
+                ]);
+            }
+        }
+
+        return new CalculationMethodFreezeDescriptor(
+            engineProfileKey: EngineProfileRegistry::PROFILE_SOCIAL_MEDIA,
+            calculationMethodKey: self::METHOD_KEY,
+            calculationMethodName: SpotCalculationMethod::SocialMedia->label(),
+            algorithmVersion: SocialMediaEngine::ALGORITHM_VERSION,
+        );
+    }
+
+    private function assertMediumHasSocialAssignment(AdvertisingMedium $medium, string $prefix): void
+    {
+        $medium->loadMissing([
+            'category.calculationMethodAssignments.calculationMethod',
+            'calculationMethodAssignments.calculationMethod',
+        ]);
+
+        $category = $medium->category;
+        if (! $medium->is_active || $category === null || ! $category->is_active) {
+            throw ValidationException::withMessages([
+                "{$prefix}.advertising_medium_id" => 'Das Werbemittel ist deaktiviert oder hat keine aktive Oberkategorie.',
+            ]);
+        }
+
+        $kindRaw = trim((string) ($medium->getAttributes()['kind'] ?? ''));
+        if (CalculationKind::tryFrom($kindRaw) !== CalculationKind::SocialMedia) {
+            throw ValidationException::withMessages([
+                "{$prefix}.advertising_medium_id" => 'Dieses Werbemittel ist nicht für Social Media vorgesehen.',
+            ]);
+        }
+
+        $assignments = $medium->calculation_method_mode === CalculationMethodMode::Override
+            ? $medium->calculationMethodAssignments
+            : $category->calculationMethodAssignments;
+
+        foreach ($assignments as $assignment) {
+            if (! $assignment->is_active) {
+                continue;
+            }
+            $method = $assignment->calculationMethod;
+            if ($method === null || ! $method->is_active || $method->key !== self::METHOD_KEY) {
+                continue;
+            }
+            if (trim((string) $assignment->engine_profile_key) === EngineProfileRegistry::PROFILE_SOCIAL_MEDIA) {
+                return;
+            }
+        }
+
+        throw ValidationException::withMessages([
+            "{$prefix}.advertising_medium_id" => 'Dieses Werbemittel ist für Social Media nicht zugeordnet.',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     * @return array{0: list<SocialMediaGroupInput>, 1: array<string, int>}
+     */
+    private function normalizeGroups(array $position, string $prefix): array
+    {
+        $raw = $position['social_groups'] ?? [];
+        if (! is_array($raw)) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_groups" => 'Social-Gruppen müssen eine Liste sein.',
+            ]);
+        }
+
+        $groups = [];
+        $byClient = [];
+        foreach (array_values($raw) as $index => $row) {
+            if (! is_array($row)) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_groups.{$index}" => 'Ungültige Influencer-Unterposition.',
+                ]);
+            }
+            $label = trim((string) ($row['label'] ?? ''));
+            if ($label === '') {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_groups.{$index}.label" => 'Bezeichnung der Influencer-Unterposition ist erforderlich.',
+                ]);
+            }
+            $clientKey = trim((string) ($row['client_key'] ?? ('group-'.($index + 1))));
+            $sort = (int) ($row['sort'] ?? (($index + 1) * 10));
+            $groups[] = new SocialMediaGroupInput(
+                clientKey: $clientKey,
+                label: $label,
+                sort: $sort,
+                sortKey: $index,
+            );
+            $byClient[$clientKey] = $index;
+        }
+
+        return [$groups, $byClient];
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     * @param  array<string, int>  $groupKeyByClient
+     * @return list<SocialMediaLineInput>
+     */
+    private function normalizeLines(
+        array $position,
+        AdvertisingMedium $medium,
+        Inventory $inventory,
+        array $groupKeyByClient,
+        string $prefix,
+    ): array {
+        $raw = $position['social_lines'] ?? [];
+        if (! is_array($raw) || $raw === []) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_lines" => 'Mindestens eine Social-Leistungsposition ist erforderlich.',
+            ]);
+        }
+
+        $priceYear = (int) ($position['price_year'] ?? date('Y'));
+        $lines = [];
+
+        foreach (array_values($raw) as $index => $row) {
+            if (! is_array($row)) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_lines.{$index}" => 'Ungültige Leistungsposition.',
+                ]);
+            }
+
+            $serviceType = $this->resolveServiceType($row, $medium, $prefix, $index);
+            $quantity = $this->assertQuantity((string) ($row['quantity'] ?? ''), "{$prefix}.social_lines.{$index}.quantity");
+            $clientPriceSource = SocialPriceSource::tryFrom((string) ($row['price_source'] ?? ''));
+            $unitPriceRaw = $row['unit_price'] ?? null;
+
+            $activeList = SocialPriceList::query()
+                ->where('inventory_id', $inventory->id)
+                ->where('social_service_type_id', $serviceType->id)
+                ->where('year', $priceYear)
+                ->where('status', PriceListStatus::Active->value)
+                ->orderByDesc('revision_number')
+                ->first();
+
+            $listUnitPrice = $activeList !== null ? Decimal::roundMoney((string) $activeList->unit_price) : null;
+            $agreed = $unitPriceRaw !== null && self::isFilled($unitPriceRaw)
+                ? $this->assertUnitPrice((string) $unitPriceRaw, "{$prefix}.social_lines.{$index}.unit_price")
+                : $listUnitPrice;
+
+            if ($agreed === null) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_lines.{$index}.unit_price" => 'Kein Admin-Standardpreis vorhanden – individueller Einzelpreis ist erforderlich.',
+                ]);
+            }
+
+            $priceSource = SocialPriceSource::Individual;
+            $listId = null;
+            $listVersion = null;
+            $listYear = null;
+            $listRevision = null;
+
+            if ($activeList !== null && Decimal::cmp($agreed, (string) $activeList->unit_price) === 0
+                && ($clientPriceSource === null || $clientPriceSource === SocialPriceSource::AdminList)
+            ) {
+                $priceSource = SocialPriceSource::AdminList;
+                $listId = (int) $activeList->id;
+                $listVersion = (string) $activeList->version;
+                $listYear = (int) $activeList->year;
+                $listRevision = (int) $activeList->revision_number;
+            } elseif ($activeList !== null) {
+                // Abweichung vom Standardpreis = individuelle Vereinbarung (S07); Liste unverändert.
+                $listId = (int) $activeList->id;
+                $listVersion = (string) $activeList->version;
+                $listYear = (int) $activeList->year;
+                $listRevision = (int) $activeList->revision_number;
+                $listUnitPrice = Decimal::roundMoney((string) $activeList->unit_price);
+            }
+
+            $groupClient = isset($row['social_group_client_key']) ? trim((string) $row['social_group_client_key']) : '';
+            $groupSortKey = null;
+            if ($groupClient !== '') {
+                if (! array_key_exists($groupClient, $groupKeyByClient)) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.social_lines.{$index}.social_group_client_key" => 'Unbekannte Influencer-Unterposition.',
+                    ]);
+                }
+                $groupSortKey = $groupKeyByClient[$groupClient];
+            }
+
+            $lineTotal = Decimal::roundMoney(Decimal::mul($quantity, $agreed));
+
+            $lines[] = new SocialMediaLineInput(
+                clientKey: trim((string) ($row['client_key'] ?? ('line-'.($index + 1)))),
+                socialGroupSortKey: $groupSortKey,
+                serviceTypeId: (int) $serviceType->id,
+                serviceTypeCode: (string) $serviceType->code,
+                serviceTypeName: (string) $serviceType->name,
+                description: isset($row['description']) ? trim((string) $row['description']) : null,
+                quantity: $quantity,
+                unit: $serviceType->unit->value,
+                unitPrice: $agreed,
+                listUnitPrice: $listUnitPrice,
+                priceSource: $priceSource,
+                socialPriceListId: $listId,
+                socialPriceListVersion: $listVersion,
+                socialPriceListYear: $listYear,
+                socialPriceListRevision: $listRevision,
+                lineTotal: $lineTotal,
+                planningNotes: isset($row['planning_notes']) ? trim((string) $row['planning_notes']) : null,
+                sort: (int) ($row['sort'] ?? (($index + 1) * 10)),
+            );
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    private function resolveServiceType(array $row, AdvertisingMedium $medium, string $prefix, int $index): SocialServiceType
+    {
+        $id = isset($row['social_service_type_id']) ? (int) $row['social_service_type_id'] : 0;
+        $code = trim((string) ($row['service_type_code'] ?? ''));
+
+        $query = SocialServiceType::query()->where('advertising_medium_id', $medium->id);
+        if ($id > 0) {
+            $type = (clone $query)->whereKey($id)->first();
+        } elseif ($code !== '') {
+            $type = (clone $query)->where('code', $code)->first();
+        } else {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_lines.{$index}.social_service_type_id" => 'Leistungsart ist erforderlich.',
+            ]);
+        }
+
+        if ($type === null) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_lines.{$index}.social_service_type_id" => 'Leistungsart ist unbekannt oder nicht diesem Social-Medium zugeordnet.',
+            ]);
+        }
+
+        if (! $type->is_active && $id <= 0) {
+            // Neue Auswahl nur über Code: inaktive Typen nicht wählbar.
+            // Historische Zeilen mit ID bleiben speicherbar (S02).
+            throw ValidationException::withMessages([
+                "{$prefix}.social_lines.{$index}.social_service_type_id" => 'Diese Leistungsart ist deaktiviert und für neue Kalkulationen nicht wählbar.',
+            ]);
+        }
+
+        return $type;
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     */
+    private function normalizeBooster(array $position, string $prefix): SocialMediaBoosterInput
+    {
+        $raw = $position['social_booster'] ?? null;
+        if ($raw === null || $raw === []) {
+            return new SocialMediaBoosterInput(amount: '0.00', startsOn: null, endsOn: null, planningNotes: null);
+        }
+        if (! is_array($raw)) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_booster" => 'Booster muss ein Objekt sein.',
+            ]);
+        }
+
+        $amount = $this->assertUnitPrice((string) ($raw['amount'] ?? '0'), "{$prefix}.social_booster.amount", allowZero: true);
+        $starts = isset($raw['starts_on']) && self::isFilled($raw['starts_on']) ? (string) $raw['starts_on'] : null;
+        $ends = isset($raw['ends_on']) && self::isFilled($raw['ends_on']) ? (string) $raw['ends_on'] : null;
+
+        if ($starts !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $starts) !== 1) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_booster.starts_on" => 'Booster-Startdatum muss YYYY-MM-DD sein.',
+            ]);
+        }
+        if ($ends !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $ends) !== 1) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_booster.ends_on" => 'Booster-Enddatum muss YYYY-MM-DD sein.',
+            ]);
+        }
+        if ($starts !== null && $ends !== null && $ends < $starts) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_booster.ends_on" => 'Booster-Enddatum darf nicht vor dem Startdatum liegen.',
+            ]);
+        }
+
+        return new SocialMediaBoosterInput(
+            amount: $amount,
+            startsOn: $starts,
+            endsOn: $ends,
+            planningNotes: isset($raw['planning_notes']) ? trim((string) $raw['planning_notes']) : null,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     * @return list<array<string, mixed>>
+     */
+    private function normalizeProductionLines(array $position, string $prefix): array
+    {
+        $raw = $position['production_lines'] ?? [];
+        if (! is_array($raw) || $raw === []) {
+            return [];
+        }
+
+        $out = [];
+        foreach (array_values($raw) as $index => $row) {
+            if (! is_array($row)) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.production_lines.{$index}" => 'Ungültige Zusatzkostenzeile.',
+                ]);
+            }
+            $type = ProductionType::tryFrom((string) ($row['production_type'] ?? ''));
+            if ($type === null) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.production_lines.{$index}.production_type" => 'Unbekannter Zusatzkostentyp.',
+                ]);
+            }
+            if ($type === ProductionType::SpotProduction) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.production_lines.{$index}.production_type" => 'Spotproduktion ist in Social-Positionen nicht vorgesehen.',
+                ]);
+            }
+
+            $label = trim((string) ($row['label'] ?? $type->label()));
+            if ($label === '') {
+                $label = $type->label();
+            }
+
+            $out[] = [
+                'client_key' => isset($row['client_key']) ? (string) $row['client_key'] : null,
+                'production_type' => $type->value,
+                'label' => $label,
+                'quantity' => (string) ($row['quantity'] ?? '1'),
+                'unit_price' => (string) ($row['unit_price'] ?? '0'),
+                'remark' => isset($row['remark']) ? (string) $row['remark'] : null,
+                'production_price_list_id' => $row['production_price_list_id'] ?? null,
+                'production_price_list_version' => (string) ($row['production_price_list_version'] ?? ''),
+                'sort' => (int) ($row['sort'] ?? (($index + 1) * 10)),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return numeric-string
+     */
+    private function assertQuantity(string $raw, string $field): string
+    {
+        $normalized = str_replace(',', '.', trim($raw));
+        if ($normalized === '' || preg_match('/^\d+(?:\.\d{1,4})?$/', $normalized) !== 1) {
+            throw ValidationException::withMessages([
+                $field => 'Menge muss numerisch sein (max. 4 Nachkommastellen).',
+            ]);
+        }
+        if (Decimal::cmp($normalized, '0') <= 0) {
+            throw ValidationException::withMessages([
+                $field => 'Menge muss größer als 0 sein.',
+            ]);
+        }
+
+        if (! is_numeric($normalized)) {
+            throw ValidationException::withMessages([
+                $field => 'Menge muss numerisch sein (max. 4 Nachkommastellen).',
+            ]);
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @return numeric-string
+     */
+    private function assertUnitPrice(string $raw, string $field, bool $allowZero = false): string
+    {
+        $normalized = str_replace(',', '.', trim($raw));
+        if ($normalized === '' || preg_match('/^\d+(?:\.\d{1,2})?$/', $normalized) !== 1) {
+            throw ValidationException::withMessages([
+                $field => 'Einzelpreis muss numerisch sein (max. 2 Nachkommastellen).',
+            ]);
+        }
+        if (! $allowZero && Decimal::cmp($normalized, '0') <= 0) {
+            throw ValidationException::withMessages([
+                $field => 'Einzelpreis muss größer als 0 sein.',
+            ]);
+        }
+        if ($allowZero && Decimal::cmp($normalized, '0') < 0) {
+            throw ValidationException::withMessages([
+                $field => 'Betrag darf nicht negativ sein.',
+            ]);
+        }
+
+        return Decimal::roundMoney($normalized);
+    }
+
+    private static function isFilled(mixed $value): bool
+    {
+        if ($value === null) {
+            return false;
+        }
+
+        return ! is_string($value) || trim($value) !== '';
+    }
+}

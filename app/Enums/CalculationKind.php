@@ -29,4 +29,10 @@ enum CalculationKind: string
      * Native-Ad, Off-Air und Online-Sonderwerbeformen (nicht Social).
      */
     case FreePosition = 'free_position';
+
+    /**
+     * WP-P2-03 / P2-PO-02: Social Media mit strukturierten Leistungspositionen.
+     * Geldberechnung über Commercial-/Free-Kern; Struktur oberhalb.
+     */
+    case SocialMedia = 'social_media';
 }
