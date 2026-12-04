@@ -36,7 +36,7 @@
 | Online Anzeigencontainer | `online_ad_container` | Free Position | `free_position` | `free_position` | free_position | 4 | 8 BLOCKED (avg/cal) | Repair/Bootstrap | PASS |
 | Online GWS | `online_gws` | Free Position | `free_position` | `free_position` | free_position | 4 | 8 BLOCKED (avg/cal) | Repair/Bootstrap | PASS |
 | Online Sondersendung | `online_special_broadcast` | Free Position | `free_position` | `free_position` | free_position | 4 | 8 BLOCKED (avg/cal) | Repair/Bootstrap | PASS |
-| Sondersendung 4×90 | `special_broadcast` | PO-DETAIL-OPEN | unverändert | — | — | 4 | 8 BLOCKED | **keine** | n/a |
+| Sondersendung 4×90 | `special_broadcast` | **Variante C** (04.12.) | `free_position` | `free_position` | free_position | 4 | 8 BLOCKED→NA + 4 FP PARTIAL | Repairer | siehe Abschluss 04.12. |
 
 **Single-Vertrag:** kein neuer Engine-Key; Spot-Classic Average/Calendar; bestehende Aufschläge `0 %` bleiben (kein erzwungenes +50 % wie `spot_single`); SPT-010-Hinweis auf SWF-Singles erweitert.
 

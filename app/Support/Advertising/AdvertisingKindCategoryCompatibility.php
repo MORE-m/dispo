@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
  * PO-SWF-CONTEST-1: SwfContest ebenso, nur das Medium contest_payoff.
  * PO-CALC-TKP-1B: OaTkp an „online_audio“ (interne Persistenz; Bookability planned).
  * PO-OA-NATIVE-1 / P2-PO-03 / WP-P2-06: FreePosition an online_audio, events_promotion
- * und special_advertising_formats (Online-Sonderwerbeformen).
+ * und special_advertising_formats (Online-Sonderwerbeformen + Sondersendung 4×90).
  * WP-P2-03: SocialMedia ausschließlich an „social_online“.
  */
 final class AdvertisingKindCategoryCompatibility
