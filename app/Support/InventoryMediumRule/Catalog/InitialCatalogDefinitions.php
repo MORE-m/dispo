@@ -118,8 +118,8 @@ final class InitialCatalogDefinitions
             $row('Closer', 'closer', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 200, CalculationKind::SwfTrailer),
             // PO-SWF-CONTEST-1: Gewinnspiel/Pay-Off auf eigenem SWF-Profil (historisch kind=null).
             $row('Gewinnspiel/Pay-Off', 'contest_payoff', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 210, CalculationKind::SwfContest),
-            // WP-P2-06 Gruppe E: Sondersendung 4×90 – PO-DETAIL-OPEN, keine Freischaltung.
-            $row('Sondersendung (4x90Sek)', 'special_broadcast', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 220),
+            // PO-GO-WP-P2-06 (04.12.2026) Variante C: Sondersendung 4×90 als Free Position (individueller Gesamtpreis).
+            $row('Sondersendung (4x90Sek)', 'special_broadcast', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 220, CalculationKind::FreePosition),
             // WP-P2-06 Gruppe B: Spot Classic mit Sekundenindex.
             $row('Influencer-Spot', 'influencer_spot', CanonicalAdvertisingCategories::SPECIAL_ADVERTISING_FORMATS, 230, CalculationKind::SpotClassic),
             // WP-P2-06 Gruppe C: Single über spot_classic-Pfad (bestehende Aufschläge, kein neuer Engine-Key).
