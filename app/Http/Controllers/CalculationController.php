@@ -43,9 +43,11 @@ use App\Services\Calculation\SocialMedia\SocialPricingMetadataService;
 use App\Services\DispoOrder\DispoOrderRevisionContext;
 use App\Services\DynamicField\CalculationDynamicFieldWriter;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
+use App\Services\Overview\TradeTypeOverviewService;
 use App\Support\Advertising\AdvertisingMediumCalculationMethodOptionsResolver;
 use App\Support\Advertising\AdvertisingMediumLiveBookability;
 use App\Support\Advertising\SpotComponentProfileContract;
+use App\Support\Barter\GegengeschaeftContract;
 use App\Support\Calculation\FreePositionHttpReleaseGuard;
 use App\Support\Calculation\OaTkpHttpReleaseGuard;
 use App\Support\Calculation\OaTkpWizardCapability;
@@ -77,20 +79,79 @@ class CalculationController extends Controller
         private readonly AdvertisingMediumCalculationMethodOptionsResolver $methodOptionsResolver = new AdvertisingMediumCalculationMethodOptionsResolver,
         private readonly OaTkpPricingMetadataService $oaTkpPricingMetadata = new OaTkpPricingMetadataService,
         private readonly SocialPricingMetadataService $socialPricingMetadata = new SocialPricingMetadataService,
+        private readonly TradeTypeOverviewService $tradeTypeOverview = new TradeTypeOverviewService,
     ) {}
 
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', Calculation::class);
 
-        $calculations = Calculation::query()
+        $tradeType = GegengeschaeftContract::normalizeFilter(
+            is_string($request->query('trade_type')) ? $request->query('trade_type') : null,
+        );
+        $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $perPage = 50;
+
+        $baseQuery = Calculation::query()
             ->with('advisor')
+            ->withExists([
+                'positions as has_barter_positions' => fn ($query) => $query
+                    ->where('booking_code', GegengeschaeftContract::BOOKING_CODE),
+            ]);
+
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $baseQuery->where(function ($query) use ($like): void {
+                $query->where('number', 'like', $like)
+                    ->orWhere('campaign', 'like', $like)
+                    ->orWhere('customer_name', 'like', $like);
+            });
+        }
+
+        $filteredQuery = $this->tradeTypeOverview->scopeCalculationsByTradeType(
+            clone $baseQuery,
+            $tradeType,
+        );
+
+        $filteredTotals = $this->tradeTypeOverview->sumCalculationPositions(
+            clone $filteredQuery,
+            $tradeType,
+        );
+        $barterTotals = $this->tradeTypeOverview->sumCalculationPositions(
+            clone $filteredQuery,
+            GegengeschaeftContract::FILTER_BARTER,
+        );
+
+        $paginator = (clone $filteredQuery)
             ->latest()
-            ->limit(100)
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $calculations = $paginator->getCollection()->map(fn (Calculation $calculation): array => [
+            'id' => $calculation->id,
+            'number' => $calculation->number,
+            'campaign' => $calculation->campaign,
+            'nn_invest' => (string) $calculation->nn_invest,
+            'requires_special_approval' => $calculation->requires_special_approval,
+            'has_barter_positions' => (bool) $calculation->has_barter_positions,
+        ])->values();
 
         return Inertia::render('calculations/index', [
             'calculations' => $calculations,
+            'filters' => [
+                'trade_type' => $tradeType,
+                'q' => $search,
+            ],
+            'filtered_totals' => $filteredTotals,
+            'barter_totals' => $barterTotals,
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+            ],
             'canCreate' => $request->user()?->can('create', Calculation::class) ?? false,
         ]);
     }

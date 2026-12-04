@@ -54,12 +54,12 @@ Varianten B/C sind **nicht** freigegeben.
 - Reguläre AE-Logik beibehalten.
 - Keine automatische Deaktivierung von AE bei Barter.
 
-## BAR-07 – Auswertung (**teilweise**)
+## BAR-07 – Auswertung (**erfüllt** für Anwender-Calc/Dispo; REP weiter `available: false`)
 
 - **Erfüllt (Datenvertrag / isoliert):** Gegengeschäfte über Medium `barter` und `booking_code = Gegengeschäft (B)` filter- und summierbar; Brutto/Netto/N/N nach bestehenden Konventionen; Werbewert ≠ Faktura-Umsatz.
 - **Admin:** Kombinationstabelle filtert nach Buchungskennzeichen.
-- **Nicht erfüllt (Anwender-UI):** Kalkulations- und Dispo-Index haben keine Medium-/Kennzeichen-Filter und keine separate Summierung. Modul `/auswertungen` (`REP-001…007`) ist `available: false`.
-- **Kein** neues REP-Modul in diesem Auftrag. Verbleibender Anwender-Reporting-Scope bleibt im Masterplan.
+- **Erfüllt (Anwender-UI, WP-P2-07):** Kalkulations- und Dispo-Übersichten filtern nach Gegengeschäft/B bzw. ohne Gegengeschäft; Summen auf Positionsebene (gemischte Aufträge anteilig, keine Auftragskopien); Suche kombinierbar; Pagination mit Summen über alle Treffer; Labels als kalkulierte Werbewerte.
+- Modul `/auswertungen` (`REP-001…007`) bleibt `available: false` – **kein** neues REP-Modul in diesem Auftrag.
 
 ---
 

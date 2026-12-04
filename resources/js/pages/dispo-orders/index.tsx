@@ -3,6 +3,12 @@ import { DispoOrderStatusBadge } from '@/components/dispo-order-status-badge';
 import { EmptyState, SuccessState } from '@/components/feedback/states';
 import { money } from '@/components/form-field';
 import PageHeader from '@/components/heading-page';
+import {
+    OverviewTradeTypePanel,
+    type OverviewFilters,
+    type OverviewPagination,
+    type OverviewTotals,
+} from '@/components/overview-trade-type-panel';
 import { formatDateTime } from '@/lib/date-time';
 
 type OrderRow = {
@@ -23,9 +29,22 @@ type OrderRow = {
     creator_name: string | null;
     created_at: string | null;
     submitted_at: string | null;
+    has_barter_positions: boolean;
 };
 
-export default function DispoOrdersIndex({ orders }: { orders: OrderRow[] }) {
+export default function DispoOrdersIndex({
+    orders,
+    filters,
+    filtered_totals,
+    barter_totals,
+    pagination,
+}: {
+    orders: OrderRow[];
+    filters: OverviewFilters;
+    filtered_totals: OverviewTotals;
+    barter_totals: OverviewTotals;
+    pagination: OverviewPagination;
+}) {
     const flash = usePage().props.flash;
 
     return (
@@ -36,6 +55,15 @@ export default function DispoOrdersIndex({ orders }: { orders: OrderRow[] }) {
                 {flash.success ? (
                     <SuccessState message={flash.success} />
                 ) : null}
+                <OverviewTradeTypePanel
+                    basePath="/dispoauftraege"
+                    filters={filters}
+                    filteredTotals={filtered_totals}
+                    barterTotals={barter_totals}
+                    pagination={pagination}
+                    searchPlaceholder="Nummer, Kunde, Kampagne…"
+                    testIdPrefix="dispo-orders"
+                />
                 {orders.length === 0 ? (
                     <div data-test="dispo-orders-empty">
                         <EmptyState
@@ -100,6 +128,14 @@ export default function DispoOrdersIndex({ orders }: { orders: OrderRow[] }) {
                                             >
                                                 {row.number}
                                             </Link>
+                                            {row.has_barter_positions ? (
+                                                <span
+                                                    className="text-muted-foreground ml-2 text-xs"
+                                                    data-test={`dispo-order-barter-badge-${row.id}`}
+                                                >
+                                                    B
+                                                </span>
+                                            ) : null}
                                         </td>
                                         <td className="px-4 py-2">
                                             {row.customer_name ?? '–'}

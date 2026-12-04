@@ -1,8 +1,8 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.4` (2026-12-03)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 03.12.2026)  
+**Version:** `1.9.5` (2026-12-04)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 04.12.2026; nur BAR-07-Status)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06  
 **Basis-SHA (Dokumentationsstand):** `31b7bb2ea662bfe2b16911e23d456269ce9c7814` (`origin/main` nach PR #299/#300 + lokalem Apply)  
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
@@ -246,7 +246,7 @@ Acceptance-Gate Phase 1 (technisch):
 | Contest-Zuordnung WP-P2-01 | `VERIFIED` lokal (PR #284 MERGED; Apply auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme) |
 | P2-PO-01 Spot-Festpreis = Settlement | `VERIFIED` (BL-P4-02d bereits released; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `VERIFIED` lokal (PR #286 MERGED; Apply Off-Air auf `dispo_mat_core` PASS 02.12.2026; PARTIAL bis Fachabnahme; kein ACCEPTED) |
-| P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 teilweise; PARTIAL bis Fachabnahme) |
+| P2-PO-04 / BAR-01…07 Barter | `VERIFIED` lokal (PR #294 MERGED; BAR-04-A; Apply `dispo_mat_core` PASS 02.12.2026; BAR-07 Anwender-Calc/Dispo umgesetzt; REP weiter aus; PARTIAL bis Fachabnahme) |
 | P2-PO-02 Social (WP-P2-03) | `VERIFIED` lokal – PR #287/#299/#300; Migration+Config-Apply `dispo_mat_core` PASS 03.12.2026; Medium bookable; Stammdaten/S4 offen; kein READY/ACCEPTED |
 | P2-PO-05 SWF Einzelzuordnung | `VERIFIED` lokal – PR #292; 17 Zuordnungen Apply PASS 03.12.2026 (14 On-Air + 3 Online-FP); `special_broadcast` PO-DETAIL-OPEN; PARTIAL bis Fachabnahme |
 
@@ -264,7 +264,7 @@ Acceptance-Gate Phase 2:
 - [x] Social Repairer-Hardening (#299/#300) + Migration + Config-Apply lokal ([Abschluss](../readiness/PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03.md))
 - [ ] Social-Stammdatenpflege (Leistungsarten/optional Preise) + S4 Abnahmelücke
 - [x] BAR-01…07 entschieden ([`BAR-01-07`](../entscheidungen/BAR-01-07-barter-gegengeschaeft.md)); BAR-04 = Variante A
-- [x] BAR-07 teilweise: Datenvertrag/Admin-Filter ja; Calc-/Dispo-Index-Filter und REP-Modul nein (Scope bleibt)
+- [x] BAR-07 Anwender-Calc/Dispo-Filter+Summen umgesetzt; REP-Modul weiter `available: false` ([Abschluss](../readiness/PO-GO-WP-P2-07-bar-07-anwenderauswertung-2026-12-04.md))
 - [x] Barter-Config-Apply lokal + technische Abnahmeevidenz ([Abschluss](../readiness/PO-GO-PHASE2-barter-apply-abschluss-2026-12-02.md); PARTIAL, kein READY)
 - [x] WP-P2-06 Config-Apply lokal (17 Medien) + Matrix-Reconciliation Social/SWF
 - [ ] Sondersendung 4×90 (`special_broadcast`) fachlich entschieden
@@ -361,7 +361,7 @@ Acceptance-Gate:
 | Prio | Aufgabe | Phase | Status |
 |---:|---|---|---|
 | 1 | PO: SWF-Gruppen A–D + Social-Strukturfragen (Social-PR #287 parallel) | 2 | `READINESS` |
-| 2 | BAR-07 Anwender-Auswertung (Calc/Dispo-Filter oder REP) | 2/later | `OPEN` |
+| 2 | BAR-07 Anwender-Auswertung (Calc/Dispo-Filter; kein REP) | 2 | `IMPLEMENTED` (Draft-PR; Merge nach Freigabe) |
 | 3 | Social Preisfamilie/Positionsmodell nach PO-Antworten implementieren | 2 | `BLOCKED` (wartet auf PO) |
 | 4 | Produktionspreise 2027 fehlende 7 Inventare liefern/pflegen (PO-04) | 3 | `OPEN` |
 | 5 | Operativer Inhalts-Apply Staging (eigenes PO-GO; Ebene C, Exklusivität, Provenienz, Backup A/B) | 1/4 | `OPEN` |
@@ -378,7 +378,7 @@ Acceptance-Gate:
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
 | GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
-| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter+SWF applied (PARTIAL); Social Config applied, Stammdaten/S4 offen; BAR-07 Anwender-UI offen |
+| GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | teilweise | Events+Barter+SWF applied (PARTIAL); Social Config applied, Stammdaten/S4 offen; BAR-07 Anwender-UI umgesetzt (REP weiter aus) |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | lokal entschärft | Apply PASS 02.12.2026; PARTIAL bis Fachabnahme |
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | offen | PO-04; nur MORE Hamburg-Kombi 2027 vorhanden |
 | GLB-06 | Buchbarkeit unvollständig / Matrix ohne READY | hoch | teilweise | Matrix n=418; READY=0; PARTIAL=266; BLOCKED=23; UNKNOWN=0; NA=129 |
@@ -462,11 +462,10 @@ Noch offen bzw. nachzureichen:
 - **Phase 1:** technisch `VERIFIED`; operative Staging-Applies weiter `OPEN`/STOP
 - **Contest:** lokal applied (PASS); PARTIAL bis Abnahme
 - **Off-Air/Events:** lokal applied (PASS); PARTIAL bis Fachabnahme; kein READY/ACCEPTED
-- **Barter:** lokal applied (PASS); BAR-04-A; BAR-07 teilweise; PARTIAL bis Fachabnahme; kein READY/ACCEPTED
-- **BAR-07:** teilweise (Datenvertrag ja; Anwender-Calc/Dispo-Filter und REP offen)
+- **Barter:** lokal applied (PASS); BAR-04-A; BAR-07 Anwender-Calc/Dispo umgesetzt; PARTIAL bis Fachabnahme; kein READY/ACCEPTED
+- **BAR-07:** Anwender-Filter/Summen in Calc-/Dispo umgesetzt; REP weiter `available: false`
 - **Social (WP-P2-03):** Migration + Config-Apply lokal PASS; Medium bookable; Leistungsarten/Preise 0; S4 Abnahmelücke
 - **WP-P2-06 SWF individuell:** 17 Medien Apply PASS (14 On-Air + 3 Online-FP); `special_broadcast` PO-DETAIL-OPEN
-- **BAR-07:** teilweise (unverändert)
 - **Buchbarkeitsmatrix:** n=418; `READY=0`; PARTIAL=266; BLOCKED=23; UNKNOWN=0; NA=129
 - **Abschluss Aktivierung:** [`PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03`](../readiness/PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03.md)
 - **Empfohlener nächster PO-Arbeitsschritt:** **Social-Leistungsarten (und optional Standardpreise) in Admin pflegen** – vor Social-Fachabnahme; S05 Individualpreis ohne Liste bleibt erlaubt
@@ -477,6 +476,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.5` | 2026-12-04 | BAR-07 Anwender-Calc/Dispo-Filter+Summen (kein REP); Draft-PR; Masterplan nur BAR-07-Status; Phase 2 IN_PROGRESS |
 | `1.9.4` | 2026-12-03 | Social-Repairer Hardening #299/#300; lokaler Social-Migration+Apply + SWF/FP-Apply PASS; Matrix n=418 PARTIAL 266 / BLOCKED 23; S4+Stammdaten+BAR-07+special_broadcast offen; Phase 2 IN_PROGRESS |
 | `1.9.3` | 2026-12-03 | PR #287 + #292 MERGED; Integrations-CI grün; lokaler Aktivierungsplan Social+SWF; Matrix n=391 unverändert; Applies/Migration STOP; S4 + BAR-07 + special_broadcast offen; Phase 2 IN_PROGRESS |
 | `1.9.2` | 2026-12-03 | PR #287 MERGED (Social); WP-P2-06 integriert SocialMedia-Kind/Kompatibilität; 17 SWF-Zuordnungen erhalten; Matrix n=391 unverändert; Applies STOP; Phase 2 IN_PROGRESS |
