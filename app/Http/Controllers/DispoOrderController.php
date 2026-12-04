@@ -159,7 +159,7 @@ class DispoOrderController extends Controller
             'creator_name' => $order->creator?->name,
             'created_at' => $order->created_at?->toIso8601String(),
             'submitted_at' => $order->latestApprovalRequest?->submitted_at?->toIso8601String(),
-            'has_barter_positions' => (bool) $order->has_barter_positions,
+            'has_barter_positions' => (bool) $order->getAttribute('has_barter_positions'),
         ])->values();
 
         return Inertia::render('dispo-orders/index', [

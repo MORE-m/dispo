@@ -133,7 +133,7 @@ class CalculationController extends Controller
             'campaign' => $calculation->campaign,
             'nn_invest' => (string) $calculation->nn_invest,
             'requires_special_approval' => $calculation->requires_special_approval,
-            'has_barter_positions' => (bool) $calculation->has_barter_positions,
+            'has_barter_positions' => (bool) $calculation->getAttribute('has_barter_positions'),
         ])->values();
 
         return Inertia::render('calculations/index', [
