@@ -86,6 +86,7 @@ export default defineConfig({
         '**/crm-wizard-picker.spec.ts',
         '**/calc-dispo-isolation-banner.spec.ts',
         '**/crm-masterdata-search.spec.ts',
+        '**/bar07-overview.spec.ts',
     ],
     // Hauptsuite: seriell (u. a. DF-3.2a mutiert Feldsets). DF-3.2b / DF-3.3-fs /
     // DF-3.3a2α / DF-3.3a2β / DF-3.3b / ADV-001b / ADV-001c3a / ADV-001c3b1 /
@@ -98,7 +99,7 @@ export default defineConfig({
     // PO-USER-ADMIN-1 / PO-CALC-TKP-1D3d-4 / PO-CALC-TKP-1D4c-4d /
     // PO-CALC-TKP-1D4d-E2E / PO-CALC-TKP-OA003-4 /
     // CRM Wizard Picker / Calc-Dispo-Banner / CRM Masterdata Search /
-    // PO-ALLONGE-1 laufen separat mit eigener DB/Port.
+    // BAR-07 Overview / PO-ALLONGE-1 laufen separat mit eigener DB/Port.
     // BL-P2-01a darf nicht in der Hauptsuite laufen: der Freeze-Test benennt
     // das Seed-Inventar „Radio Hamburg“ um und würde sonst CAL-001/BUD-00*
     // (Label-Select) zerstören.
