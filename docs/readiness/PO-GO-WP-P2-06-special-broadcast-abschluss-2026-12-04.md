@@ -53,7 +53,7 @@
 
 ## G. PR und Merge-SHA
 
-- Draft-PR: siehe GitHub (Branch-Push).  
+- Draft-PR: [#302](https://github.com/MORE-m/dispo/pull/302) (`9849aa1b436b9667f1137c9fef291e4db42848ba`)  
 - Merge-SHA / Post-Merge-CI: nach Review PASS nachziehen.
 
 ## H–K. Backup / Apply / Bestandsschutz
