@@ -144,7 +144,10 @@ export function OverviewTradeTypePanel({
                         Gefilterter Werbewert
                     </p>
                     <p className="text-muted-foreground mt-1 text-xs">
-                        Kalkulierte Positionswerte · keine Faktura-Umsätze
+                        Kalkulierte Positionswerte über alle sichtbaren Treffer
+                        (inkl. Entwürfe, Ablehnungen, Stornos, Revisionen) ·
+                        keine Faktura-Umsätze · Auftrags-N/N in der Liste bleibt
+                        getrennt
                     </p>
                     <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                         <dt>Brutto</dt>

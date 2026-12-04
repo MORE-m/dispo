@@ -462,7 +462,7 @@ final class InitialCatalogBootstrapper
     }
 
     /**
-     * P2-PO-03 / WP-P2-06: Off-Air + Online-Sonderwerbeformen → Free Position Override.
+     * P2-PO-03 / WP-P2-06: Off-Air + Online-Sonderwerbeformen + Sondersendung → Free Position Override.
      */
     private function ensureFreePositionMediaRelease(): void
     {
@@ -487,8 +487,8 @@ final class InitialCatalogBootstrapper
 
     /**
      * WP-P2-06: Individuelle SWF Average/Calendar-Overrides (Trailer-Familie, Spot Classic, Single).
-     * Free Position (Online) läuft über ensureFreePositionMediaRelease.
-     * special_broadcast bleibt bewusst außerhalb. Social unberührt.
+     * Free Position (Online + Sondersendung) läuft über ensureFreePositionMediaRelease.
+     * Social unberührt.
      */
     private function ensureIndividualSwfAverageCalendarOverrides(): void
     {
@@ -730,6 +730,7 @@ final class InitialCatalogBootstrapper
             'online_ad_container',
             'online_gws',
             'online_special_broadcast',
+            'special_broadcast',
         ];
 
         if (in_array($definition['code'], $averageOverrideCodes, true)) {

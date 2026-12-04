@@ -14,9 +14,11 @@ use RuntimeException;
 use Throwable;
 
 /**
- * P2-PO-03 / WP-P2-06: Free-Position-Medien (Off-Air + Online-Sonderwerbeformen).
- * Idempotent, Dry-Run-fähig. Keine Event-/Online-Sonderformen-Engine. Native-Ad unberührt.
+ * P2-PO-03 / WP-P2-06: Free-Position-Medien (Off-Air, Online-Sonderwerbeformen, Sondersendung).
+ * Idempotent, Dry-Run-fähig. Keine Event-/Online-Sonderformen-/Sondersendungs-Engine. Native-Ad unberührt.
  * Social-Medien bleiben außerhalb.
+ *
+ * PO-GO-WP-P2-06 (04.12.2026): special_broadcast = Variante C (free_position, individueller Gesamtpreis).
  */
 final class FreePositionMediumRepairer
 {
@@ -34,6 +36,7 @@ final class FreePositionMediumRepairer
         'online_ad_container' => 'Online Anzeigencontainer',
         'online_gws' => 'Online GWS',
         'online_special_broadcast' => 'Online Sondersendung',
+        'special_broadcast' => 'Sondersendung (4x90Sek)',
     ];
 
     /** @var list<string> */
@@ -42,6 +45,7 @@ final class FreePositionMediumRepairer
         'online_ad_container',
         'online_gws',
         'online_special_broadcast',
+        'special_broadcast',
     ];
 
     /**

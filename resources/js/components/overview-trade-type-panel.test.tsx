@@ -66,6 +66,12 @@ describe('OverviewTradeTypePanel', () => {
             screen.getByTestId('calculations-filtered-totals'),
         ).toHaveTextContent('keine Faktura-Umsätze');
         expect(
+            screen.getByTestId('calculations-filtered-totals'),
+        ).toHaveTextContent('Entwürfe, Ablehnungen, Stornos, Revisionen');
+        expect(
+            screen.getByTestId('calculations-filtered-totals'),
+        ).toHaveTextContent('Auftrags-N/N in der Liste bleibt getrennt');
+        expect(
             screen.getByTestId('calculations-barter-totals'),
         ).toHaveTextContent('Gegengeschäftswerte (B)');
         expect(

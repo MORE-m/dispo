@@ -54,6 +54,7 @@ class SwfTrailerMatCoreCatalogTest extends TestCase
             'preseller',
             'presenting_spot',
             'promo_moderation',
+            'special_broadcast',
             'stinger',
             'trailer_station_voice',
             'visual_dot_de_spot',
@@ -84,7 +85,7 @@ class SwfTrailerMatCoreCatalogTest extends TestCase
                 $code,
             );
         }
-        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast'] as $code) {
+        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast', 'special_broadcast'] as $code) {
             $this->assertSame(
                 CalculationKind::FreePosition,
                 AdvertisingMedium::query()->where('code', $code)->firstOrFail()->kind,
@@ -92,11 +93,11 @@ class SwfTrailerMatCoreCatalogTest extends TestCase
             );
         }
 
-        // Gruppe E: special_broadcast unverändert ohne Kind / ohne Medium-Override.
+        // PO-GO-WP-P2-06 Variante C: special_broadcast Free Position Override.
         $special = AdvertisingMedium::query()->where('code', 'special_broadcast')->firstOrFail();
-        $this->assertNull($special->kind);
-        $this->assertSame(CalculationMethodMode::Inherit, $special->calculation_method_mode);
-        $this->assertSame(0, AdvertisingMediumCalculationMethod::query()
+        $this->assertSame(CalculationKind::FreePosition, $special->kind);
+        $this->assertSame(CalculationMethodMode::Override, $special->calculation_method_mode);
+        $this->assertSame(1, AdvertisingMediumCalculationMethod::query()
             ->where('advertising_medium_id', $special->id)
             ->count());
 

@@ -222,6 +222,37 @@ class Bar07TradeTypeOverviewTest extends TestCase
             ->has('calculations', 1));
     }
 
+    public function test_dispo_orders_index_keeps_existing_status_visibility_without_extra_exclusions(): void
+    {
+        $user = User::factory()->role(Role::Sales)->create();
+
+        $draft = $this->makeDispoOrder($user, 'Draft B', [
+            $this->barterDispoPosition('10.00', '10.00', '10.00'),
+        ], DispoOrderStatus::Draft);
+        $rejected = $this->makeDispoOrder($user, 'Rejected B', [
+            $this->barterDispoPosition('20.00', '20.00', '20.00'),
+        ], DispoOrderStatus::ApprovalRejected);
+        $cancelled = $this->makeDispoOrder($user, 'Cancelled B', [
+            $this->barterDispoPosition('30.00', '30.00', '30.00'),
+        ], DispoOrderStatus::Cancelled);
+        $disposed = $this->makeDispoOrder($user, 'Disposed B', [
+            $this->barterDispoPosition('40.00', '40.00', '40.00'),
+        ], DispoOrderStatus::Disposed);
+
+        $this->actingAs($user)->get(route('dispo-orders.index', [
+            'trade_type' => 'barter',
+        ]))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->has('orders', 4)
+            ->where('orders', fn ($rows) => collect($rows)->pluck('id')->sort()->values()->all()
+                === collect([$draft->id, $rejected->id, $cancelled->id, $disposed->id])->sort()->values()->all())
+            // Bestehender Sichtbarkeitsvertrag: keine zusätzlichen Status-Ausschlüsse.
+            ->where('filtered_totals.media_gross', '100.00')
+            ->where('filtered_totals.nn_invest', '100.00')
+            ->where('filtered_totals.positions_count', 4)
+            ->where('filtered_totals.value_kind', 'werbewert')
+            ->where('barter_totals.media_gross', '100.00'));
+    }
+
     /**
      * @param  list<array<string, mixed>>  $positions
      */
@@ -261,8 +292,12 @@ class Bar07TradeTypeOverviewTest extends TestCase
     /**
      * @param  list<array<string, mixed>>  $positions
      */
-    private function makeDispoOrder(User $user, string $campaign, array $positions): DispoOrder
-    {
+    private function makeDispoOrder(
+        User $user,
+        string $campaign,
+        array $positions,
+        DispoOrderStatus $status = DispoOrderStatus::Draft,
+    ): DispoOrder {
         $snapshotId = $this->minimalSnapshotId();
         $calculation = Calculation::factory()->create([
             'advisor_id' => $user->id,
@@ -277,7 +312,7 @@ class Bar07TradeTypeOverviewTest extends TestCase
             'number_year' => 2026,
             'number_org_seq' => fake()->unique()->numberBetween(1, 99999),
             'number_calc_seq' => 1,
-            'status' => DispoOrderStatus::Draft,
+            'status' => $status,
             'created_by_id' => $user->id,
             'source_calculation_number' => $calculation->number,
             'customer_name' => 'BAR-07 Kunde',

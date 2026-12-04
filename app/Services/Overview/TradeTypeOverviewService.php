@@ -14,7 +14,12 @@ use Illuminate\Database\Eloquent\Builder;
  * BAR-07: Gegengeschäft-Filter und Positions-Summen für Calc-/Dispo-Übersichten.
  *
  * Summiert ausschließlich Positionswerte (keine Auftragskopien), damit gemischte
- * Aufträge nicht doppelt gezählt werden. Werte sind kalkulierte Werbewerte.
+ * Aufträge nicht doppelt gezählt werden. Werte sind kalkulierte Werbewerte:
+ * media_gross/media_net = Mediabrutto/-netto; nn_invest = bestehendes Positions-
+ * N/N (kann Produktions-/Zusatzkosten enthalten, falls auf der Position vorhanden).
+ * Keine zusätzlichen Status-/Revisions-Ausschlüsse – Sichtbarkeit bleibt beim
+ * bestehenden Index-/Rechtevertrag; Entwürfe/Ablehnungen/Stornos/Revisionen
+ * fließen mit, sofern sie im Index sichtbar sind.
  */
 final class TradeTypeOverviewService
 {

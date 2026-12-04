@@ -78,6 +78,7 @@ class InitialCatalogMatCoreBootstrapTest extends TestCase
                 'online_ad_container',
                 'online_gws',
                 'online_special_broadcast',
+                'special_broadcast',
             ];
             if (in_array($definition['code'], [...$averageOverrideCodes, ...$freePositionCodes], true)
                 || OaTkpCoreMedia::contains($definition['code'])

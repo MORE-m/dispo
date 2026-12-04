@@ -27,6 +27,15 @@
 - Browser: `npm run test:e2e:bar07` → Screenshots unter `docs/screenshots/bar-07/`
 - CI-Ziel: `ci` / `mysql` / `e2e-spt008` (kein Merge ohne Freigabe)
 
+## Review A–D (04.12.2026)
+
+| Punkt | Ergebnis |
+|---|---|
+| A Kaufmännische Werte | PASS – Brutto/Netto = Medien-Werbewert; N/N = bestehendes Positions-`nn_invest` (kann Produktion enthalten); keine neue Logik |
+| B Status/Revisionen | PASS – keine zusätzlichen Ausschlüsse; UI kennzeichnet alle sichtbaren Treffer inkl. Entwürfe/Ablehnungen/Stornos/Revisionen |
+| C UI gemischt | PASS – gemischte Aufträge unter B sichtbar; Gegengeschäftssumme nur B-Positionen; Auftrags-N/N getrennt |
+| D Qualität | Feature/Vitest übernommen; Browser-Suite in CI verdrahtet (`playwright.bar07.config.ts`); Status-Regressionstest ergänzt |
+
 ## Merge-Empfehlung
 
-Draft-PR reviewen; Merge erst nach PO-Freigabe.
+Review PASS; Merge nach grüner CI auf integriertem Feature-HEAD (main inkl. #302).

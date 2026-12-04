@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-04",
+  "source": "po-go-wp-p2-06-special-broadcast-2026-12-04 artifact verified after local apply",
+  "main_sha": "420ffa046a525e5dd9ceeaebf692f9f82283913c",
+  "apply_backup": "local-backups/wp-p2-06-special-broadcast-apply-20261204-120833",
+  "n": 422,
+  "counts": {
+    "PARTIAL": 270,
+    "NOT_APPLICABLE": 137,
+    "BLOCKED": 15
+  },
+  "expected": {
+    "READY": 0,
+    "PARTIAL": 270,
+    "BLOCKED": 15,
+    "UNKNOWN": 0,
+    "NOT_APPLICABLE": 137
+  },
+  "match": true
+}

@@ -30,8 +30,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * WP-P2-06: Individuelle SWF-Zuordnungen (17 freigegebene Werbemittel).
- * special_broadcast bleibt PO-DETAIL-OPEN. Social/Barter/Native/Off-Air geschützt.
+ * WP-P2-06: Individuelle SWF-Zuordnungen (17 freigegebene On-Air/Online-Medien).
+ * special_broadcast: siehe WpP206SpecialBroadcastFreePositionTest (PO Variante C).
+ * Social/Barter/Native/Off-Air geschützt.
  */
 class WpP206IndividualSwfAssignmentTest extends TestCase
 {
@@ -91,7 +92,7 @@ class WpP206IndividualSwfAssignmentTest extends TestCase
     }
 
     #[Test]
-    public function bootstrap_installs_all_seventeen_assignments_and_excludes_special_broadcast(): void
+    public function bootstrap_installs_all_seventeen_assignments_and_special_broadcast_free_position(): void
     {
         app(InitialCatalogBootstrapper::class)->bootstrap();
 
@@ -104,15 +105,9 @@ class WpP206IndividualSwfAssignmentTest extends TestCase
         ] as $code) {
             $this->assertAverageCalendarOverride($code, CalculationKind::SpotClassic, EngineProfileRegistry::PROFILE_SPOT_CLASSIC);
         }
-        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast'] as $code) {
+        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast', 'special_broadcast'] as $code) {
             $this->assertFreePositionOverride($code);
         }
-
-        $special = AdvertisingMedium::query()->where('code', 'special_broadcast')->firstOrFail();
-        $this->assertSame(CalculationMethodMode::Inherit, $special->calculation_method_mode);
-        $this->assertSame(0, AdvertisingMediumCalculationMethod::query()
-            ->where('advertising_medium_id', $special->id)
-            ->count());
 
         $trailerVoice = AdvertisingMedium::query()->where('code', 'trailer_station_voice')->firstOrFail();
         $this->assertSame(CalculationKind::SwfTrailer, $trailerVoice->kind);
@@ -157,20 +152,25 @@ class WpP206IndividualSwfAssignmentTest extends TestCase
     public function free_position_repair_migrates_online_swf_and_protects_native_and_off_air(): void
     {
         app(InitialCatalogBootstrapper::class)->bootstrap();
-        $this->breakToSpotClassicInherit(['online_ad_container', 'online_gws', 'online_special_broadcast']);
+        $this->breakToSpotClassicInherit([
+            'online_ad_container',
+            'online_gws',
+            'online_special_broadcast',
+            'special_broadcast',
+        ]);
         $nativeBefore = $this->mediumFingerprint('native_ad');
         $offAirBefore = $this->mediumFingerprint('off_air');
 
         $report = app(FreePositionMediumRepairer::class)->repair(dryRun: false);
         $this->assertSame('PASS', $report['status']);
         $this->assertEqualsCanonicalizing(
-            ['online_ad_container', 'online_gws', 'online_special_broadcast'],
+            ['online_ad_container', 'online_gws', 'online_special_broadcast', 'special_broadcast'],
             $report['changed'],
         );
         $this->assertSame($nativeBefore, $this->mediumFingerprint('native_ad'));
         $this->assertSame($offAirBefore, $this->mediumFingerprint('off_air'));
 
-        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast'] as $code) {
+        foreach (['online_ad_container', 'online_gws', 'online_special_broadcast', 'special_broadcast'] as $code) {
             $this->assertFreePositionOverride($code);
         }
     }
@@ -198,10 +198,10 @@ class WpP206IndividualSwfAssignmentTest extends TestCase
     }
 
     #[Test]
-    public function special_broadcast_is_never_a_repair_target(): void
+    public function special_broadcast_is_free_position_not_swf_override_target(): void
     {
         $this->assertNotContains('special_broadcast', SwfMediumMethodOverrideRepairer::TARGET_CODES);
-        $this->assertNotContains('special_broadcast', FreePositionMediumRepairer::TARGET_CODES);
+        $this->assertContains('special_broadcast', FreePositionMediumRepairer::TARGET_CODES);
     }
 
     #[Test]
