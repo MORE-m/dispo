@@ -3,7 +3,7 @@
 **Datum:** 2026-12-04  
 **Branch:** `feat/wp-p2-06-special-broadcast-free-position`  
 **Base:** `origin/main` @ `68bf0d737ac7df299efb1449c227b5f7233ba536`  
-**Status:** Code + isolierte Tests + Docs + Draft-PR – **Apply auf `dispo_mat_core` erst nach Merge + grüner CI + Backup**
+**Status:** PR #302 MERGED + Post-Merge-CI grün + Apply auf `dispo_mat_core` PASS 04.12.2026
 
 ## A. PO-Entscheidung und Zielkonfiguration
 
@@ -53,12 +53,13 @@
 
 ## G. PR und Merge-SHA
 
-- Draft-PR: [#302](https://github.com/MORE-m/dispo/pull/302) (`9849aa1b436b9667f1137c9fef291e4db42848ba`)  
-- Merge-SHA / Post-Merge-CI: nach Review PASS nachziehen.
+- PR: [#302](https://github.com/MORE-m/dispo/pull/302) MERGED  
+- Merge-SHA: `420ffa046a525e5dd9ceeaebf692f9f82283913c`  
+- Post-Merge-CI: Run `47321946100` SUCCESS (ci/mysql/e2e-spt008).
 
 ## H–K. Backup / Apply / Bestandsschutz
 
-**STOP bis Merge + CI grün.** Geplant:
+**EXECUTED 04.12.2026** auf `dispo_mat_core`:
 
 ```bash
 php artisan dispo:repair-free-position-media --dry-run --confirm-database=dispo_mat_core

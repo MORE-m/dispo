@@ -23,7 +23,7 @@
 
 **4×** `special_broadcast` × `free_position` × RH / ROCK / OLDIE / CARAVAN: neu als **`PARTIAL(H)`**  
 Notes: Kind `free_position`, Override `free_position@free_position`, individueller Gesamtpreis; READY erst nach Fachabnahme.  
-Live-Apply auf `dispo_mat_core` erst nach Merge/CI/Backup.
+Live-Apply auf `dispo_mat_core` PASS 04.12.2026 (PR #302 / Merge `420ffa0`; Backup `local-backups/wp-p2-06-special-broadcast-apply-20261204-120833`).
 
 ## Aggregation
 
@@ -33,7 +33,7 @@ Live-Apply auf `dispo_mat_core` erst nach Merge/CI/Backup.
 | − 8 avg/cal BLOCKED → NA | 266 | 15 | 137 | 418 |
 | + 4 free_position PARTIAL | **270** | **15** | **137** | **422** |
 
-**Führender Sollstand nach Code+Apply:** READY **0** / PARTIAL **270** / BLOCKED **15** / UNKNOWN **0** / NA **137** / **n=422**.
+**Führender Iststand nach Code+Apply:** READY **0** / PARTIAL **270** / BLOCKED **15** / UNKNOWN **0** / NA **137** / **n=422**.
 
 ### Verbleibende BLOCKED (15)
 

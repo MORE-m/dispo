@@ -53,7 +53,9 @@ use App\Services\DispoOrder\DispoOrderUploadService;
 use App\Services\DispoOrder\DispoOrderWriter;
 use App\Services\DispoOrder\SpotDistributionExport\SpotDistributionExportService;
 use App\Services\DynamicField\DispoOrderDynamicFieldWriter;
+use App\Services\Overview\TradeTypeOverviewService;
 use App\Support\Advertising\SpotComponentProfileContract;
+use App\Support\Barter\GegengeschaeftContract;
 use App\Support\DispoOrder\DerivedCampaignPeriodPresenter;
 use App\Support\DispoOrder\DispoPositionMethodClassifier;
 use App\Support\DispoOrder\InvoiceEndMonthsContract;
@@ -88,40 +90,94 @@ class DispoOrderController extends Controller
         private readonly DispoOrderDynamicFieldWriter $dynamicFields,
         private readonly DispoOrderHeaderUpdateService $headerUpdate,
         private readonly SpotDistributionExportService $spotDistributionExport,
+        private readonly TradeTypeOverviewService $tradeTypeOverview = new TradeTypeOverviewService,
     ) {}
 
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', DispoOrder::class);
 
-        $orders = DispoOrder::query()
+        $tradeType = GegengeschaeftContract::normalizeFilter(
+            is_string($request->query('trade_type')) ? $request->query('trade_type') : null,
+        );
+        $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $perPage = 50;
+
+        $baseQuery = DispoOrder::query()
             ->with(['creator', 'calculation', 'latestApprovalRequest'])
             ->withCount('positions')
-            ->latest()
-            ->limit(100)
-            ->get()
-            ->map(fn (DispoOrder $order): array => [
-                'id' => $order->id,
-                'number' => $order->number,
-                'customer_name' => $order->customer_name,
-                'campaign' => $order->campaign,
-                'product_title' => $order->product_title,
-                'source_calculation_number' => $order->source_calculation_number,
-                'calculation_id' => $order->calculation_id,
-                'positions_count' => $order->positions_count,
-                'nn_invest' => (string) $order->nn_invest,
-                'status' => $order->status->value,
-                'status_label' => $order->status->label(),
-                'approval_kind' => $order->approval_kind->value,
-                'approval_kind_label' => $order->approval_kind->label(),
-                'requires_special_approval' => $order->requiresSpecialApproval(),
-                'creator_name' => $order->creator?->name,
-                'created_at' => $order->created_at?->toIso8601String(),
-                'submitted_at' => $order->latestApprovalRequest?->submitted_at?->toIso8601String(),
+            ->withExists([
+                'positions as has_barter_positions' => fn ($query) => $query
+                    ->where('booking_code', GegengeschaeftContract::BOOKING_CODE),
             ]);
+
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $baseQuery->where(function ($query) use ($like): void {
+                $query->where('number', 'like', $like)
+                    ->orWhere('campaign', 'like', $like)
+                    ->orWhere('customer_name', 'like', $like)
+                    ->orWhere('product_title', 'like', $like)
+                    ->orWhere('source_calculation_number', 'like', $like);
+            });
+        }
+
+        $filteredQuery = $this->tradeTypeOverview->scopeDispoOrdersByTradeType(
+            clone $baseQuery,
+            $tradeType,
+        );
+
+        $filteredTotals = $this->tradeTypeOverview->sumDispoOrderPositions(
+            clone $filteredQuery,
+            $tradeType,
+        );
+        $barterTotals = $this->tradeTypeOverview->sumDispoOrderPositions(
+            clone $filteredQuery,
+            GegengeschaeftContract::FILTER_BARTER,
+        );
+
+        $paginator = (clone $filteredQuery)
+            ->latest()
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $orders = $paginator->getCollection()->map(fn (DispoOrder $order): array => [
+            'id' => $order->id,
+            'number' => $order->number,
+            'customer_name' => $order->customer_name,
+            'campaign' => $order->campaign,
+            'product_title' => $order->product_title,
+            'source_calculation_number' => $order->source_calculation_number,
+            'calculation_id' => $order->calculation_id,
+            'positions_count' => $order->positions_count,
+            'nn_invest' => (string) $order->nn_invest,
+            'status' => $order->status->value,
+            'status_label' => $order->status->label(),
+            'approval_kind' => $order->approval_kind->value,
+            'approval_kind_label' => $order->approval_kind->label(),
+            'requires_special_approval' => $order->requiresSpecialApproval(),
+            'creator_name' => $order->creator?->name,
+            'created_at' => $order->created_at?->toIso8601String(),
+            'submitted_at' => $order->latestApprovalRequest?->submitted_at?->toIso8601String(),
+            'has_barter_positions' => (bool) $order->getAttribute('has_barter_positions'),
+        ])->values();
 
         return Inertia::render('dispo-orders/index', [
             'orders' => $orders,
+            'filters' => [
+                'trade_type' => $tradeType,
+                'q' => $search,
+            ],
+            'filtered_totals' => $filteredTotals,
+            'barter_totals' => $barterTotals,
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+            ],
             'canCreate' => false,
         ]);
     }
