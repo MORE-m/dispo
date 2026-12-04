@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-04",
+  "source": "po-go-phase2-buchbarkeit-2026-12-04-post-sb-apply + local social/production stammdaten apply",
+  "main_sha": "c8b217937e0b16615196af02aca19361c11bfda6",
+  "apply_backup": "local-backups/wp-p2-p3-final-stammdaten-20261204-145100",
+  "n": 422,
+  "counts": {
+    "READY": 0,
+    "PARTIAL": 285,
+    "BLOCKED": 0,
+    "UNKNOWN": 0,
+    "NOT_APPLICABLE": 137
+  },
+  "expected": {
+    "READY": 0,
+    "PARTIAL": 285,
+    "BLOCKED": 0,
+    "UNKNOWN": 0,
+    "NOT_APPLICABLE": 137
+  },
+  "match": true,
+  "before_counts": {
+    "PARTIAL": 270,
+    "NOT_APPLICABLE": 137,
+    "BLOCKED": 15
+  },
+  "social_rows_unblocked": [
+    "inv_80er_90er_oldie_antenne_hamburg|online_facebook|social_media",
+    "inv_caravan_fm|online_facebook|social_media",
+    "inv_radio_hamburg|online_facebook|social_media",
+    "inv_rock_antenne_hamburg|online_facebook|social_media",
+    "inv_80er_90er_oldie_antenne_hamburg|online_instagram|social_media",
+    "inv_caravan_fm|online_instagram|social_media",
+    "inv_radio_hamburg|online_instagram|social_media",
+    "inv_rock_antenne_hamburg|online_instagram|social_media",
+    "inv_80er_90er_oldie_antenne_hamburg|online_instagram_influencer|social_media",
+    "inv_caravan_fm|online_instagram_influencer|social_media",
+    "inv_radio_hamburg|online_instagram_influencer|social_media",
+    "inv_rock_antenne_hamburg|online_instagram_influencer|social_media",
+    "inv_80er_90er_oldie_antenne_hamburg|online_tiktok|social_media",
+    "inv_caravan_fm|online_tiktok|social_media",
+    "inv_radio_hamburg|online_tiktok|social_media"
+  ]
+}
