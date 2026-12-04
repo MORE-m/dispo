@@ -75,7 +75,10 @@ export function OverviewTradeTypePanel({
     };
 
     return (
-        <div className="flex flex-col gap-4" data-test={`${testIdPrefix}-filters`}>
+        <div
+            className="flex flex-col gap-4"
+            data-test={`${testIdPrefix}-filters`}
+        >
             <div className="flex flex-wrap items-end gap-4 text-sm">
                 <label className="flex flex-col gap-1">
                     <span className="text-muted-foreground text-xs font-medium">
@@ -108,9 +111,7 @@ export function OverviewTradeTypePanel({
                         onKeyDown={(event) => {
                             if (event.key === 'Enter') {
                                 visit({
-                                    q: (
-                                        event.target as HTMLInputElement
-                                    ).value,
+                                    q: (event.target as HTMLInputElement).value,
                                 });
                             }
                         }}
