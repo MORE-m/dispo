@@ -1,0 +1,126 @@
+{
+  "workPackage": "WP-P2-07",
+  "generatedAt": "2026-12-06T14:26:18.899Z",
+  "baseURL": "http://127.0.0.1:8091",
+  "databasePolicy": "Keine direkten DB-Zugriffe; insbesondere keine Schreibzugriffe auf dispo_mat_core.",
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "total": 10
+  },
+  "cases": [
+    {
+      "id": "AT-ENV",
+      "title": "Sales-Login und Dashboard",
+      "status": "PASS",
+      "details": "Sales-Login erfolgreich; Dashboard erreichbar.",
+      "screenshots": [
+        "AT-ENV-dashboard.png"
+      ]
+    },
+    {
+      "id": "AT-01",
+      "title": "Neue Spot-Classic-Average-Kalkulation",
+      "status": "PASS",
+      "details": "Preview vollständig; Produktion nicht angeboten; Kalkulation gespeichert.",
+      "screenshots": [
+        "AT-01-preview.png",
+        "AT-01-saved.png"
+      ]
+    },
+    {
+      "id": "AT-EXISTING",
+      "title": "Bestehende Kalkulation K-2026-00010",
+      "status": "PASS",
+      "details": "K-2026-00010 geöffnet; Spot-/Average-Werte sichtbar.",
+      "screenshots": [
+        "AT-EXISTING-K-2026-00010.png"
+      ]
+    },
+    {
+      "id": "AT-13",
+      "title": "BAR-07 Gegengeschäftsfilter",
+      "status": "PASS",
+      "details": "Alle drei Filterzustände sichtbar und dokumentiert.",
+      "screenshots": [
+        "AT-13-calculations-all.png",
+        "AT-13-calculations-barter.png",
+        "AT-13-calculations-regular.png"
+      ]
+    },
+    {
+      "id": "AT-14",
+      "title": "Facebook und Individualpreis",
+      "status": "PASS",
+      "details": "Facebook gewählt; keine Leistungsart für Individualpreis verfügbar.",
+      "screenshots": [
+        "AT-14-facebook-individual-price.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-DISPOSITION",
+      "title": "Navigation Rolle disposition",
+      "status": "PASS",
+      "details": "Keine Administration in der Navigation sichtbar.",
+      "screenshots": [
+        "AT-ROLE-DISPOSITION-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-PM",
+      "title": "Navigation Rolle pm",
+      "status": "PASS",
+      "details": "Keine Administration in der Navigation sichtbar.",
+      "screenshots": [
+        "AT-ROLE-PM-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-MANAGEMENT",
+      "title": "Navigation Rolle management",
+      "status": "PASS",
+      "details": "Administration sichtbar – entspricht canAccessAdministration (Admin|Management).",
+      "screenshots": [
+        "AT-ROLE-MANAGEMENT-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-ADMIN",
+      "title": "Navigation Rolle admin",
+      "status": "PASS",
+      "details": "Administration ist für Admin sichtbar.",
+      "screenshots": [
+        "AT-ROLE-ADMIN-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-18-19",
+      "title": "Dispoauftrag und Status-Aktionen",
+      "status": "PASS",
+      "details": "Dispoauftrag geöffnet; 0 Status-Aktion(en) sichtbar.",
+      "screenshots": [
+        "AT-18-19-dispo-status-actions.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    "AT-01-preview.png",
+    "AT-01-saved.png",
+    "AT-13-calculations-all.png",
+    "AT-13-calculations-barter.png",
+    "AT-13-calculations-regular.png",
+    "AT-14-facebook-individual-price.png",
+    "AT-18-19-dispo-status-actions.png",
+    "AT-ENV-dashboard.png",
+    "AT-EXISTING-K-2026-00010.png",
+    "AT-ROLE-ADMIN-navigation.png",
+    "AT-ROLE-DISPOSITION-navigation.png",
+    "AT-ROLE-MANAGEMENT-navigation.png",
+    "AT-ROLE-PM-navigation.png"
+  ],
+  "uiFindings": [
+    "Login ist nicht vollständig deutsch: Email address, Password, Remember me, Log in.",
+    "AT-14: Facebook ist wählbar, aber es steht keine Leistungsart für den Individualpreis-Flow bereit.",
+    "AT-18/19: Im geöffneten Dispoauftrag waren für die Disposition keine Status-Aktionen sichtbar."
+  ]
+}

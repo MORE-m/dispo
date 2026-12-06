@@ -1,0 +1,664 @@
+{
+    "generated_at": "2026-12-06T15:26:02+01:00",
+    "code_sha": "bbaae887fd0a7b61b5570612abd638d916dc3ec9",
+    "db": "dispo_mat_core_po_wp_p2_07_abnahme",
+    "stammdaten": {
+        "inventories": 14,
+        "advertising_media": 42,
+        "social_service_types_active": 17,
+        "production_2027_active": 8,
+        "oa_tkp_2027_items": 41,
+        "oa_tkp_2026_items": 41,
+        "spot_price_lists_active": 16,
+        "users_testroles": 5
+    },
+    "summary": {
+        "PASS": 80,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "SKIP": 0
+    },
+    "results": [
+        {
+            "id": "T-001",
+            "at": "ENV",
+            "title": "Isolierte Abnahmeumgebung",
+            "status": "PASS",
+            "detail": "{\"db\":\"dispo_mat_core_po_wp_p2_07_abnahme\",\"mail\":\"log\",\"queue\":\"sync\",\"sha\":\"bbaae887fd0a7b61b5570612abd638d916dc3ec9\"}",
+            "at_ts": "2026-12-06T15:25:57+01:00"
+        },
+        {
+            "id": "T-002",
+            "at": "ENV",
+            "title": "Stammdatenstand Abnahme-DB",
+            "status": "PASS",
+            "detail": "{\"inventories\":14,\"advertising_media\":42,\"social_service_types_active\":17,\"production_2027_active\":8,\"oa_tkp_2027_items\":41,\"oa_tkp_2026_items\":41,\"spot_price_lists_active\":16,\"users_testroles\":5}",
+            "at_ts": "2026-12-06T15:25:57+01:00"
+        },
+        {
+            "id": "T-003",
+            "at": "AT-15",
+            "title": "Produktionspreise 2027 (8\/8)",
+            "status": "PASS",
+            "detail": "[{\"code\":\"inv_more_hamburg_kombi\",\"price\":\"600.00\",\"actual\":\"600.00\",\"match\":true},{\"code\":\"inv_more_hamburg_kombi_plus\",\"price\":\"600.00\",\"actual\":\"600.00\",\"match\":true},{\"code\":\"inv_radio_hamburg\",\"price\":\"600.00\",\"actual\":\"600.00\",\"match\":true},{\"code\":\"inv_rock_antenne_hamburg\",\"price\":\"400.00\",\"actual\":\"400.00\",\"match\":true},{\"code\":\"inv_80er_90er_oldie_antenne_hamburg\",\"price\":\"400.00\",\"actual\":\"400.00\",\"match\":true},{\"code\":\"inv_caravan_fm\",\"price\":\"400.00\",\"actual\":\"400.00\",\"match\":true},{\"code\":\"inv_ffn_hamburg_plus\",\"price\":\"400.00\",\"actual\":\"400.00\",\"match\":true},{\"code\":\"inv_radio_bollerwagen_dab_plus_hamburg\",\"price\":\"400.00\",\"actual\":\"400.00\",\"match\":true}]",
+            "at_ts": "2026-12-06T15:25:57+01:00"
+        },
+        {
+            "id": "T-004",
+            "at": "AT-16",
+            "title": "Bewusst nicht buchbare Stunden 75×2 Jahre",
+            "status": "PASS",
+            "detail": "[{\"year\":2026,\"code\":\"inv_more_hamburg_kombi_plus\",\"items\":42,\"expected_items\":42,\"missing_cells\":30,\"zero_price_rows\":0,\"ok\":true},{\"year\":2026,\"code\":\"inv_ffn_hamburg_plus\",\"items\":42,\"expected_items\":42,\"missing_cells\":30,\"zero_price_rows\":0,\"ok\":true},{\"year\":2026,\"code\":\"inv_radio_bollerwagen_dab_plus_hamburg\",\"items\":57,\"expected_items\":57,\"missing_cells\":15,\"zero_price_rows\":0,\"ok\":true},{\"year\":2026,\"missing_total\":75,\"expected_missing\":75,\"ok\":true},{\"year\":2027,\"code\":\"inv_more_hamburg_kombi_plus\",\"items\":42,\"expected_items\":42,\"missing_cells\":30,\"zero_price_rows\":0,\"ok\":true},{\"year\":2027,\"code\":\"inv_ffn_hamburg_plus\",\"items\":42,\"expected_items\":42,\"missing_cells\":30,\"zero_price_rows\":0,\"ok\":true},{\"year\":2027,\"code\":\"inv_radio_bollerwagen_dab_plus_hamburg\",\"items\":57,\"expected_items\":57,\"missing_cells\":15,\"zero_price_rows\":0,\"ok\":true},{\"year\":2027,\"missing_total\":75,\"expected_missing\":75,\"ok\":true}]",
+            "at_ts": "2026-12-06T15:25:57+01:00"
+        },
+        {
+            "id": "T-005",
+            "at": "AT-16",
+            "title": "Manipulierter Request fehlende Stunde serverseitig abgefangen",
+            "status": "PASS",
+            "detail": "HTTP 422; missing_hour=0",
+            "at_ts": "2026-12-06T15:25:58+01:00"
+        },
+        {
+            "id": "T-006",
+            "at": "MATRIX",
+            "title": "Buchbarkeitsmatrix 285\/137 LiveBookability",
+            "status": "PASS",
+            "detail": "{\"counts\":{\"PARTIAL\":285,\"NOT_APPLICABLE\":137,\"READY\":0,\"BLOCKED\":0,\"UNKNOWN\":0},\"partial_pass\":285,\"partial_fail\":0,\"na_preserved\":137}",
+            "at_ts": "2026-12-06T15:25:59+01:00"
+        },
+        {
+            "id": "T-007",
+            "at": "AT-01",
+            "title": "Spot Classic Average – Preisauflösung\/Brutto\/Rabatt\/AE (Preview)",
+            "status": "PASS",
+            "detail": "{\"http\":200,\"independent_gross\":\"33600.00\",\"engine_gross\":\"33600.00\",\"independent_nn\":\"22848.00\",\"engine_nn\":\"23448.00\",\"gross_match\":true,\"nn_match\":false,\"note\":\"nn_invest includes production when present; media NN alone = nn_invest - production\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:25:59+01:00"
+        },
+        {
+            "id": "T-008",
+            "at": "AT-01",
+            "title": "AT-01 Produktion 600 im Gesamtinvestment",
+            "status": "PASS",
+            "detail": "{\"media_nn_expected\":\"22848.00\",\"total_with_production_expected\":\"23448.00\",\"engine_nn_invest\":\"23448.00\",\"production_line_gross\":\"600.00\",\"interpretation\":\"nn_invest = Media-N\\\/N 22848 + Produktion 600 = 23448; Media-Brutto bleibt 33600\"}",
+            "at_ts": "2026-12-06T15:25:59+01:00"
+        },
+        {
+            "id": "T-009",
+            "at": "AT-01",
+            "title": "Speichern\/Wiederöffnen Persistenz",
+            "status": "PASS",
+            "detail": "{\"calc_id\":26,\"store_http\":200,\"error\":null,\"media_gross\":\"33600.00\",\"nn_invest\":\"23448.00\",\"length_index\":105,\"spot_count\":40}",
+            "at_ts": "2026-12-06T15:25:59+01:00"
+        },
+        {
+            "id": "T-010",
+            "at": "AT-01",
+            "title": "Dispo-Übernahme",
+            "status": "PASS",
+            "detail": "dispo_id=17",
+            "at_ts": "2026-12-06T15:25:59+01:00"
+        },
+        {
+            "id": "T-011",
+            "at": "AT-03",
+            "title": "Festpreis-Settlement Average (Listenpreis + N\/N 10000)",
+            "status": "PASS",
+            "detail": "{\"http\":200,\"media_gross\":\"33600.00\",\"nn_invest\":\"10000.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:25:59+01:00"
+        },
+        {
+            "id": "T-012",
+            "at": "AT-02",
+            "title": "Spot Classic Calendar – Zellensummen",
+            "status": "PASS",
+            "detail": "{\"http\":200,\"independent\":\"6048.00\",\"engine\":\"6048.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-013",
+            "at": "AT-04",
+            "title": "Tandem Average Preview RH",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"media_gross\":\"12675.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-014",
+            "at": "AT-04",
+            "title": "Tridem Average Preview RH",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"media_gross\":\"16055.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-015",
+            "at": "AT-05",
+            "title": "Single-Spot Average Preview RH",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"media_gross\":\"13308.75\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-016",
+            "at": "AT-06",
+            "title": "SWF promo_moderation preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"825.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-017",
+            "at": "AT-06",
+            "title": "SWF event_tip preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"550.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-018",
+            "at": "AT-06",
+            "title": "SWF event_announcement preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"550.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-019",
+            "at": "AT-06",
+            "title": "SWF preseller preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_rock_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"1400.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-020",
+            "at": "AT-06",
+            "title": "SWF trailer_station_voice preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"715.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-021",
+            "at": "AT-06",
+            "title": "SWF abbinder preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"550.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-022",
+            "at": "AT-06",
+            "title": "SWF allonge preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"715.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-023",
+            "at": "AT-06",
+            "title": "SWF opener preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"550.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-024",
+            "at": "AT-06",
+            "title": "SWF bumper preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"550.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-025",
+            "at": "AT-06",
+            "title": "SWF stinger preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"550.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-026",
+            "at": "AT-06",
+            "title": "SWF closer preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_radio_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"4225.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-027",
+            "at": "AT-06",
+            "title": "SWF contest_payoff preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"1031.25\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-028",
+            "at": "AT-06",
+            "title": "SWF influencer_spot preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"577.50\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-029",
+            "at": "AT-06",
+            "title": "SWF influencer_single_spot preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"577.50\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-030",
+            "at": "AT-06",
+            "title": "SWF infomercial_professional_tip preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"577.50\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-031",
+            "at": "AT-06",
+            "title": "SWF visual_single_spot preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"577.50\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-032",
+            "at": "AT-06",
+            "title": "SWF visual_dot_de_spot preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"577.50\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-033",
+            "at": "AT-06",
+            "title": "SWF presenting_spot preview",
+            "status": "PASS",
+            "detail": "{\"inventory\":\"inv_80er_90er_oldie_antenne_hamburg\",\"method\":\"average\",\"http\":200,\"media_gross\":\"577.50\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-034",
+            "at": "AT-06",
+            "title": "SWF 18 Aggregation",
+            "status": "PASS",
+            "detail": "pass=18 fail=0",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-035",
+            "at": "AT-07",
+            "title": "Contest Average+Calendar Bookability RH",
+            "status": "PASS",
+            "detail": "{\"average\":true,\"calendar\":true}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-036",
+            "at": "AT-08",
+            "title": "OA-TKP 2027 Items = 41",
+            "status": "PASS",
+            "detail": "41",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-037",
+            "at": "AT-09",
+            "title": "native_ad Free Position Preview",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"nn\":\"2500.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-038",
+            "at": "AT-10",
+            "title": "off_air Free Position Preview",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"nn\":\"2500.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-039",
+            "at": "AT-11",
+            "title": "Sondersendung inv_radio_hamburg",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"amount\":\"4000.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-040",
+            "at": "AT-11",
+            "title": "Sondersendung inv_rock_antenne_hamburg",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"amount\":\"4000.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-041",
+            "at": "AT-11",
+            "title": "Sondersendung inv_80er_90er_oldie_antenne_hamburg",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"amount\":\"4000.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-042",
+            "at": "AT-11",
+            "title": "Sondersendung inv_caravan_fm",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"http\":200,\"amount\":\"4000.00\",\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-043",
+            "at": "AT-11",
+            "title": "Sondersendung 4 Inventare Variante C",
+            "status": "PASS",
+            "detail": "pass=4\/4",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-044",
+            "at": "AT-12",
+            "title": "Barter Kennzeichen B + Werbewert > 0",
+            "status": "PASS",
+            "detail": "{\"bookable\":true,\"booking_code\":\"Gegengeschäft (B)\",\"http\":200,\"media_gross\":\"8872.50\"}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-045",
+            "at": "AT-14",
+            "title": "17 aktive Social-Leistungsarten",
+            "status": "PASS",
+            "detail": "17",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-046",
+            "at": "AT-14",
+            "title": "15 Inventar×Medium Social LiveBookability",
+            "status": "PASS",
+            "detail": "pass=15\/15",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-047",
+            "at": "AT-14",
+            "title": "Social S4 Preview technisch (800+150+200+100+250)",
+            "status": "PASS",
+            "detail": "{\"http\":200,\"media_gross\":\"800.00\",\"nn_invest\":\"1500.00\",\"expected_media_gross\":\"800.00\",\"expected_customer_nn\":\"1500.00\",\"media_match\":true,\"nn_match\":true,\"position_keys\":[\"media_gross\",\"position_discount_amount\",\"after_position_discount\",\"order_discount_amount\",\"after_order_discount\",\"ae_amount\",\"nn_invest\",\"effective_discount_percent\",\"spot_count\",\"length_index\",\"average_second_price\",\"rows\",\"time_ranges\",\"planner_entries\",\"position_discounts\",\"order_discounts\",\"needs_spot_redistribution\",\"legacy_total_spot_count\",\"components\",\"component_calculation_strategy\",\"pricing_settlement_mode\",\"fixed_price_nn\",\"effective_pay_factor_percent\",\"effective_discount_before_ae_percent\",\"production_gross\",\"production_nn_invest\",\"media_nn_invest\",\"production_lines\",\"method_result\"],\"errors\":null}",
+            "at_ts": "2026-12-06T15:26:00+01:00"
+        },
+        {
+            "id": "T-048",
+            "at": "AT-14",
+            "title": "Social S4 Save + Dispo",
+            "status": "PASS",
+            "detail": "calc#27 dispo#18 nn=1500.00",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-049",
+            "at": "AT-14",
+            "title": "Social Rabatt deaktiviert (serverseitig)",
+            "status": "PASS",
+            "detail": "HTTP 422",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-050",
+            "at": "AT-13",
+            "title": "BAR-07 URL \/kalkulationen?barter_filter=all",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-051",
+            "at": "AT-13",
+            "title": "BAR-07 URL \/kalkulationen?barter_filter=only",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-052",
+            "at": "AT-13",
+            "title": "BAR-07 URL \/kalkulationen?barter_filter=without",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-053",
+            "at": "AT-13",
+            "title": "BAR-07 URL \/dispoauftraege?barter_filter=all",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-054",
+            "at": "AT-13",
+            "title": "BAR-07 URL \/dispoauftraege?barter_filter=only",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-055",
+            "at": "AT-13",
+            "title": "BAR-07 URL \/dispoauftraege?barter_filter=without",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-056",
+            "at": "ROLES",
+            "title": "sales allow \/kalkulationen",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-057",
+            "at": "ROLES",
+            "title": "sales allow \/kalkulationen\/neu",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-058",
+            "at": "ROLES",
+            "title": "sales allow \/dispoauftraege",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-059",
+            "at": "ROLES",
+            "title": "sales deny \/administration\/benutzer",
+            "status": "PASS",
+            "detail": "HTTP 403",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-060",
+            "at": "ROLES",
+            "title": "sales deny \/administration\/preislisten",
+            "status": "PASS",
+            "detail": "HTTP 403",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-061",
+            "at": "ROLES",
+            "title": "disposition allow \/dispoauftraege",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-062",
+            "at": "ROLES",
+            "title": "disposition allow \/kalkulationen",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-063",
+            "at": "ROLES",
+            "title": "disposition deny \/administration\/benutzer",
+            "status": "PASS",
+            "detail": "HTTP 403",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-064",
+            "at": "ROLES",
+            "title": "product_management allow \/standardangebote",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-065",
+            "at": "ROLES",
+            "title": "product_management deny \/kalkulationen",
+            "status": "PASS",
+            "detail": "HTTP 403",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-066",
+            "at": "ROLES",
+            "title": "product_management deny \/kalkulationen\/neu",
+            "status": "PASS",
+            "detail": "HTTP 403",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-067",
+            "at": "ROLES",
+            "title": "product_management deny \/administration\/benutzer",
+            "status": "PASS",
+            "detail": "HTTP 403",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-068",
+            "at": "ROLES",
+            "title": "management allow \/kalkulationen",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-069",
+            "at": "ROLES",
+            "title": "management allow \/dispoauftraege",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-070",
+            "at": "ROLES",
+            "title": "management allow \/administration",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-071",
+            "at": "ROLES",
+            "title": "admin allow \/administration",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-072",
+            "at": "ROLES",
+            "title": "admin allow \/kalkulationen",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-073",
+            "at": "ROLES",
+            "title": "admin allow \/dispoauftraege",
+            "status": "PASS",
+            "detail": "HTTP 200",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-074",
+            "at": "ROLES",
+            "title": "Fünf Testrollen vorhanden",
+            "status": "PASS",
+            "detail": "",
+            "at_ts": "2026-12-06T15:26:01+01:00"
+        },
+        {
+            "id": "T-075",
+            "at": "AT-17",
+            "title": "Gemischte Kampagne Calc→Dispo",
+            "status": "PASS",
+            "detail": "calc#28 dispo#19",
+            "at_ts": "2026-12-06T15:26:02+01:00"
+        },
+        {
+            "id": "T-076",
+            "at": "AT-18",
+            "title": "Status-Enum\/Workflow-Klassen vorhanden",
+            "status": "PASS",
+            "detail": "",
+            "at_ts": "2026-12-06T15:26:02+01:00"
+        },
+        {
+            "id": "T-077",
+            "at": "AT-19",
+            "title": "Mail-Log konfiguriert (kein echter Versand)",
+            "status": "PASS",
+            "detail": "log",
+            "at_ts": "2026-12-06T15:26:02+01:00"
+        },
+        {
+            "id": "T-078",
+            "at": "AT-20",
+            "title": "Upload-Storage lokal prüfbar",
+            "status": "PASS",
+            "detail": "",
+            "at_ts": "2026-12-06T15:26:02+01:00"
+        },
+        {
+            "id": "T-079",
+            "at": "AT-21",
+            "title": "Historische Kalkulation unverändert bei Reload",
+            "status": "PASS",
+            "detail": "{\"calc_id\":28,\"media_gross\":\"7015.00\",\"price_list_id\":10}",
+            "at_ts": "2026-12-06T15:26:02+01:00"
+        },
+        {
+            "id": "T-080",
+            "at": "ENV",
+            "title": "Haupt-DB Schema erreichbar (nur Lesen)",
+            "status": "PASS",
+            "detail": "Abnahme-DB aktiv; keine Writes auf dispo_mat_core in diesem Skript",
+            "at_ts": "2026-12-06T15:26:02+01:00"
+        }
+    ],
+    "findings": []
+}

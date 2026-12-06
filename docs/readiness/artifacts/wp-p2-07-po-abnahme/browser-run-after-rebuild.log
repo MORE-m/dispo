@@ -1,0 +1,57 @@
+
+Running 1 test using 1 worker
+
+(node:53213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium-wp-p2-07] › tests/e2e/wp-p2-07-po-abnahme.spec.ts:189:5 › WP-P2-07 PO-Abnahme auf laufender Instanz › repräsentative Browser-Abnahme (11.8s)
+
+
+  1) [chromium-wp-p2-07] › tests/e2e/wp-p2-07-po-abnahme.spec.ts:189:5 › WP-P2-07 PO-Abnahme auf laufender Instanz › repräsentative Browser-Abnahme 
+
+    Error: PO-Abnahme enthält fachliche FAIL-Fälle; Details stehen in browser-results.json.
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "details": "management sieht den Administrationslink; erwartet war Zugriff nur für admin.",
+    +     "id": "AT-ROLE-MANAGEMENT",
+    +     "screenshots": Array [
+    +       "AT-ROLE-MANAGEMENT-navigation.png",
+    +     ],
+    +     "status": "FAIL",
+    +     "title": "Navigation Rolle management",
+    +   },
+    + ]
+
+      559 |             results.filter((result) => result.status === 'FAIL'),
+      560 |             'PO-Abnahme enthält fachliche FAIL-Fälle; Details stehen in browser-results.json.',
+    > 561 |         ).toEqual([]);
+          |           ^
+      562 |     });
+      563 | });
+      564 |
+        at /Applications/XAMPP/xamppfiles/htdocs/dispo-tool/dispo-main/tests/e2e/wp-p2-07-po-abnahme.spec.ts:561:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/wp-p2-07-po-abnahme/wp-p2-07-po-abnahme-WP-P2--2cb78-räsentative-Browser-Abnahme-chromium-wp-p2-07/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/wp-p2-07-po-abnahme/wp-p2-07-po-abnahme-WP-P2--2cb78-räsentative-Browser-Abnahme-chromium-wp-p2-07/error-context.md
+
+    Error Context: test-results/wp-p2-07-po-abnahme/wp-p2-07-po-abnahme-WP-P2--2cb78-räsentative-Browser-Abnahme-chromium-wp-p2-07/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/wp-p2-07-po-abnahme/wp-p2-07-po-abnahme-WP-P2--2cb78-räsentative-Browser-Abnahme-chromium-wp-p2-07/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/wp-p2-07-po-abnahme/wp-p2-07-po-abnahme-WP-P2--2cb78-räsentative-Browser-Abnahme-chromium-wp-p2-07/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium-wp-p2-07] › tests/e2e/wp-p2-07-po-abnahme.spec.ts:189:5 › WP-P2-07 PO-Abnahme auf laufender Instanz › repräsentative Browser-Abnahme 

@@ -1,9 +1,10 @@
 # WP-P2-07 – Fachliche Funktionsabnahme (PO-Checkliste)
 
-**Datum:** 2026-12-04  
-**Stand Daten:** nach lokalem Social-/Produktionspreis-Apply (`dispo_mat_core`)  
-**Main-SHA:** `c8b217937e0b16615196af02aca19361c11bfda6`  
-**Matrix:** READY 0 / PARTIAL 285 / BLOCKED 0 / NA 137 / n=422  
+**Datum:** 2026-12-04 (Abnahmeausführung 2026-12-06)  
+**Stand Daten:** Abnahme-DB `dispo_mat_core_po_wp_p2_07_abnahme` (Klon nach Social-/Produktionspreis-Stand)  
+**Main-SHA:** `bbaae887fd0a7b61b5570612abd638d916dc3ec9`  
+**Matrix:** READY 0 / PARTIAL 285 / BLOCKED 0 / NA 137 / n=422 – LiveBookability 285/285 VERIFIED  
+**Abnahmeartefakte:** [`artifacts/wp-p2-07-po-abnahme/summary.md`](artifacts/wp-p2-07-po-abnahme/summary.md)  
 **Kein ACCEPTED ohne explizite PO-Abnahme.**
 
 ## Zweck

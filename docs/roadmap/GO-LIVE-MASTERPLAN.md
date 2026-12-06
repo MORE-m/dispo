@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.6` (2026-12-04)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 04.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07; PO-GO P2/P3 Stammdaten  
-**Basis-SHA (Dokumentationsstand):** `c8b217937e0b16615196af02aca19361c11bfda6` (`origin/main` nach PR #302/#303); lokaler Social-/Produktionspreis-Apply 04.12.2026  
+**Version:** `1.9.7` (2026-12-06)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 06.12.2026)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 Stammdaten  
+**Basis-SHA (Dokumentationsstand):** `bbaae887fd0a7b61b5570612abd638d916dc3ec9` (`origin/main` nach PR #304); lokale PO-Abnahme WP-P2-07 auf `dispo_mat_core_po_wp_p2_07_abnahme` 06.12.2026  
 
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
@@ -264,9 +264,10 @@ Acceptance-Gate Phase 2:
 - [x] Social-Struktur-/Preisfamilien-Implementierung (WP-P2-03 / PR #287 MERGED)
 - [x] Social Repairer-Hardening (#299/#300) + Migration + Config-Apply lokal ([Abschluss](../readiness/PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03.md))
 - [x] Social-Stammdatenpflege Leistungsarten (17 aktiv, keine Standardpreise) lokal 04.12.2026 ([Abschluss](../readiness/PO-GO-WP-P2-P3-final-stammdaten-abschluss-2026-12-04.md))
-- [ ] Social S4 kaufmännische Fachabnahme (Abnahmelücke)
+- [ ] Social S4 kaufmännische Fachabnahme (technisch VERIFIED 06.12.2026; fachliche PO-Freigabe offen)
 - [x] BAR-01…07 entschieden ([`BAR-01-07`](../entscheidungen/BAR-01-07-barter-gegengeschaeft.md)); BAR-04 = Variante A
 - [x] BAR-07 Anwender-Calc/Dispo-Filter+Summen umgesetzt; REP-Modul weiter `available: false` ([Abschluss](../readiness/PO-GO-WP-P2-07-bar-07-anwenderauswertung-2026-12-04.md))
+- [x] WP-P2-07 lokale Funktionsabnahme durchgeführt – technisch VERIFIED, kein READY/ACCEPTED ([Artefakte](../readiness/artifacts/wp-p2-07-po-abnahme/summary.md))
 - [x] Barter-Config-Apply lokal + technische Abnahmeevidenz ([Abschluss](../readiness/PO-GO-PHASE2-barter-apply-abschluss-2026-12-02.md); PARTIAL, kein READY)
 - [x] WP-P2-06 Config-Apply lokal (17 Medien) + Matrix-Reconciliation Social/SWF
 - [x] Sondersendung 4×90 (`special_broadcast`) fachlich entschieden (Variante C / Free Position)
@@ -363,7 +364,7 @@ Acceptance-Gate:
 
 | Prio | Aufgabe | Phase | Status |
 |---:|---|---|---|
-| 1 | Fachliche Funktionsabnahme WP-P2-07 (PARTIAL→READY nur nach PO; inkl. Social S4) | 2 | `OPEN` |
+| 1 | PO-Fachfreigabe nach WP-P2-07-Abnahmebericht (PARTIAL→READY nur nach PO; inkl. Social S4) | 2 | `IN_PROGRESS` (technisch VERIFIED 06.12.2026; kein ACCEPTED) |
 | 2 | Fachabnahme Kern-Engines / PARTIAL→READY (kein READY ohne Abnahme) | 2 | `OPEN` |
 | 3 | ~~Produktionspreise 2027 + Sparse-Spotzellen~~ – lokal erledigt 04.12.2026 | 3 | `VERIFIED` lokal |
 | 4 | Operativer Inhalts-Apply Staging (eigenes PO-GO; Ebene C, Exklusivität, Provenienz, Backup A/B) | 1/4 | `OPEN` |
@@ -478,7 +479,8 @@ Noch offen bzw. nachzureichen:
 - **Abschluss Stammdaten:** [`PO-GO-WP-P2-P3-final-stammdaten-abschluss-2026-12-04`](../readiness/PO-GO-WP-P2-P3-final-stammdaten-abschluss-2026-12-04.md)
 - **Abschluss Aktivierung:** [`PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03`](../readiness/PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03.md)
 - **Abschluss Sondersendung:** [`PO-GO-WP-P2-06-special-broadcast-abschluss-2026-12-04`](../readiness/PO-GO-WP-P2-06-special-broadcast-abschluss-2026-12-04.md)
-- **Empfohlener nächster PO-Arbeitsschritt:** vollständige lokale fachliche Funktionsabnahme WP-P2-07 – kein Staging/Deploy in diesem Scope
+- **WP-P2-07 Acceptance-Closure (06.12.2026):** Final Harness **80/80** · Browser **10/10** · Matrix 285 LiveBookability + repräsentative Calc-Nachweise · AT-01 Gesamt **23.448** (Media-N/N 22.848 + Prod 600) · S4 N/N **1.500** · Rechte-Fehlklassifikationen korrigiert · Artefakte + PO-Freigabevorlage `docs/readiness/artifacts/wp-p2-07-po-abnahme/` – **kein READY/ACCEPTED**
+- **Empfohlener nächster PO-Arbeitsschritt:** gesammelte Freigabe anhand [`po-freigabevorlage.md`](../readiness/artifacts/wp-p2-07-po-abnahme/po-freigabevorlage.md) (S4 + PARTIAL→READY + Phase-3 lokal) – kein Staging/Deploy ohne gesondertes PO-GO
 
 ---
 
@@ -486,6 +488,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.7` | 2026-12-06 | WP-P2-07 Acceptance-Closure: Harness 80/80, Browser 10/10; AT-01 23448 inkl. Prod; S4 1500; Matrix-Nachweise verdichtet; PO-Freigabevorlage; Phase 2 IN_PROGRESS; kein READY/ACCEPTED/Staging |
 | `1.9.6` | 2026-12-04 | Social 17 Leistungsarten + 7 Prod-Preise 2027 lokal; Sparse bewusst nicht buchbar; Matrix PARTIAL 285 / BLOCKED 0; BAR-07 MERGED/verifiziert; Phase 2 IN_PROGRESS; Phase 3 Teil VERIFIED lokal; nächster Schritt WP-P2-07 Fachabnahme |
 | `1.9.5` | 2026-12-04 | Konsolidierung: Sondersendung Variante C (#302 MERGED + Apply PASS); BAR-07 Anwender-Calc/Dispo (#303); Matrix-Ist n=422 PARTIAL 270 / BLOCKED 15; REP weiter aus; Phase 2 IN_PROGRESS |
 | `1.9.4` | 2026-12-03 | Social-Repairer Hardening #299/#300; lokaler Social-Migration+Apply + SWF/FP-Apply PASS; Matrix n=418 PARTIAL 266 / BLOCKED 23; S4+Stammdaten+BAR-07+special_broadcast offen; Phase 2 IN_PROGRESS |
