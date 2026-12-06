@@ -74,7 +74,7 @@ Siehe [`findings.md`](findings.md): keine P0/P1 Produktfehler; P2 UI-Leistungsar
 
 ## I. PR / CI
 
-Evidenz-PR folgt in diesem Closure-Schritt (Docs + Abnahmetests, keine Produktlogik).
+Evidenz-PR: https://github.com/MORE-m/dispo/pull/305 (`docs/wp-p2-07-acceptance-closure`) – Docs + Abnahme-Harness/E2E, keine Produktlogik. Kein Merge ohne PO-Freigabe.
 
 ## J. PO-Freigabevorlage
 
