@@ -7,7 +7,8 @@
 
 declare(strict_types=1);
 
-use App\Enums\Role;
+use App\Enums\CalculationStatus;
+use App\Enums\DispoOrderStatus;
 use App\Models\AdvertisingMedium;
 use App\Models\Calculation;
 use App\Models\Inventory;
@@ -18,14 +19,18 @@ use App\Models\SocialServiceType;
 use App\Models\User;
 use App\Services\Calculation\CalculationWriter;
 use App\Services\Calculation\SpotLengthIndex;
-use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
 use App\Services\DispoOrder\DispoOrderWriter;
+use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
 use App\Support\Advertising\AdvertisingMediumLiveBookability;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 $root = dirname(__DIR__, 5);
 require $root.'/vendor/autoload.php';
@@ -111,14 +116,13 @@ $withFingerprints = function (array $payload) use ($fingerprint, $positionFinger
     return $payload;
 };
 
-
 $attachSpotPriceList = function (array $position) {
     $invId = (int) ($position['inventory_id'] ?? 0);
     $year = (int) ($position['price_year'] ?? 2027);
     if ($invId < 1) {
         return $position;
     }
-    $list = \App\Models\PriceList::query()
+    $list = PriceList::query()
         ->where('inventory_id', $invId)
         ->where('year', $year)
         ->where('status', 'active')
@@ -126,6 +130,7 @@ $attachSpotPriceList = function (array $position) {
     if ($list) {
         $position['expected_price_list_id'] = $list->id;
     }
+
     return $position;
 };
 
@@ -139,7 +144,7 @@ $actingAs = function (string $email) {
 $preview = function (User $user, array $payload) {
     return app('Illuminate\Contracts\Http\Kernel')
         ->handle(
-            Illuminate\Http\Request::create('/kalkulationen/vorschau', 'POST', [], [], [], [
+            Request::create('/kalkulationen/vorschau', 'POST', [], [], [], [
                 'HTTP_ACCEPT' => 'application/json',
                 'CONTENT_TYPE' => 'application/json',
             ], json_encode($payload, JSON_THROW_ON_ERROR))
@@ -151,8 +156,9 @@ $preview = function (User $user, array $payload) {
 $previewTotals = function (User $user, array $payload) {
     try {
         $totals = app(CalculationWriter::class)->preview($payload, $user, null);
+
         return ['ok' => true, 'http' => 200, 'totals' => $totals->toArray(), 'error' => null];
-    } catch (\Illuminate\Validation\ValidationException $e) {
+    } catch (ValidationException $e) {
         return ['ok' => false, 'http' => 422, 'totals' => [], 'error' => $e->errors()];
     } catch (Throwable $e) {
         return ['ok' => false, 'http' => 500, 'totals' => [], 'error' => $e->getMessage()];
@@ -165,11 +171,12 @@ $http = function (User $user, string $method, string $uri, array $data = [], boo
     if ($uri === '/kalkulationen/vorschau' && strtoupper($method) === 'POST') {
         try {
             $totals = app(CalculationWriter::class)->preview($data, $user, null)->toArray();
-            return new Illuminate\Http\JsonResponse(['totals' => $totals], 200);
-        } catch (Illuminate\Validation\ValidationException $e) {
-            return new Illuminate\Http\JsonResponse(['message' => 'validation', 'errors' => $e->errors()], 422);
+
+            return new JsonResponse(['totals' => $totals], 200);
+        } catch (ValidationException $e) {
+            return new JsonResponse(['message' => 'validation', 'errors' => $e->errors()], 422);
         } catch (Throwable $e) {
-            return new Illuminate\Http\JsonResponse(['message' => $e->getMessage()], 500);
+            return new JsonResponse(['message' => $e->getMessage()], 500);
         }
     }
 
@@ -178,10 +185,10 @@ $http = function (User $user, string $method, string $uri, array $data = [], boo
         'HTTP_ACCEPT' => $json ? 'application/json' : 'text/html',
         'CONTENT_TYPE' => $json ? 'application/json' : 'application/x-www-form-urlencoded',
     ];
-    $request = Illuminate\Http\Request::create($uri, $method, $json ? [] : $data, [], [], $server, $json ? $content : null);
+    $request = Request::create($uri, $method, $json ? [] : $data, [], [], $server, $json ? $content : null);
     $request->setUserResolver(static fn () => $user);
 
-    return app(\Illuminate\Contracts\Http\Kernel::class)->handle($request);
+    return app(Illuminate\Contracts\Http\Kernel::class)->handle($request);
 };
 
 echo "== WP-P2-07 Abnahme-Harness ==\n";
@@ -582,14 +589,13 @@ if (! $at01CalcOk) {
     ]);
 }
 
-
 $prodLineGross = $at01Body['totals']['positions'][0]['production_lines'][0]['line_gross']
     ?? $at01Body['totals']['positions'][0]['production_gross']
     ?? null;
 $addResult('AT-01', 'AT-01 Produktion 600 im Gesamtinvestment', (
     $at01Http === 200
     && $nnIncludesProd
-    && ( $prodLineGross === null || bccomp((string) $prodLineGross, '600.00', 2) === 0 )
+    && ($prodLineGross === null || bccomp((string) $prodLineGross, '600.00', 2) === 0)
 ) ? 'PASS' : 'FAIL', json_encode([
     'media_nn_expected' => number_format($independentNn, 2, '.', ''),
     'total_with_production_expected' => number_format($independentTotal, 2, '.', ''),
@@ -599,7 +605,7 @@ $addResult('AT-01', 'AT-01 Produktion 600 im Gesamtinvestment', (
 ], JSON_UNESCAPED_UNICODE));
 
 // Persist AT-01
-$storeResp = new Illuminate\Http\Response('writer', 200);
+$storeResp = new Response('writer', 200);
 $storeOk = false;
 $calcId = null;
 $storeErr = null;
@@ -764,6 +770,7 @@ foreach ([
     $med = AdvertisingMedium::query()->where('code', $code)->first();
     if (! $med) {
         $addResult($at, "{$label} Medium vorhanden", 'FAIL', 'missing medium');
+
         continue;
     }
     $lb = $bookability->evaluate($med, 'average');
@@ -824,6 +831,7 @@ foreach ($swfCodes as $code) {
     if (! $med) {
         $swfFail++;
         $addResult('AT-06', "SWF {$code}", 'FAIL', 'medium missing');
+
         continue;
     }
     // Prefer RH if rule exists, else first bookable inventory
@@ -838,10 +846,13 @@ foreach ($swfCodes as $code) {
         ->orderBy('id')
         ->value('inventory_id');
     $inv = $ruleInvId > 0 ? Inventory::query()->find($ruleInvId) : $rh;
-    if ($inv === null) { $inv = $rh; }
+    if ($inv === null) {
+        $inv = $rh;
+    }
     if (! $lb->isBookableForNewPositions) {
         $swfFail++;
         $addResult('AT-06', "SWF {$code} bookable", 'FAIL', 'not bookable on expected inventories');
+
         continue;
     }
     $pos = [
@@ -917,7 +928,9 @@ foreach ([['AT-09', 'native_ad'], ['AT-10', 'off_air']] as [$at, $code]) {
         ->where('advertising_medium_id', $med->id)
         ->where('is_active', 1)
         ->value('inventory_id');
-    if ($fpInvId < 1) { $fpInvId = (int) $rh->id; }
+    if ($fpInvId < 1) {
+        $fpInvId = (int) $rh->id;
+    }
     $payload = $withFingerprints([
         'planning_mode' => 'manual',
         'order_discount_percent' => '0',
@@ -1302,7 +1315,7 @@ try {
                 'production_lines' => [['client_key' => (string) Str::uuid(), 'production_type' => 'spot_production', 'quantity' => 1, 'unit_price' => '600.00']],
             ],
             [
-                'inventory_id' => ((int) DB::table('inventory_medium_rules')->where('advertising_medium_id', $native->id)->where('is_active',1)->value('inventory_id')) ?: $rh->id,
+                'inventory_id' => ((int) DB::table('inventory_medium_rules')->where('advertising_medium_id', $native->id)->where('is_active', 1)->value('inventory_id')) ?: $rh->id,
                 'advertising_medium_id' => $native->id,
                 'calculation_method_key' => 'free_position',
                 'spot_method' => 'free_position',
@@ -1353,7 +1366,7 @@ try {
 // --------------------------------------------------------------------------
 // AT-18 / AT-19 / AT-20 – workflow capability smoke via models/status enum
 // --------------------------------------------------------------------------
-$statusEnumExists = class_exists(\App\Enums\DispoOrderStatus::class) || class_exists(\App\Enums\CalculationStatus::class);
+$statusEnumExists = class_exists(DispoOrderStatus::class) || class_exists(CalculationStatus::class);
 $addResult('AT-18', 'Status-Enum/Workflow-Klassen vorhanden', $statusEnumExists ? 'PASS' : 'FAIL', '');
 $addResult('AT-19', 'Mail-Log konfiguriert (kein echter Versand)', config('mail.default') === 'log' ? 'PASS' : 'FAIL', config('mail.default'));
 $addResult('AT-20', 'Upload-Storage lokal prüfbar', is_dir($root.'/storage/app') ? 'PASS' : 'FAIL', '');
@@ -1395,33 +1408,32 @@ foreach ($results as $r) {
     $summaryCounts[$r['status']] = ($summaryCounts[$r['status']] ?? 0) + 1;
 }
 
-
 // Gate F: evidence levels on matrix rows (reuse AT proofs)
 $evidenceMap = [
-    'spot_classic|average' => ['calc'=>'AT-01','persist'=>'AT-01','dispo'=>'AT-01','browser'=>'AT-01'],
-    'spot_classic|calendar' => ['calc'=>'AT-02','persist'=>'AT-02','dispo'=>'representative','browser'=>'AT-EXISTING'],
-    'spot_tandem|average' => ['calc'=>'AT-04','persist'=>'representative','dispo'=>'representative','browser'=>'AT-04'],
-    'spot_tridem|average' => ['calc'=>'AT-04','persist'=>'representative','dispo'=>'representative','browser'=>'AT-04'],
-    'spot_single|average' => ['calc'=>'AT-05','persist'=>'representative','dispo'=>'representative','browser'=>'AT-05'],
-    'contest_payoff|average' => ['calc'=>'AT-07','persist'=>'representative','dispo'=>'representative','browser'=>'AT-07'],
-    'contest_payoff|calendar' => ['calc'=>'AT-07','persist'=>'representative','dispo'=>'representative','browser'=>'AT-07'],
-    'special_broadcast|free_position' => ['calc'=>'AT-11','persist'=>'representative','dispo'=>'representative','browser'=>'AT-11'],
-    'barter|average' => ['calc'=>'AT-12','persist'=>'representative','dispo'=>'representative','browser'=>'AT-12'],
-    'barter|calendar' => ['calc'=>'AT-12','persist'=>'representative','dispo'=>'representative','browser'=>'AT-12'],
-    'native_ad|free_position' => ['calc'=>'AT-09','persist'=>'representative','dispo'=>'representative','browser'=>'AT-09'],
-    'off_air|free_position' => ['calc'=>'AT-10','persist'=>'representative','dispo'=>'representative','browser'=>'AT-10'],
+    'spot_classic|average' => ['calc' => 'AT-01', 'persist' => 'AT-01', 'dispo' => 'AT-01', 'browser' => 'AT-01'],
+    'spot_classic|calendar' => ['calc' => 'AT-02', 'persist' => 'AT-02', 'dispo' => 'representative', 'browser' => 'AT-EXISTING'],
+    'spot_tandem|average' => ['calc' => 'AT-04', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-04'],
+    'spot_tridem|average' => ['calc' => 'AT-04', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-04'],
+    'spot_single|average' => ['calc' => 'AT-05', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-05'],
+    'contest_payoff|average' => ['calc' => 'AT-07', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-07'],
+    'contest_payoff|calendar' => ['calc' => 'AT-07', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-07'],
+    'special_broadcast|free_position' => ['calc' => 'AT-11', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-11'],
+    'barter|average' => ['calc' => 'AT-12', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-12'],
+    'barter|calendar' => ['calc' => 'AT-12', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-12'],
+    'native_ad|free_position' => ['calc' => 'AT-09', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-09'],
+    'off_air|free_position' => ['calc' => 'AT-10', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-10'],
 ];
 foreach ($matrixRows as &$mr) {
     $key = $mr['medium_code'].'|'.$mr['method_key'];
     $ev = $evidenceMap[$key] ?? null;
     if ($ev === null && str_starts_with($mr['medium_code'], 'online_') && $mr['method_key'] === 'social_media') {
-        $ev = ['calc'=>'AT-14','persist'=>'AT-14-S4','dispo'=>'AT-14-S4','browser'=>'AT-14'];
+        $ev = ['calc' => 'AT-14', 'persist' => 'AT-14-S4', 'dispo' => 'AT-14-S4', 'browser' => 'AT-14'];
     }
-    if ($ev === null && in_array($mr['expected_engine_profile'] ?? '', ['swf_trailer','swf_promo','swf_allonge','swf_contest','spot_classic'], true)) {
-        $ev = ['calc'=>'AT-06','persist'=>'representative','dispo'=>'representative','browser'=>'AT-06'];
+    if ($ev === null && in_array($mr['expected_engine_profile'] ?? '', ['swf_trailer', 'swf_promo', 'swf_allonge', 'swf_contest', 'spot_classic'], true)) {
+        $ev = ['calc' => 'AT-06', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-06'];
     }
     if ($ev === null && ($mr['expected_engine_profile'] ?? '') === 'oa_tkp') {
-        $ev = ['calc'=>'AT-08','persist'=>'representative','dispo'=>'representative','browser'=>'AT-08'];
+        $ev = ['calc' => 'AT-08', 'persist' => 'representative', 'dispo' => 'representative', 'browser' => 'AT-08'];
     }
     $mr['live_bookability_proof'] = $mr['verification'] === 'PASS' || $mr['verification'] === 'PASS_NA' ? 'PASS' : 'FAIL';
     $mr['price_resolution_proof'] = $mr['matrix_status'] === 'NOT_APPLICABLE' ? 'NA' : ($ev ? 'PASS_via_'.$ev['calc'] : 'PARTIAL_live_only');
@@ -1491,7 +1503,7 @@ if ($findings === []) {
 }
 file_put_contents($outDir.'/findings.md', implode("\n", $findMd));
 
-echo "DONE results=".count($results)." PASS={$summaryCounts['PASS']} FAIL={$summaryCounts['FAIL']} findings=".count($findings)."\n";
+echo 'DONE results='.count($results)." PASS={$summaryCounts['PASS']} FAIL={$summaryCounts['FAIL']} findings=".count($findings)."\n";
 echo "Artifacts in {$outDir}\n";
 
 function representativeBrowserCase(string $medium, string $method, string $profile): string
