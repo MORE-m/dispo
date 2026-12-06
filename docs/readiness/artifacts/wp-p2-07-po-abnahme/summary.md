@@ -74,7 +74,8 @@ Siehe [`findings.md`](findings.md): keine P0/P1 Produktfehler; P2 UI-Leistungsar
 
 ## I. PR / CI
 
-Evidenz-PR: https://github.com/MORE-m/dispo/pull/305 (`docs/wp-p2-07-acceptance-closure`) – Docs + Abnahme-Harness/E2E, keine Produktlogik. Kein Merge ohne PO-Freigabe.
+Evidenz-PR: https://github.com/MORE-m/dispo/pull/305 (`docs/wp-p2-07-acceptance-closure`) – Docs + Abnahme-Harness/E2E, keine Produktlogik.  
+CI Run `47662473510`: **ci / mysql / e2e-spt008 = success**. Kein Merge ohne PO-Freigabe.
 
 ## J. PO-Freigabevorlage
 
