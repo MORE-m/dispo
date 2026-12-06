@@ -34,6 +34,8 @@ Aus `SocialMediaEngine`:
 
 Persistenz: Save + Dispo-Übernahme PASS (`calc`/`dispo` im Harness-Detail AT-14).
 
+UI-Closure: Leistungsarten ohne Standardpreisliste wählbar (15 Combos + 4 Plattform-Workflows Browser PASS). Früherer Soft-PASS „keine Leistungsart“ = Testfehler, überholt.
+
 ## Was ist geregelt / implementiert / offen?
 
 | Frage | Antwort |

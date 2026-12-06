@@ -30,7 +30,8 @@ RH 2027 · Spot Classic · Average · 20 s (Index 105) · Mo–Fr 06–18 · 40 
 | production line_gross | 600,00 |
 | nn_invest | **23.448,00** |
 
-**Klärung:** 22.848,00 = reiner Media-N/N. 23.448,00 = Gesamtinvestment inkl. Produktion. Browser-Zusammenfassung ohne Produktion zeigte 22.848,00 (UI bot Produktion im Wizard-Stichprobe nicht an) – Backend-Nachweis mit Produktion PASS.
+**Klärung:** 22.848,00 = reiner Media-N/N. 23.448,00 = Gesamtinvestment inkl. Produktion.  
+UI-Closure: Produktion auf Schritt **Konditionen** hinzugefügt; Browser zeigt **23.448** (früherer Soft-PASS ohne Produktion = Testfehler, überholt).
 
 ## AT-02 Calendar
 

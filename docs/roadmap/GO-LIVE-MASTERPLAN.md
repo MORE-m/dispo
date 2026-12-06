@@ -480,6 +480,7 @@ Noch offen bzw. nachzureichen:
 - **Abschluss Aktivierung:** [`PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03`](../readiness/PO-GO-PHASE2-social-swf-activation-abschluss-2026-12-03.md)
 - **Abschluss Sondersendung:** [`PO-GO-WP-P2-06-special-broadcast-abschluss-2026-12-04`](../readiness/PO-GO-WP-P2-06-special-broadcast-abschluss-2026-12-04.md)
 - **WP-P2-07 Acceptance-Closure (06.12.2026):** Final Harness **80/80** · Browser **10/10** · Matrix 285 LiveBookability + repräsentative Calc-Nachweise · AT-01 Gesamt **23.448** (Media-N/N 22.848 + Prod 600) · S4 N/N **1.500** · Rechte-Fehlklassifikationen korrigiert · Artefakte + PO-Freigabevorlage `docs/readiness/artifacts/wp-p2-07-po-abnahme/` – **kein READY/ACCEPTED**
+- **WP-P2-07 UI-/Workflow-Abschluss (06.12.2026):** Browser **15/15** – F-UI-03/F-UI-PROD als Testfehler geschlossen; Social 15 Combos + 4 Plattformen; AT-01 Produktion UI 23448; AT-08 OA 5600; AT-18–20 CI-E2E zugeordnet; keine Produktfixes – **kein READY/ACCEPTED**
 - **Empfohlener nächster PO-Arbeitsschritt:** gesammelte Freigabe anhand [`po-freigabevorlage.md`](../readiness/artifacts/wp-p2-07-po-abnahme/po-freigabevorlage.md) (S4 + PARTIAL→READY + Phase-3 lokal) – kein Staging/Deploy ohne gesondertes PO-GO
 
 ---
@@ -488,6 +489,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.7` | 2026-12-06 | WP-P2-07 UI-/Workflow-Abschluss: Browser 15/15; Social/Produktion Soft-PASS als Testfehler korrigiert; AT-08 OA Browser; keine Produktfixes; Phase 2 IN_PROGRESS; kein READY/ACCEPTED/Staging |
 | `1.9.7` | 2026-12-06 | WP-P2-07 Acceptance-Closure: Harness 80/80, Browser 10/10; AT-01 23448 inkl. Prod; S4 1500; Matrix-Nachweise verdichtet; PO-Freigabevorlage; Phase 2 IN_PROGRESS; kein READY/ACCEPTED/Staging |
 | `1.9.6` | 2026-12-04 | Social 17 Leistungsarten + 7 Prod-Preise 2027 lokal; Sparse bewusst nicht buchbar; Matrix PARTIAL 285 / BLOCKED 0; BAR-07 MERGED/verifiziert; Phase 2 IN_PROGRESS; Phase 3 Teil VERIFIED lokal; nächster Schritt WP-P2-07 Fachabnahme |
 | `1.9.5` | 2026-12-04 | Konsolidierung: Sondersendung Variante C (#302 MERGED + Apply PASS); BAR-07 Anwender-Calc/Dispo (#303); Matrix-Ist n=422 PARTIAL 270 / BLOCKED 15; REP weiter aus; Phase 2 IN_PROGRESS |

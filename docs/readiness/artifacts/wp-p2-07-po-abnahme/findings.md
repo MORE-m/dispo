@@ -1,50 +1,51 @@
-# Findings – WP-P2-07 (final Closure)
+# Findings – WP-P2-07 (UI-/Workflow-Abschluss)
 
-Stand finaler Läufe: Harness **80/80 PASS**, Browser **10/10 PASS**.  
-Keine P0/P1 Produktfehler. Keine Produkt-Fixes in diesem Auftrag.
+Stand finaler UI-Closure-Browserlauf: **15/15 PASS**.  
+Harness unverändert **80/80 PASS**. Keine P0/P1 Produktfehler. Keine Produkt-Fixes.
 
 ---
 
-## Offen / dokumentiert
+## Geschlossen in diesem Schritt
 
-### F-ENV-01 – Veraltetes Frontend-Build (Umgebung) – **entschärft**
+### F-UI-03 – Social-Leistungsarten (früher P2)
 
-- **Priorität:** P1 Umgebung → nach Rebuild erledigt
-- Vor Rebuild (25.11.) fehlten BAR-07/Social-UI
-- Nach Rebuild 06.12. 15:17: finaler Browser PASS
-- Staging-Absicherung: ADR-003 (CI baut Assets und liefert sie aus)
-- **Status:** geschlossen für Abnahme; Deploy-Checkliste beachten
+- **Klassifikation:** Testfehler (weiche Assertion + Race auf Platzhalter-Option)
+- Produkt liefert Leistungsarten ohne Standardpreisliste
+- Browser: 15/15 Combos + 4 Plattform-Workflows PASS
+- **Status:** geschlossen
+
+### F-UI-PROD – Spotproduktion im Wizard
+
+- **Klassifikation:** Testfehler (falscher Wizard-Schritt; Soft-PASS „nicht angeboten“)
+- Produktion auf Schritt 3 Konditionen; AT-01 Browser 23448 PASS
+- **Status:** geschlossen
+
+### F-ENV-01 – Veraltetes Frontend-Build
+
+- **Status:** geschlossen für Abnahme (Rebuild 06.12.; ADR-003 für Staging)
+
+### Zurückgezogene Fehlklassifikationen (Gate B)
+
+| ID | Früher | Korrektur |
+|---|---|---|
+| F-ROLE-PM | FAIL 403 Calc | PASS deny |
+| F-ROLE-MGMT | FAIL Admin | PASS allow |
+
+---
+
+## Offen / dokumentiert (P3, kein Go-live-Blocker)
 
 ### F-UI-01 – Login DE/EN gemischt
 
-- **Priorität:** P3
 - „Email address“ / „Log in“ – kein Rechen-/Rechtefehler
 
 ### F-UI-02 – Technische Validierungstexte
 
-- **Priorität:** P3
-- z. B. feldpfad-nahe Meldungen im Wizard
-
-### F-UI-03 – Social Leistungsarten-Picker (Browser-Stichprobe)
-
-- **Priorität:** P2
-- Facebook wählbar; in einer Browser-Stichprobe keine Leistungsart für Individualpreis sichtbar
-- Backend S4 mit Leistungen/Booster/Zusatz **vollständig PASS** inkl. Save/Dispo
-- **Empfehlung:** UI-Inventar×Leistungsart-Sichtbarkeit nachziehen – **kein S4-Rechenblocker**
+- feldpfad-nahe Meldungen im Wizard
 
 ### F-AT18 – Statusaktionen kontextabhängig
 
-- **Priorität:** P3
-- Disposition öffnete Dispo ohne sofort sichtbare Status-Aktion (0) – statusabhängig; kein Workflow-Bruch nachgewiesen
-
----
-
-## Zurückgezogene Fehlklassifikationen
-
-| ID | Früher | Korrektur |
-|---|---|---|
-| F-ROLE-PM | FAIL 403 auf Calc | PASS deny – Vertrag |
-| F-ROLE-MGMT | FAIL Admin sichtbar | PASS allow – `canAccessAdministration` |
+- Stichprobenauftrag ohne sichtbare Aktion (0) – statusabhängig; vollständige Übergänge über CI-E2E belegt
 
 ---
 
@@ -52,5 +53,5 @@ Keine P0/P1 Produktfehler. Keine Produkt-Fixes in diesem Auftrag.
 
 - Matrix READY=0 bis PO-Freigabe
 - Sparse 75 Zellen/Jahr bewusst nicht buchbar
-- Barter ohne Tool-Fakturierung (BAR-04-A)
-- Steuer/Faktura Social OUT
+- Barter ohne Tool-Fakturierung
+- Steuer/Faktura Social OUT; S4-Ist 1500 wartet auf explizite PO-Kaufentscheidung

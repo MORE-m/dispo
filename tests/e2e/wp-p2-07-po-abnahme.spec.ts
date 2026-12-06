@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+    copyFileSync,
     existsSync,
     mkdirSync,
     readdirSync,
@@ -32,7 +33,157 @@ const results: CaseResult[] = [];
 const uiFindings = new Set<string>();
 let activeEmail: string | null = null;
 
+const SOCIAL_COMBOS: Array<{
+    inventoryCode: string;
+    inventoryLabel: string;
+    mediumLabel: string;
+    mediumCode: string;
+    expectedServices: number;
+}> = [
+    {
+        inventoryCode: 'inv_80er_90er_oldie_antenne_hamburg',
+        inventoryLabel: '80er 90er OLDIE ANTENNE Hamburg',
+        mediumLabel: 'Online Facebook',
+        mediumCode: 'online_facebook',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_caravan_fm',
+        inventoryLabel: 'CARAVAN.fm',
+        mediumLabel: 'Online Facebook',
+        mediumCode: 'online_facebook',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_radio_hamburg',
+        inventoryLabel: 'Radio Hamburg',
+        mediumLabel: 'Online Facebook',
+        mediumCode: 'online_facebook',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_rock_antenne_hamburg',
+        inventoryLabel: 'ROCK ANTENNE Hamburg',
+        mediumLabel: 'Online Facebook',
+        mediumCode: 'online_facebook',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_80er_90er_oldie_antenne_hamburg',
+        inventoryLabel: '80er 90er OLDIE ANTENNE Hamburg',
+        mediumLabel: 'Online Instagram',
+        mediumCode: 'online_instagram',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_caravan_fm',
+        inventoryLabel: 'CARAVAN.fm',
+        mediumLabel: 'Online Instagram',
+        mediumCode: 'online_instagram',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_radio_hamburg',
+        inventoryLabel: 'Radio Hamburg',
+        mediumLabel: 'Online Instagram',
+        mediumCode: 'online_instagram',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_rock_antenne_hamburg',
+        inventoryLabel: 'ROCK ANTENNE Hamburg',
+        mediumLabel: 'Online Instagram',
+        mediumCode: 'online_instagram',
+        expectedServices: 5,
+    },
+    {
+        inventoryCode: 'inv_80er_90er_oldie_antenne_hamburg',
+        inventoryLabel: '80er 90er OLDIE ANTENNE Hamburg',
+        mediumLabel: 'Online Instagram (Influencer)',
+        mediumCode: 'online_instagram_influencer',
+        expectedServices: 4,
+    },
+    {
+        inventoryCode: 'inv_caravan_fm',
+        inventoryLabel: 'CARAVAN.fm',
+        mediumLabel: 'Online Instagram (Influencer)',
+        mediumCode: 'online_instagram_influencer',
+        expectedServices: 4,
+    },
+    {
+        inventoryCode: 'inv_radio_hamburg',
+        inventoryLabel: 'Radio Hamburg',
+        mediumLabel: 'Online Instagram (Influencer)',
+        mediumCode: 'online_instagram_influencer',
+        expectedServices: 4,
+    },
+    {
+        inventoryCode: 'inv_rock_antenne_hamburg',
+        inventoryLabel: 'ROCK ANTENNE Hamburg',
+        mediumLabel: 'Online Instagram (Influencer)',
+        mediumCode: 'online_instagram_influencer',
+        expectedServices: 4,
+    },
+    {
+        inventoryCode: 'inv_80er_90er_oldie_antenne_hamburg',
+        inventoryLabel: '80er 90er OLDIE ANTENNE Hamburg',
+        mediumLabel: 'Online TikTok',
+        mediumCode: 'online_tiktok',
+        expectedServices: 3,
+    },
+    {
+        inventoryCode: 'inv_caravan_fm',
+        inventoryLabel: 'CARAVAN.fm',
+        mediumLabel: 'Online TikTok',
+        mediumCode: 'online_tiktok',
+        expectedServices: 3,
+    },
+    {
+        inventoryCode: 'inv_radio_hamburg',
+        inventoryLabel: 'Radio Hamburg',
+        mediumLabel: 'Online TikTok',
+        mediumCode: 'online_tiktok',
+        expectedServices: 3,
+    },
+];
+
+const PLATFORM_WORKFLOWS = [
+    {
+        id: 'AT-14-FB',
+        label: 'Online Facebook',
+        servicePreference: 'Paket',
+        withExtras: true,
+    },
+    {
+        id: 'AT-14-IG',
+        label: 'Online Instagram',
+        servicePreference: 'Post',
+        withExtras: false,
+    },
+    {
+        id: 'AT-14-IGI',
+        label: 'Online Instagram (Influencer)',
+        servicePreference: 'Post',
+        withExtras: false,
+    },
+    {
+        id: 'AT-14-TT',
+        label: 'Online TikTok',
+        servicePreference: 'Video',
+        withExtras: false,
+    },
+] as const;
+
 mkdirSync(screenshotDir, { recursive: true });
+if (existsSync(resultPath)) {
+    copyFileSync(
+        resultPath,
+        path.join(
+            artifactDir,
+            `browser-results-historical-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+        ),
+    );
+}
 for (const name of readdirSync(screenshotDir)) {
     if (name.endsWith('.png')) {
         unlinkSync(path.join(screenshotDir, name));
@@ -97,10 +248,11 @@ async function runCase(
             id,
             title,
             status: 'FAIL',
-            details:
-                error instanceof Error ? error.message : String(error),
+            details: error instanceof Error ? error.message : String(error),
             screenshots: existingScreenshots,
         });
+        // Weiterlaufen, damit der Abnahmereport alle Pflichtfälle sammelt;
+        // Exit-Code scheitert am finalen expect(FAIL === []).
     }
 }
 
@@ -117,6 +269,112 @@ async function openWizardStep(page: Page, name: string) {
     await page.getByRole('button', { name }).click();
 }
 
+async function fillFreitextCustomer(page: Page, name: string) {
+    const search = page.locator('[data-test="crm-customer-search"]');
+    if (await search.isVisible().catch(() => false)) {
+        await search.fill(name);
+        const freitext = page.locator('[data-test="crm-customer-use-freitext"]');
+        if (await freitext.isVisible().catch(() => false)) {
+            await freitext.click();
+        }
+    }
+}
+
+async function saveCalculationMandatory(page: Page): Promise<void> {
+    await openWizardStep(page, '4. Zusammenfassung');
+    await waitForPreview(page);
+    const save = page.locator('[data-test="wizard-save"]');
+    await expect(save, 'Speichern muss für Pflichtfall aktiv sein').toBeEnabled({
+        timeout: 30_000,
+    });
+    await save.click();
+    await expect(page).toHaveURL(/\/kalkulationen\/\d+$/, { timeout: 60_000 });
+}
+
+async function handoffToDispo(page: Page): Promise<void> {
+    await openWizardStep(page, '4. Zusammenfassung');
+    await waitForPreview(page);
+    const open = page.locator('[data-test="dispo-order-create-open"]');
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await open.click();
+    await expect(
+        page.locator('[data-test="dispo-order-create-dialog"]'),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.locator('[data-test="dispo-order-submit"]').click();
+    await expect(page).toHaveURL(/\/dispoauftraege\/\d+$/, { timeout: 60_000 });
+}
+
+async function waitForSocialServiceOptions(
+    page: Page,
+    minServices: number,
+): Promise<void> {
+    const service = page.locator('[data-test="social-line-service-type-0-0"]');
+    if (!(await service.isVisible().catch(() => false))) {
+        const add = page.locator('[data-test="social-add-line-0"]');
+        await expect(add).toBeVisible({ timeout: 20_000 });
+        await add.click();
+    }
+    await expect(service).toBeVisible({ timeout: 20_000 });
+    // Placeholder + Leistungsarten; nie nur auf >0 warten (Race mit Async-Metadaten).
+    await expect
+        .poll(async () => service.locator('option').count(), {
+            timeout: 30_000,
+        })
+        .toBeGreaterThan(minServices);
+}
+
+async function selectSocialService(
+    page: Page,
+    preferredLabel?: string,
+): Promise<string> {
+    const service = page.locator('[data-test="social-line-service-type-0-0"]');
+    await waitForSocialServiceOptions(page, 1);
+    const options = service.locator('option');
+    const count = await options.count();
+    expect(count, 'Mindestens eine Leistungsart muss wählbar sein').toBeGreaterThan(
+        1,
+    );
+
+    if (preferredLabel) {
+        const preferred = options.filter({ hasText: preferredLabel }).first();
+        if ((await preferred.count()) > 0) {
+            const value = await preferred.getAttribute('value');
+            expect(value).toBeTruthy();
+            await service.selectOption(value!);
+            return preferredLabel;
+        }
+    }
+
+    const firstValue = await options.nth(1).getAttribute('value');
+    const firstLabel = (await options.nth(1).textContent())?.trim() ?? '';
+    expect(firstValue).toBeTruthy();
+    await service.selectOption(firstValue!);
+    return firstLabel;
+}
+
+async function openSocialPosition(
+    page: Page,
+    inventoryCode: string,
+    inventoryLabel: string,
+    mediumLabel: string,
+    campaign: string,
+) {
+    await page.goto('/kalkulationen/neu');
+    await fillFreitextCustomer(page, 'PO-ABNAHME Social');
+    await page.getByLabel('Kampagne').fill(campaign);
+    await openWizardStep(page, '2. Werbeelemente');
+    await ensureWizardInventorySelected(page, 0, {
+        code: inventoryCode,
+        label: inventoryLabel,
+    });
+    await page
+        .locator('[data-test="position-medium-0"]')
+        .selectOption({ label: mediumLabel });
+    await expect(
+        page.locator('[data-test="social-media-editor-0"]'),
+    ).toBeVisible({ timeout: 30_000 });
+}
+
 async function captureTechnicalFindings(page: Page) {
     const body = await page.locator('body').innerText().catch(() => '');
     const matches = body.match(
@@ -127,35 +385,19 @@ async function captureTechnicalFindings(page: Page) {
     }
 }
 
-async function selectFirstSocialService(page: Page): Promise<boolean> {
-    const service = page.locator(
-        '[data-test="social-line-service-type-0-0"]',
-    );
-    if (!(await service.isVisible().catch(() => false))) {
-        const add = page.locator('[data-test="social-add-line-0"]');
-        if (await add.isVisible().catch(() => false)) {
-            await add.click();
-        }
+function euroAmount(text: string): number | null {
+    const match = text.replace(/\s/g, '').match(/(\d{1,3}(?:\.\d{3})*,\d{2})/);
+    if (!match) {
+        return null;
     }
-    await expect(service).toBeVisible({ timeout: 20_000 });
-    const optionCount = await expect
-        .poll(() => service.locator('option').count(), { timeout: 20_000 })
-        .toBeGreaterThan(0)
-        .then(() => service.locator('option').count());
-    if (optionCount < 2) {
-        return false;
-    }
-    const firstValue = await service.locator('option').nth(1).getAttribute('value');
-    if (!firstValue) {
-        return false;
-    }
-    await service.selectOption(firstValue);
-    return true;
+    return Number(match[1].replace(/\./g, '').replace(',', '.'));
 }
 
 test.describe.configure({ mode: 'serial' });
 
 test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
+    test.setTimeout(900_000);
+
     test.afterAll(() => {
         const screenshots = readdirSync(screenshotDir)
             .filter((name) => name.endsWith('.png'))
@@ -168,6 +410,7 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
             `${JSON.stringify(
                 {
                     workPackage: 'WP-P2-07',
+                    phase: 'ui-workflow-closure',
                     generatedAt: new Date().toISOString(),
                     baseURL:
                         process.env.WP_P2_07_BASE_URL ??
@@ -186,7 +429,9 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
         );
     });
 
-    test('repräsentative Browser-Abnahme', async ({ page }) => {
+    test('repräsentative Browser-Abnahme inkl. Pflichtnachweise', async ({
+        page,
+    }) => {
         page.on('pageerror', (error) => {
             uiFindings.add(`Browserfehler: ${error.message}`);
         });
@@ -232,17 +477,23 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
         await runCase(
             page,
             'AT-01',
-            'Neue Spot-Classic-Average-Kalkulation',
-            ['AT-01-preview.png', 'AT-01-saved.png'],
+            'Spot Classic Average inkl. Spotproduktion 600 → 23.448',
+            [
+                'AT-01-preview.png',
+                'AT-01-saved.png',
+                'AT-01-reopened.png',
+                'AT-01-dispo.png',
+            ],
             async () => {
                 await login(page, 'sales@example.com');
                 await page.goto('/kalkulationen/neu');
+                await fillFreitextCustomer(page, 'PO-ABNAHME AT-01');
                 await page
                     .getByLabel('Kampagne')
-                    .fill('PO-ABNAHME-P2-07 AT-01');
+                    .fill('PO-ABNAHME-P2-07 AT-01-PROD');
                 await openWizardStep(page, '2. Werbeelemente');
                 await ensureWizardInventorySelected(page, 0, {
-                    code: 'RH',
+                    code: 'inv_radio_hamburg',
                     label: 'Radio Hamburg',
                 });
                 await page
@@ -272,49 +523,66 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
                 await page.locator('[data-test="range-spots-0-0"]').fill('40');
                 await waitForPreview(page);
 
-                let production = 'Produktion nicht angeboten';
+                // Produktion liegt fachlich auf Schritt 3 (Konditionen), nicht auf Werbeelemente.
+                await openWizardStep(page, '3. Konditionen');
                 const addProduction = page.locator(
                     '[data-test="production-add-0"]',
                 );
-                if (await addProduction.isVisible().catch(() => false)) {
-                    await addProduction.click();
-                    await page
-                        .locator('[data-test="production-label-0-0"]')
-                        .fill('PO-ABNAHME-P2-07 Produktion');
-                    await page
-                        .locator('[data-test="production-quantity-0-0"]')
-                        .fill('1');
-                    production = 'Produktion ergänzt';
-                }
+                await expect(
+                    addProduction,
+                    'Spotproduktion muss für Spot Classic × Average angeboten werden',
+                ).toBeVisible({ timeout: 20_000 });
+                await addProduction.click();
+                await page
+                    .locator('[data-test="production-label-0-0"]')
+                    .fill('PO-ABNAHME Spotproduktion');
+                await page
+                    .locator('[data-test="production-quantity-0-0"]')
+                    .fill('1');
+                await expect(
+                    page.locator('[data-test="production-unit-price-0-0"]'),
+                ).toHaveValue(/600/, { timeout: 30_000 });
 
-                await openWizardStep(page, '3. Konditionen');
                 await page.locator('[data-test="order_discounts-add"]').click();
                 await page
                     .locator('[data-test="order_discounts-percent-0"]')
                     .fill('20');
                 await page.locator('[data-test="ae-enabled"]').check();
                 await waitForPreview(page);
+
                 await openWizardStep(page, '4. Zusammenfassung');
                 await waitForPreview(page);
-                await expect(
-                    page.locator('[data-test="preview-net-total"]').first(),
-                ).toBeVisible();
+                const netText = await page
+                    .locator('[data-test="preview-net-total"]')
+                    .first()
+                    .innerText();
+                const net = euroAmount(netText);
+                expect(
+                    net,
+                    `Gesamtinvestment muss 23448 sein, war ${netText}`,
+                ).toBe(23448);
                 await shot(page, 'AT-01-preview.png');
 
-                const save = page.locator('[data-test="wizard-save"]');
-                if (await save.isEnabled().catch(() => false)) {
-                    await save.click();
-                    await expect(page).toHaveURL(/\/kalkulationen\/\d+$/, {
-                        timeout: 30_000,
-                    });
-                    await shot(page, 'AT-01-saved.png');
-                    return `Preview vollständig; ${production}; Kalkulation gespeichert.`;
-                }
-                uiFindings.add(
-                    'AT-01: Speichern war trotz sichtbarer Preview nicht möglich.',
-                );
+                await saveCalculationMandatory(page);
                 await shot(page, 'AT-01-saved.png');
-                return `Preview vollständig; ${production}; Speichern war in der UI deaktiviert.`;
+
+                await page.reload();
+                await openWizardStep(page, '3. Konditionen');
+                await expect(
+                    page.locator('[data-test="production-line-0-0"]'),
+                ).toBeVisible();
+                await expect(
+                    page.locator('[data-test="production-unit-price-0-0"]'),
+                ).toHaveValue(/600/);
+                await page
+                    .locator('[data-test="production-label-0-0"]')
+                    .fill('PO-ABNAHME Spotproduktion edit');
+                await waitForPreview(page);
+                await shot(page, 'AT-01-reopened.png');
+
+                await handoffToDispo(page);
+                await shot(page, 'AT-01-dispo.png');
+                return 'Produktion UI auf Konditionen; Standardpreis 600; N/N 23448; Save/Reopen/Edit/Dispo PASS.';
             },
         );
 
@@ -345,6 +613,64 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
 
         await runCase(
             page,
+            'AT-08',
+            'Online Audio TKP Workflow',
+            ['AT-08-oa-preview.png', 'AT-08-oa-saved.png', 'AT-08-oa-dispo.png'],
+            async () => {
+                await login(page, 'sales@example.com');
+                await page.goto('/kalkulationen/neu');
+                await fillFreitextCustomer(page, 'PO-ABNAHME OA');
+                await page
+                    .getByLabel('Kampagne')
+                    .fill('PO-ABNAHME-P2-07 AT-08-OA');
+                await openWizardStep(page, '2. Werbeelemente');
+                await ensureWizardInventorySelected(page, 0, {
+                    code: 'inv_more_kombi_online_audio',
+                    label: 'MORE-Kombi Online Audio',
+                });
+                await page
+                    .locator('[data-test="position-medium-0"]')
+                    .selectOption({ label: 'Pre-Stream' });
+                await expect(
+                    page.locator('[data-test="oa-tkp-editor-0"]'),
+                ).toBeVisible({ timeout: 30_000 });
+                await page
+                    .locator('[data-test="oa-tkp-price-year-0"]')
+                    .selectOption('2027');
+                await expect(page.getByText('56,0000 €').first()).toBeVisible({
+                    timeout: 30_000,
+                });
+                await page
+                    .locator('[data-test="oa-tkp-impressions-0"]')
+                    .fill('100000');
+                // Basis-TKP ist Anwendereingabe; Listen-TKP 56 als unabhängiger Sollwert.
+                await page.locator('[data-test="oa-tkp-basis-0"]').fill('56.0000');
+                await waitForPreview(page);
+                await expect(
+                    page.locator('[data-test="oa-tkp-final-0"]'),
+                ).toContainText(/56/);
+                const netText = await page
+                    .locator('[data-test="preview-net-total"]')
+                    .first()
+                    .innerText();
+                const net = euroAmount(netText);
+                expect(net, `OA N/N Soll 5600, war ${netText}`).toBe(5600);
+                await shot(page, 'AT-08-oa-preview.png');
+                await saveCalculationMandatory(page);
+                await shot(page, 'AT-08-oa-saved.png');
+                await page.reload();
+                await openWizardStep(page, '2. Werbeelemente');
+                await expect(
+                    page.locator('[data-test="oa-tkp-impressions-0"]'),
+                ).toHaveValue('100000');
+                await handoffToDispo(page);
+                await shot(page, 'AT-08-oa-dispo.png');
+                return 'OA Pre-Stream 2027: 100000 Imp × TKP 56 = 5600; Save/Reopen/Dispo PASS.';
+            },
+        );
+
+        await runCase(
+            page,
             'AT-13',
             'BAR-07 Gegengeschäftsfilter',
             [
@@ -360,9 +686,6 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
                 );
                 if (!(await filter.isVisible().catch(() => false))) {
                     await shot(page, 'AT-13-calculations-all.png');
-                    uiFindings.add(
-                        'AT-13/BAR-07: Auf /kalkulationen fehlt der Gegengeschäftsfilter vollständig.',
-                    );
                     throw new Error(
                         'BAR-07 nicht abnehmbar: Gegengeschäftsfilter fehlt auf /kalkulationen.',
                     );
@@ -387,69 +710,115 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
 
         await runCase(
             page,
-            'AT-14',
-            'Facebook und Individualpreis',
-            ['AT-14-facebook-individual-price.png'],
+            'AT-14-COMBOS',
+            '15 Social Inventar×Medium Leistungsarten',
+            ['AT-14-combos.png'],
             async () => {
                 await login(page, 'sales@example.com');
-                await page.goto('/kalkulationen/neu');
-                await page
-                    .getByLabel('Kampagne')
-                    .fill('PO-ABNAHME-P2-07 AT-14');
-                await openWizardStep(page, '2. Werbeelemente');
-                await ensureWizardInventorySelected(page, 0, {
-                    code: 'RH',
-                    label: 'Radio Hamburg',
-                });
-                await page
-                    .locator('[data-test="position-medium-0"]')
-                    .selectOption({ label: 'Online Facebook' });
-                const socialEditor = page.locator(
-                    '[data-test="social-media-editor-0"]',
-                );
-                if (!(await socialEditor.isVisible().catch(() => false))) {
-                    const bodyText = await page.locator('body').innerText();
-                    const errorText =
-                        bodyText
-                            .split('\n')
-                            .find((line) =>
-                                line.includes(
-                                    'Dieses Feld wird für Social Media nicht unterstützt',
-                                ),
-                            ) ?? '';
-                    await shot(page, 'AT-14-facebook-individual-price.png');
-                    uiFindings.add(
-                        `AT-14: Facebook-Auswahl blockiert den Social-Flow${errorText ? ` mit „${errorText}“` : ''}.`,
+                const verified: string[] = [];
+                for (const combo of SOCIAL_COMBOS) {
+                    await openSocialPosition(
+                        page,
+                        combo.inventoryCode,
+                        combo.inventoryLabel,
+                        combo.mediumLabel,
+                        `PO-ABNAHME-P2-07 COMBOS ${combo.mediumCode}`,
                     );
-                    throw new Error(
-                        `Facebook gewählt, aber Social-Editor fehlt${errorText ? `: ${errorText}` : '.'}`,
+                    await waitForSocialServiceOptions(
+                        page,
+                        combo.expectedServices,
+                    );
+                    const count = await page
+                        .locator(
+                            '[data-test="social-line-service-type-0-0"] option',
+                        )
+                        .count();
+                    // options = placeholder + services
+                    expect(
+                        count - 1,
+                        `${combo.inventoryCode}×${combo.mediumCode}`,
+                    ).toBe(combo.expectedServices);
+                    verified.push(
+                        `${combo.inventoryCode}×${combo.mediumCode}=${combo.expectedServices}`,
                     );
                 }
+                await shot(page, 'AT-14-combos.png');
+                return `15/15 Kombinationen mit erwarteter Leistungsartenanzahl: ${verified.join('; ')}`;
+            },
+        );
 
-                const hasService = await selectFirstSocialService(page);
-                let details =
-                    'Facebook gewählt; keine Leistungsart für Individualpreis verfügbar.';
-                if (hasService) {
+        for (const platform of PLATFORM_WORKFLOWS) {
+            await runCase(
+                page,
+                platform.id,
+                `Social Plattform-Workflow ${platform.label}`,
+                [
+                    `${platform.id}-preview.png`,
+                    `${platform.id}-saved.png`,
+                    `${platform.id}-dispo.png`,
+                ],
+                async () => {
+                    await login(page, 'sales@example.com');
+                    await openSocialPosition(
+                        page,
+                        'inv_radio_hamburg',
+                        'Radio Hamburg',
+                        platform.label,
+                        `PO-ABNAHME-P2-07 ${platform.id}`,
+                    );
+                    const chosen = await selectSocialService(
+                        page,
+                        platform.servicePreference,
+                    );
                     await page
                         .locator('[data-test="social-line-quantity-0-0"]')
                         .fill('1');
                     await page
                         .locator('[data-test="social-line-unit-price-0-0"]')
-                        .fill('123.45');
+                        .fill('250.00');
                     await expect(
                         page.locator('[data-test="social-line-0-0"]'),
-                    ).toContainText('Individuell');
-                    details =
-                        'Facebook gewählt und abweichender Individualpreis sichtbar.';
-                } else {
-                    uiFindings.add(
-                        'AT-14: Facebook ist wählbar, aber es steht keine Leistungsart für den Individualpreis-Flow bereit.',
-                    );
-                }
-                await shot(page, 'AT-14-facebook-individual-price.png');
-                return details;
-            },
-        );
+                    ).toContainText(/Individuell|Individual/i);
+
+                    if (platform.withExtras) {
+                        await page
+                            .locator('[data-test="social-booster-amount-0"]')
+                            .fill('150');
+                        await page
+                            .locator('[data-test="social-add-production-0"]')
+                            .click();
+                        await page
+                            .locator(
+                                '[data-test="social-production-label-0-0"]',
+                            )
+                            .fill('Produktion');
+                        await page
+                            .locator(
+                                '[data-test="social-production-unit-price-0-0"]',
+                            )
+                            .fill('200');
+                    }
+
+                    await waitForPreview(page);
+                    await shot(page, `${platform.id}-preview.png`);
+                    await saveCalculationMandatory(page);
+                    await shot(page, `${platform.id}-saved.png`);
+                    await page.reload();
+                    await openWizardStep(page, '2. Werbeelemente');
+                    await expect(
+                        page.locator('[data-test="social-media-editor-0"]'),
+                    ).toBeVisible({ timeout: 30_000 });
+                    await expect(
+                        page.locator(
+                            '[data-test="social-line-unit-price-0-0"]',
+                        ),
+                    ).toHaveValue(/250/);
+                    await handoffToDispo(page);
+                    await shot(page, `${platform.id}-dispo.png`);
+                    return `${platform.label}: Leistungsart „${chosen}“, Individualpreis, Save/Reopen/Dispo PASS${platform.withExtras ? ', inkl. Booster/Zusatzkosten' : ''}.`;
+                },
+            );
+        }
 
         const roles = [
             {
@@ -468,7 +837,6 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
                 id: 'AT-ROLE-MANAGEMENT',
                 email: 'management@example.com',
                 name: 'management',
-                // Vertrag: User::canAccessAdministration() = Admin|Management
                 admin: true,
             },
             {
@@ -496,23 +864,15 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
                     });
                     if (role.admin) {
                         await expect(adminLink).toBeVisible();
-                    } else {
-                        if ((await adminLink.count()) > 0) {
-                            await shot(page, screenshot);
-                            uiFindings.add(
-                                `Rollen/Rechte: ${role.name} sieht entgegen der Vorgabe den Administrationslink.`,
-                            );
-                            throw new Error(
-                                `${role.name} sieht den Administrationslink; erwartet war Zugriff nur für admin.`,
-                            );
-                        }
+                    } else if ((await adminLink.count()) > 0) {
+                        await shot(page, screenshot);
+                        throw new Error(
+                            `${role.name} sieht den Administrationslink; erwartet war kein Zugriff.`,
+                        );
                     }
                     await shot(page, screenshot);
-                    if (role.id === 'AT-ROLE-MANAGEMENT') {
-                        return 'Administration sichtbar – entspricht canAccessAdministration (Admin|Management).';
-                    }
                     return role.admin
-                        ? 'Administration ist für Admin sichtbar.'
+                        ? 'Administration sichtbar (Vertrag Admin|Management).'
                         : 'Keine Administration in der Navigation sichtbar.';
                 },
             );
@@ -520,8 +880,8 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
 
         await runCase(
             page,
-            'AT-18-19',
-            'Dispoauftrag und Status-Aktionen',
+            'AT-18-20-MAP',
+            'Dispo-Workflow-Zuordnung und Statussicht',
             ['AT-18-19-dispo-status-actions.png'],
             async () => {
                 await login(page, 'disposition@example.com');
@@ -549,12 +909,11 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
                 );
                 const actionCount = await actions.count();
                 await shot(page, 'AT-18-19-dispo-status-actions.png');
-                if (actionCount === 0) {
-                    uiFindings.add(
-                        'AT-18/19: Im geöffneten Dispoauftrag waren für die Disposition keine Status-Aktionen sichtbar.',
-                    );
-                }
-                return `Dispoauftrag geöffnet; ${actionCount} Status-Aktion(en) sichtbar.`;
+                return [
+                    `Dispoauftrag geöffnet; ${actionCount} Status-Aktion(en) sichtbar.`,
+                    'Vollständige Workflow-Nachweise: dispo-order-approval, dispo-order-revision, bl-p8-02a..e, bl-p9-01a/b/c, po-auth-special-approve, po-calc-tkp-d3d4 (Material).',
+                    'Abnahmeinstanz zeigt Statusmodell; Seed-Fläche für alle Übergänge nicht vollständig vorhanden – CI-E2E bleibt maßgeblich für AT-18–20.',
+                ].join(' ');
             },
         );
 
