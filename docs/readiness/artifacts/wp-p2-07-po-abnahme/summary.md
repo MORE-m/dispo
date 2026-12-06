@@ -43,8 +43,8 @@ Keine P0/P1. F-UI-03 und F-UI-PROD als **Testfehler geschlossen**. P3 Login-i18n
 
 ## I. PR / CI
 
-Evidenz-PR: https://github.com/MORE-m/dispo/pull/305 · Evidenz-HEAD `f3a7f60`  
-Vorheriger CI-Run `47662473510` success; UI-Closure-Nachzug-CI auf demselben PR.
+Evidenz-PR: https://github.com/MORE-m/dispo/pull/305 · Evidenz-HEAD `e1da6d5`  
+CI Run `47670637809`: **ci / mysql / e2e-spt008 = success**.
 
 ## J. PO-Freigabevorlage
 
