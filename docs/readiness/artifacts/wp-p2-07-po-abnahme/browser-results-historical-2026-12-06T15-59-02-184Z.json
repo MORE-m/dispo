@@ -1,0 +1,189 @@
+{
+  "workPackage": "WP-P2-07",
+  "phase": "ui-workflow-closure",
+  "generatedAt": "2026-12-06T15:58:43.939Z",
+  "baseURL": "http://127.0.0.1:8091",
+  "databasePolicy": "Keine direkten DB-Zugriffe; insbesondere keine Schreibzugriffe auf dispo_mat_core.",
+  "summary": {
+    "pass": 13,
+    "fail": 2,
+    "total": 15
+  },
+  "cases": [
+    {
+      "id": "AT-ENV",
+      "title": "Sales-Login und Dashboard",
+      "status": "PASS",
+      "details": "Sales-Login erfolgreich; Dashboard erreichbar.",
+      "screenshots": [
+        "AT-ENV-dashboard.png"
+      ]
+    },
+    {
+      "id": "AT-01",
+      "title": "Spot Classic Average inkl. Spotproduktion 600 → 23.448",
+      "status": "FAIL",
+      "details": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('[data-test=\"production-unit-price-0-0\"]')\nExpected pattern: \u001b[32m/600/\u001b[39m\nReceived string:  \u001b[31m\"\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" with timeout 30000ms\u001b[22m\n\u001b[2m  - waiting for locator('[data-test=\"production-unit-price-0-0\"]')\u001b[22m\n\u001b[2m    5 × locator resolved to <input readonly value=\"…\" tabindex=\"-1\" data-slot=\"input\" id=\"production-unit-price-0-0\" data-test=\"production-unit-price-0-0\" class=\"border-input file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground flex h-10 w-full min-w-0 rounded-lg border bg-white px-3 py-1 text-base text-foreground shadow-xs transition-[color,box-shadow,background-color,border-color] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file…/>\u001b[22m\n\u001b[2m      - unexpected value \"\"\u001b[22m\n\u001b[2m    58 × locator resolved to <input readonly tabindex=\"-1\" value=\"600,00 €\" data-slot=\"input\" id=\"production-unit-price-0-0\" data-test=\"production-unit-price-0-0\" class=\"border-input file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground flex h-10 w-full min-w-0 rounded-lg border bg-white px-3 py-1 text-base text-foreground shadow-xs transition-[color,box-shadow,background-color,border-color] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-…/>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n",
+      "screenshots": [
+        "AT-01-blocked.png"
+      ]
+    },
+    {
+      "id": "AT-EXISTING",
+      "title": "Bestehende Kalkulation K-2026-00010",
+      "status": "PASS",
+      "details": "K-2026-00010 geöffnet; Spot-/Average-Werte sichtbar.",
+      "screenshots": [
+        "AT-EXISTING-K-2026-00010.png"
+      ]
+    },
+    {
+      "id": "AT-08",
+      "title": "Online Audio TKP Workflow",
+      "status": "FAIL",
+      "details": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-test=\"position-price-year-0\"]')\u001b[22m\n",
+      "screenshots": [
+        "AT-08-blocked.png"
+      ]
+    },
+    {
+      "id": "AT-13",
+      "title": "BAR-07 Gegengeschäftsfilter",
+      "status": "PASS",
+      "details": "Alle drei Filterzustände sichtbar und dokumentiert.",
+      "screenshots": [
+        "AT-13-calculations-all.png",
+        "AT-13-calculations-barter.png",
+        "AT-13-calculations-regular.png"
+      ]
+    },
+    {
+      "id": "AT-14-COMBOS",
+      "title": "15 Social Inventar×Medium Leistungsarten",
+      "status": "PASS",
+      "details": "15/15 Kombinationen mit erwarteter Leistungsartenanzahl: inv_80er_90er_oldie_antenne_hamburg×online_facebook=5; inv_caravan_fm×online_facebook=5; inv_radio_hamburg×online_facebook=5; inv_rock_antenne_hamburg×online_facebook=5; inv_80er_90er_oldie_antenne_hamburg×online_instagram=5; inv_caravan_fm×online_instagram=5; inv_radio_hamburg×online_instagram=5; inv_rock_antenne_hamburg×online_instagram=5; inv_80er_90er_oldie_antenne_hamburg×online_instagram_influencer=4; inv_caravan_fm×online_instagram_influencer=4; inv_radio_hamburg×online_instagram_influencer=4; inv_rock_antenne_hamburg×online_instagram_influencer=4; inv_80er_90er_oldie_antenne_hamburg×online_tiktok=3; inv_caravan_fm×online_tiktok=3; inv_radio_hamburg×online_tiktok=3",
+      "screenshots": [
+        "AT-14-combos.png"
+      ]
+    },
+    {
+      "id": "AT-14-FB",
+      "title": "Social Plattform-Workflow Online Facebook",
+      "status": "PASS",
+      "details": "Online Facebook: Leistungsart „Paket“, Individualpreis, Save/Reopen/Dispo PASS, inkl. Booster/Zusatzkosten.",
+      "screenshots": [
+        "AT-14-FB-preview.png",
+        "AT-14-FB-saved.png",
+        "AT-14-FB-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-14-IG",
+      "title": "Social Plattform-Workflow Online Instagram",
+      "status": "PASS",
+      "details": "Online Instagram: Leistungsart „Post“, Individualpreis, Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-14-IG-preview.png",
+        "AT-14-IG-saved.png",
+        "AT-14-IG-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-14-IGI",
+      "title": "Social Plattform-Workflow Online Instagram (Influencer)",
+      "status": "PASS",
+      "details": "Online Instagram (Influencer): Leistungsart „Post“, Individualpreis, Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-14-IGI-preview.png",
+        "AT-14-IGI-saved.png",
+        "AT-14-IGI-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-14-TT",
+      "title": "Social Plattform-Workflow Online TikTok",
+      "status": "PASS",
+      "details": "Online TikTok: Leistungsart „Video“, Individualpreis, Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-14-TT-preview.png",
+        "AT-14-TT-saved.png",
+        "AT-14-TT-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-DISPOSITION",
+      "title": "Navigation Rolle disposition",
+      "status": "PASS",
+      "details": "Keine Administration in der Navigation sichtbar.",
+      "screenshots": [
+        "AT-ROLE-DISPOSITION-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-PM",
+      "title": "Navigation Rolle pm",
+      "status": "PASS",
+      "details": "Keine Administration in der Navigation sichtbar.",
+      "screenshots": [
+        "AT-ROLE-PM-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-MANAGEMENT",
+      "title": "Navigation Rolle management",
+      "status": "PASS",
+      "details": "Administration sichtbar (Vertrag Admin|Management).",
+      "screenshots": [
+        "AT-ROLE-MANAGEMENT-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-ADMIN",
+      "title": "Navigation Rolle admin",
+      "status": "PASS",
+      "details": "Administration sichtbar (Vertrag Admin|Management).",
+      "screenshots": [
+        "AT-ROLE-ADMIN-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-18-20-MAP",
+      "title": "Dispo-Workflow-Zuordnung und Statussicht",
+      "status": "PASS",
+      "details": "Dispoauftrag geöffnet; 0 Status-Aktion(en) sichtbar. Vollständige Workflow-Nachweise: dispo-order-approval, dispo-order-revision, bl-p8-02a..e, bl-p9-01a/b/c, po-auth-special-approve, po-calc-tkp-d3d4 (Material). Abnahmeinstanz zeigt Statusmodell; Seed-Fläche für alle Übergänge nicht vollständig vorhanden – CI-E2E bleibt maßgeblich für AT-18–20.",
+      "screenshots": [
+        "AT-18-19-dispo-status-actions.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    "AT-01-blocked.png",
+    "AT-08-blocked.png",
+    "AT-13-calculations-all.png",
+    "AT-13-calculations-barter.png",
+    "AT-13-calculations-regular.png",
+    "AT-14-FB-dispo.png",
+    "AT-14-FB-preview.png",
+    "AT-14-FB-saved.png",
+    "AT-14-IG-dispo.png",
+    "AT-14-IG-preview.png",
+    "AT-14-IG-saved.png",
+    "AT-14-IGI-dispo.png",
+    "AT-14-IGI-preview.png",
+    "AT-14-IGI-saved.png",
+    "AT-14-TT-dispo.png",
+    "AT-14-TT-preview.png",
+    "AT-14-TT-saved.png",
+    "AT-14-combos.png",
+    "AT-18-19-dispo-status-actions.png",
+    "AT-ENV-dashboard.png",
+    "AT-EXISTING-K-2026-00010.png",
+    "AT-ROLE-ADMIN-navigation.png",
+    "AT-ROLE-DISPOSITION-navigation.png",
+    "AT-ROLE-MANAGEMENT-navigation.png",
+    "AT-ROLE-PM-navigation.png"
+  ],
+  "uiFindings": [
+    "Login ist nicht vollständig deutsch: Email address, Password, Remember me, Log in."
+  ]
+}

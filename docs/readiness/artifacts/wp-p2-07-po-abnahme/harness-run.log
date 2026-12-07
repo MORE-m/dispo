@@ -1,0 +1,4 @@
+== WP-P2-07 Abnahme-Harness ==
+DB=dispo_mat_core_po_wp_p2_07_abnahme SHA=bbaae887fd0a7b61b5570612abd638d916dc3ec9
+DONE results=74 PASS=73 FAIL=1 findings=0
+Artifacts in /Applications/XAMPP/xamppfiles/htdocs/dispo-tool/dispo-main/docs/readiness/artifacts/wp-p2-07-po-abnahme

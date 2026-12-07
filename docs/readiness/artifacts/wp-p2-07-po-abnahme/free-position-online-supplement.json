@@ -1,0 +1,26 @@
+[
+    {
+        "code": "online_ad_container",
+        "inv": "inv_80er_90er_oldie_antenne_hamburg",
+        "preview_nn": "1234.00",
+        "calc": 30,
+        "dispo": 20,
+        "ok": true
+    },
+    {
+        "code": "online_gws",
+        "inv": "inv_80er_90er_oldie_antenne_hamburg",
+        "preview_nn": "1234.00",
+        "calc": 31,
+        "dispo": 21,
+        "ok": true
+    },
+    {
+        "code": "online_special_broadcast",
+        "inv": "inv_80er_90er_oldie_antenne_hamburg",
+        "preview_nn": "1234.00",
+        "calc": 32,
+        "dispo": 22,
+        "ok": true
+    }
+]

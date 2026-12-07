@@ -1,0 +1,199 @@
+{
+  "workPackage": "WP-P2-07",
+  "phase": "ui-workflow-closure",
+  "generatedAt": "2026-12-06T16:01:53.650Z",
+  "baseURL": "http://127.0.0.1:8091",
+  "databasePolicy": "Keine direkten DB-Zugriffe; insbesondere keine Schreibzugriffe auf dispo_mat_core.",
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "total": 15
+  },
+  "cases": [
+    {
+      "id": "AT-ENV",
+      "title": "Sales-Login und Dashboard",
+      "status": "PASS",
+      "details": "Sales-Login erfolgreich; Dashboard erreichbar.",
+      "screenshots": [
+        "AT-ENV-dashboard.png"
+      ]
+    },
+    {
+      "id": "AT-01",
+      "title": "Spot Classic Average inkl. Spotproduktion 600 → 23.448",
+      "status": "PASS",
+      "details": "Produktion UI auf Konditionen; Standardpreis 600; N/N 23448; Save/Reopen/Edit/Dispo PASS.",
+      "screenshots": [
+        "AT-01-preview.png",
+        "AT-01-saved.png",
+        "AT-01-reopened.png",
+        "AT-01-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-EXISTING",
+      "title": "Bestehende Kalkulation K-2026-00010",
+      "status": "PASS",
+      "details": "K-2026-00010 geöffnet; Spot-/Average-Werte sichtbar.",
+      "screenshots": [
+        "AT-EXISTING-K-2026-00010.png"
+      ]
+    },
+    {
+      "id": "AT-08",
+      "title": "Online Audio TKP Workflow",
+      "status": "PASS",
+      "details": "OA Pre-Stream 2027: 100000 Imp × TKP 56 = 5600; Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-08-oa-preview.png",
+        "AT-08-oa-saved.png",
+        "AT-08-oa-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-13",
+      "title": "BAR-07 Gegengeschäftsfilter",
+      "status": "PASS",
+      "details": "Alle drei Filterzustände sichtbar und dokumentiert.",
+      "screenshots": [
+        "AT-13-calculations-all.png",
+        "AT-13-calculations-barter.png",
+        "AT-13-calculations-regular.png"
+      ]
+    },
+    {
+      "id": "AT-14-COMBOS",
+      "title": "15 Social Inventar×Medium Leistungsarten",
+      "status": "PASS",
+      "details": "15/15 Kombinationen mit erwarteter Leistungsartenanzahl: inv_80er_90er_oldie_antenne_hamburg×online_facebook=5; inv_caravan_fm×online_facebook=5; inv_radio_hamburg×online_facebook=5; inv_rock_antenne_hamburg×online_facebook=5; inv_80er_90er_oldie_antenne_hamburg×online_instagram=5; inv_caravan_fm×online_instagram=5; inv_radio_hamburg×online_instagram=5; inv_rock_antenne_hamburg×online_instagram=5; inv_80er_90er_oldie_antenne_hamburg×online_instagram_influencer=4; inv_caravan_fm×online_instagram_influencer=4; inv_radio_hamburg×online_instagram_influencer=4; inv_rock_antenne_hamburg×online_instagram_influencer=4; inv_80er_90er_oldie_antenne_hamburg×online_tiktok=3; inv_caravan_fm×online_tiktok=3; inv_radio_hamburg×online_tiktok=3",
+      "screenshots": [
+        "AT-14-combos.png"
+      ]
+    },
+    {
+      "id": "AT-14-FB",
+      "title": "Social Plattform-Workflow Online Facebook",
+      "status": "PASS",
+      "details": "Online Facebook: Leistungsart „Paket“, Individualpreis, Save/Reopen/Dispo PASS, inkl. Booster/Zusatzkosten.",
+      "screenshots": [
+        "AT-14-FB-preview.png",
+        "AT-14-FB-saved.png",
+        "AT-14-FB-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-14-IG",
+      "title": "Social Plattform-Workflow Online Instagram",
+      "status": "PASS",
+      "details": "Online Instagram: Leistungsart „Post“, Individualpreis, Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-14-IG-preview.png",
+        "AT-14-IG-saved.png",
+        "AT-14-IG-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-14-IGI",
+      "title": "Social Plattform-Workflow Online Instagram (Influencer)",
+      "status": "PASS",
+      "details": "Online Instagram (Influencer): Leistungsart „Post“, Individualpreis, Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-14-IGI-preview.png",
+        "AT-14-IGI-saved.png",
+        "AT-14-IGI-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-14-TT",
+      "title": "Social Plattform-Workflow Online TikTok",
+      "status": "PASS",
+      "details": "Online TikTok: Leistungsart „Video“, Individualpreis, Save/Reopen/Dispo PASS.",
+      "screenshots": [
+        "AT-14-TT-preview.png",
+        "AT-14-TT-saved.png",
+        "AT-14-TT-dispo.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-DISPOSITION",
+      "title": "Navigation Rolle disposition",
+      "status": "PASS",
+      "details": "Keine Administration in der Navigation sichtbar.",
+      "screenshots": [
+        "AT-ROLE-DISPOSITION-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-PM",
+      "title": "Navigation Rolle pm",
+      "status": "PASS",
+      "details": "Keine Administration in der Navigation sichtbar.",
+      "screenshots": [
+        "AT-ROLE-PM-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-MANAGEMENT",
+      "title": "Navigation Rolle management",
+      "status": "PASS",
+      "details": "Administration sichtbar (Vertrag Admin|Management).",
+      "screenshots": [
+        "AT-ROLE-MANAGEMENT-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-ROLE-ADMIN",
+      "title": "Navigation Rolle admin",
+      "status": "PASS",
+      "details": "Administration sichtbar (Vertrag Admin|Management).",
+      "screenshots": [
+        "AT-ROLE-ADMIN-navigation.png"
+      ]
+    },
+    {
+      "id": "AT-18-20-MAP",
+      "title": "Dispo-Workflow-Zuordnung und Statussicht",
+      "status": "PASS",
+      "details": "Dispoauftrag geöffnet; 0 Status-Aktion(en) sichtbar. Vollständige Workflow-Nachweise: dispo-order-approval, dispo-order-revision, bl-p8-02a..e, bl-p9-01a/b/c, po-auth-special-approve, po-calc-tkp-d3d4 (Material). Abnahmeinstanz zeigt Statusmodell; Seed-Fläche für alle Übergänge nicht vollständig vorhanden – CI-E2E bleibt maßgeblich für AT-18–20.",
+      "screenshots": [
+        "AT-18-19-dispo-status-actions.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    "AT-01-dispo.png",
+    "AT-01-preview.png",
+    "AT-01-reopened.png",
+    "AT-01-saved.png",
+    "AT-08-oa-dispo.png",
+    "AT-08-oa-preview.png",
+    "AT-08-oa-saved.png",
+    "AT-13-calculations-all.png",
+    "AT-13-calculations-barter.png",
+    "AT-13-calculations-regular.png",
+    "AT-14-FB-dispo.png",
+    "AT-14-FB-preview.png",
+    "AT-14-FB-saved.png",
+    "AT-14-IG-dispo.png",
+    "AT-14-IG-preview.png",
+    "AT-14-IG-saved.png",
+    "AT-14-IGI-dispo.png",
+    "AT-14-IGI-preview.png",
+    "AT-14-IGI-saved.png",
+    "AT-14-TT-dispo.png",
+    "AT-14-TT-preview.png",
+    "AT-14-TT-saved.png",
+    "AT-14-combos.png",
+    "AT-18-19-dispo-status-actions.png",
+    "AT-ENV-dashboard.png",
+    "AT-EXISTING-K-2026-00010.png",
+    "AT-ROLE-ADMIN-navigation.png",
+    "AT-ROLE-DISPOSITION-navigation.png",
+    "AT-ROLE-MANAGEMENT-navigation.png",
+    "AT-ROLE-PM-navigation.png"
+  ],
+  "uiFindings": [
+    "Login ist nicht vollständig deutsch: Email address, Password, Remember me, Log in."
+  ]
+}
