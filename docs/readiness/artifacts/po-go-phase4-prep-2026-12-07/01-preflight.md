@@ -8,7 +8,7 @@
 | Größe | Wert |
 |---|---|
 | `origin/main` vor Merge #305 | `bbaae887fd0a7b61b5570612abd638d916dc3ec9` |
-| Feature-HEAD Closure-Nachzug | `9fe2114b5c743488c8f99606a682ee0a00ef92c0` |
+| Feature-HEAD Closure-Nachzug | `784011b2fc9a3376349c0b2d8b4959c9cdd124cb` |
 | Staging ausgeliefert (`RELEASE_SHA.txt`) | `2283d5fc0c836998e2c59253d24a821373762f79` |
 | Staging Deploy-Status | `laravel_public_active_code_only` · 2026-11-25 · PO-REFOCUS-8 |
 | Staging Frontend-Manifest SHA16 | `668a9d192328fe11` |

@@ -4,7 +4,7 @@
 Schema/Processing: **2.1.0 / 2.2.0**. Ziel-DB: `spn26jz7_dispo_staging`.
 
 Aktueller Paket-Hash (Vorbereitungsexport):  
-`84e154b9359e74171800805b0fb029e9e52453fccf44764913b7f88ca74883d3`  
+`ee30b8e09e8ef5d919e379d65bb6a95630d04376255cfe880c272ced89232ba3`  
 Vor operativem Apply: bei Quelländerung **neu exportieren** und Hash ersetzen.
 
 ---

@@ -2,7 +2,7 @@
 
 **Exportzeitpunkt:** 2026-12-07T12:57:21+00:00  
 **Quell-DB:** `dispo_mat_core` (nicht PO-Abnahme-DB)  
-**Code-SHA im Manifest:** `9fe2114b5c743488c8f99606a682ee0a00ef92c0`  
+**Code-SHA im Manifest:** `784011b2fc9a3376349c0b2d8b4959c9cdd124cb`  
 **Lokaler Pfad (außerhalb Git):** `/Users/niklasfarin/dispo-local-backups/phase4-prep-20261207/mdt-export/package`
 
 ## Vertrag
@@ -11,7 +11,7 @@
 |---|---|
 | Schema | `2.1.0` |
 | Processing | `2.2.0` |
-| Package-SHA256 | `84e154b9359e74171800805b0fb029e9e52453fccf44764913b7f88ca74883d3` |
+| Package-SHA256 | `ee30b8e09e8ef5d919e379d65bb6a95630d04376255cfe880c272ced89232ba3` |
 | `includes_crm` | `false` |
 | `includes_users` | `false` |
 | `includes_calculations` | `false` |
