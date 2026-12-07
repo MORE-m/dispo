@@ -1,10 +1,11 @@
-# WP-P2-07 – Finaler Acceptance-Closure + UI-/Workflow-Nachzug
+# WP-P2-07 – Acceptance-Closure nach PO-Freigabe
 
-**Datum:** 2026-12-06  
+**Abnahmedatum / Evidenzläufe:** 2026-12-06  
+**PO-Freigabe:** 2026-12-06 (verbindlich)  
+**Dokumentationsschluss:** 2026-12-07  
 **Produkt-SHA Abnahmeinstanz:** `bbaae887fd0a7b61b5570612abd638d916dc3ec9`  
-**Masterplan:** 1.9.7  
-**Maßgebliche Läufe:** `harness-final-run.log` · `browser-ui-closure-run.log` / `browser-results.json`  
-**Kein READY · kein ACCEPTED · kein Merge ohne PO-Freigabe.**
+**Masterplan:** 1.9.8  
+**Maßgebliche Läufe:** `harness-final-run.log` · `browser-ui-closure-run.log` / `browser-results.json`
 
 ---
 
@@ -27,25 +28,29 @@ Media-N/N 22.848 + Produktion 600 = **23.448** – Backend und Browser (UI Kondi
 
 ## E. Social S4
 
-Kaufmännisch Ist **1.500** unverändert (Harness). UI: Individualpreis/Leistungsarten für alle 15 Combos und 4 Plattformen PASS. Explizite PO-Kaufentscheidung separat.
+**ACCEPTED.** Kundeninvestment **1.500**; `media_gross` **800**; Rabatt/AE deaktiviert; Steuer/Faktura OUT.  
+Details: [`social-s4-verification.md`](social-s4-verification.md).
 
 ## F. Matrix
 
-285 LiveBookability · NA 137 · READY 0 · Social-Browsernachweise verdichtet.
+**READY 285** · PARTIAL 0 · BLOCKED 0 · UNKNOWN 0 · NA 137 · Gesamt 422.  
+Führendes Artefakt: [`../po-go-phase2-buchbarkeit-2026-12-07-po-accepted/`](../po-go-phase2-buchbarkeit-2026-12-07-po-accepted/README.md).
 
-## G. Phase-3 lokal
+## G. Phase 2 / 3
 
-Unverändert verifiziert; kein ACCEPTED; Staging = Phase 4.
+Phase 2 lokal **ACCEPTED**. Phase 3 lokal **ACCEPTED** (kein CRM-Import, kein Staging-Transfer).  
+Siehe [`../../PO-GO-P2-P3-local-acceptance-2026-12-06.md`](../../PO-GO-P2-P3-local-acceptance-2026-12-06.md).
 
 ## H. Findings
 
-Keine P0/P1. F-UI-03 und F-UI-PROD als **Testfehler geschlossen**. P3 Login-i18n/Validierung/Statusaktionen bleiben.
+Keine P0/P1. F-UI-03 / F-UI-PROD / F-ENV-01 (lokal) / Rollen-Fehlklassifikationen / S4 geschlossen.  
+P3 Login-i18n/Validierung/Statusaktionen bleiben dokumentiert.
 
 ## I. PR / CI
 
-Evidenz-PR: https://github.com/MORE-m/dispo/pull/305 · Evidenz-HEAD `e1da6d5`  
-CI Run `47670637809`: **ci / mysql / e2e-spt008 = success**.
+Evidenz-/Closure-PR: https://github.com/MORE-m/dispo/pull/305  
+CI Run `47677464826`: **ci / mysql / e2e-spt008 = success** (Stand vor Closure-Nachzug; finaler Feature-HEAD nach Docs-Nachzug erneut zu prüfen).
 
-## J. PO-Freigabevorlage
+## J. PO-Freigabe
 
-→ [`po-freigabevorlage.md`](po-freigabevorlage.md)
+→ [`po-freigabevorlage.md`](po-freigabevorlage.md) (Entscheidung erteilt 06.12.2026)
