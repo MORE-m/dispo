@@ -358,3 +358,37 @@ export function hasManualPositionIds<
         position.advertising_medium_id !== null
     );
 }
+
+/**
+ * UI-VALIDATION-01: Vorschau nur mit vollständigen Positionen.
+ * Leere Liste oder Position ohne Inventar/Werbemittel → Preview nicht feuern
+ * (sonst kommt eine technische Laravel-Validierungsmeldung zurück).
+ */
+export function isManualPreviewIncomplete<
+    T extends {
+        inventory_id: number | null;
+        advertising_medium_id: number | null;
+    },
+>(positions: readonly T[]): boolean {
+    return positions.length === 0 || !positions.every(hasManualPositionIds);
+}
+
+/** Deutscher Hinweis statt Fehlerbanner; null wenn alle Positionen vorschaufähig sind. */
+export function manualPreviewIncompleteHint<
+    T extends {
+        inventory_id: number | null;
+        advertising_medium_id: number | null;
+    },
+>(positions: readonly T[]): string | null {
+    if (!isManualPreviewIncomplete(positions)) {
+        return null;
+    }
+
+    if (!positions.some(hasManualPositionIds)) {
+        return positions.some(hasManualInventorySelection)
+            ? 'Wähle ein Werbemittel aus, um die Kalkulation fortzusetzen.'
+            : 'Wähle zunächst ein Inventar aus, um die Kalkulation zu beginnen.';
+    }
+
+    return 'Wähle für jedes Werbeelement ein Inventar und ein Werbemittel aus, um die Vorschau zu aktualisieren.';
+}

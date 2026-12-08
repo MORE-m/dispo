@@ -1,4 +1,7 @@
-import { mapValidationErrors } from './validation-errors';
+import {
+    humanizeValidationMessage,
+    mapValidationErrors,
+} from './validation-errors';
 
 export class JsonPostError extends Error {
     constructor(
@@ -63,7 +66,9 @@ export async function jsonRequest<T>(
 
     if (!response.ok) {
         throw new JsonPostError(
-            data.message ?? 'Die Anfrage ist fehlgeschlagen.',
+            humanizeValidationMessage(
+                data.message ?? 'Die Anfrage ist fehlgeschlagen.',
+            ),
             mapValidationErrors(data.errors ?? {}),
             response.status,
         );
@@ -128,7 +133,9 @@ export async function formDataPost<T>(
 
     if (!response.ok) {
         throw new JsonPostError(
-            data.message ?? 'Die Anfrage ist fehlgeschlagen.',
+            humanizeValidationMessage(
+                data.message ?? 'Die Anfrage ist fehlgeschlagen.',
+            ),
             mapValidationErrors(data.errors ?? {}),
             response.status,
         );

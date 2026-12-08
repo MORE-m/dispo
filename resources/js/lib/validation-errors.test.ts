@@ -43,4 +43,39 @@ describe('validation-errors', () => {
             'Der Wert muss den Mindestwert erfüllen.',
         );
     });
+
+    it('humanisiert Laravel-Sammelmeldung mit Feldpfad und "more error"', () => {
+        const message = humanizeValidationMessage(
+            'Positions.0.inventory_id ist erforderlich. (and 1 more error)',
+        );
+
+        expect(message).toBe(
+            'Bitte wähle ein Inventar aus. Weitere Angaben fehlen noch.',
+        );
+        expect(message).not.toMatch(/positions\.|inventory_id|more error/i);
+    });
+
+    it('humanisiert englische Feldmeldung mit Pfad', () => {
+        expect(
+            humanizeValidationMessage(
+                'The positions.2.advertising_medium_id field is required.',
+            ),
+        ).toBe('Bitte wähle ein Werbemittel aus.');
+    });
+
+    it('nutzt für unbekannte Feldpfade einen generischen Hinweis', () => {
+        expect(
+            humanizeValidationMessage(
+                'The positions.1.time_ranges.0.spot_count field must be at least 1. (and 3 more errors)',
+            ),
+        ).toBe('Bitte prüfe die markierten Felder.');
+    });
+
+    it('übersetzt nur den "more errors"-Zusatz bei Meldungen ohne Feldpfad', () => {
+        expect(
+            humanizeValidationMessage(
+                'Das Zielbudget muss größer als 0 sein. (and 2 more errors)',
+            ),
+        ).toBe('Das Zielbudget muss größer als 0 sein. (und 2 weitere Fehler)');
+    });
 });
