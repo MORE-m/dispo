@@ -78,8 +78,10 @@ import {
     type DistributionRangeDraft,
     formatHour,
     formatInclusiveEnd,
+    schedulesForPosition,
     totalSpotCount,
     type DayGroupOption,
+    type SwfScheduleOption,
     type TimeRangeDraft,
 } from '@/lib/pricing-time';
 import {
@@ -634,6 +636,9 @@ type SavedCalculation = {
             end_hour_exclusive: number;
             day_group: string;
             spot_count: number;
+            swf_schedule_id?: number | null;
+            swf_schedule_name?: string | null;
+            swf_schedule_deviates?: boolean;
         }>;
         planner_entries?: Array<{
             date: string;
@@ -977,6 +982,8 @@ function draftTimeRanges(
             end_hour_exclusive: range.end_hour_exclusive,
             day_group: range.day_group,
             spot_count: range.spot_count,
+            swf_schedule_id: range.swf_schedule_id ?? null,
+            swf_schedule_name: range.swf_schedule_name ?? null,
         }));
     }
 
@@ -1028,6 +1035,7 @@ export default function CalculationWizard({
     catalog,
     component_profiles,
     dayGroups,
+    swfSchedules = [],
     discountTypes,
     fieldSchema,
     calculation,
@@ -1048,6 +1056,8 @@ export default function CalculationWizard({
     catalog: Catalog;
     component_profiles: ComponentProfilesProp;
     dayGroups: DayGroupOption[];
+    /** SWF-SCHEDULE-01: wählbare feste Zeitschienen (Vorlage für Average-Preiszeiträume). */
+    swfSchedules?: SwfScheduleOption[];
     discountTypes: DiscountTypeOption[];
     fieldSchema: FieldSchema;
     calculation: SavedCalculation | null;
@@ -4157,6 +4167,7 @@ export default function CalculationWizard({
                                                                                     {totalComponentLength(
                                                                                         position.components,
                                                                                     )}
+
                                                                                     s
                                                                                 </p>
                                                                             )}
@@ -5207,6 +5218,7 @@ export default function CalculationWizard({
                                                                                     {
                                                                                         profileMeta.unit_label
                                                                                     }
+
                                                                                     )
                                                                                 </p>
                                                                             );
@@ -5302,6 +5314,11 @@ export default function CalculationWizard({
                                                                                 needsRedistribution={
                                                                                     position.needs_spot_redistribution
                                                                                 }
+                                                                                schedules={schedulesForPosition(
+                                                                                    swfSchedules,
+                                                                                    position.advertising_medium_id,
+                                                                                    position.inventory_id,
+                                                                                )}
                                                                                 onChange={(
                                                                                     time_ranges,
                                                                                 ) =>
@@ -6235,10 +6252,12 @@ export default function CalculationWizard({
                                                                                 {formatHour(
                                                                                     range.start_hour,
                                                                                 )}
+
                                                                                 –
                                                                                 {formatInclusiveEnd(
                                                                                     range.end_hour_exclusive,
                                                                                 )}
+
                                                                                 ,{' '}
                                                                                 {
                                                                                     range.spot_count

@@ -8,7 +8,47 @@ export type TimeRangeDraft = {
     end_hour_exclusive: number | '';
     day_group: string;
     spot_count: number | '';
+    /** SWF-SCHEDULE-01: gewählte feste Zeitschiene (nur Vorlage; Berechnung unverändert). */
+    swf_schedule_id?: number | null;
+    swf_schedule_name?: string | null;
 };
+
+/** SWF-SCHEDULE-01: vordefinierte Zeitschiene aus der Administration. */
+export type SwfScheduleOption = {
+    id: number;
+    name: string;
+    advertising_medium_id: number;
+    inventory_id: number | null;
+    start_hour: number;
+    end_hour_exclusive: number;
+    day_group: string;
+};
+
+/** Zeitschienen, die für Werbemittel und Inventar der Position wählbar sind. */
+export function schedulesForPosition(
+    schedules: SwfScheduleOption[],
+    mediumId: number | null | undefined,
+    inventoryId: number | null | undefined,
+): SwfScheduleOption[] {
+    return schedules.filter(
+        (schedule) =>
+            schedule.advertising_medium_id === mediumId &&
+            (schedule.inventory_id === null ||
+                schedule.inventory_id === inventoryId),
+    );
+}
+
+/** true, wenn Beginn/Ende/Tagesgruppe manuell von der gewählten Zeitschiene abweichen. */
+export function deviatesFromSchedule(
+    range: TimeRangeDraft,
+    schedule: SwfScheduleOption,
+): boolean {
+    return (
+        range.start_hour !== schedule.start_hour ||
+        range.end_hour_exclusive !== schedule.end_hour_exclusive ||
+        range.day_group !== schedule.day_group
+    );
+}
 
 export const START_HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 export const END_HOURS = Array.from({ length: 24 }, (_, hour) => hour + 1);
@@ -108,11 +148,15 @@ export function payloadTimeRanges(ranges: TimeRangeDraft[]): Array<{
     end_hour_exclusive: number;
     day_group: string;
     spot_count: number;
+    swf_schedule_id?: number;
 }> {
     return ranges.filter(isCompleteTimeRange).map((range) => ({
         start_hour: range.start_hour,
         end_hour_exclusive: range.end_hour_exclusive,
         day_group: range.day_group,
         spot_count: Number(range.spot_count),
+        ...(range.swf_schedule_id
+            ? { swf_schedule_id: range.swf_schedule_id }
+            : {}),
     }));
 }

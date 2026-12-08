@@ -1220,7 +1220,7 @@ final class CatalogResolver
     }
 
     /**
-     * @param  list<array{start_hour: int, end_hour_exclusive: int, day_group: string, spot_count: int, sort: int}>  $ranges
+     * @param  list<array{start_hour: int, end_hour_exclusive: int, day_group: string, spot_count: int, sort: int, swf_schedule_id?: int}>  $ranges
      * @param  Collection<string, mixed>  $existingRows
      * @return array{0: list<TimeRangeInput>, 1: list<PlanRowInput>}
      */
@@ -1260,6 +1260,7 @@ final class CatalogResolver
                 spotCount: $range['spot_count'],
                 hours: $hours,
                 sort: $range['sort'],
+                swfScheduleId: $range['swf_schedule_id'] ?? null,
             );
         }
 

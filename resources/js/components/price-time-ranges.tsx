@@ -10,10 +10,12 @@ import {
     END_HOURS,
     START_HOURS,
     formatHour,
+    deviatesFromSchedule,
     isCompleteTimeRange,
     timeRangeHint,
     totalSpotCount,
     type DayGroupOption,
+    type SwfScheduleOption,
     type TimeRangeDraft,
 } from '@/lib/pricing-time';
 
@@ -31,6 +33,7 @@ export function PriceTimeRanges({
     rangeTotals,
     legacyTotalSpotCount,
     needsRedistribution,
+    schedules = [],
     onChange,
 }: {
     positionIndex: number;
@@ -41,6 +44,8 @@ export function PriceTimeRanges({
     rangeTotals?: RangeTotals[];
     legacyTotalSpotCount?: number | null;
     needsRedistribution?: boolean;
+    /** SWF-SCHEDULE-01: für Werbemittel/Inventar wählbare feste Zeitschienen (leer = nicht anbieten). */
+    schedules?: SwfScheduleOption[];
     onChange: (ranges: TimeRangeDraft[]) => void;
 }) {
     const spots = totalSpotCount(ranges);
@@ -91,12 +96,117 @@ export function PriceTimeRanges({
                     const complete = isCompleteTimeRange(range);
                     const totals = rangeTotals?.[rangeIndex];
 
+                    const selectedSchedule = range.swf_schedule_id
+                        ? schedules.find(
+                              (schedule) =>
+                                  schedule.id === range.swf_schedule_id,
+                          )
+                        : undefined;
+                    const deviates =
+                        selectedSchedule !== undefined &&
+                        deviatesFromSchedule(range, selectedSchedule);
+
                     return (
                         <div
                             key={`${range.day_group}-${rangeIndex}`}
                             className="border-border/60 bg-muted/15 space-y-3 rounded-lg border p-3"
                             data-test={`time-range-${positionIndex}-${rangeIndex}`}
                         >
+                            {schedules.length > 0 || range.swf_schedule_id ? (
+                                <div className="space-y-1.5">
+                                    <FormField
+                                        label="Zeitschiene (optional)"
+                                        htmlFor={`range-schedule-${positionIndex}-${rangeIndex}`}
+                                        error={
+                                            fieldErrors[
+                                                `positions.${positionIndex}.time_ranges.${rangeIndex}.swf_schedule_id`
+                                            ]?.[0]
+                                        }
+                                        hint="Übernimmt Beginn, Ende und Tagesgruppe. Die Spotanzahl gilt für die ganze Zeitschiene."
+                                    >
+                                        <select
+                                            id={`range-schedule-${positionIndex}-${rangeIndex}`}
+                                            data-test={`range-schedule-${positionIndex}-${rangeIndex}`}
+                                            className={formSelectClass}
+                                            value={range.swf_schedule_id ?? ''}
+                                            disabled={!canEdit}
+                                            onChange={(event) => {
+                                                const id = event.target.value
+                                                    ? Number(event.target.value)
+                                                    : null;
+                                                const schedule = schedules.find(
+                                                    (candidate) =>
+                                                        candidate.id === id,
+                                                );
+                                                updateRange(
+                                                    rangeIndex,
+                                                    schedule
+                                                        ? {
+                                                              swf_schedule_id:
+                                                                  schedule.id,
+                                                              swf_schedule_name:
+                                                                  schedule.name,
+                                                              start_hour:
+                                                                  schedule.start_hour,
+                                                              end_hour_exclusive:
+                                                                  schedule.end_hour_exclusive,
+                                                              day_group:
+                                                                  schedule.day_group,
+                                                          }
+                                                        : {
+                                                              swf_schedule_id:
+                                                                  null,
+                                                              swf_schedule_name:
+                                                                  null,
+                                                          },
+                                                );
+                                            }}
+                                        >
+                                            <option value="">
+                                                Manuell (ohne Zeitschiene)
+                                            </option>
+                                            {range.swf_schedule_id &&
+                                            !selectedSchedule ? (
+                                                <option
+                                                    value={
+                                                        range.swf_schedule_id
+                                                    }
+                                                >
+                                                    {range.swf_schedule_name ??
+                                                        'Gespeicherte Zeitschiene'}
+                                                </option>
+                                            ) : null}
+                                            {schedules.map((schedule) => (
+                                                <option
+                                                    key={schedule.id}
+                                                    value={schedule.id}
+                                                >
+                                                    {schedule.name} (
+                                                    {formatHour(
+                                                        schedule.start_hour,
+                                                    )}
+                                                    –
+                                                    {formatHour(
+                                                        schedule.end_hour_exclusive,
+                                                    )}
+                                                    )
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </FormField>
+                                    {deviates ? (
+                                        <p
+                                            className="text-sm font-medium text-amber-600"
+                                            data-test={`range-schedule-deviates-${positionIndex}-${rangeIndex}`}
+                                        >
+                                            Manuell abweichend von der
+                                            Zeitschiene „{selectedSchedule.name}
+                                            “.
+                                        </p>
+                                    ) : null}
+                                </div>
+                            ) : null}
+
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,7rem)_auto]">
                                 <FormField
                                     label="Beginn"

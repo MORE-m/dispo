@@ -16,5 +16,8 @@ final readonly class TimeRangeInput
         public int $spotCount,
         public array $hours,
         public int $sort = 0,
+        public ?int $swfScheduleId = null,
+        public ?string $swfScheduleName = null,
+        public bool $swfScheduleDeviates = false,
     ) {}
 }

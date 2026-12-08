@@ -315,6 +315,8 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.time_ranges.*.end_hour_exclusive' => ['nullable', 'integer', 'min:1', 'max:24'],
             'positions.*.time_ranges.*.day_group' => ['nullable', Rule::enum(DayGroup::class)],
             'positions.*.time_ranges.*.spot_count' => ['nullable'],
+            // SWF-SCHEDULE-01: optionaler Verweis auf eine feste Zeitschiene (serverseitig geprüft).
+            'positions.*.time_ranges.*.swf_schedule_id' => ['nullable', 'integer', 'min:1'],
             'positions.*.planner_entries' => ['sometimes', 'array'],
             'positions.*.planner_entries.*.date' => ['nullable', 'date_format:Y-m-d'],
             'positions.*.planner_entries.*.hour' => ['nullable', 'integer', 'min:0', 'max:23'],

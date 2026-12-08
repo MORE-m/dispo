@@ -87,6 +87,7 @@ final class CalculationWriter
         private readonly FreePositionEngine $freeEngine = new FreePositionEngine,
         private readonly SocialMediaWriterPositionResolver $socialPositions = new SocialMediaWriterPositionResolver,
         private readonly SocialMediaEngine $socialEngine = new SocialMediaEngine,
+        private readonly SwfScheduleSelectionResolver $swfSchedules = new SwfScheduleSelectionResolver,
     ) {}
 
     /**
@@ -1647,6 +1648,15 @@ final class CalculationWriter
             }
 
             $catalog = $this->catalog->resolvePosition($position, $existingPosition, (int) $index);
+            // SWF-SCHEDULE-01: optionale feste Zeitschiene je Preiszeitraum prüfen/markieren (kein Preiseinfluss).
+            $catalog['time_ranges'] = $this->swfSchedules->annotate(
+                $catalog['time_ranges'],
+                $catalog['medium'],
+                $catalog['inventory'],
+                $catalog['freeze']->engineProfileKey,
+                $existingPosition,
+                (int) $index,
+            );
             $componentProfile = $this->resolveComponentProfile($catalog, $existingPosition);
             $normalizedComponents = $this->componentValidator->validateAndNormalize(
                 $position,
@@ -2393,7 +2403,7 @@ final class CalculationWriter
                     'end_hour_exclusive' => $range->end_hour_exclusive,
                     'day_group' => $range->day_group->value,
                     'spot_count' => $range->spot_count,
-                ])->all(),
+                ] + ($range->swf_schedule_id === null ? [] : ['swf_schedule_id' => $range->swf_schedule_id]))->all(),
                 'planner_entries' => $this->plannerEntriesForPayload($position),
                 'components' => $position->components->map(fn (CalculationPositionComponent $component): array => [
                     'role' => $component->role->value,
@@ -3244,6 +3254,10 @@ final class CalculationWriter
                 'sort' => $index,
                 'average_second_price' => $range['average_second_price'],
                 'range_gross' => $range['range_gross'],
+                // SWF-SCHEDULE-01: ohne Auswahl immer NULL/false (auch beim Wechsel zurück auf manuell).
+                'swf_schedule_id' => $range['swf_schedule_id'] ?? null,
+                'swf_schedule_name' => $range['swf_schedule_name'] ?? null,
+                'swf_schedule_deviates' => (bool) ($range['swf_schedule_deviates'] ?? false),
             ]);
             $model->position()->associate($position);
             $model->save();
