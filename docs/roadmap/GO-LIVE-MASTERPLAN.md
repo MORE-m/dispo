@@ -510,6 +510,8 @@ Noch offen bzw. nachzureichen:
 | Tabellenklassifikation | `docs/readiness/EPIC-03-F-table-classification-2-0-0.md` | alle Tabellen; CRM außerhalb 6b |
 | PO-CRM-IMPORT-PATH-1 | `docs/entscheidungen/PO-CRM-IMPORT-PATH-1-regulaerer-import.md` | CRM = regulärer Import |
 | Buchbarkeitsmatrix PO-06 | `docs/readiness/PO-GO-PHASE2-buchbarkeitsmatrix-2026-12-02.md` | Phase 2 Historie |
+| Pre-UAT PRs (08.12.2026) | #306 OA Targeting/Dezimal; #307 UI-Validation; #308 Dispo Kunde/Advisor; #309 Social Config; #310 SWF Zeitschienen; #311 Docs/Clone | **OPEN** – kein Merge ohne PO-GO |
+| Abschlussbericht A–M | [`po-go-pre-uat-kurskorrektur-2026-12-08`](../readiness/artifacts/po-go-pre-uat-kurskorrektur-2026-12-08/00-abschlussbericht-A-M.md) | STOP bis Merge-/Cutover-GO |
 | WP-P4-INITIAL-CLONE (PO-08) | [`po-go-p4-initial-clone-2026-12-08`](../readiness/artifacts/po-go-p4-initial-clone-2026-12-08/00-overview.md); Skripte `scripts/p4-initial-clone/` | Vorbereitung 08.12.2026; **kein** PR/Commit, nichts ausgeführt; Basis-SHA unverändert `1192abe…` |
 | Matrix READY PO-ACCEPTED | [`po-go-phase2-buchbarkeit-2026-12-07-po-accepted`](../readiness/artifacts/po-go-phase2-buchbarkeit-2026-12-07-po-accepted/) | READY 285 / NA 137; führend |
 | PO lokale Abnahme P2/P3 | [`PO-GO-P2-P3-local-acceptance-2026-12-06`](../readiness/PO-GO-P2-P3-local-acceptance-2026-12-06.md) | ACCEPTED lokal |
@@ -546,7 +548,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
-| `1.9.11` | 2026-12-08 | **PO-08:** Erstbefüllung Staging per bereinigtem lokalem Clone statt MDT-Apply (MDT nur inkrementell); Pre-UAT-Scope WP-PRE-UAT-01…04 vor voller Staging-UAT (Arbeitstitel); Phase 4 `IN_PROGRESS`, Phase 2/3 `ACCEPTED` unverändert; Clone-Doku + dry-run-sichere Skripte (`po-go-p4-initial-clone-2026-12-08`, `scripts/p4-initial-clone/`); OA/S7-PO-04 **nicht behoben** (Clone umgeht Guard, D-03); CRM-ID-Kollision D-02 zur PO-Entscheidung; nichts ausgeführt, kein ACCEPTED |
+| `1.9.11` | 2026-12-08 | **PO-08:** Erstbefüllung Staging per bereinigtem lokalem Clone statt MDT-Apply (MDT nur inkrementell); Pre-UAT-Scope WP-PRE-UAT-01…04 verbindlich (Kalkulation/Produkt/Dispo-UI); PRs #306–#311 OPEN; Phase 4 `IN_PROGRESS`, Phase 2/3 `ACCEPTED` unverändert; Clone-Doku + dry-run-sichere Skripte (`po-go-p4-initial-clone-2026-12-08`, `scripts/p4-initial-clone/`); OA/S7-PO-04 **nicht behoben** (Clone umgeht Guard, D-03); CRM-ID-Kollision D-02 zur PO-Entscheidung; nichts ausgeführt, kein ACCEPTED |
 | `1.9.10` | 2026-12-08 | PO-GO Medienkonfliktlösung: isolierte Repair+Inhalts-Generalprobe PASS (0 Medienkonflikte, LiveBookability 285); Preisstatus-Apply STOP (OA/S7-PO-04); Gate G nicht ausgeführt; Staging weiter 17 Konflikte; P4-C/D STOP; G1/G3/G6 Vorlage |
 | `1.9.9` | 2026-12-07 | PO-02 Nachtrag: Staging-Testdatenbereinigung (Calc/Dispo) von Phase 6 nach Phase 4 vorgezogen; Gates/Backup/Dry-Run bleiben; erneute UAT-Bereinigung bei Phase-5-Neuanlage; MDT-Apply weiter STOP |
 | `1.9.8` | 2026-12-07 | PO-Freigabe 06.12.2026 dokumentiert: Phase 2+3 lokal ACCEPTED; S4 ACCEPTED; Matrix READY 285 / NA 137; Phase 4 IN_PROGRESS nur Vorbereitung; Merge #305 GO; operativer Staging-Transfer weiter STOP |
