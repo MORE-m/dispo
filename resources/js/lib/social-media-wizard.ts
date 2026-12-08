@@ -39,6 +39,9 @@ export type SocialBoosterDraft = {
     starts_on: string;
     ends_on: string;
     planning_notes: string;
+    /** SOCIAL-CONFIG-02: nur Anzeige (Server setzt die Preisquelle selbst, wird nicht gesendet). */
+    price_source?: 'admin_list' | 'individual' | null;
+    list_amount?: string | null;
 };
 
 export type SocialMediaDraftFields = {
@@ -372,6 +375,16 @@ export function hydrateSocialMediaFromSaved(position: {
         starts_on: scalarString(boosterRaw.starts_on),
         ends_on: scalarString(boosterRaw.ends_on),
         planning_notes: scalarString(boosterRaw.planning_notes),
+        price_source:
+            boosterRaw.price_source === 'admin_list' ||
+            boosterRaw.price_source === 'individual'
+                ? boosterRaw.price_source
+                : null,
+        list_amount:
+            boosterRaw.list_amount === null ||
+            boosterRaw.list_amount === undefined
+                ? null
+                : scalarString(boosterRaw.list_amount),
     };
 
     const production = (position.production_lines ?? []).map((line, index) => ({

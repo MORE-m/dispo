@@ -24,6 +24,12 @@ class CalculationPositionSocialBooster extends Model
         'starts_on',
         'ends_on',
         'planning_notes',
+        'price_source',
+        'list_amount',
+        'social_booster_price_list_id',
+        'price_list_version',
+        'price_list_year',
+        'price_list_revision',
     ];
 
     /**
@@ -33,6 +39,7 @@ class CalculationPositionSocialBooster extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'list_amount' => 'decimal:2',
             'starts_on' => 'date',
             'ends_on' => 'date',
         ];

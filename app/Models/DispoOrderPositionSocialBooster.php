@@ -13,6 +13,11 @@ class DispoOrderPositionSocialBooster extends Model
         'starts_on',
         'ends_on',
         'planning_notes',
+        'price_source',
+        'list_amount',
+        'price_list_version',
+        'price_list_year',
+        'price_list_revision',
     ];
 
     /**
@@ -22,6 +27,7 @@ class DispoOrderPositionSocialBooster extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'list_amount' => 'decimal:2',
             'starts_on' => 'date',
             'ends_on' => 'date',
         ];

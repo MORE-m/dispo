@@ -83,6 +83,20 @@ class AdministrationHubController extends Controller
                     'available' => true,
                 ],
                 [
+                    'key' => 'social-addon-policies',
+                    'title' => 'Social-Zusatzbereiche',
+                    'description' => 'Booster, Influencer-Unterpositionen und Zusatzkosten je Social-Medium, Inventar und Leistungsart ausblenden, optional anbieten oder verpflichtend machen (SOCIAL-CONFIG-01).',
+                    'href' => '/administration/social-zusatzbereiche',
+                    'available' => true,
+                ],
+                [
+                    'key' => 'social-booster-prices',
+                    'title' => 'Social-Booster-Standardbeträge',
+                    'description' => 'Versionierte Standardbeträge für den Booster je Inventar, Medium, Jahr und optional Leistungsart (SOCIAL-CONFIG-02).',
+                    'href' => '/administration/social-booster-betraege',
+                    'available' => true,
+                ],
+                [
                     'key' => 'online-audio',
                     'title' => 'Online Audio',
                     'description' => 'OA-TKP-Preislisten, Targetings, Plattformen und Medienzuordnungen pflegen (nur Admin).',

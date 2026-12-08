@@ -12,6 +12,11 @@ use App\Services\Calculation\Decimal;
  */
 final class SocialPricingMetadataService
 {
+    public function __construct(
+        private readonly SocialAddonPolicyService $addonPolicies = new SocialAddonPolicyService,
+        private readonly SocialBoosterPricingService $boosterPricing = new SocialBoosterPricingService,
+    ) {}
+
     /**
      * @return array{
      *     service_types: list<array{
@@ -30,7 +35,15 @@ final class SocialPricingMetadataService
      *         version: string,
      *         year: int,
      *         revision_number: int
-     *     }>
+     *     }>,
+     *     addon_policies: array{
+     *         default: array<string, string>,
+     *         by_service_type_id: array<int, array<string, string>>
+     *     },
+     *     booster_prices: array{
+     *         general: array<string, mixed>|null,
+     *         by_service_type_id: array<int, array<string, mixed>>
+     *     }
      * }
      */
     public function resolve(int $inventoryId, int $advertisingMediumId, int $year): array
@@ -74,6 +87,17 @@ final class SocialPricingMetadataService
                 'sort' => (int) $type->sort,
             ])->all()),
             'prices_by_service_type_id' => $byType,
+            // SOCIAL-CONFIG-01: Zustand je Zusatzbereich (Default + je Leistungsart, bereits aufgelöst).
+            'addon_policies' => [
+                'default' => $this->addonPolicies->resolveDefault($advertisingMediumId, $inventoryId),
+                'by_service_type_id' => $this->addonPolicies->resolveByServiceType(
+                    $advertisingMediumId,
+                    $inventoryId,
+                    array_values($types->pluck('id')->map(static fn ($id): int => (int) $id)->all()),
+                ),
+            ],
+            // SOCIAL-CONFIG-02: Booster-Standardbeträge (leer, solange Admin nichts aktiviert hat).
+            'booster_prices' => $this->boosterPricing->metadata($inventoryId, $advertisingMediumId, $year),
         ];
     }
 }

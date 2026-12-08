@@ -2564,11 +2564,20 @@ final class CalculationWriter
                 'starts_on' => null,
                 'ends_on' => null,
                 'planning_notes' => null,
+                'price_source' => null,
+                'list_amount' => null,
             ] : [
                 'amount' => Decimal::roundMoney((string) $position->socialBooster->amount),
                 'starts_on' => optional($position->socialBooster->starts_on)?->toDateString(),
                 'ends_on' => optional($position->socialBooster->ends_on)?->toDateString(),
                 'planning_notes' => $position->socialBooster->planning_notes,
+                'price_source' => $position->socialBooster->price_source,
+                'list_amount' => $position->socialBooster->list_amount === null
+                    ? null
+                    : Decimal::roundMoney((string) $position->socialBooster->list_amount),
+                'price_list_version' => $position->socialBooster->price_list_version,
+                'price_list_year' => $position->socialBooster->price_list_year,
+                'price_list_revision' => $position->socialBooster->price_list_revision,
             ],
         ];
     }
@@ -3667,6 +3676,12 @@ final class CalculationWriter
             'starts_on' => $social->booster->startsOn,
             'ends_on' => $social->booster->endsOn,
             'planning_notes' => $social->booster->planningNotes,
+            'price_source' => $social->booster->priceSource,
+            'list_amount' => $social->booster->listAmount,
+            'social_booster_price_list_id' => $social->booster->priceListId,
+            'price_list_version' => $social->booster->priceListVersion,
+            'price_list_year' => $social->booster->priceListYear,
+            'price_list_revision' => $social->booster->priceListRevision,
         ]);
     }
 

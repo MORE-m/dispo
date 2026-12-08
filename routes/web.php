@@ -21,6 +21,8 @@ use App\Http\Controllers\Administration\OnlineAudio\OaTkpPriceListAdminControlle
 use App\Http\Controllers\Administration\PriceListAdminController;
 use App\Http\Controllers\Administration\PriceListImportController;
 use App\Http\Controllers\Administration\ProductionPriceListAdminController;
+use App\Http\Controllers\Administration\SocialAddonPolicyAdminController;
+use App\Http\Controllers\Administration\SocialBoosterPriceListAdminController;
 use App\Http\Controllers\Administration\SocialPriceListAdminController;
 use App\Http\Controllers\Administration\SocialServiceTypeAdminController;
 use App\Http\Controllers\Administration\SpecialApproveRightAdminController;
@@ -342,6 +344,22 @@ Route::middleware(['auth'])->group(function () {
             ->name('administration.social-prices.update');
         Route::post('administration/social-preise/{socialPriceList}/aktivieren', [SocialPriceListAdminController::class, 'activate'])
             ->name('administration.social-prices.activate');
+
+        // SOCIAL-CONFIG-01: Social-Zusatzbereiche (hidden | optional | required | erben)
+        Route::get('administration/social-zusatzbereiche', [SocialAddonPolicyAdminController::class, 'index'])
+            ->name('administration.social-addon-policies.index');
+        Route::post('administration/social-zusatzbereiche', [SocialAddonPolicyAdminController::class, 'save'])
+            ->name('administration.social-addon-policies.save');
+
+        // SOCIAL-CONFIG-02: Booster-Standardbeträge (versioniert)
+        Route::get('administration/social-booster-betraege', [SocialBoosterPriceListAdminController::class, 'index'])
+            ->name('administration.social-booster-prices.index');
+        Route::post('administration/social-booster-betraege', [SocialBoosterPriceListAdminController::class, 'store'])
+            ->name('administration.social-booster-prices.store');
+        Route::put('administration/social-booster-betraege/{socialBoosterPriceList}', [SocialBoosterPriceListAdminController::class, 'update'])
+            ->name('administration.social-booster-prices.update');
+        Route::post('administration/social-booster-betraege/{socialBoosterPriceList}/aktivieren', [SocialBoosterPriceListAdminController::class, 'activate'])
+            ->name('administration.social-booster-prices.activate');
 
         // PO-CALC-TKP-1D4c-4d: OA-TKP Admin-UI (Inertia) + JSON-API aus 4c – Admin-only
         Route::middleware(['can:manage-oa-tkp-master-data'])->group(function () {

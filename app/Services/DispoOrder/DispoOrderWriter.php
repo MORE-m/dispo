@@ -447,6 +447,11 @@ final class DispoOrderWriter
                 'starts_on' => $position->socialBooster->starts_on,
                 'ends_on' => $position->socialBooster->ends_on,
                 'planning_notes' => $position->socialBooster->planning_notes,
+                'price_source' => $position->socialBooster->price_source,
+                'list_amount' => $position->socialBooster->list_amount,
+                'price_list_version' => $position->socialBooster->price_list_version,
+                'price_list_year' => $position->socialBooster->price_list_year,
+                'price_list_revision' => $position->socialBooster->price_list_revision,
             ]);
         }
     }
