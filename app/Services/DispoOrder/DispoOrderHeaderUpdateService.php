@@ -3,6 +3,7 @@
 namespace App\Services\DispoOrder;
 
 use App\Enums\DispoOrderStatus;
+use App\Enums\Role;
 use App\Exceptions\DispoOrderConflictException;
 use App\Models\DispoOrder;
 use App\Models\User;
@@ -15,12 +16,28 @@ use Illuminate\Validation\ValidationException;
 /**
  * Atomare Aktualisierung operativer Dispo-Kopfdaten (PO-CALC-DISPO-UX-1 / PR3+PR5).
  *
- * Kunde bleibt unverändert. CRM-Agentur-/RE-Regeln über {@see CrmOrderHeaderBinder}
+ * Kunde: nur nachträglich setzbar, wenn der Dispoauftrag keinen Kunden hat
+ * (DISPO-CUSTOMER-01, PO 08.12.2026 überschreibt PO-UX-06); ein vorhandener
+ * Kunde bleibt unveränderlich. Die Quellkalkulation wird nie angefasst.
+ * CRM-Agentur-/RE-Regeln über {@see CrmOrderHeaderBinder}
  * mit Dispo-Semantik: RE darf im Draft null bleiben (kein stilles customer-Default).
  * Operativer Kampagnenzeitraum: atomare Paar-Einheit (PO-PR5-01…06).
+ *
+ * Mediaberater (DISPO-ADVISOR-01): `advisor_id`/`advisor_name` getrennt von
+ * `created_by_id` (Ersteller, unveränderlich). Berechtigungen hängen an
+ * `created_by_id`/Rolle, nicht am Mediaberater.
  */
 final class DispoOrderHeaderUpdateService
 {
+    private const CUSTOMER_KEYS = [
+        'customer_name',
+        'customer_account_id',
+        'customer_create_provisional',
+        'ensure_provisional_customer',
+        'customer_billing_email',
+        'customer_matching_domain',
+    ];
+
     public function __construct(
         private readonly CrmOrderHeaderBinder $crmHeaders,
         private readonly AuditLogger $audit,
@@ -52,15 +69,23 @@ final class DispoOrderHeaderUpdateService
 
             $before = $this->snapshotForAudit($locked);
 
-            // Kunde niemals anfassen: Customer-Keys aus der Payload entfernen.
-            unset(
-                $payload['customer_name'],
-                $payload['customer_account_id'],
-                $payload['customer_create_provisional'],
-                $payload['ensure_provisional_customer'],
-                $payload['customer_billing_email'],
-                $payload['customer_matching_domain'],
-            );
+            // DISPO-CUSTOMER-01: Kunde nur setzbar, solange der Dispoauftrag keinen hat.
+            $hadCustomer = $this->hasCustomer($locked);
+            $customerSent = array_intersect_key($payload, array_flip(self::CUSTOMER_KEYS)) !== [];
+            if ($hadCustomer && $customerSent) {
+                throw ValidationException::withMessages([
+                    'customer_name' => 'Der Kunde kann im Dispoauftrag nicht geändert werden.',
+                ]);
+            }
+            if (! $customerSent) {
+                $payload = array_diff_key($payload, array_flip(self::CUSTOMER_KEYS));
+            }
+
+            // DISPO-ADVISOR-01: Mediaberater getrennt vom Ersteller.
+            if (array_key_exists('advisor_id', $payload)) {
+                $this->applyAdvisor($locked, (int) $payload['advisor_id']);
+            }
+            unset($payload['advisor_id']);
 
             $briefingProvided = array_key_exists('briefing', $payload);
             $briefingRaw = $briefingProvided ? $payload['briefing'] : $locked->briefing;
@@ -98,7 +123,14 @@ final class DispoOrderHeaderUpdateService
                 allowUnsetInvoiceRecipient: true,
             );
 
-            // Kunde unverändert aus dem gelockten Bestand übernehmen.
+            if (! $hadCustomer && $customerSent) {
+                $locked->customer_name = $crm['customer_name'];
+                $locked->customer_account_id = $crm['customer_account_id'];
+                $locked->customer_version_id = $crm['customer_version_id'];
+                $locked->customer_meridian_number = $crm['customer_meridian_number'];
+                $locked->customer_salesforce_account_id = $crm['customer_salesforce_account_id'];
+            }
+
             $locked->agency_name = $crm['agency_name'];
             $locked->agency_account_id = $crm['agency_account_id'];
             $locked->agency_version_id = $crm['agency_version_id'];
@@ -139,6 +171,72 @@ final class DispoOrderHeaderUpdateService
 
             return $fresh;
         });
+    }
+
+    /**
+     * Aktive, als Mediaberater geeignete Nutzer (gleiche Rollen wie Kalkulations-/Dispo-Pflege).
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function advisorOptions(?int $currentAdvisorId = null): array
+    {
+        $users = User::query()
+            ->where('is_active', true)
+            ->whereIn('role', self::advisorRoleValues())
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $options = $users->map(fn (User $user): array => [
+            'id' => (int) $user->id,
+            'name' => $user->name,
+        ])->values()->all();
+
+        // Bestehenden (ggf. inzwischen inaktiven) Berater sichtbar halten.
+        if ($currentAdvisorId !== null && $users->doesntContain('id', $currentAdvisorId)) {
+            $current = User::query()->find($currentAdvisorId, ['id', 'name']);
+            if ($current !== null) {
+                $options[] = ['id' => (int) $current->id, 'name' => $current->name.' (inaktiv/nicht mehr geeignet)'];
+            }
+        }
+
+        return array_values($options);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function advisorRoleValues(): array
+    {
+        return [Role::Admin->value, Role::Sales->value, Role::Management->value];
+    }
+
+    private function applyAdvisor(DispoOrder $order, int $advisorId): void
+    {
+        if ($order->advisor_id !== null && (int) $order->advisor_id === $advisorId) {
+            return;
+        }
+
+        $advisor = User::query()
+            ->whereKey($advisorId)
+            ->where('is_active', true)
+            ->whereIn('role', self::advisorRoleValues())
+            ->first();
+
+        if ($advisor === null) {
+            throw ValidationException::withMessages([
+                'advisor_id' => 'Der gewählte Mediaberater ist nicht aktiv oder nicht geeignet.',
+            ]);
+        }
+
+        // created_by_id bleibt unverändert (Ersteller = unveränderliche Historie).
+        $order->advisor_id = $advisor->id;
+        $order->advisor_name = $advisor->name;
+    }
+
+    private function hasCustomer(DispoOrder $order): bool
+    {
+        return $order->customer_account_id !== null
+            || ($order->customer_name !== null && trim($order->customer_name) !== '');
     }
 
     /**
@@ -193,6 +291,10 @@ final class DispoOrderHeaderUpdateService
             ),
             'customer_name' => $order->customer_name,
             'customer_account_id' => $order->customer_account_id,
+            'customer_version_id' => $order->customer_version_id,
+            'advisor_id' => $order->advisor_id,
+            'advisor_name' => $order->advisor_name,
+            'created_by_id' => $order->created_by_id,
         ];
     }
 

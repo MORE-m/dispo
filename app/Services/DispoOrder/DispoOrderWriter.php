@@ -348,11 +348,26 @@ final class DispoOrderWriter
 
     /**
      * Übernimmt Agentur, RE, Briefing und operativen Kampagnenzeitraum vom Vorgänger.
-     * Kunde bleibt aus dem Calc-Freeze ({@see DispoOrderSnapshotMapper::headerFromCalculation}).
+     * Kunde bleibt aus dem Calc-Freeze ({@see DispoOrderSnapshotMapper::headerFromCalculation});
+     * nur ein im Dispo nachträglich gesetzter Kunde (DISPO-CUSTOMER-01, Calc ohne Kunde) wird
+     * vom Vorgänger übernommen. Mediaberater (DISPO-ADVISOR-01) kommt ebenfalls vom Vorgänger.
      * Kein erneutes Legacy-Prefill aus der Kalkulation (PO-PR5-07).
      */
     private function applyOperativeHeaderFromPredecessor(DispoOrder $order, DispoOrder $predecessor): void
     {
+        $calcHasCustomer = $order->customer_account_id !== null
+            || ($order->customer_name !== null && trim($order->customer_name) !== '');
+        $predecessorHasCustomer = $predecessor->customer_account_id !== null
+            || ($predecessor->customer_name !== null && trim($predecessor->customer_name) !== '');
+        if (! $calcHasCustomer && $predecessorHasCustomer) {
+            $order->customer_name = $predecessor->customer_name;
+            $order->customer_account_id = $predecessor->customer_account_id;
+            $order->customer_version_id = $predecessor->customer_version_id;
+            $order->customer_meridian_number = $predecessor->customer_meridian_number;
+            $order->customer_salesforce_account_id = $predecessor->customer_salesforce_account_id;
+        }
+        $order->advisor_id = $predecessor->advisor_id;
+        $order->advisor_name = $predecessor->advisor_name;
         $order->agency_name = $predecessor->agency_name;
         $order->agency_account_id = $predecessor->agency_account_id;
         $order->agency_version_id = $predecessor->agency_version_id;

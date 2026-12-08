@@ -14,7 +14,9 @@ vi.mock('@inertiajs/react', () => ({
 
 vi.mock('@/lib/dispo-order-inertia-cache', async (importOriginal) => {
     const actual =
-        await importOriginal<typeof import('@/lib/dispo-order-inertia-cache')>();
+        await importOriginal<
+            typeof import('@/lib/dispo-order-inertia-cache')
+        >();
 
     return {
         ...actual,
@@ -24,7 +26,9 @@ vi.mock('@/lib/dispo-order-inertia-cache', async (importOriginal) => {
 
 vi.mock('@/components/crm-account-picker', async (importOriginal) => {
     const actual =
-        await importOriginal<typeof import('@/components/crm-account-picker')>();
+        await importOriginal<
+            typeof import('@/components/crm-account-picker')
+        >();
 
     return {
         ...actual,
@@ -203,5 +207,102 @@ describe('DispoOrderHeaderEditor', () => {
         const payload = mockPatch.mock.calls[0][1] as Record<string, unknown>;
         expect(payload.briefing).toBeNull();
         expect(payload.invoice_recipient).toBe('agency');
+    });
+
+    it('keeps an existing customer read-only and sends no customer keys', () => {
+        render(
+            <DispoOrderHeaderEditor
+                order={{ ...baseOrder, customer_account_id: 5 }}
+                canEdit
+            />,
+        );
+
+        expect(
+            screen.queryByTestId('dispo-customer-editable'),
+        ).not.toBeInTheDocument();
+
+        fireEvent.change(screen.getByTestId('dispo-briefing'), {
+            target: { value: 'x' },
+        });
+        fireEvent.click(screen.getByTestId('dispo-order-header-save'));
+
+        const payload = mockPatch.mock.calls[0][1] as Record<string, unknown>;
+        expect('customer_name' in payload).toBe(false);
+        expect('customer_account_id' in payload).toBe(false);
+    });
+
+    it('offers the customer picker when the order has no customer', () => {
+        render(
+            <DispoOrderHeaderEditor
+                order={{
+                    ...baseOrder,
+                    customer_name: null,
+                    customer_account_id: null,
+                    invoice_recipient: null,
+                }}
+                canEdit
+            />,
+        );
+
+        expect(
+            screen.getByTestId('dispo-customer-editable'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByTestId('dispo-crm-customer-mock'),
+        ).toBeInTheDocument();
+        // Agentur bleibt ein eigener Picker.
+        expect(screen.getByTestId('dispo-crm-agency-mock')).toBeInTheDocument();
+        // Ohne Auswahl keine Customer-Keys im Payload.
+        fireEvent.change(screen.getByTestId('dispo-briefing'), {
+            target: { value: 'y' },
+        });
+        fireEvent.click(screen.getByTestId('dispo-order-header-save'));
+        const payload = mockPatch.mock.calls[0][1] as Record<string, unknown>;
+        expect('customer_account_id' in payload).toBe(false);
+    });
+
+    it('sends advisor_id only when the advisor changed', () => {
+        render(
+            <DispoOrderHeaderEditor
+                order={{ ...baseOrder, advisor_id: 1, advisor_name: 'Anna' }}
+                canEdit
+                advisorOptions={[
+                    { id: 1, name: 'Anna' },
+                    { id: 2, name: 'Bert' },
+                ]}
+            />,
+        );
+
+        const select = screen.getByTestId('dispo-advisor') as HTMLSelectElement;
+        expect(select.value).toBe('1');
+
+        fireEvent.change(screen.getByTestId('dispo-briefing'), {
+            target: { value: 'z' },
+        });
+        fireEvent.click(screen.getByTestId('dispo-order-header-save'));
+        expect('advisor_id' in (mockPatch.mock.calls[0][1] as object)).toBe(
+            false,
+        );
+    });
+
+    it('sends advisor_id when a different advisor is chosen', () => {
+        render(
+            <DispoOrderHeaderEditor
+                order={{ ...baseOrder, advisor_id: 1, advisor_name: 'Anna' }}
+                canEdit
+                advisorOptions={[
+                    { id: 1, name: 'Anna' },
+                    { id: 2, name: 'Bert' },
+                ]}
+            />,
+        );
+
+        fireEvent.change(screen.getByTestId('dispo-advisor'), {
+            target: { value: '2' },
+        });
+        fireEvent.click(screen.getByTestId('dispo-order-header-save'));
+        const payload = mockPatch.mock.calls[0][1] as Record<string, unknown>;
+        expect(payload.advisor_id).toBe(2);
+        expect('created_by_id' in payload).toBe(false);
     });
 });

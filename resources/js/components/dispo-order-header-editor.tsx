@@ -25,6 +25,9 @@ export type DispoOrderHeaderEditorOrder = {
     lock_version: number;
     status: string;
     customer_name: string | null;
+    customer_account_id?: number | null;
+    advisor_id?: number | null;
+    advisor_name?: string | null;
     agency_name: string | null;
     agency_account_id?: number | null;
     agency_meridian_number?: string | null;
@@ -33,6 +36,15 @@ export type DispoOrderHeaderEditorOrder = {
     operational_campaign_starts_on?: string | null;
     operational_campaign_ends_on?: string | null;
 };
+
+export type DispoOrderAdvisorOption = { id: number; name: string };
+
+function customerIsSet(order: DispoOrderHeaderEditorOrder): boolean {
+    return (
+        order.customer_account_id != null ||
+        (order.customer_name != null && order.customer_name.trim() !== '')
+    );
+}
 
 function agencyIsSet(value: CrmAccountPickerValue): boolean {
     return (
@@ -69,10 +81,20 @@ function formatOperationalPeriod(
 export function DispoOrderHeaderEditor({
     order,
     canEdit,
+    advisorOptions = [],
 }: {
     order: DispoOrderHeaderEditorOrder;
     canEdit: boolean;
+    advisorOptions?: DispoOrderAdvisorOption[];
 }) {
+    // DISPO-CUSTOMER-01: Kunde nur nachträglich setzbar, wenn noch keiner vorhanden ist.
+    const customerEditable = !customerIsSet(order);
+    const [customerPicker, setCustomerPicker] = useState<CrmAccountPickerValue>(
+        { mode: 'empty' },
+    );
+    const [advisorId, setAdvisorId] = useState<string>(
+        order.advisor_id != null ? String(order.advisor_id) : '',
+    );
     const [agencyPicker, setAgencyPicker] = useState<CrmAccountPickerValue>(
         () =>
             crmPickerFromCalculation({
@@ -117,11 +139,16 @@ export function DispoOrderHeaderEditor({
         setBriefing(order.briefing ?? '');
         setPeriodStart(order.operational_campaign_starts_on ?? '');
         setPeriodEnd(order.operational_campaign_ends_on ?? '');
+        setCustomerPicker({ mode: 'empty' });
+        setAdvisorId(order.advisor_id != null ? String(order.advisor_id) : '');
         setFieldErrors({});
         setFormError(null);
     }, [
         order.id,
         order.lock_version,
+        order.customer_account_id,
+        order.customer_name,
+        order.advisor_id,
         order.agency_account_id,
         order.agency_name,
         order.agency_meridian_number,
@@ -137,6 +164,8 @@ export function DispoOrderHeaderEditor({
         order.invoice_recipient === 'customer'
             ? order.invoice_recipient
             : '';
+    const initialAdvisorId =
+        order.advisor_id != null ? String(order.advisor_id) : '';
     const initialStart = order.operational_campaign_starts_on ?? '';
     const initialEnd = order.operational_campaign_ends_on ?? '';
     const dirty =
@@ -154,7 +183,9 @@ export function DispoOrderHeaderEditor({
         invoiceRecipient !== initialInvoice ||
         briefing !== (order.briefing ?? '') ||
         periodStart !== initialStart ||
-        periodEnd !== initialEnd;
+        periodEnd !== initialEnd ||
+        (customerEditable && customerPicker.mode !== 'empty') ||
+        advisorId !== initialAdvisorId;
 
     function onAgencyChange(next: CrmAccountPickerValue) {
         setAgencyPicker(next);
@@ -180,6 +211,12 @@ export function DispoOrderHeaderEditor({
             {
                 lock_version: order.lock_version,
                 ...crmPickerToPayload('agency', agencyPicker),
+                ...(customerEditable && customerPicker.mode !== 'empty'
+                    ? crmPickerToPayload('customer', customerPicker)
+                    : {}),
+                ...(advisorId !== '' && advisorId !== initialAdvisorId
+                    ? { advisor_id: Number(advisorId) }
+                    : {}),
                 invoice_recipient:
                     invoiceRecipient === '' ? null : invoiceRecipient,
                 briefing: briefing.trim() === '' ? null : briefing,
@@ -262,7 +299,58 @@ export function DispoOrderHeaderEditor({
 
     return (
         <div className="grid gap-4" data-test="dispo-order-header-editor">
-            <ReadOnlyDetail label="Kunde" value={order.customer_name} />
+            {customerEditable ? (
+                <div data-test="dispo-customer-editable">
+                    <CrmAccountPicker
+                        label="Kunde"
+                        type="customer"
+                        testIdPrefix="dispo-crm-customer"
+                        value={customerPicker}
+                        optional
+                        onChange={setCustomerPicker}
+                    />
+                    <p className="text-muted-foreground mt-1 text-xs">
+                        Die Kalkulation enthielt keinen Kunden. Der Kunde kann
+                        hier einmalig nachgetragen werden; die Kalkulation
+                        bleibt unverändert.
+                    </p>
+                    {fieldErrors.customer_name ||
+                    fieldErrors.customer_account_id ? (
+                        <ErrorState
+                            message={
+                                fieldErrors.customer_name ??
+                                fieldErrors.customer_account_id ??
+                                'Kunde ungültig.'
+                            }
+                        />
+                    ) : null}
+                </div>
+            ) : (
+                <ReadOnlyDetail label="Kunde" value={order.customer_name} />
+            )}
+            <FormField
+                label="Mediaberater"
+                htmlFor="dispo-advisor"
+                error={fieldErrors.advisor_id}
+                hint="Standardmäßig der Ersteller der Kalkulation; der Ersteller des Dispoauftrags bleibt unverändert."
+            >
+                <select
+                    id="dispo-advisor"
+                    data-test="dispo-advisor"
+                    className={formSelectClass}
+                    value={advisorId}
+                    onChange={(event) => setAdvisorId(event.target.value)}
+                >
+                    {advisorId === '' ? (
+                        <option value="">Nicht festgelegt</option>
+                    ) : null}
+                    {advisorOptions.map((option) => (
+                        <option key={option.id} value={String(option.id)}>
+                            {option.name}
+                        </option>
+                    ))}
+                </select>
+            </FormField>
             <CrmAccountPicker
                 label="Agentur"
                 type="agency"

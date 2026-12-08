@@ -82,6 +82,16 @@ Budget-Assistent:
 - Auswahl nur in der Kalkulation; Dispo übernimmt beim Create; Dispo read-only.
 - Keine Kundenwechsel-Funktion am Dispo; CRM-/Snapshot-Verträge bleiben.
 
+> **Aktualisiert 08.12.2026 (DISPO-CUSTOMER-01):** Hatte die Kalkulation keinen Kunden, darf ein
+> berechtigter Nutzer (Draft-Update-Recht) den Kunden am editierbaren Dispoauftrag nachtragen
+> (CRM-Picker, Agentur und Rechnungsempfänger bleiben getrennt; RE bleibt Pflicht beim Einreichen).
+> Ein vorhandener Kunde bleibt unveränderlich. Kalkulations-Snapshots werden nicht umgeschrieben;
+> Nachbesserungen übernehmen einen im Dispo nachgetragenen Kunden vom Vorgänger.
+>
+> **DISPO-ADVISOR-01:** Mediaberater (`advisor_id`) ist vom Ersteller (`created_by_id`, unveränderlich)
+> getrennt, defaultet auf den Kalkulations-Ersteller und ist im Draft-Kopf auswählbar (aktive Nutzer
+> mit Rolle Admin/Vertrieb/Geschäftsführung). Rechte hängen weiter an Rolle und `created_by_id`.
+
 ## PO-UX-07 – Standardangebote
 
 **Entscheidung: Neue Übernahmen ohne Agentur, Pflege erst im Dispo.**
