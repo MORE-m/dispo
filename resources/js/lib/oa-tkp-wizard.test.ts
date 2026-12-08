@@ -3,7 +3,9 @@ import {
     buildOaTkpPositionPayload,
     draftBlocksOaTkpPreview,
     draftHasTkpPositions,
+    draftTargetingSurchargeTotal,
     emptyOaTkpDraftFields,
+    formatTkpDisplay,
     hasDuplicatePlatformIds,
     hasDuplicateTargetingCodes,
     hydrateOaTkpFromSaved,
@@ -21,6 +23,7 @@ import {
     oaTkpDraftPatchOnMethodSelect,
     parsePositiveIntegerInput,
     platformAllocationSum,
+    resolveOaTkpDisplayMetrics,
     restoreOriginalOaTkpPin,
 } from '@/lib/oa-tkp-wizard';
 
@@ -549,5 +552,82 @@ describe('oa-tkp-wizard fixed price settlement (OA003-3)', () => {
             fixed_price_nn_input: '',
             basis_tkp: '',
         });
+    });
+});
+
+describe('OA display helpers (PRE-UAT-01)', () => {
+    it('formatTkpDisplay uses two German decimals without currency', () => {
+        expect(formatTkpDisplay('25.0000')).toBe('25,00');
+        expect(formatTkpDisplay('11.2500')).toBe('11,25');
+        expect(formatTkpDisplay(null)).toBe('–');
+        expect(formatTkpDisplay('')).toBe('–');
+    });
+
+    it('draftTargetingSurchargeTotal sums selection snapshots', () => {
+        expect(draftTargetingSurchargeTotal([])).toBe('0');
+        expect(
+            draftTargetingSurchargeTotal([
+                {
+                    oa_targeting_definition_id: 1,
+                    targeting_code: 'dmp',
+                    targeting_name: 'DMP',
+                    targeting_category: 'DMP',
+                    tkp_surcharge_snapshot: '25.0000',
+                    targeting_revision_number: 1,
+                },
+                {
+                    oa_targeting_definition_id: 2,
+                    targeting_code: 'geo',
+                    targeting_name: 'Geo',
+                    targeting_category: 'Geo',
+                    tkp_surcharge_snapshot: '15.0000',
+                    targeting_revision_number: 1,
+                },
+            ]),
+        ).toBe('40.0000');
+    });
+
+    it('resolveOaTkpDisplayMetrics prefers preview and avoids stale saved totals', () => {
+        const position = {
+            basis_tkp: '56.0000',
+            list_tkp_snapshot: '56.0000',
+            minimum_tkp_snapshot: '14.0000',
+            targeting_surcharge_total: '0.0000',
+            final_tkp: '56.0000',
+            pricing_settlement_mode: 'normal' as const,
+            oa_targeting_selections: [
+                {
+                    oa_targeting_definition_id: 1,
+                    targeting_code: 'dmp',
+                    targeting_name: 'DMP',
+                    targeting_category: 'DMP',
+                    tkp_surcharge_snapshot: '25.0000',
+                    targeting_revision_number: 1,
+                },
+            ],
+        };
+
+        const withoutPreview = resolveOaTkpDisplayMetrics({
+            methodResult: null,
+            position,
+        });
+        expect(withoutPreview.fromPreview).toBe(false);
+        expect(withoutPreview.surcharge).toBe('25.0000');
+        expect(withoutPreview.finalTkp).toBe('81.0000');
+
+        const withPreview = resolveOaTkpDisplayMetrics({
+            methodResult: {
+                basis_tkp: '56.0000',
+                list_tkp: '56.0000',
+                minimum_tkp: '19.0000',
+                targeting_surcharge_total: '25.0000',
+                final_tkp: '81.0000',
+                below_minimum_tkp: false,
+            },
+            position,
+        });
+        expect(withPreview.fromPreview).toBe(true);
+        expect(withPreview.surcharge).toBe('25.0000');
+        expect(withPreview.finalTkp).toBe('81.0000');
     });
 });

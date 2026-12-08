@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import {
     applyOaTkpMetadataCandidate,
     formatTkpDisplay,
+    resolveOaTkpDisplayMetrics,
     isActiveTargetingBlockedByHistorical,
     isOaTkpTripleUnchanged,
     needsOaTkpRebind,
@@ -170,12 +171,12 @@ export function OaTkpPositionEditor({
         currentPriceYear,
     ]);
 
-    const listTkp = methodResult?.list_tkp ?? position.list_tkp_snapshot;
-    const minTkp = methodResult?.minimum_tkp ?? position.minimum_tkp_snapshot;
-    const surcharge =
-        methodResult?.targeting_surcharge_total ??
-        position.targeting_surcharge_total;
-    const finalTkp = methodResult?.final_tkp ?? position.final_tkp;
+    const {
+        listTkp,
+        minTkp,
+        surcharge,
+        finalTkp,
+    } = resolveOaTkpDisplayMetrics({ methodResult, position });
     const isFixed = position.pricing_settlement_mode === 'fixed_price';
     const fixedPriceNnDisplay =
         methodResult?.fixed_price_nn != null
@@ -505,6 +506,7 @@ export function OaTkpPositionEditor({
                         <ReadonlyMetric
                             label="Targeting-Aufschlag"
                             value={formatTkpDisplay(surcharge)}
+                            testId={`oa-tkp-targeting-surcharge-${positionIndex}`}
                         />
                         <ReadonlyMetric
                             label="Final-TKP"
