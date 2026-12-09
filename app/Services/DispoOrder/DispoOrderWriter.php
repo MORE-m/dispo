@@ -234,6 +234,9 @@ final class DispoOrderWriter
             // Nachbesserung erbt die eingefrorene Konfiguration des Vorgängers.
             $this->dynamicFields->assignClonedSnapshot($order, $revises);
         } else {
+            // DISPO-02: Standard-Mediaberater = tatsächlicher Dispo-Ersteller (nicht Calc-Ersteller).
+            $order->advisor_id = $user->id;
+            $order->advisor_name = $user->name;
             $this->dynamicFields->assignComposedSnapshot($order, $calculation, $uniqueIds);
             // PO-PR5-02 (aktualisiert): kein Prefill – operativer Zeitraum startet null/null.
         }

@@ -72,6 +72,7 @@ const baseOrder = {
     lock_version: 3,
     status: 'draft',
     customer_name: 'Kunde AG',
+    customer_account_id: 5 as number | null,
     agency_name: 'Agentur GmbH',
     agency_account_id: 9,
     agency_meridian_number: 'M-1',
@@ -259,6 +260,27 @@ describe('DispoOrderHeaderEditor', () => {
         fireEvent.click(screen.getByTestId('dispo-order-header-save'));
         const payload = mockPatch.mock.calls[0][1] as Record<string, unknown>;
         expect('customer_account_id' in payload).toBe(false);
+    });
+
+    it('offers CRM binding when only a freitext customer exists', () => {
+        render(
+            <DispoOrderHeaderEditor
+                order={{
+                    ...baseOrder,
+                    customer_name: 'Freitext Kunde',
+                    customer_account_id: null,
+                }}
+                canEdit
+            />,
+        );
+
+        expect(
+            screen.getByTestId('dispo-customer-editable'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByTestId('dispo-crm-customer-mock'),
+        ).toBeInTheDocument();
+        expect(screen.getByText(/Freitextkunde vorhanden/)).toBeInTheDocument();
     });
 
     it('sends advisor_id only when the advisor changed', () => {

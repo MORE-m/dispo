@@ -627,13 +627,27 @@ class DispoOrderHeaderUpdateTest extends TestCase
         $this->assertNull($calculation->fresh()->customer_account_id);
     }
 
-    public function test_advisor_defaults_to_calculation_creator_and_is_separate_from_creator(): void
+    public function test_advisor_defaults_to_dispo_creator_not_calculation_advisor(): void
     {
-        ['order' => $order, 'creator' => $creator] = $this->draftOrder();
+        $catalog = $this->createSpotClassicCatalog();
+        $calcOwner = User::factory()->role(Role::Sales)->create(['name' => 'Calc Owner']);
+        $dispoCreator = User::factory()->role(Role::Sales)->create(['name' => 'Dispo Creator']);
+        $calculation = $this->createSavedCalculation(
+            $catalog,
+            [['inventory_id' => $catalog['hamburg']->id]],
+            $calcOwner,
+        );
+        $this->assertSame($calcOwner->id, $calculation->advisor_id);
 
-        $this->assertSame($creator->id, $order->created_by_id);
-        $this->assertSame($creator->id, $order->advisor_id);
-        $this->assertSame($creator->name, $order->advisor_name);
+        $this->actingAs($dispoCreator)->post(route('dispo-orders.store', $calculation), [
+            'position_ids' => $calculation->positions()->pluck('id')->all(),
+        ])->assertRedirect();
+
+        $order = DispoOrder::query()->latest('id')->firstOrFail();
+        $this->assertSame($dispoCreator->id, $order->created_by_id);
+        $this->assertSame($dispoCreator->id, $order->advisor_id);
+        $this->assertSame('Dispo Creator', $order->advisor_name);
+        $this->assertNotSame($calcOwner->id, $order->advisor_id);
     }
 
     public function test_advisor_can_be_changed_without_touching_creator_or_access(): void
