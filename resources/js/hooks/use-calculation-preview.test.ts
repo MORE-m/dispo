@@ -189,6 +189,30 @@ describe('useCalculationPreview', () => {
         });
     });
 
+    it('löscht Totals sofort, wenn die Preview blockiert wird', async () => {
+        jsonPost.mockResolvedValue({ totals });
+
+        const { result, rerender } = renderHook(
+            ({ blocked }) =>
+                useCalculationPreview({
+                    url: '/kalkulationen/vorschau',
+                    payload,
+                    enabled: true,
+                    blocked,
+                }),
+            { initialProps: { blocked: false } },
+        );
+
+        await flushPreview();
+        expect(result.current.totals).toEqual(totals);
+
+        rerender({ blocked: true });
+
+        expect(result.current.totals).toBeNull();
+        expect(result.current.error).toBeNull();
+        expect(result.current.previewLoading).toBe(false);
+    });
+
     it('beendet den Spinner bei Backendfehlern und zeigt die Meldung', async () => {
         jsonPost.mockRejectedValue(
             new JsonPostError('Fehlerhafte Eingabe', {
