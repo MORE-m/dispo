@@ -34,7 +34,7 @@ run_case() {
   assert_clone_db_name "$db"
   info "CASE $name → $db"
   sql -e "CREATE DATABASE \`$db\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-  "$MYSQLDUMP_BIN" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" --single-transaction --routines --triggers \
+  "$MYSQLDUMP_BIN" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" --single-transaction --skip-routines --triggers --no-tablespaces \
     "$BASE" | "$MYSQL_BIN" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" "$db"
   eval "$prep"
   local before
