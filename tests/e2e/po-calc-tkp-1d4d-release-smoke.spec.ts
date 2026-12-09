@@ -213,7 +213,7 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
         await expect(page.getByText('80,00').first()).toBeVisible({
             timeout: 30_000,
         });
-        await expect(page.getByText('20,0000 €').first()).toBeVisible();
+        await expect(page.getByText('20,00').first()).toBeVisible();
 
         await page.locator('[data-test="oa-tkp-impressions-0"]').fill('100000');
         await page.locator('[data-test="oa-tkp-basis-0"]').fill('80.0000');
@@ -222,7 +222,7 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             '80,00',
         );
         await expect(page.locator('[data-test="oa-tkp-under-min-0"]')).toHaveCount(0);
-        await expect(page.getByText('95,0000')).toHaveCount(0);
+        await expect(page.getByText('95,00')).toHaveCount(0);
 
         await page
             .locator(`[data-test="oa-tkp-targeting-0-${fixture.targeting.id}"]`)
@@ -410,7 +410,7 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             await tkpRadio.check();
         }
         await expect(page.locator('[data-test="oa-tkp-editor-0"]')).toBeVisible();
-        await expect(page.getByText('20,0000 €').first()).toBeVisible({
+        await expect(page.getByText('20,00').first()).toBeVisible({
             timeout: 30_000,
         });
         await page.locator('[data-test="oa-tkp-impressions-0"]').fill('100000');
