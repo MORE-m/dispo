@@ -218,16 +218,25 @@ final class DispoOrderSnapshotMapper
                     'spot_count' => $range->spot_count,
                     'average_second_price' => $range->average_second_price === null ? null : (string) $range->average_second_price,
                     'range_gross' => $range->range_gross === null ? null : (string) $range->range_gross,
-                ]
+                ] + ($range->swf_schedule_id === null ? [] : [
+                    // SWF-SCHEDULE-01: Nachvollziehbarkeit der gewählten festen Zeitschiene (informativ).
+                    'swf_schedule_id' => $range->swf_schedule_id,
+                    'swf_schedule_name' => $range->swf_schedule_name,
+                    'swf_schedule_deviates' => (bool) $range->swf_schedule_deviates,
+                ])
             )->all(),
             'planner_entries_snapshot' => $position->plannerEntries->map(
                 fn (CalculationPositionPlannerEntry $entry): array => [
                     'date' => $entry->dateIso(),
                     'hour' => $entry->hour,
+                    'end_hour_exclusive' => $entry->end_hour_exclusive,
                     'day_group' => $entry->day_group->value,
                     'spot_count' => $entry->spot_count,
                     'second_price' => (string) $entry->second_price,
                     'line_gross' => (string) $entry->line_gross,
+                    'swf_schedule_id' => $entry->swf_schedule_id,
+                    'swf_schedule_name' => $entry->swf_schedule_name,
+                    'swf_schedule_deviates' => (bool) $entry->swf_schedule_deviates,
                 ]
             )->all(),
             'components_snapshot' => $position->components->map(

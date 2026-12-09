@@ -15,6 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $spot_count
  * @property string|null $average_second_price
  * @property string|null $range_gross
+ * @property int|null $swf_schedule_id SWF-SCHEDULE-01: gewählte feste Zeitschiene (informativ)
+ * @property string|null $swf_schedule_name Name der Zeitschiene zum Speicherzeitpunkt
+ * @property bool $swf_schedule_deviates true = Zeitraum weicht manuell von der Zeitschiene ab
  */
 class CalculationPositionTimeRange extends Model
 {
@@ -30,6 +33,9 @@ class CalculationPositionTimeRange extends Model
         'sort',
         'average_second_price',
         'range_gross',
+        'swf_schedule_id',
+        'swf_schedule_name',
+        'swf_schedule_deviates',
     ];
 
     /**
@@ -45,6 +51,8 @@ class CalculationPositionTimeRange extends Model
             'sort' => 'integer',
             'average_second_price' => 'decimal:4',
             'range_gross' => 'decimal:2',
+            'swf_schedule_id' => 'integer',
+            'swf_schedule_deviates' => 'boolean',
         ];
     }
 

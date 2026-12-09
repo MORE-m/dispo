@@ -13,5 +13,15 @@ final readonly class PlannerEntryInput
         public DayGroup $dayGroup,
         public string $secondPrice,
         public int $sort = 0,
+        public ?int $endHourExclusive = null,
+        public ?int $swfScheduleId = null,
+        public ?string $swfScheduleName = null,
+        public bool $swfScheduleDeviates = false,
     ) {}
+
+    /** Zeitschiene-Eintrag (SWF-01 Option A) vs. historischer Stunden-Slot. */
+    public function isScheduleEntry(): bool
+    {
+        return $this->swfScheduleId !== null || $this->endHourExclusive !== null;
+    }
 }

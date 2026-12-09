@@ -29,6 +29,7 @@ use App\Models\OaPlatform;
 use App\Models\OaTargetingDefinition;
 use App\Models\PriceList;
 use App\Models\SpotClassicPlanRow;
+use App\Models\SwfSchedule;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Calculation\BudgetProposalFingerprint;
@@ -744,10 +745,14 @@ class CalculationController extends Controller
                     'planner_entries' => $position->plannerEntries->map(fn (CalculationPositionPlannerEntry $entry): array => [
                         'date' => $entry->dateIso(),
                         'hour' => $entry->hour,
+                        'end_hour_exclusive' => $entry->end_hour_exclusive,
                         'day_group' => $entry->day_group->value,
                         'spot_count' => $entry->spot_count,
                         'second_price' => (string) $entry->second_price,
                         'line_gross' => (string) $entry->line_gross,
+                        'swf_schedule_id' => $entry->swf_schedule_id,
+                        'swf_schedule_name' => $entry->swf_schedule_name,
+                        'swf_schedule_deviates' => (bool) $entry->swf_schedule_deviates,
                     ])->all(),
                     'position_discounts' => $position->discounts->map(fn (CalculationPositionDiscount $discount): array => [
                         'type' => $discount->type->value,
@@ -835,6 +840,7 @@ class CalculationController extends Controller
             'oa_tkp_http_mutation_allowed' => OaTkpWizardCapability::allowsHttpMutation(),
             'component_profiles' => $this->componentProfilesProp(),
             'dayGroups' => DayGroup::options(),
+            'swfSchedules' => $this->swfSchedulesProp($calculation),
             'discountTypes' => DiscountType::options(),
             'fieldSchema' => $this->fieldSchemaProp($calculation),
             'calculation' => $calculation === null ? null : [
@@ -915,11 +921,18 @@ class CalculationController extends Controller
                             'end_hour_exclusive' => $range->end_hour_exclusive,
                             'day_group' => $range->day_group->value,
                             'spot_count' => $range->spot_count,
+                            'swf_schedule_id' => $range->swf_schedule_id,
+                            'swf_schedule_name' => $range->swf_schedule_name,
+                            'swf_schedule_deviates' => (bool) $range->swf_schedule_deviates,
                         ])->all(),
                         'planner_entries' => $position->plannerEntries->map(fn (CalculationPositionPlannerEntry $entry): array => [
                             'date' => $entry->dateIso(),
                             'hour' => $entry->hour,
+                            'end_hour_exclusive' => $entry->end_hour_exclusive,
                             'spot_count' => $entry->spot_count,
+                            'swf_schedule_id' => $entry->swf_schedule_id,
+                            'swf_schedule_name' => $entry->swf_schedule_name,
+                            'swf_schedule_deviates' => (bool) $entry->swf_schedule_deviates,
                         ])->all(),
                         'position_discounts' => $position->discounts->map(fn (CalculationPositionDiscount $discount): array => [
                             'type' => $discount->type->value,
@@ -1403,6 +1416,44 @@ class CalculationController extends Controller
             'count' => $count,
             'orders' => $visible,
         ];
+    }
+
+    /**
+     * SWF-SCHEDULE-01: aktive feste Zeitschienen für den Wizard (Vorlage für Average-Preiszeiträume).
+     * Inaktive Zeitschienen erscheinen nur, wenn die geladene Kalkulation sie bereits referenziert.
+     *
+     * @return array<int, array{id: int, name: string, advertising_medium_id: int, inventory_id: int|null, start_hour: int, end_hour_exclusive: int, day_group: string}>
+     */
+    private function swfSchedulesProp(?Calculation $calculation): array
+    {
+        $referencedIds = $calculation === null
+            ? []
+            : $calculation->positions
+                ->flatMap(fn (CalculationPosition $position) => $position->timeRanges->pluck('swf_schedule_id'))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+        return SwfSchedule::query()
+            ->where(fn ($query) => $query
+                ->where('is_active', true)
+                ->when($referencedIds !== [], fn ($inner) => $inner->orWhereIn('id', $referencedIds)))
+            ->orderBy('advertising_medium_id')
+            ->orderBy('sort')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (SwfSchedule $schedule): array => [
+                'id' => $schedule->id,
+                'name' => $schedule->name,
+                'advertising_medium_id' => $schedule->advertising_medium_id,
+                'inventory_id' => $schedule->inventory_id,
+                'start_hour' => $schedule->start_hour,
+                'end_hour_exclusive' => $schedule->end_hour_exclusive,
+                'day_group' => $schedule->day_group->value,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

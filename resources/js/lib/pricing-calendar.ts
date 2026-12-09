@@ -3,6 +3,7 @@ import {
     formatHour,
     payloadTimeRanges,
     totalSpotCount,
+    type SwfScheduleOption,
     type TimeRangeDraft,
 } from '@/lib/pricing-time';
 
@@ -10,6 +11,11 @@ export type PlannerEntryDraft = {
     date: string;
     hour: number | '';
     spot_count: number | '';
+    /** SWF-01 Option A: Zeitschiene (null = Stundenraster / historisch). */
+    end_hour_exclusive?: number | null;
+    swf_schedule_id?: number | null;
+    swf_schedule_name?: string | null;
+    swf_schedule_deviates?: boolean;
 };
 
 export type PriceListHourItem = {
@@ -43,6 +49,10 @@ export function draftPlannerEntries(
             date: string;
             hour: number;
             spot_count: number;
+            end_hour_exclusive?: number | null;
+            swf_schedule_id?: number | null;
+            swf_schedule_name?: string | null;
+            swf_schedule_deviates?: boolean;
         }>;
     },
     methodKey: string | null,
@@ -52,6 +62,10 @@ export function draftPlannerEntries(
             date: entry.date,
             hour: entry.hour,
             spot_count: entry.spot_count,
+            end_hour_exclusive: entry.end_hour_exclusive ?? null,
+            swf_schedule_id: entry.swf_schedule_id ?? null,
+            swf_schedule_name: entry.swf_schedule_name ?? null,
+            swf_schedule_deviates: entry.swf_schedule_deviates ?? false,
         }));
     }
 
@@ -62,6 +76,10 @@ export function draftPlannerEntries(
     return [];
 }
 
+export function isSchedulePlannerEntry(entry: PlannerEntryDraft): boolean {
+    return entry.swf_schedule_id != null && entry.swf_schedule_id > 0;
+}
+
 export function isCompletePlannerEntry(
     entry: PlannerEntryDraft,
 ): entry is PlannerEntryDraft & {
@@ -69,26 +87,48 @@ export function isCompletePlannerEntry(
     hour: number;
     spot_count: number;
 } {
+    if (
+        entry.date.trim() === '' ||
+        entry.spot_count === '' ||
+        !Number.isInteger(Number(entry.spot_count)) ||
+        Number(entry.spot_count) < 1
+    ) {
+        return false;
+    }
+
+    if (isSchedulePlannerEntry(entry)) {
+        return true;
+    }
+
     return (
-        entry.date.trim() !== '' &&
         entry.hour !== '' &&
-        entry.spot_count !== '' &&
         Number.isInteger(Number(entry.hour)) &&
         Number(entry.hour) >= 0 &&
-        Number(entry.hour) <= 23 &&
-        Number.isInteger(Number(entry.spot_count)) &&
-        Number(entry.spot_count) >= 1
+        Number(entry.hour) <= 23
     );
 }
 
-export function payloadPlannerEntries(
-    drafts: PlannerEntryDraft[],
-): Array<{ date: string; hour: number; spot_count: number }> {
-    return drafts.filter(isCompletePlannerEntry).map((entry) => ({
-        date: entry.date,
-        hour: entry.hour,
-        spot_count: Number(entry.spot_count),
-    }));
+export function payloadPlannerEntries(drafts: PlannerEntryDraft[]): Array<{
+    date: string;
+    hour?: number;
+    spot_count: number;
+    swf_schedule_id?: number;
+}> {
+    return drafts.filter(isCompletePlannerEntry).map((entry) => {
+        if (isSchedulePlannerEntry(entry)) {
+            return {
+                date: entry.date,
+                swf_schedule_id: Number(entry.swf_schedule_id),
+                spot_count: Number(entry.spot_count),
+            };
+        }
+
+        return {
+            date: entry.date,
+            hour: Number(entry.hour),
+            spot_count: Number(entry.spot_count),
+        };
+    });
 }
 
 /** Nicht-leere Entwurfszeilen für Preview/Save (Server-Validierung). */
@@ -96,20 +136,91 @@ export function plannerEntriesForPayload(drafts: PlannerEntryDraft[]): Array<{
     date: string | null;
     hour: number | null;
     spot_count: number | null;
+    swf_schedule_id?: number | null;
 }> {
     return drafts
         .filter(
             (entry) =>
                 entry.date.trim() !== '' ||
                 entry.hour !== '' ||
-                entry.spot_count !== '',
+                entry.spot_count !== '' ||
+                entry.swf_schedule_id != null,
         )
-        .map((entry) => ({
-            date: entry.date.trim() !== '' ? entry.date : null,
-            hour: entry.hour === '' ? null : Number(entry.hour),
-            spot_count:
-                entry.spot_count === '' ? null : Number(entry.spot_count),
-        }));
+        .map((entry) => {
+            const base = {
+                date: entry.date.trim() !== '' ? entry.date : null,
+                hour: entry.hour === '' ? null : Number(entry.hour),
+                spot_count:
+                    entry.spot_count === '' ? null : Number(entry.spot_count),
+            };
+
+            if (entry.swf_schedule_id != null) {
+                return {
+                    ...base,
+                    swf_schedule_id: entry.swf_schedule_id,
+                };
+            }
+
+            return base;
+        });
+}
+
+export function emptySchedulePlannerEntry(
+    date = '',
+    schedule?: SwfScheduleOption | null,
+): PlannerEntryDraft {
+    return {
+        date,
+        hour: schedule?.start_hour ?? '',
+        end_hour_exclusive: schedule?.end_hour_exclusive ?? null,
+        spot_count: '',
+        swf_schedule_id: schedule?.id ?? null,
+        swf_schedule_name: schedule?.name ?? null,
+        swf_schedule_deviates: false,
+    };
+}
+
+/** Upsert nach Datum + Zeitschiene (mehrere Zeitschienen je Tag erlaubt). */
+export function upsertPlannerScheduleEntry(
+    entries: PlannerEntryDraft[],
+    date: string,
+    schedule: SwfScheduleOption,
+    spotCount: number | '',
+): PlannerEntryDraft[] {
+    const without = entries.filter(
+        (entry) =>
+            !(entry.date === date && entry.swf_schedule_id === schedule.id),
+    );
+
+    if (spotCount === '' || spotCount === 0) {
+        return sortPlannerEntries(without);
+    }
+
+    return sortPlannerEntries([
+        ...without,
+        {
+            date,
+            hour: schedule.start_hour,
+            end_hour_exclusive: schedule.end_hour_exclusive,
+            spot_count: spotCount,
+            swf_schedule_id: schedule.id,
+            swf_schedule_name: schedule.name,
+            swf_schedule_deviates: false,
+        },
+    ]);
+}
+
+export function removePlannerScheduleEntry(
+    entries: PlannerEntryDraft[],
+    date: string,
+    scheduleId: number,
+): PlannerEntryDraft[] {
+    return sortPlannerEntries(
+        entries.filter(
+            (entry) =>
+                !(entry.date === date && entry.swf_schedule_id === scheduleId),
+        ),
+    );
 }
 
 export function totalPlannerSpotCount(drafts: PlannerEntryDraft[]): number {
@@ -221,12 +332,15 @@ export function sortPlannerEntries(
 
         const hourLeft = left.hour === '' ? -1 : Number(left.hour);
         const hourRight = right.hour === '' ? -1 : Number(right.hour);
+        if (hourLeft !== hourRight) {
+            return hourLeft - hourRight;
+        }
 
-        return hourLeft - hourRight;
+        return (left.swf_schedule_id ?? 0) - (right.swf_schedule_id ?? 0);
     });
 }
 
-/** Leeres Feld oder 0 entfernt die Zelle aus planner_entries. */
+/** Leeres Feld oder 0 entfernt die Zelle aus planner_entries. Nur Stundenraster. */
 export function upsertPlannerCellSpots(
     entries: PlannerEntryDraft[],
     date: string,
@@ -234,7 +348,12 @@ export function upsertPlannerCellSpots(
     spotCount: number | '',
 ): PlannerEntryDraft[] {
     const withoutCell = entries.filter(
-        (entry) => !(entry.date === date && entry.hour === hour),
+        (entry) =>
+            !(
+                entry.date === date &&
+                entry.hour === hour &&
+                !isSchedulePlannerEntry(entry)
+            ),
     );
 
     if (spotCount === '' || spotCount === 0) {
@@ -374,7 +493,10 @@ export function spotsForCell(
     hour: number,
 ): number | '' {
     const match = entries.find(
-        (entry) => entry.date === date && entry.hour === hour,
+        (entry) =>
+            entry.date === date &&
+            entry.hour === hour &&
+            !isSchedulePlannerEntry(entry),
     );
 
     return match?.spot_count ?? '';

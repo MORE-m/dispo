@@ -26,6 +26,7 @@ use App\Http\Controllers\Administration\SocialBoosterPriceListAdminController;
 use App\Http\Controllers\Administration\SocialPriceListAdminController;
 use App\Http\Controllers\Administration\SocialServiceTypeAdminController;
 use App\Http\Controllers\Administration\SpecialApproveRightAdminController;
+use App\Http\Controllers\Administration\SwfScheduleAdminController;
 use App\Http\Controllers\Administration\UserAdminController;
 use App\Http\Controllers\AdministrationAccessController;
 use App\Http\Controllers\CalculationController;
@@ -335,6 +336,16 @@ Route::middleware(['auth'])->group(function () {
             ->name('administration.social-service-types.update');
         Route::post('administration/social-leistungsarten/{socialServiceType}/deaktivieren', [SocialServiceTypeAdminController::class, 'deactivate'])
             ->name('administration.social-service-types.deactivate');
+
+        // SWF-SCHEDULE-01: feste Zeitschienen für SWF (Trailer/Promo/Pay-Off/…), nur Admin.
+        Route::get('administration/swf-zeitschienen', [SwfScheduleAdminController::class, 'index'])
+            ->name('administration.swf-schedules.index');
+        Route::post('administration/swf-zeitschienen', [SwfScheduleAdminController::class, 'store'])
+            ->name('administration.swf-schedules.store');
+        Route::put('administration/swf-zeitschienen/{swfSchedule}', [SwfScheduleAdminController::class, 'update'])
+            ->name('administration.swf-schedules.update');
+        Route::post('administration/swf-zeitschienen/{swfSchedule}/deaktivieren', [SwfScheduleAdminController::class, 'deactivate'])
+            ->name('administration.swf-schedules.deactivate');
 
         Route::get('administration/social-preise', [SocialPriceListAdminController::class, 'index'])
             ->name('administration.social-prices.index');

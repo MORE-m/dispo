@@ -90,7 +90,15 @@ class SpotClassicCalendarCalculationTest extends TestCase
 
         $this->assertSame('calendar', $roundtrip['positions'][0]['spot_method']);
         $this->assertSame([
-            ['date' => '2026-09-19', 'hour' => 9, 'spot_count' => 3],
+            [
+                'date' => '2026-09-19',
+                'hour' => 9,
+                'end_hour_exclusive' => null,
+                'spot_count' => 3,
+                'swf_schedule_id' => null,
+                'swf_schedule_name' => null,
+                'swf_schedule_deviates' => false,
+            ],
         ], $roundtrip['positions'][0]['planner_entries']);
     }
 

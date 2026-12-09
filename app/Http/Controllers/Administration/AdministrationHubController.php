@@ -76,6 +76,13 @@ class AdministrationHubController extends Controller
                     'available' => true,
                 ],
                 [
+                    'key' => 'swf-schedules',
+                    'title' => 'SWF-Zeitschienen',
+                    'description' => 'Feste Zeitschienen für Trailer, Promo und Pay-Off pflegen (SWF-008).',
+                    'href' => '/administration/swf-zeitschienen',
+                    'available' => true,
+                ],
+                [
                     'key' => 'social-prices',
                     'title' => 'Social-Standardpreise',
                     'description' => 'Admin-Standardpreise je Inventar, Leistungsart und Preisjahr (P2-PO-02).',

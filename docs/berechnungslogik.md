@@ -269,6 +269,13 @@ Index 100). Formel je Slot: Sekundenpreis × Länge × Anzahl × (1 + surcharge/
 Average bleibt freigegeben. Settlement, Method-Key `fixed_price`, Produktion und
 Komponenten bleiben OUT. Allonge Confirm gilt auch für Calendar.
 
+**SWF-SCHEDULE-01 (`SWF-008`):** Für SWF-Average-Positionen dürfen vordefinierte feste Zeitschienen
+(Admin: Name, Beginn, Ende exklusiv, Tagesgruppe, Werbemittel, optional Inventar) als **Vorlage** für den
+Preiszeitraum gewählt werden. Die Berechnung bleibt unverändert; die Anzahl gilt für die ganze Zeitschiene
+und wird **nicht** mit der Stundenzahl multipliziert. Manuelle Abweichung bleibt möglich und wird markiert.
+Fehlende Preiszellen bleiben fail-closed. Calendar × Zeitschiene ist bis zur PO-Entscheidung **nicht**
+umgesetzt, siehe [`entscheidungen/PO-SWF-SCHEDULE-01-zeitschienen.md`](entscheidungen/PO-SWF-SCHEDULE-01-zeitschienen.md).
+
 ## Online Audio und Podcast
 
 ```text

@@ -9,7 +9,7 @@ final class TimeRangeValidator
 {
     /**
      * @param  array<int|string, mixed>  $ranges
-     * @return list<array{start_hour: int, end_hour_exclusive: int, day_group: string, spot_count: int, sort: int}>
+     * @return list<array{start_hour: int, end_hour_exclusive: int, day_group: string, spot_count: int, sort: int, swf_schedule_id?: int}>
      */
     public function validated(
         array $ranges,
@@ -29,6 +29,8 @@ final class TimeRangeValidator
             $end = $range['end_hour_exclusive'] ?? null;
             $dayGroup = $range['day_group'] ?? null;
             $spots = $range['spot_count'] ?? null;
+            // SWF-SCHEDULE-01: optionaler Verweis auf eine feste Zeitschiene (kein Pflichtfeld, nicht für „leer“ relevant).
+            $scheduleId = $range['swf_schedule_id'] ?? null;
 
             $empty = $this->isEmptyValue($start)
                 && $this->isEmptyValue($end)
@@ -67,6 +69,11 @@ final class TimeRangeValidator
                 $valid = false;
             }
 
+            if (! $this->isEmptyValue($scheduleId) && (! $this->isWholeNumber($scheduleId) || (int) $scheduleId < 1)) {
+                $errors[$field.'.swf_schedule_id'] = ['Die gewählte Zeitschiene ist ungültig.'];
+                $valid = false;
+            }
+
             if ($valid && (int) $end <= (int) $start) {
                 $errors[$field.'.end_hour_exclusive'] = ['Das Ende muss nach dem Beginn liegen.'];
                 $valid = false;
@@ -82,7 +89,7 @@ final class TimeRangeValidator
                 'day_group' => (string) $dayGroup,
                 'spot_count' => $requireSpotCount ? (int) $spots : max(0, (int) ($spots ?? 0)),
                 'sort' => count($complete),
-            ];
+            ] + ($this->isEmptyValue($scheduleId) ? [] : ['swf_schedule_id' => (int) $scheduleId]);
         }
 
         if ($requireAtLeastOne && $complete === [] && $errors === []) {
