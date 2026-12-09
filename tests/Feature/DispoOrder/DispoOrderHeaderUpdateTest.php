@@ -680,9 +680,9 @@ class DispoOrderHeaderUpdateTest extends TestCase
     {
         ['order' => $order, 'creator' => $creator] = $this->draftOrder();
         $inactive = User::factory()->role(Role::Sales)->inactive()->create();
-        $pm = User::factory()->role(Role::ProductManagement)->create();
+        $disposition = User::factory()->role(Role::Disposition)->create();
 
-        foreach ([$inactive->id, $pm->id, 999999] as $badId) {
+        foreach ([$inactive->id, $disposition->id, 999999] as $badId) {
             $this->actingAs($creator)->from(route('dispo-orders.show', $order))
                 ->patch(route('dispo-orders.update-header', $order), [
                     'lock_version' => $order->lock_version,
@@ -692,6 +692,72 @@ class DispoOrderHeaderUpdateTest extends TestCase
 
         $this->assertSame($creator->id, $order->fresh()->advisor_id);
         $this->assertSame(1, $order->fresh()->lock_version);
+    }
+
+    public function test_product_management_is_selectable_as_advisor(): void
+    {
+        ['order' => $order, 'creator' => $creator] = $this->draftOrder();
+        $pm = User::factory()->role(Role::ProductManagement)->create(['name' => 'Paula PM']);
+
+        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
+            'lock_version' => $order->lock_version,
+            'advisor_id' => $pm->id,
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame($pm->id, $order->advisor_id);
+        $this->assertSame('Paula PM', $order->advisor_name);
+        $this->assertSame($creator->id, $order->created_by_id);
+    }
+
+    public function test_freitext_customer_can_be_bound_to_crm_account(): void
+    {
+        ['order' => $order, 'creator' => $creator, 'customer' => $customer]
+            = $this->draftOrderWithoutCustomer();
+
+        $order->forceFill([
+            'customer_name' => 'Freitext Kunde XY',
+            'customer_account_id' => null,
+            'customer_version_id' => null,
+        ])->save();
+
+        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
+            'lock_version' => $order->fresh()->lock_version,
+            'customer_name' => $customer->currentVersion?->name,
+            'customer_account_id' => $customer->id,
+            'invoice_recipient' => 'customer',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame($customer->id, $order->customer_account_id);
+        $this->assertNotNull($order->customer_version_id);
+        $this->assertSame($customer->currentVersion?->name, $order->customer_name);
+
+        $audit = AuditEvent::query()
+            ->where('auditable_id', $order->id)
+            ->where('action', 'dispo_order.header_updated')
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertSame('freitext_to_crm', $audit->new_values['customer_assignment'] ?? null);
+    }
+
+    public function test_freitext_customer_cannot_be_replaced_by_another_freitext(): void
+    {
+        ['order' => $order, 'creator' => $creator] = $this->draftOrderWithoutCustomer();
+        $order->forceFill([
+            'customer_name' => 'Freitext Kunde XY',
+            'customer_account_id' => null,
+        ])->save();
+
+        $this->actingAs($creator)->from(route('dispo-orders.show', $order))
+            ->patch(route('dispo-orders.update-header', $order), [
+                'lock_version' => $order->fresh()->lock_version,
+                'customer_name' => 'Anderer Freitext',
+                'customer_account_id' => null,
+            ])->assertSessionHasErrors('customer_account_id');
+
+        $this->assertSame('Freitext Kunde XY', $order->fresh()->customer_name);
+        $this->assertNull($order->fresh()->customer_account_id);
     }
 
     public function test_unchanged_advisor_is_a_noop(): void

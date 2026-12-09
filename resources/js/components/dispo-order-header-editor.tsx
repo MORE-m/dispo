@@ -39,10 +39,15 @@ export type DispoOrderHeaderEditorOrder = {
 
 export type DispoOrderAdvisorOption = { id: number; name: string };
 
-function customerIsSet(order: DispoOrderHeaderEditorOrder): boolean {
+function customerIsCrmBound(order: DispoOrderHeaderEditorOrder): boolean {
+    return order.customer_account_id != null;
+}
+
+function customerIsFreitextOnly(order: DispoOrderHeaderEditorOrder): boolean {
     return (
-        order.customer_account_id != null ||
-        (order.customer_name != null && order.customer_name.trim() !== '')
+        order.customer_account_id == null &&
+        order.customer_name != null &&
+        order.customer_name.trim() !== ''
     );
 }
 
@@ -87,10 +92,19 @@ export function DispoOrderHeaderEditor({
     canEdit: boolean;
     advisorOptions?: DispoOrderAdvisorOption[];
 }) {
-    // DISPO-CUSTOMER-01: Kunde nur nachträglich setzbar, wenn noch keiner vorhanden ist.
-    const customerEditable = !customerIsSet(order);
+    // DISPO-CUSTOMER-01: fehlenden Kunden nachtragen oder Freitext→CRM zuordnen;
+    // CRM-gebundener Kunde bleibt unveränderlich.
+    const customerEditable = !customerIsCrmBound(order);
+    const freitextOnly = customerIsFreitextOnly(order);
     const [customerPicker, setCustomerPicker] = useState<CrmAccountPickerValue>(
-        { mode: 'empty' },
+        () =>
+            freitextOnly
+                ? crmPickerFromCalculation({
+                      accountId: null,
+                      name: order.customer_name,
+                      meridianNumber: null,
+                  })
+                : { mode: 'empty' },
     );
     const [advisorId, setAdvisorId] = useState<string>(
         order.advisor_id != null ? String(order.advisor_id) : '',
@@ -310,9 +324,9 @@ export function DispoOrderHeaderEditor({
                         onChange={setCustomerPicker}
                     />
                     <p className="text-muted-foreground mt-1 text-xs">
-                        Die Kalkulation enthielt keinen Kunden. Der Kunde kann
-                        hier einmalig nachgetragen werden; die Kalkulation
-                        bleibt unverändert.
+                        {freitextOnly
+                            ? 'Freitextkunde vorhanden: bitte bewusst einen CRM-Account zuordnen. Die Kalkulation bleibt unverändert.'
+                            : 'Kein Kunde hinterlegt: einmalig nachtragen (CRM oder Freitext). Die Kalkulation bleibt unverändert.'}
                     </p>
                     {fieldErrors.customer_name ||
                     fieldErrors.customer_account_id ? (
@@ -332,7 +346,7 @@ export function DispoOrderHeaderEditor({
                 label="Mediaberater"
                 htmlFor="dispo-advisor"
                 error={fieldErrors.advisor_id}
-                hint="Standardmäßig der Ersteller der Kalkulation; der Ersteller des Dispoauftrags bleibt unverändert."
+                hint="Standardmäßig der Ersteller dieses Dispoauftrags; der Ersteller bleibt bei einem Wechsel unverändert."
             >
                 <select
                     id="dispo-advisor"

@@ -16,15 +16,16 @@ use Illuminate\Validation\ValidationException;
 /**
  * Atomare Aktualisierung operativer Dispo-Kopfdaten (PO-CALC-DISPO-UX-1 / PR3+PR5).
  *
- * Kunde: nur nachträglich setzbar, wenn der Dispoauftrag keinen Kunden hat
- * (DISPO-CUSTOMER-01, PO 08.12.2026 überschreibt PO-UX-06); ein vorhandener
- * Kunde bleibt unveränderlich. Die Quellkalkulation wird nie angefasst.
+ * Kunde (DISPO-01, PO 08.12.2026 überschreibt PO-UX-06): fehlender Kunde darf
+ * nachgetragen, ein Freitextkunde per bewusster Auswahl einem bestehenden CRM-Account
+ * zugeordnet werden; ein CRM-gebundener Kunde bleibt unveränderlich.
+ * Die Quellkalkulation wird nie angefasst.
  * CRM-Agentur-/RE-Regeln über {@see CrmOrderHeaderBinder}
  * mit Dispo-Semantik: RE darf im Draft null bleiben (kein stilles customer-Default).
  * Operativer Kampagnenzeitraum: atomare Paar-Einheit (PO-PR5-01…06).
  *
- * Mediaberater (DISPO-ADVISOR-01): `advisor_id`/`advisor_name` getrennt von
- * `created_by_id` (Ersteller, unveränderlich). Berechtigungen hängen an
+ * Mediaberater (DISPO-02/03): `advisor_id`/`advisor_name` getrennt von
+ * `created_by_id` (Ersteller des Dispoauftrags, unveränderlich). Berechtigungen hängen an
  * `created_by_id`/Rolle, nicht am Mediaberater.
  */
 final class DispoOrderHeaderUpdateService
@@ -37,6 +38,16 @@ final class DispoOrderHeaderUpdateService
         'customer_billing_email',
         'customer_matching_domain',
     ];
+
+    private const CUSTOMER_STATE_NONE = 'none';
+
+    private const CUSTOMER_STATE_FREITEXT = 'freitext';
+
+    private const CUSTOMER_STATE_BOUND = 'bound';
+
+    public const CUSTOMER_ASSIGN_SET_MISSING = 'set_missing';
+
+    public const CUSTOMER_ASSIGN_FREITEXT_TO_CRM = 'freitext_to_crm';
 
     public function __construct(
         private readonly CrmOrderHeaderBinder $crmHeaders,
@@ -69,14 +80,13 @@ final class DispoOrderHeaderUpdateService
 
             $before = $this->snapshotForAudit($locked);
 
-            // DISPO-CUSTOMER-01: Kunde nur setzbar, solange der Dispoauftrag keinen hat.
-            $hadCustomer = $this->hasCustomer($locked);
+            // DISPO-CUSTOMER-01: fehlenden Kunden nachtragen bzw. Freitextkunden einem
+            // CRM-Account zuordnen; ein CRM-gebundener Kunde bleibt unveränderlich.
+            $customerState = $this->customerState($locked);
             $customerSent = array_intersect_key($payload, array_flip(self::CUSTOMER_KEYS)) !== [];
-            if ($hadCustomer && $customerSent) {
-                throw ValidationException::withMessages([
-                    'customer_name' => 'Der Kunde kann im Dispoauftrag nicht geändert werden.',
-                ]);
-            }
+            $customerAssignment = $customerSent
+                ? $this->assertCustomerAssignmentAllowed($customerState, $payload)
+                : null;
             if (! $customerSent) {
                 $payload = array_diff_key($payload, array_flip(self::CUSTOMER_KEYS));
             }
@@ -123,7 +133,7 @@ final class DispoOrderHeaderUpdateService
                 allowUnsetInvoiceRecipient: true,
             );
 
-            if (! $hadCustomer && $customerSent) {
+            if ($customerAssignment !== null) {
                 $locked->customer_name = $crm['customer_name'];
                 $locked->customer_account_id = $crm['customer_account_id'];
                 $locked->customer_version_id = $crm['customer_version_id'];
@@ -166,7 +176,11 @@ final class DispoOrderHeaderUpdateService
                 'dispo_order.header_updated',
                 $user,
                 array_merge($before, ['lock_version' => $expectedLockVersion]),
-                array_merge($after, ['lock_version' => $fresh->lock_version]),
+                array_merge(
+                    $after,
+                    ['lock_version' => $fresh->lock_version],
+                    $customerAssignment !== null ? ['customer_assignment' => $customerAssignment] : [],
+                ),
             );
 
             return $fresh;
@@ -174,7 +188,8 @@ final class DispoOrderHeaderUpdateService
     }
 
     /**
-     * Aktive, als Mediaberater geeignete Nutzer (gleiche Rollen wie Kalkulations-/Dispo-Pflege).
+     * Aktive, als Mediaberater geeignete Nutzer; ein bereits zugeordneter, inzwischen
+     * inaktiver/ungeeigneter Berater bleibt als historischer Eintrag sichtbar.
      *
      * @return list<array{id: int, name: string}>
      */
@@ -203,11 +218,18 @@ final class DispoOrderHeaderUpdateService
     }
 
     /**
+     * DISPO-03: Vertrieb, Geschäftsführung/Management, Admin, Produktmanagement – nicht Disposition.
+     *
      * @return list<string>
      */
     private static function advisorRoleValues(): array
     {
-        return [Role::Admin->value, Role::Sales->value, Role::Management->value];
+        return [
+            Role::Sales->value,
+            Role::Management->value,
+            Role::Admin->value,
+            Role::ProductManagement->value,
+        ];
     }
 
     private function applyAdvisor(DispoOrder $order, int $advisorId): void
@@ -233,10 +255,45 @@ final class DispoOrderHeaderUpdateService
         $order->advisor_name = $advisor->name;
     }
 
-    private function hasCustomer(DispoOrder $order): bool
+    private function customerState(DispoOrder $order): string
     {
-        return $order->customer_account_id !== null
-            || ($order->customer_name !== null && trim($order->customer_name) !== '');
+        if ($order->customer_account_id !== null) {
+            return self::CUSTOMER_STATE_BOUND;
+        }
+
+        return $order->customer_name !== null && trim($order->customer_name) !== ''
+            ? self::CUSTOMER_STATE_FREITEXT
+            : self::CUSTOMER_STATE_NONE;
+    }
+
+    /**
+     * Freitextkunden nur per bewusster Auswahl eines bestehenden CRM-Accounts zuordnen
+     * (kein Namensmatch, kein neues Provisorium); gebundene Kunden nie austauschen.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function assertCustomerAssignmentAllowed(string $state, array $payload): string
+    {
+        if ($state === self::CUSTOMER_STATE_BOUND) {
+            throw ValidationException::withMessages([
+                'customer_name' => 'Der Kunde kann im Dispoauftrag nicht geändert werden.',
+            ]);
+        }
+
+        if ($state === self::CUSTOMER_STATE_NONE) {
+            return self::CUSTOMER_ASSIGN_SET_MISSING;
+        }
+
+        $accountId = $payload['customer_account_id'] ?? null;
+        $wantsProvisional = ! empty($payload['customer_create_provisional'])
+            || ! empty($payload['ensure_provisional_customer']);
+        if ($accountId === null || $accountId === '' || $wantsProvisional) {
+            throw ValidationException::withMessages([
+                'customer_account_id' => 'Bitte für den Freitextkunden einen bestehenden CRM-Account auswählen.',
+            ]);
+        }
+
+        return self::CUSTOMER_ASSIGN_FREITEXT_TO_CRM;
     }
 
     /**
