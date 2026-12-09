@@ -5628,8 +5628,8 @@ export default function CalculationWizard({
                                                         </p>
                                                     ) : null}
                                                     <DiscountListEditor
-                                                        title={`Rabatte für ${positionInventoryName(position, catalog)}`}
-                                                        description="Diese Rabatte gelten nur für dieses Werbeelement und werden nacheinander gerechnet."
+                                                        title={`Positionsrabatte – ${positionInventoryName(position, catalog)}`}
+                                                        description="Individuelle Rabatte nur für dieses Werbeelement; werden vor dem Gesamtrabatt nacheinander gerechnet."
                                                         discounts={
                                                             position.position_discounts
                                                         }
