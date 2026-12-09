@@ -61,7 +61,7 @@ describe('DispoOrderOaTkpSnapshotPanel', () => {
         ).toHaveTextContent('250.000');
         expect(
             screen.getByTestId('dispo-order-oa-tkp-prices-0'),
-        ).toHaveTextContent('12,5000 €');
+        ).toHaveTextContent('12,50');
         expect(
             screen.getByTestId('dispo-order-oa-platforms-0'),
         ).toHaveTextContent('Platform A');

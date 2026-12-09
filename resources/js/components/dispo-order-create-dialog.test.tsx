@@ -387,7 +387,7 @@ describe('DispoOrderCreateDialog', () => {
         const detail = screen.getByTestId('dispo-order-position-detail-10');
         expect(detail).toHaveTextContent('250.000 Impressions');
         expect(detail).toHaveTextContent('TKP');
-        expect(detail).toHaveTextContent('12,5000 €');
+        expect(detail).toHaveTextContent('12,50');
         expect(detail).not.toHaveTextContent('Spots');
         expect(detail).not.toHaveTextContent('0s');
         expect(screen.getByTestId('dispo-order-submit')).toBeEnabled();

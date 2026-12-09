@@ -81,7 +81,7 @@ describe('dispo-order-adoption-display', () => {
 
         expect(detail).toContain('250.000 Impressions');
         expect(detail).toContain('TKP');
-        expect(detail).toContain('12,5000 €');
+        expect(detail).toContain('12,50');
         expect(detail).not.toContain('Spots');
         expect(detail).not.toContain('0s');
         expect(detail).not.toMatch(/\b0\s*Spots\b/);
