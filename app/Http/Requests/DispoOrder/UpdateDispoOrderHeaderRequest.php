@@ -31,6 +31,15 @@ class UpdateDispoOrderHeaderRequest extends FormRequest
             'agency_matching_domain' => ['nullable', 'string', 'max:255'],
             'agency_create_provisional' => ['sometimes', 'boolean'],
             'ensure_provisional_agency' => ['sometimes', 'boolean'],
+            // DISPO-CUSTOMER-01: nur setzbar, wenn der Dispoauftrag noch keinen Kunden hat (Service prüft).
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'customer_account_id' => ['nullable', 'integer', 'min:1'],
+            'customer_billing_email' => ['nullable', 'string', 'max:255'],
+            'customer_matching_domain' => ['nullable', 'string', 'max:255'],
+            'customer_create_provisional' => ['sometimes', 'boolean'],
+            'ensure_provisional_customer' => ['sometimes', 'boolean'],
+            // DISPO-ADVISOR-01: Mediaberater (Eignung wird im Service geprüft).
+            'advisor_id' => ['sometimes', 'integer', 'min:1'],
             'invoice_recipient' => ['nullable', 'string', 'in:customer,agency'],
             'briefing' => ['nullable', 'string', 'max:20000'],
             OperationalCampaignPeriodContract::START_KEY => ['sometimes', 'nullable', 'date_format:Y-m-d'],
@@ -41,22 +50,6 @@ class UpdateDispoOrderHeaderRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            foreach ([
-                'customer_name',
-                'customer_account_id',
-                'customer_create_provisional',
-                'ensure_provisional_customer',
-                'customer_billing_email',
-                'customer_matching_domain',
-            ] as $forbidden) {
-                if ($this->exists($forbidden)) {
-                    $validator->errors()->add(
-                        $forbidden,
-                        'Der Kunde kann im Dispoauftrag nicht geändert werden.',
-                    );
-                }
-            }
-
             $startPresent = $this->exists(OperationalCampaignPeriodContract::START_KEY);
             $endPresent = $this->exists(OperationalCampaignPeriodContract::END_KEY);
 

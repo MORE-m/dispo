@@ -321,6 +321,7 @@ type OrderDetail = {
     briefing: string | null;
     operational_campaign_starts_on?: string | null;
     operational_campaign_ends_on?: string | null;
+    advisor_id?: number | null;
     advisor_name: string | null;
     order_discount_percent: string;
     ae_enabled: boolean;
@@ -411,6 +412,7 @@ export default function DispoOrderShow({
     canViewCalculation,
     canSubmit = false,
     canUpdate = false,
+    advisorOptions = [],
     canUpdateCustomerConfirmation = false,
     canUploadCustomerConfirmation = false,
     canUploadMaterial = false,
@@ -445,6 +447,7 @@ export default function DispoOrderShow({
     canViewCalculation: boolean;
     canSubmit?: boolean;
     canUpdate?: boolean;
+    advisorOptions?: { id: number; name: string }[];
     canUpdateCustomerConfirmation?: boolean;
     canUploadCustomerConfirmation?: boolean;
     canUploadMaterial?: boolean;
@@ -1468,6 +1471,7 @@ export default function DispoOrderShow({
                                 <DispoOrderHeaderEditor
                                     order={order}
                                     canEdit={canUpdate}
+                                    advisorOptions={advisorOptions}
                                 />
                             </div>
                             {order.customer_meridian_number != null ||
@@ -1530,10 +1534,12 @@ export default function DispoOrderShow({
                                     nicht übernommen.
                                 </p>
                             </div>
-                            <Detail
-                                label="Mediaberater"
-                                value={order.advisor_name}
-                            />
+                            {canUpdate ? null : (
+                                <Detail
+                                    label="Mediaberater"
+                                    value={order.advisor_name}
+                                />
+                            )}
                             <Detail
                                 label="Ersteller"
                                 value={order.creator_name}

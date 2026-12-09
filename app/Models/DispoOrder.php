@@ -24,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property DispoOrderStatus $status
  * @property int $created_by_id
  * @property string $source_calculation_number
+ * @property int|null $advisor_id
+ * @property string|null $advisor_name
  * @property string|null $customer_name
  * @property string|null $agency_name
  * @property int<1, max>|null $customer_account_id

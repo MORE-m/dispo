@@ -276,6 +276,11 @@ class DispoOrderController extends Controller
             'canCreate' => false,
             'canSubmit' => $canSubmit,
             'canUpdate' => $canUpdate,
+            'advisorOptions' => $canUpdate
+                ? $this->headerUpdate->advisorOptions(
+                    $dispoOrder->advisor_id !== null ? (int) $dispoOrder->advisor_id : null,
+                )
+                : [],
             'canUpdateCustomerConfirmation' => $canUpdateCustomerConfirmation,
             'canUploadCustomerConfirmation' => $canUploadCustomerConfirmation,
             'canUploadMaterial' => $canUploadMaterial,
@@ -944,6 +949,7 @@ class DispoOrderController extends Controller
             'operational_campaign_ends_on' => OperationalCampaignPeriodContract::dateToIso(
                 $order->operational_campaign_ends_on,
             ),
+            'advisor_id' => $order->advisor_id,
             'advisor_name' => $order->advisor_name,
             'order_discount_percent' => (string) $order->order_discount_percent,
             'ae_enabled' => (bool) $order->ae_enabled,
