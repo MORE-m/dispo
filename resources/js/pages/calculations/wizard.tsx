@@ -66,6 +66,10 @@ import {
 import { PriceTimeRanges } from '@/components/price-time-ranges';
 import { SpotCalendarPlanner } from '@/components/spot-calendar-planner';
 import {
+    deriveCampaignPeriod,
+    formatCampaignPeriodLabel,
+} from '@/lib/calculation-campaign-period';
+import {
     draftPlannerEntries,
     initialTimingFieldsForMethod,
     isCalendarCalculationMethod,
@@ -1144,7 +1148,7 @@ export default function CalculationWizard({
     const [productTitle, setProductTitle] = useState(
         calculation?.product_title ?? '',
     );
-    // PO-PR5: Zeitraum-UI entfernt; historische Werte nur noch für Rule-Evaluation.
+    // PO-PR5: manuelle Kopf-Zeitraum-UI entfernt. CALC-01: abgeleiteter Gesamtzeitraum.
     const campaignPeriodStart =
         calculation?.dynamic_field_values?.campaign_period?.start ?? '';
     const campaignPeriodEnd =
@@ -3289,6 +3293,21 @@ export default function CalculationWizard({
         setStep(0);
     }
 
+    const derivedCampaignPeriod = useMemo(
+        () =>
+            deriveCampaignPeriod(
+                positions.map((position) => ({
+                    calculation_method_key: position.calculation_method_key,
+                    planner_entries: position.planner_entries,
+                    period_open: position.period_open,
+                    flight_period_start: position.flight_period_start,
+                    flight_period_end: position.flight_period_end,
+                    starts_on: position.social_booster?.starts_on || null,
+                    ends_on: position.social_booster?.ends_on || null,
+                })),
+            ),
+        [positions],
+    );
     const displayTotals = canEdit ? totals : null;
     const summary = !canEdit && savedSummary ? savedSummary : null;
     const summaryTotals = displayTotals ?? savedDisplayTotals ?? null;
@@ -3667,6 +3686,42 @@ export default function CalculationWizard({
                                                 disabled={!canEdit}
                                             />
                                         </FormField>
+                                        <div
+                                            className="space-y-1 sm:col-span-2"
+                                            data-test="derived-campaign-period"
+                                        >
+                                            <p className="text-sm font-medium">
+                                                Kampagnenzeitraum (abgeleitet)
+                                            </p>
+                                            <p
+                                                className="text-sm tabular-nums"
+                                                data-test="derived-campaign-period-value"
+                                            >
+                                                {formatCampaignPeriodLabel(
+                                                    derivedCampaignPeriod,
+                                                )}
+                                            </p>
+                                            {derivedCampaignPeriod.status ===
+                                            'partial' ? (
+                                                <p className="text-muted-foreground text-sm">
+                                                    Einzelne Positionen haben
+                                                    noch keinen Zeitraum. Der
+                                                    angezeigte Zeitraum ist
+                                                    vorläufig.
+                                                </p>
+                                            ) : null}
+                                            {derivedCampaignPeriod.status ===
+                                            'open' ? (
+                                                <p className="text-muted-foreground text-sm">
+                                                    Zeitraum wird aus
+                                                    Einsatzplänen bzw.
+                                                    Positionszeiträumen
+                                                    abgeleitet. Manuelle
+                                                    Positionszeiträume bleiben
+                                                    als Fallback verfügbar.
+                                                </p>
+                                            ) : null}
+                                        </div>
                                         <FormField
                                             label="Produkt / Titel"
                                             htmlFor="product"
