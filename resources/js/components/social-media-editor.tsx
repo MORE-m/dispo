@@ -175,6 +175,12 @@ export default function SocialMediaEditor({
         booster.starts_on !== '' ||
         booster.ends_on !== '' ||
         booster.planning_notes !== '';
+    const [boosterOpen, setBoosterOpen] = useState(boosterHasContent);
+    useEffect(() => {
+        if (boosterHasContent) {
+            setBoosterOpen(true);
+        }
+    }, [boosterHasContent]);
     const boosterMode = addonUiMode(policies.booster, boosterHasContent);
     const boosterBadge = boosterPriceBadge(booster.amount, standardBooster);
     const groupsMode = addonUiMode(
@@ -381,22 +387,21 @@ export default function SocialMediaEditor({
                         </p>
                     )}
                     {/* SOC-02: optional ohne Inhalt → bewusst hinzufügen (Vorbefüllung). */}
-                    {boosterMode === 'optional' &&
-                    !boosterHasContent &&
-                    canEdit ? (
+                    {boosterMode === 'optional' && !boosterOpen && canEdit ? (
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             data-test={`social-booster-add-${positionIndex}`}
-                            onClick={() =>
+                            onClick={() => {
+                                setBoosterOpen(true);
                                 onChange({
                                     social_booster: {
                                         ...emptySocialBooster(),
                                         amount: standardBooster?.amount ?? '',
                                     },
-                                })
-                            }
+                                });
+                            }}
                         >
                             Booster hinzufügen
                             {standardBooster
@@ -531,12 +536,13 @@ export default function SocialMediaEditor({
                                     variant="ghost"
                                     size="sm"
                                     data-test={`social-booster-remove-${positionIndex}`}
-                                    onClick={() =>
+                                    onClick={() => {
+                                        setBoosterOpen(false);
                                         onChange({
                                             social_booster:
                                                 emptySocialBooster(),
-                                        })
-                                    }
+                                        });
+                                    }}
                                 >
                                     Booster entfernen
                                 </Button>
