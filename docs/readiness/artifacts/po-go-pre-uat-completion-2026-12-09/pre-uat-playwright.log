@@ -1,0 +1,14 @@
+
+Running 7 tests using 1 worker
+
+(node:52240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:68:5 › Pre-UAT integrated UAT-01…23 › UAT-01 neue Kalkulation ohne technische Fehlermeldung (1.9s)
+  ✓  2 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:82:5 › Pre-UAT integrated UAT-01…23 › UAT-02/03 OA Targeting + Dezimalstellen UI-Hooks (1.5s)
+  ✓  3 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:116:5 › Pre-UAT integrated UAT-01…23 › UAT-04 Positions- und Gesamtrabatte UI-Pfad (1.6s)
+  ✓  4 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:155:5 › Pre-UAT integrated UAT-01…23 › UAT-05…10 Social Admin + Booster-Hooks (1.0s)
+  ✓  5 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:188:5 › Pre-UAT integrated UAT-01…23 › UAT-11…14 SWF Zeitschienen Admin + Calendar Hooks (2.0s)
+  ✓  6 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:211:5 › Pre-UAT integrated UAT-01…23 › UAT-15…20 Dispo Kunde/Berater/Kampagnenzeitraum (1.4s)
+  ✓  7 [chromium] › tests/e2e/pre-uat-integrated-01-23.spec.ts:252:5 › Pre-UAT integrated UAT-01…23 › UAT-21…23 Persistenz, Stale, Bestandsschutz (1.1m)
+
+  7 passed (1.3m)

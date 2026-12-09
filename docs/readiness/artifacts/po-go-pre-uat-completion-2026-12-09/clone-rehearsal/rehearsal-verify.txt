@@ -1,0 +1,82 @@
+[13:51:37Z] Verifikation DB=dispo_initial_clone_rehearsal_20261209_1 mode=source crm=exclude (read-only)
+== V1 Klassifikationsabdeckung ==
+  PASS  unklassifizierte Tabellen                                  Soll=0 Ist=0
+== V2 STRIP-Tabellen leer ==
+  INFO  STRIP users (noch zu entfernen)                            1
+  INFO  STRIP password_reset_tokens (noch zu entfernen)            1
+  INFO  STRIP sessions (noch zu entfernen)                         25
+  INFO  STRIP cache (noch zu entfernen)                            20
+  INFO  STRIP cache_locks (noch zu entfernen)                      0
+  INFO  STRIP jobs (noch zu entfernen)                             0
+  INFO  STRIP job_batches (noch zu entfernen)                      0
+  INFO  STRIP failed_jobs (noch zu entfernen)                      0
+  INFO  STRIP audit_events (noch zu entfernen)                     3496
+  INFO  STRIP notification_outbox (noch zu entfernen)              0
+  INFO  STRIP crm_imports (noch zu entfernen)                      3
+  INFO  STRIP crm_conflicts (noch zu entfernen)                    0
+  INFO  STRIP price_list_imports (noch zu entfernen)               0
+  INFO  STRIP calculations (noch zu entfernen)                     0
+  INFO  STRIP calculation_field_values (noch zu entfernen)         0
+  INFO  STRIP calculation_order_discounts (noch zu entfernen)      0
+  INFO  STRIP calculation_positions (noch zu entfernen)            0
+  INFO  STRIP calculation_position_components (noch zu entfernen)  0
+  INFO  STRIP calculation_position_discounts (noch zu entfernen)   0
+  INFO  STRIP calculation_position_field_values (noch zu entfernen) 0
+  INFO  STRIP calculation_position_oa_platform_allocations (noch zu entfernen) 0
+  INFO  STRIP calculation_position_oa_targeting_selections (noch zu entfernen) 0
+  INFO  STRIP calculation_position_planner_entries (noch zu entfernen) 0
+  INFO  STRIP calculation_position_production_lines (noch zu entfernen) 0
+  INFO  STRIP calculation_position_social_boosters (noch zu entfernen) 0
+  INFO  STRIP calculation_position_social_groups (noch zu entfernen) 0
+  INFO  STRIP calculation_position_social_lines (noch zu entfernen) 0
+  INFO  STRIP calculation_position_time_ranges (noch zu entfernen) 0
+  INFO  STRIP calculation_number_sequences (noch zu entfernen)     1
+  INFO  STRIP spot_classic_plan_rows (noch zu entfernen)           0
+  INFO  STRIP budget_proposals (noch zu entfernen)                 0
+  INFO  STRIP dispo_orders (noch zu entfernen)                     0
+  INFO  STRIP dispo_order_positions (noch zu entfernen)            0
+  INFO  STRIP dispo_order_position_field_values (noch zu entfernen) 0
+  INFO  STRIP dispo_order_position_social_boosters (noch zu entfernen) 0
+  INFO  STRIP dispo_order_position_social_groups (noch zu entfernen) 0
+  INFO  STRIP dispo_order_position_social_lines (noch zu entfernen) 0
+  INFO  STRIP dispo_order_field_values (noch zu entfernen)         0
+  INFO  STRIP dispo_order_comments (noch zu entfernen)             0
+  INFO  STRIP dispo_order_uploads (noch zu entfernen)              0
+  INFO  STRIP dispo_order_status_events (noch zu entfernen)        0
+  INFO  STRIP dispo_order_approval_requests (noch zu entfernen)    0
+  INFO  STRIP dispo_order_number_sequences (noch zu entfernen)     0
+  INFO  STRIP configuration_snapshots (noch zu entfernen)          1
+  INFO  STRIP configuration_snapshot_sources (noch zu entfernen)   0
+  INFO  STRIP configuration_snapshot_source_fields (noch zu entfernen) 0
+  INFO  STRIP configuration_snapshot_source_rules (noch zu entfernen) 0
+  INFO  STRIP snapshot_field_definitions (noch zu entfernen)       3
+  INFO  STRIP snapshot_field_rules (noch zu entfernen)             1
+  INFO  STRIP standard_offers (noch zu entfernen)                  0
+  INFO  STRIP standard_offer_versions (noch zu entfernen)          0
+  INFO  STRIP standard_offer_number_sequences (noch zu entfernen)  0
+  INFO  STRIP crm_accounts (noch zu entfernen)                     3486
+  INFO  STRIP crm_account_versions (noch zu entfernen)             3486
+  INFO  STRIP crm_shared_email_domains (noch zu entfernen)         6
+== V3 Transfer-Fachdaten (Soll lokal ACCEPTED) ==
+  PASS  inventories                                                Soll=14 Ist=14
+  PASS  advertising_media                                          Soll=42 Ist=42
+  PASS  inventory_medium_rules                                     Soll=202 Ist=202
+  PASS  social_service_types                                       Soll=17 Ist=17
+  INFO  social_price_lists (Quelle; D-06-Testzeile prüfen)        0/NULL
+  INFO  social_addon_policies                                      fehlt (erscheint nach Feature-Migration auf dem Clone)
+  INFO  social_booster_price_lists                                 fehlt (erscheint nach Feature-Migration auf dem Clone)
+  INFO  swf_schedules                                              fehlt (erscheint nach Feature-Migration auf dem Clone)
+  PASS  production_price_lists aktiv 2027 (>=8 laut Katalog)       Soll=ok Ist=ok
+  INFO  price_lists Status                                         active:16 archived:1 
+  INFO  oa_tkp_price_lists Status (S7-PO-04 NICHT behoben, siehe D-03 – 1:1 übernehmen) active:2 
+== V4 CRM ==
+  INFO  CRM exclude – Staging-CRM bleibt unberührt              kein Transfer
+== V5 Orphan-Check (einspaltige FKs; nur Tabellen, die im Clone Zeilen haben) ==
+  PASS  Orphan-Zeilen (einspaltige FKs)                            Soll=0 Ist=0
+  INFO  zusammengesetzte FKs (nicht automatisch geprüft)          7
+== V6 Schema-Historie (kein hartes Soll „80“) ==
+  INFO  migrations_count                                           80
+  INFO  migrations_sha256                                          fcb3722d275b28388d6ec44420a58a9fc20a212e6b61a67829262b850f421c17
+  INFO  tables_count                                               83
+
+[13:52:28Z] ERGEBNIS: PASS (0 FAIL)

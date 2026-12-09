@@ -1,0 +1,103 @@
+[13:52:30Z] Inventur (read-only) DB=dispo_initial_clone_rehearsal_20261209_rb host=127.0.0.1
+== Klassifikationsabdeckung ==
+Tabellen in DB: 83 · klassifiziert: 86
+In Klassifikation, aber nicht in DB (Info):
+  - social_addon_policies
+  - social_booster_price_lists
+  - swf_schedules
+
+== Zeilen je Tabelle (exakt) ==
+tabelle                                                  zeilen 
+advertising_categories                                        6          TRANSFER
+advertising_category_calculation_methods                      5          TRANSFER
+advertising_media                                            27          TRANSFER
+advertising_medium_calculation_methods                        4          TRANSFER
+audit_events                                               3496          STRIP
+budget_proposals                                              0          STRIP
+cache                                                        20          STRIP
+cache_locks                                                   0          STRIP
+calculation_field_values                                      0          STRIP
+calculation_methods                                           5          TRANSFER
+calculation_number_sequences                                  1          STRIP
+calculation_order_discounts                                   0          STRIP
+calculation_position_components                               0          STRIP
+calculation_position_discounts                                0          STRIP
+calculation_position_field_values                             0          STRIP
+calculation_position_oa_platform_allocations                  0          STRIP
+calculation_position_oa_targeting_selections                  0          STRIP
+calculation_position_planner_entries                          0          STRIP
+calculation_position_production_lines                         0          STRIP
+calculation_position_social_boosters                          0          STRIP
+calculation_position_social_groups                            0          STRIP
+calculation_position_social_lines                             0          STRIP
+calculation_position_time_ranges                              0          STRIP
+calculation_positions                                         0          STRIP
+calculations                                                  0          STRIP
+configuration_snapshot_source_fields                          0          STRIP
+configuration_snapshot_source_rules                           0          STRIP
+configuration_snapshot_sources                                0          STRIP
+configuration_snapshots                                       1          STRIP
+crm_account_versions                                       3486          TRANSFER_CRM(D-02)
+crm_accounts                                               3486          TRANSFER_CRM(D-02)
+crm_conflicts                                                 0          STRIP
+crm_imports                                                   3          STRIP
+crm_shared_email_domains                                      6          TRANSFER_CRM(D-02)
+dispo_order_approval_requests                                 0          STRIP
+dispo_order_comments                                          0          STRIP
+dispo_order_field_values                                      0          STRIP
+dispo_order_number_sequences                                  0          STRIP
+dispo_order_position_field_values                             0          STRIP
+dispo_order_position_social_boosters                          0          STRIP
+dispo_order_position_social_groups                            0          STRIP
+dispo_order_position_social_lines                             0          STRIP
+dispo_order_positions                                         0          STRIP
+dispo_order_status_events                                     0          STRIP
+dispo_order_uploads                                           0          STRIP
+dispo_orders                                                  0          STRIP
+failed_jobs                                                   0          STRIP
+field_definition_revision_options                             0          TRANSFER
+field_definition_revisions                                    5          TRANSFER
+field_definitions                                             5          TRANSFER
+field_rules                                                   1          TRANSFER
+field_set_assignments                                         0          TRANSFER
+field_set_version_fields                                      5          TRANSFER
+field_set_versions                                            2          TRANSFER
+field_sets                                                    2          TRANSFER
+inventories                                                   1          TRANSFER
+inventory_medium_rules                                       27          TRANSFER
+job_batches                                                   0          STRIP
+jobs                                                          0          STRIP
+migrations                                                   80          KEEP
+notification_outbox                                           0          STRIP
+oa_adserver_surcharges                                        0          TRANSFER
+oa_platform_medium_rules                                      0          TRANSFER
+oa_platforms                                                  0          TRANSFER
+oa_targeting_definitions                                      0          TRANSFER
+oa_tkp_price_list_items                                       0          TRANSFER
+oa_tkp_price_lists                                            0          TRANSFER
+organizations                                                 1          TRANSFER
+password_reset_tokens                                         1          STRIP
+price_list_imports                                            0          STRIP
+price_list_items                                            144          TRANSFER
+price_lists                                                   2          TRANSFER
+production_price_lists                                        1          TRANSFER
+sessions                                                     25          STRIP
+snapshot_field_definitions                                    3          STRIP
+snapshot_field_rules                                          1          STRIP
+social_price_lists                                            0          TRANSFER
+social_service_types                                          0          TRANSFER
+spot_classic_plan_rows                                        0          STRIP
+standard_offer_number_sequences                               0          STRIP
+standard_offer_versions                                       0          STRIP
+standard_offers                                               0          STRIP
+users                                                         1          STRIP
+
+== Kennzahlen ==
+crm_accounts total / provisional (Testkandidaten): 3486 1
+crm_account_versions mit created_by_id/crm_import_id NOT NULL: 3486 3485
+price_lists Status: active:2 
+production_price_lists Status: active:1 
+oa_tkp_price_lists Status: 
+social_price_lists (Soll Transfer: 0): 0
+migrations: 80
+[13:52:33Z] Fertig (keine Änderungen durchgeführt).
