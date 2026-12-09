@@ -783,7 +783,7 @@ final class CalculationEngine
      * @param  list<DiscountInput>  $orderDiscounts
      * @param  list<array{hour: int, day_group: string, spot_count: int, second_price: string, line_gross: string}>  $rowResults
      * @param  list<array{start_hour: int, end_hour_exclusive: int, day_group: string, spot_count: int, average_second_price: string, range_gross: string, hours: list<int>, swf_schedule_id?: int, swf_schedule_name?: string|null, swf_schedule_deviates?: bool}>  $timeRanges
-     * @param  list<array{date: string, hour: int, day_group: string, spot_count: int, second_price: string, line_gross: string}>  $plannerEntries
+     * @param  list<array{date: string, hour: int, end_hour_exclusive?: int|null, day_group: string, spot_count: int, second_price: string, line_gross: string, swf_schedule_id?: int|null, swf_schedule_name?: string|null, swf_schedule_deviates?: bool}>  $plannerEntries
      * @param  list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int, media_gross: string}>  $components
      */
     private function finalizePosition(

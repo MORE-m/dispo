@@ -7,11 +7,18 @@ use Illuminate\Support\Facades\Schema;
 /**
  * SWF-01 Option A: Calendar-Planereinträge dürfen eine Zeitschiene referenzieren.
  * Historische stundenbasierte Einträge bleiben gültig (hour-only, swf_schedule_id null).
+ *
+ * MySQL: Unique (position,date,hour) stützt ggf. den FK auf calculation_position_id –
+ * deshalb zuerst eigenen Index anlegen, danach Unique droppen.
  */
 return new class extends Migration
 {
     public function up(): void
     {
+        Schema::table('calculation_position_planner_entries', function (Blueprint $table): void {
+            $table->index('calculation_position_id', 'calc_pos_planner_entry_pos_idx');
+        });
+
         Schema::table('calculation_position_planner_entries', function (Blueprint $table): void {
             $table->dropUnique('position_planner_entry_unique');
 
@@ -32,6 +39,7 @@ return new class extends Migration
                 ['calculation_position_id', 'date', 'hour'],
                 'position_planner_entry_unique',
             );
+            $table->dropIndex('calc_pos_planner_entry_pos_idx');
         });
     }
 };

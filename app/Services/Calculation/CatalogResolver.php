@@ -1096,6 +1096,7 @@ final class CatalogResolver
     /**
      * @param  list<array{date: string, hour: int|null, end_hour_exclusive: int|null, spot_count: int, sort: int, swf_schedule_id: int|null}>  $entries
      * @param  Collection<string, mixed>  $existingEntries
+     * @param  array<string, mixed>  $position
      * @return list<PlannerEntryInput>
      */
     private function hydratePlannerEntries(
