@@ -1,6 +1,7 @@
 import { formatPercent, money, moneyDeduction } from '@/components/form-field';
 import { LogoSlot } from '@/components/logo-slot';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatTkpDisplay } from '@/lib/oa-tkp-wizard';
 import { formatHour, formatInclusiveEnd } from '@/lib/pricing-time';
 import { cn } from '@/lib/utils';
 
@@ -172,13 +173,13 @@ export function CalculationSummaryPanel({
                                                                 )}{' '}
                                                                 Impressions
                                                                 <br />
-                                                                TKP{' '}
-                                                                {
+                                                                Final-TKP{' '}
+                                                                {formatTkpDisplay(
                                                                     total
                                                                         .method_result
                                                                         .tkp
-                                                                        .final_tkp
-                                                                }{' '}
+                                                                        .final_tkp,
+                                                                )}{' '}
                                                                 €
                                                             </>
                                                         ) : (
