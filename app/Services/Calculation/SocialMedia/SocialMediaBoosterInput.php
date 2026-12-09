@@ -23,5 +23,6 @@ final readonly class SocialMediaBoosterInput
         public ?string $priceListVersion = null,
         public ?int $priceListYear = null,
         public ?int $priceListRevision = null,
+        public ?string $priceListScope = null,
     ) {}
 }

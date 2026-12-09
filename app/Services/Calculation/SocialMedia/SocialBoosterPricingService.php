@@ -9,23 +9,28 @@ use App\Services\Calculation\Decimal;
 /**
  * SOCIAL-CONFIG-02: Booster-Standardbetrag (einmaliger Gesamtbetrag je Position, nicht je Tag/Einheit).
  *
- * Auflösung: aktive Liste je Inventar × Medium × Jahr.
- *  - Leistungsart-spezifischer Betrag, wenn alle in der Position vorkommenden Leistungsarten mit
- *    spezifischem Betrag denselben Betrag haben;
- *  - sonst (kein spezifischer Betrag oder Konflikt unterschiedlicher Beträge) der allgemeine
- *    Betrag ohne Leistungsart;
- *  - sonst kein Standard (freie Eingabe).
+ * Auflösung (SOC-03, keine Addition): aktive Liste je Inventar × Medium × Jahr.
+ *  1. Leistungsart-spezifischer Betrag, wenn alle in der Position vorkommenden Leistungsarten mit
+ *     spezifischem Betrag denselben Betrag haben;
+ *  2. sonst (kein spezifischer Betrag oder Konflikt unterschiedlicher Beträge) der allgemeine
+ *     Betrag ohne Leistungsart;
+ *  3. sonst kein Standard (Individualpreis / freie Eingabe).
  *
+ * Die gewählte Ebene wird als `scope` (service_type|general) mitgeliefert und am Booster gespeichert.
  * Es werden niemals Beträge erfunden; ohne aktive Liste gibt es keinen Vorschlag.
  */
 final class SocialBoosterPricingService
 {
+    public const SCOPE_SERVICE_TYPE = 'service_type';
+
+    public const SCOPE_GENERAL = 'general';
+
     /**
      * Metadaten für den Kalkulator.
      *
      * @return array{
-     *     general: array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int}|null,
-     *     by_service_type_id: array<int, array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int}>
+     *     general: array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null,
+     *     by_service_type_id: array<int, array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}>
      * }
      */
     public function metadata(int $inventoryId, int $mediumId, int $year): array
@@ -50,9 +55,9 @@ final class SocialBoosterPricingService
                 'revision_number' => (int) $list->revision_number,
             ];
             if ($list->social_service_type_id === null) {
-                $general = $row;
+                $general = $row + ['scope' => self::SCOPE_GENERAL];
             } else {
-                $byType[(int) $list->social_service_type_id] = $row;
+                $byType[(int) $list->social_service_type_id] = $row + ['scope' => self::SCOPE_SERVICE_TYPE];
             }
         }
 
@@ -61,7 +66,7 @@ final class SocialBoosterPricingService
 
     /**
      * @param  list<int>  $serviceTypeIds
-     * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int}|null
+     * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null
      */
     public function resolveDefault(int $inventoryId, int $mediumId, int $year, array $serviceTypeIds): ?array
     {
@@ -71,7 +76,7 @@ final class SocialBoosterPricingService
     /**
      * @param  array{general: array<string, mixed>|null, by_service_type_id: array<int, array<string, mixed>>}  $metadata
      * @param  list<int>  $serviceTypeIds
-     * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int}|null
+     * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null
      */
     public static function pick(array $metadata, array $serviceTypeIds): ?array
     {
@@ -92,12 +97,12 @@ final class SocialBoosterPricingService
                 }
             }
             if ($same) {
-                /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int} $first */
+                /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string} $first */
                 return $first;
             }
         }
 
-        /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int}|null $general */
+        /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null $general */
         $general = $metadata['general'];
 
         return $general;

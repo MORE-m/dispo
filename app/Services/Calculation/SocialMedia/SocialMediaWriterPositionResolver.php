@@ -657,6 +657,7 @@ final class SocialMediaWriterPositionResolver
                 priceListVersion: $stored->price_list_version,
                 priceListYear: $stored->price_list_year === null ? null : (int) $stored->price_list_year,
                 priceListRevision: $stored->price_list_revision === null ? null : (int) $stored->price_list_revision,
+                priceListScope: $stored->price_list_scope,
             );
         }
 
@@ -684,6 +685,7 @@ final class SocialMediaWriterPositionResolver
             priceListVersion: $default['version'],
             priceListYear: $default['year'],
             priceListRevision: $default['revision_number'],
+            priceListScope: $default['scope'],
         );
     }
 

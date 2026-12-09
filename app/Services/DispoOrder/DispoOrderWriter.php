@@ -452,6 +452,7 @@ final class DispoOrderWriter
                 'price_list_version' => $position->socialBooster->price_list_version,
                 'price_list_year' => $position->socialBooster->price_list_year,
                 'price_list_revision' => $position->socialBooster->price_list_revision,
+                'price_list_scope' => $position->socialBooster->price_list_scope,
             ]);
         }
     }

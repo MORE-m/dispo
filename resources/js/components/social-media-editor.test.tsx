@@ -197,7 +197,7 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
         });
     });
 
-    it('bietet den Booster-Standardbetrag an, übernimmt ihn per Klick und kennzeichnet Standard/Override', async () => {
+    it('füllt beim bewussten Hinzufügen den Booster-Standardbetrag vor', async () => {
         mockMetadata(
             metadata({
                 booster_prices: {
@@ -214,13 +214,9 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
         );
         const onChange = renderEditor(draft());
 
-        const button = await screen.findByTestId(
-            'social-booster-apply-standard-0',
-        );
-        expect(
-            screen.getByTestId('social-booster-standard-0'),
-        ).toHaveTextContent('150,00');
-        fireEvent.click(button);
+        const add = await screen.findByTestId('social-booster-add-0');
+        expect(add).toHaveTextContent('150,00');
+        fireEvent.click(add);
         expect(onChange).toHaveBeenCalledWith({
             social_booster: expect.objectContaining({ amount: '150.00' }),
         });
@@ -281,7 +277,14 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
     });
 
     it('zeigt Serverfehler zum Booster an', async () => {
-        mockMetadata(metadata());
+        mockMetadata(
+            metadata({
+                addon_policies: {
+                    default: { booster: 'required' },
+                    by_service_type_id: [],
+                },
+            }),
+        );
         renderEditor(draft(), vi.fn(), {
             'positions.0.social_booster.amount':
                 'Booster ist für diese Social-Konfiguration Pflicht (Betrag größer 0 erforderlich).',

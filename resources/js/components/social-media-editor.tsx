@@ -380,137 +380,168 @@ export default function SocialMediaEditor({
                             {CAPTURED_HIDDEN_HINT}
                         </p>
                     )}
-                    {standardBooster && canEdit && (
-                        <div
-                            className="flex flex-wrap items-center gap-2 text-sm"
-                            data-test={`social-booster-standard-${positionIndex}`}
+                    {/* SOC-02: optional ohne Inhalt → bewusst hinzufügen (Vorbefüllung). */}
+                    {boosterMode === 'optional' &&
+                    !boosterHasContent &&
+                    canEdit ? (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            data-test={`social-booster-add-${positionIndex}`}
+                            onClick={() =>
+                                onChange({
+                                    social_booster: {
+                                        ...emptySocialBooster(),
+                                        amount: standardBooster?.amount ?? '',
+                                    },
+                                })
+                            }
                         >
-                            <span>
-                                Standardbetrag (einmalig je Position):{' '}
-                                {formatEuro(standardBooster.amount)} € (Liste{' '}
-                                {standardBooster.version},{' '}
-                                {standardBooster.year})
-                            </span>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                data-test={`social-booster-apply-standard-${positionIndex}`}
-                                onClick={() =>
-                                    onChange({
-                                        social_booster: {
-                                            ...booster,
-                                            amount: standardBooster.amount,
-                                        },
-                                    })
-                                }
+                            Booster hinzufügen
+                            {standardBooster
+                                ? ` (${formatEuro(standardBooster.amount)} €)`
+                                : ''}
+                        </Button>
+                    ) : (
+                        <>
+                            {standardBooster && canEdit && (
+                                <div
+                                    className="flex flex-wrap items-center gap-2 text-sm"
+                                    data-test={`social-booster-standard-${positionIndex}`}
+                                >
+                                    <span>
+                                        Standardbetrag (einmalig je Position):{' '}
+                                        {formatEuro(standardBooster.amount)} €
+                                        (Liste {standardBooster.version},{' '}
+                                        {standardBooster.year})
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        data-test={`social-booster-apply-standard-${positionIndex}`}
+                                        onClick={() =>
+                                            onChange({
+                                                social_booster: {
+                                                    ...booster,
+                                                    amount: standardBooster.amount,
+                                                },
+                                            })
+                                        }
+                                    >
+                                        Standard übernehmen
+                                    </Button>
+                                </div>
+                            )}
+                            <div className="grid gap-2 md:grid-cols-4">
+                                <input
+                                    className="rounded border px-2 py-1"
+                                    disabled={!canEdit}
+                                    data-test={`social-booster-amount-${positionIndex}`}
+                                    placeholder="Betrag"
+                                    value={position.social_booster.amount}
+                                    onChange={(e) =>
+                                        onChange({
+                                            social_booster: {
+                                                ...position.social_booster,
+                                                amount: e.target.value,
+                                            },
+                                        })
+                                    }
+                                />
+                                <input
+                                    type="date"
+                                    className="rounded border px-2 py-1"
+                                    disabled={!canEdit}
+                                    value={position.social_booster.starts_on}
+                                    onChange={(e) =>
+                                        onChange({
+                                            social_booster: {
+                                                ...position.social_booster,
+                                                starts_on: e.target.value,
+                                            },
+                                        })
+                                    }
+                                />
+                                <input
+                                    type="date"
+                                    className="rounded border px-2 py-1"
+                                    disabled={!canEdit}
+                                    value={position.social_booster.ends_on}
+                                    onChange={(e) =>
+                                        onChange({
+                                            social_booster: {
+                                                ...position.social_booster,
+                                                ends_on: e.target.value,
+                                            },
+                                        })
+                                    }
+                                />
+                                <input
+                                    className="rounded border px-2 py-1"
+                                    disabled={!canEdit}
+                                    placeholder="Planungshinweise"
+                                    value={
+                                        position.social_booster.planning_notes
+                                    }
+                                    onChange={(e) =>
+                                        onChange({
+                                            social_booster: {
+                                                ...position.social_booster,
+                                                planning_notes: e.target.value,
+                                            },
+                                        })
+                                    }
+                                />
+                            </div>
+                            <div
+                                className="text-muted-foreground text-xs"
+                                data-test={`social-booster-price-badge-${positionIndex}`}
+                                data-badge={boosterBadge}
                             >
-                                Standard übernehmen
-                            </Button>
-                        </div>
-                    )}
-                    <div className="grid gap-2 md:grid-cols-4">
-                        <input
-                            className="rounded border px-2 py-1"
-                            disabled={!canEdit}
-                            data-test={`social-booster-amount-${positionIndex}`}
-                            placeholder="Betrag"
-                            value={position.social_booster.amount}
-                            onChange={(e) =>
-                                onChange({
-                                    social_booster: {
-                                        ...position.social_booster,
-                                        amount: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                        <input
-                            type="date"
-                            className="rounded border px-2 py-1"
-                            disabled={!canEdit}
-                            value={position.social_booster.starts_on}
-                            onChange={(e) =>
-                                onChange({
-                                    social_booster: {
-                                        ...position.social_booster,
-                                        starts_on: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                        <input
-                            type="date"
-                            className="rounded border px-2 py-1"
-                            disabled={!canEdit}
-                            value={position.social_booster.ends_on}
-                            onChange={(e) =>
-                                onChange({
-                                    social_booster: {
-                                        ...position.social_booster,
-                                        ends_on: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                        <input
-                            className="rounded border px-2 py-1"
-                            disabled={!canEdit}
-                            placeholder="Planungshinweise"
-                            value={position.social_booster.planning_notes}
-                            onChange={(e) =>
-                                onChange({
-                                    social_booster: {
-                                        ...position.social_booster,
-                                        planning_notes: e.target.value,
-                                    },
-                                })
-                            }
-                        />
-                    </div>
-                    <div
-                        className="text-muted-foreground text-xs"
-                        data-test={`social-booster-price-badge-${positionIndex}`}
-                        data-badge={boosterBadge}
-                    >
-                        {boosterBadge === 'standard' && 'Standardbetrag'}
-                        {boosterBadge === 'individual' &&
-                            `Individuell (Standard: ${formatEuro(standardBooster?.amount ?? '0')} €)`}
-                        {boosterBadge === 'free' &&
-                            'Kein Standardbetrag hinterlegt – freie Eingabe'}
-                        {boosterBadge === 'none' &&
-                            (standardBooster
-                                ? 'Kein Betrag erfasst'
-                                : 'Kein Standardbetrag hinterlegt')}
-                    </div>
-                    {firstError(
-                        fieldErrors,
-                        `${prefix}.social_booster.amount`,
-                    ) && (
-                        <p
-                            className="text-destructive text-sm"
-                            data-test={`social-booster-error-${positionIndex}`}
-                        >
+                                {boosterBadge === 'standard' &&
+                                    'Standardbetrag'}
+                                {boosterBadge === 'individual' &&
+                                    `Individuell (Standard: ${formatEuro(standardBooster?.amount ?? '0')} €)`}
+                                {boosterBadge === 'free' &&
+                                    'Kein Standardbetrag hinterlegt – freie Eingabe'}
+                                {boosterBadge === 'none' &&
+                                    (standardBooster
+                                        ? 'Kein Betrag erfasst'
+                                        : 'Kein Standardbetrag hinterlegt')}
+                            </div>
                             {firstError(
                                 fieldErrors,
                                 `${prefix}.social_booster.amount`,
+                            ) && (
+                                <p
+                                    className="text-destructive text-sm"
+                                    data-test={`social-booster-error-${positionIndex}`}
+                                >
+                                    {firstError(
+                                        fieldErrors,
+                                        `${prefix}.social_booster.amount`,
+                                    )}
+                                </p>
                             )}
-                        </p>
-                    )}
-                    {boosterMode === 'captured_hidden' && canEdit && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            data-test={`social-booster-remove-${positionIndex}`}
-                            onClick={() =>
-                                onChange({
-                                    social_booster: emptySocialBooster(),
-                                })
-                            }
-                        >
-                            Booster entfernen
-                        </Button>
+                            {boosterMode !== 'required' && canEdit && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    data-test={`social-booster-remove-${positionIndex}`}
+                                    onClick={() =>
+                                        onChange({
+                                            social_booster:
+                                                emptySocialBooster(),
+                                        })
+                                    }
+                                >
+                                    Booster entfernen
+                                </Button>
+                            )}
+                        </>
                     )}
                 </div>
             )}

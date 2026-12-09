@@ -92,6 +92,7 @@ final class SocialMediaEngine
                 priceListVersion: $input->booster->priceListVersion,
                 priceListYear: $input->booster->priceListYear,
                 priceListRevision: $input->booster->priceListRevision,
+                priceListScope: $input->booster->priceListScope,
             ),
             mediaGross: Decimal::roundMoney($free->mediaGross),
             boosterAmount: $boosterAmount,

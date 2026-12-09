@@ -174,7 +174,9 @@ export type BoosterPriceRow = {
 export type BoosterPriceMeta = {
     general?: BoosterPriceRow | null;
     by_service_type_id?:
-        Record<string, BoosterPriceRow> | BoosterPriceRow[] | null;
+        | Record<string, BoosterPriceRow>
+        | BoosterPriceRow[]
+        | null;
 };
 
 function amountNumber(value: string): number {

@@ -18,6 +18,7 @@ class DispoOrderPositionSocialBooster extends Model
         'price_list_version',
         'price_list_year',
         'price_list_revision',
+        'price_list_scope',
     ];
 
     /**
