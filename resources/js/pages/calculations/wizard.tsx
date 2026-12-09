@@ -644,6 +644,10 @@ type SavedCalculation = {
             date: string;
             hour: number;
             spot_count: number;
+            end_hour_exclusive?: number | null;
+            swf_schedule_id?: number | null;
+            swf_schedule_name?: string | null;
+            swf_schedule_deviates?: boolean;
         }>;
         position_discounts?: Array<{
             type: string;
@@ -5265,6 +5269,11 @@ export default function CalculationWizard({
                                                                                 priceYear={
                                                                                     position.price_year
                                                                                 }
+                                                                                schedules={schedulesForPosition(
+                                                                                    swfSchedules,
+                                                                                    position.advertising_medium_id,
+                                                                                    position.inventory_id,
+                                                                                )}
                                                                                 onChange={(
                                                                                     planner_entries,
                                                                                 ) =>

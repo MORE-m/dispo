@@ -54,6 +54,29 @@ describe('pricing-calendar', () => {
         ]);
     });
 
+    it('payload for schedule entries sends swf_schedule_id without hour', () => {
+        const payload = payloadPlannerEntries([
+            {
+                date: '2026-03-02',
+                hour: 8,
+                end_hour_exclusive: 10,
+                spot_count: 10,
+                swf_schedule_id: 7,
+                swf_schedule_name: 'Trailer 08-10',
+            },
+            { date: '2026-03-02', hour: 14, spot_count: 2 },
+        ]);
+
+        expect(payload).toEqual([
+            {
+                date: '2026-03-02',
+                swf_schedule_id: 7,
+                spot_count: 10,
+            },
+            { date: '2026-03-02', hour: 14, spot_count: 2 },
+        ]);
+    });
+
     it('sums spot counts only for complete rows', () => {
         expect(
             totalPlannerSpotCount([

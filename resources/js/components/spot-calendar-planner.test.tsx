@@ -19,6 +19,18 @@ const hours: PriceListHourItem[] = [
     { hour: 14, day_group: 'so', second_price: '3.0000' },
 ];
 
+const schedules = [
+    {
+        id: 7,
+        name: 'Trailer 08-10',
+        advertising_medium_id: 1,
+        inventory_id: null,
+        start_hour: 8,
+        end_hour_exclusive: 10,
+        day_group: 'mo_fr',
+    },
+];
+
 describe('SpotCalendarPlanner', () => {
     it('shows empty hint without complete cells', () => {
         render(
@@ -38,6 +50,32 @@ describe('SpotCalendarPlanner', () => {
         expect(screen.getByTestId('planner-price-year-0').textContent).toContain(
             '2026',
         );
+    });
+
+    it('prefers schedule planning when schedules are configured', () => {
+        const onChange = vi.fn();
+        render(
+            <SpotCalendarPlanner
+                positionIndex={0}
+                entries={[]}
+                canEdit
+                fieldErrors={{}}
+                priceListHours={hours}
+                priceYear={2026}
+                schedules={schedules}
+                onChange={onChange}
+            />,
+        );
+
+        expect(screen.getByTestId('planner-schedules-0')).toBeTruthy();
+        expect(screen.queryByTestId('planner-grid-0')).toBeNull();
+
+        fireEvent.click(screen.getByTestId('planner-schedule-add-0'));
+        expect(onChange).toHaveBeenCalled();
+        const next = onChange.mock.calls.at(-1)?.[0] as PlannerEntryDraft[];
+        expect(next[0]?.swf_schedule_id).toBe(7);
+        expect(next[0]?.hour).toBe(8);
+        expect(next[0]?.end_hour_exclusive).toBe(10);
     });
 
     it('renders seven day headers and accepts direct cell input', () => {

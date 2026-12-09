@@ -115,14 +115,14 @@ export function PriceTimeRanges({
                             {schedules.length > 0 || range.swf_schedule_id ? (
                                 <div className="space-y-1.5">
                                     <FormField
-                                        label="Zeitschiene (optional)"
+                                        label="Zeitschiene"
                                         htmlFor={`range-schedule-${positionIndex}-${rangeIndex}`}
                                         error={
                                             fieldErrors[
                                                 `positions.${positionIndex}.time_ranges.${rangeIndex}.swf_schedule_id`
                                             ]?.[0]
                                         }
-                                        hint="Übernimmt Beginn, Ende und Tagesgruppe. Die Spotanzahl gilt für die ganze Zeitschiene."
+                                        hint="Bevorzugt: vordefinierte Zeitschiene. Individuelle Zeiten bewusst wählen. Die Spotanzahl gilt für die ganze Zeitschiene."
                                     >
                                         <select
                                             id={`range-schedule-${positionIndex}-${rangeIndex}`}
@@ -163,7 +163,7 @@ export function PriceTimeRanges({
                                             }}
                                         >
                                             <option value="">
-                                                Manuell (ohne Zeitschiene)
+                                                Individuelle Zeitschiene
                                             </option>
                                             {range.swf_schedule_id &&
                                             !selectedSchedule ? (

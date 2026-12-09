@@ -1,29 +1,38 @@
 import { useMemo, useState } from 'react';
-import { money } from '@/components/form-field';
+import { FormField, formSelectClass, money } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
     addDays,
     cellFieldError,
     daySpotSum,
+    emptySchedulePlannerEntry,
     entryTotalsByCellKey,
     formatDateOnly,
     formatHour,
     hourSpotSum,
     isDateInPriceYear,
     isHourBookable,
+    isSchedulePlannerEntry,
     parseDateOnly,
+    removePlannerScheduleEntry,
     shiftMonthAnchor,
+    sortPlannerEntries,
     spotsForCell,
     spotsOutsideWeek,
     startOfWeekMonday,
     totalPlannerSpotCount,
     upsertPlannerCellSpots,
+    upsertPlannerScheduleEntry,
     visibleHoursFromPriceListItems,
     weekDates,
     type PlannerEntryDraft,
     type PriceListHourItem,
 } from '@/lib/pricing-calendar';
+import {
+    formatHour as formatScheduleHour,
+    type SwfScheduleOption,
+} from '@/lib/pricing-time';
 
 const WEEKDAY_LABELS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
 
@@ -36,6 +45,7 @@ export function SpotCalendarPlanner({
     positionMediaGross,
     priceListHours,
     priceYear,
+    schedules = [],
     onChange,
 }: {
     positionIndex: number;
@@ -51,10 +61,20 @@ export function SpotCalendarPlanner({
     positionMediaGross?: string | null;
     priceListHours: PriceListHourItem[];
     priceYear: number | null;
+    schedules?: SwfScheduleOption[];
     onChange: (entries: PlannerEntryDraft[]) => void;
 }) {
     const spots = totalPlannerSpotCount(entries);
     const hasCompleteEntry = spots > 0;
+    const hasSchedules = schedules.length > 0;
+    const scheduleEntries = useMemo(
+        () => entries.filter(isSchedulePlannerEntry),
+        [entries],
+    );
+    const hourEntries = useMemo(
+        () => entries.filter((entry) => !isSchedulePlannerEntry(entry)),
+        [entries],
+    );
     const hours = useMemo(
         () => visibleHoursFromPriceListItems(priceListHours),
         [priceListHours],
@@ -77,6 +97,9 @@ export function SpotCalendarPlanner({
     }, [entries]);
 
     const [weekAnchor, setWeekAnchor] = useState(initialWeekAnchor);
+    const [showHourGrid, setShowHourGrid] = useState(
+        () => !hasSchedules || hourEntries.length > 0,
+    );
     const dates = weekDates(weekAnchor);
     const weekEnd = addDays(weekAnchor, 6);
     const weekLabel = `${formatDateOnly(weekAnchor)} – ${formatDateOnly(weekEnd)}`;
@@ -191,8 +214,9 @@ export function SpotCalendarPlanner({
                     className="text-muted-foreground text-sm"
                     data-test={`planner-empty-${positionIndex}`}
                 >
-                    Noch keine Kalendereinträge. Trage Spotanzahlen in buchbare
-                    Zellen der Woche ein.
+                    {hasSchedules
+                        ? 'Noch keine Kalendereinträge. Wähle Datum, Zeitschiene und Anzahl.'
+                        : 'Noch keine Kalendereinträge. Trage Spotanzahlen in buchbare Zellen der Woche ein.'}
                 </p>
             ) : null}
 
@@ -206,12 +230,238 @@ export function SpotCalendarPlanner({
                 </p>
             ) : null}
 
-            {hours.length === 0 ? (
+            {hasSchedules ? (
+                <div
+                    className="space-y-3"
+                    data-test={`planner-schedules-${positionIndex}`}
+                >
+                    <p className="text-sm font-medium">
+                        Zeitschienenplanung (bevorzugt)
+                    </p>
+                    <p className="text-muted-foreground text-sm">
+                        Die Anzahl gilt für die gesamte Zeitschiene. Der
+                        Sekundenpreis ist der Durchschnitt aller Stunden der
+                        Zeitschiene.
+                    </p>
+                    {scheduleEntries.map((entry, scheduleIndex) => {
+                        const schedule = schedules.find(
+                            (candidate) =>
+                                candidate.id === entry.swf_schedule_id,
+                        );
+
+                        return (
+                            <div
+                                key={`schedule-${entry.date}-${entry.swf_schedule_id}-${scheduleIndex}`}
+                                className="border-border/60 bg-muted/15 grid gap-3 rounded-lg border p-3 sm:grid-cols-[10rem_minmax(0,1fr)_6rem_auto]"
+                                data-test={`planner-schedule-row-${positionIndex}-${scheduleIndex}`}
+                            >
+                                <FormField
+                                    label="Datum"
+                                    htmlFor={`planner-schedule-date-${positionIndex}-${scheduleIndex}`}
+                                >
+                                    <Input
+                                        id={`planner-schedule-date-${positionIndex}-${scheduleIndex}`}
+                                        type="date"
+                                        data-test={`planner-schedule-date-${positionIndex}-${scheduleIndex}`}
+                                        value={entry.date}
+                                        disabled={!canEdit}
+                                        onChange={(event) => {
+                                            const nextDate = event.target.value;
+                                            const next = entries.map(
+                                                (candidate) =>
+                                                    candidate === entry
+                                                        ? {
+                                                              ...candidate,
+                                                              date: nextDate,
+                                                          }
+                                                        : candidate,
+                                            );
+                                            onChange(sortPlannerEntries(next));
+                                        }}
+                                    />
+                                </FormField>
+                                <FormField
+                                    label="Zeitschiene"
+                                    htmlFor={`planner-schedule-select-${positionIndex}-${scheduleIndex}`}
+                                >
+                                    <select
+                                        id={`planner-schedule-select-${positionIndex}-${scheduleIndex}`}
+                                        data-test={`planner-schedule-select-${positionIndex}-${scheduleIndex}`}
+                                        className={formSelectClass}
+                                        value={entry.swf_schedule_id ?? ''}
+                                        disabled={!canEdit}
+                                        onChange={(event) => {
+                                            const id = Number(
+                                                event.target.value,
+                                            );
+                                            const selected = schedules.find(
+                                                (candidate) =>
+                                                    candidate.id === id,
+                                            );
+                                            if (!selected) {
+                                                return;
+                                            }
+                                            const without =
+                                                removePlannerScheduleEntry(
+                                                    entries,
+                                                    entry.date,
+                                                    Number(
+                                                        entry.swf_schedule_id,
+                                                    ),
+                                                );
+                                            onChange(
+                                                upsertPlannerScheduleEntry(
+                                                    without,
+                                                    entry.date ||
+                                                        formatDateOnly(
+                                                            weekAnchor,
+                                                        ),
+                                                    selected,
+                                                    entry.spot_count === ''
+                                                        ? ''
+                                                        : Number(
+                                                              entry.spot_count,
+                                                          ),
+                                                ),
+                                            );
+                                        }}
+                                    >
+                                        {entry.swf_schedule_id && !schedule ? (
+                                            <option
+                                                value={entry.swf_schedule_id}
+                                            >
+                                                {entry.swf_schedule_name ??
+                                                    'Gespeicherte Zeitschiene'}
+                                            </option>
+                                        ) : null}
+                                        {schedules.map((option) => (
+                                            <option
+                                                key={option.id}
+                                                value={option.id}
+                                            >
+                                                {option.name} (
+                                                {formatScheduleHour(
+                                                    option.start_hour,
+                                                )}
+                                                –
+                                                {formatScheduleHour(
+                                                    option.end_hour_exclusive,
+                                                )}
+                                                )
+                                            </option>
+                                        ))}
+                                    </select>
+                                </FormField>
+                                <FormField
+                                    label="Anzahl"
+                                    htmlFor={`planner-schedule-spots-${positionIndex}-${scheduleIndex}`}
+                                >
+                                    <Input
+                                        id={`planner-schedule-spots-${positionIndex}-${scheduleIndex}`}
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        data-test={`planner-schedule-spots-${positionIndex}-${scheduleIndex}`}
+                                        value={entry.spot_count}
+                                        disabled={!canEdit}
+                                        onChange={(event) => {
+                                            const raw = event.target.value;
+                                            const spotCount =
+                                                raw === '' ? '' : Number(raw);
+                                            if (!schedule) {
+                                                return;
+                                            }
+                                            onChange(
+                                                upsertPlannerScheduleEntry(
+                                                    entries.filter(
+                                                        (candidate) =>
+                                                            candidate !== entry,
+                                                    ),
+                                                    entry.date,
+                                                    schedule,
+                                                    spotCount,
+                                                ),
+                                            );
+                                        }}
+                                    />
+                                </FormField>
+                                {canEdit ? (
+                                    <div className="flex items-end">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            data-test={`planner-schedule-remove-${positionIndex}-${scheduleIndex}`}
+                                            onClick={() =>
+                                                onChange(
+                                                    removePlannerScheduleEntry(
+                                                        entries,
+                                                        entry.date,
+                                                        Number(
+                                                            entry.swf_schedule_id,
+                                                        ),
+                                                    ),
+                                                )
+                                            }
+                                        >
+                                            Entfernen
+                                        </Button>
+                                    </div>
+                                ) : null}
+                            </div>
+                        );
+                    })}
+                    {canEdit ? (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            data-test={`planner-schedule-add-${positionIndex}`}
+                            onClick={() => {
+                                const defaultSchedule = schedules[0];
+                                if (!defaultSchedule) {
+                                    return;
+                                }
+                                onChange(
+                                    sortPlannerEntries([
+                                        ...entries,
+                                        emptySchedulePlannerEntry(
+                                            formatDateOnly(weekAnchor),
+                                            defaultSchedule,
+                                        ),
+                                    ]),
+                                );
+                            }}
+                        >
+                            Zeitschiene hinzufügen
+                        </Button>
+                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            data-test={`planner-toggle-hour-grid-${positionIndex}`}
+                            onClick={() =>
+                                setShowHourGrid((current) => !current)
+                            }
+                        >
+                            {showHourGrid
+                                ? 'Individuelles Stundenraster ausblenden'
+                                : 'Individuelle Zeitschiene (Stundenraster)'}
+                        </Button>
+                    </div>
+                </div>
+            ) : null}
+
+            {(!hasSchedules || showHourGrid) && hours.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
                     Für die gewählte Preisliste liegen keine buchbaren
                     Preisstunden vor.
                 </p>
-            ) : (
+            ) : null}
+
+            {(!hasSchedules || showHourGrid) && hours.length > 0 ? (
                 <div
                     className="overflow-x-auto"
                     data-test={`planner-grid-${positionIndex}`}
@@ -413,7 +663,7 @@ export function SpotCalendarPlanner({
                         </tfoot>
                     </table>
                 </div>
-            )}
+            ) : null}
 
             {positionMediaGross ? (
                 <p
