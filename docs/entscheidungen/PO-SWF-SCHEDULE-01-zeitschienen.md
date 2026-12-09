@@ -1,6 +1,6 @@
 # PO-SWF-SCHEDULE-01 – Feste Zeitschienen für SWF (Trailer / Promo / Pay-Off)
 
-Status: **Teilweise umgesetzt** (Admin + Durchschnitt) · **Calendar wartet auf PO-Entscheidung** · kein Deploy, kein Merge
+Status: **Umgesetzt** (Admin + Average + Calendar Option A, PO 08.12.2026) · kein Deploy bis Merge-Gates
 Stand: 8. Dezember 2026
 Basis: `main` @ `1192abe65a148dc965175605c159f633e4ed3c2c`
 Branch: `feat/pre-uat-02-swf-schedules`
@@ -16,7 +16,7 @@ Gate: Admin-Bereich (`access-administration`), Wizard nur um optionale Auswahl e
 | Auswahl im Wizard (Methode Durchschnitt) | **umgesetzt** – Zeitschiene füllt Beginn/Ende/Tagesgruppe des Preiszeitraums |
 | Manuelle Abweichung | **möglich und markiert** (Wizard-Hinweis, DB-Flag, Dispo-Snapshot) |
 | Berechnung | **unverändert** (bestehender Average-Kern; Preisliste, Länge, Aufschlag, Rabatt/AE) |
-| Calendar | **nicht umgesetzt** – Entscheidungsvorlage unten (kein Preis-/Verteilungsvertrag vorhanden) |
+| Calendar × Zeitschiene (Option A) | **umgesetzt** – Datum + Zeitschiene + Anzahl; Ø-Sekundenpreis; Referenz 780 EUR |
 | Konkrete Produktiv-Zeitschienen | **bewusst keine** (leerer Bestand, keine Seeds) |
 
 ## Was vorhanden war (Prüfung vor Umsetzung)
@@ -141,7 +141,7 @@ stundenbasiert wie in `PO-SWF-CALENDAR-1`.
 
 | # | Frage | Optionen | Empfehlung | Beispiel |
 |---|---|---|---|---|
-| 1 | Calendar × Zeitschiene | A Ø-Preis der Zeitschienenstunden / B Verteilung auf Stunden / C ausgeschlossen | **A** | 10 Stück, 08–10 Uhr, 2,00 € und 4,00 € ⇒ 780,00 € (A) |
+| 1 | Calendar × Zeitschiene | A Ø-Preis der Zeitschienenstunden / B Verteilung auf Stunden / C ausgeschlossen | **A (entschieden 08.12.2026, umgesetzt)** | 10 Stück, 08–10 Uhr, 2,00 € und 4,00 € ⇒ 780,00 € (A) |
 | 2 | Welche Produktiv-Zeitschienen gelten (Name, Zeiten, Tagesgruppe) je Trailer/Promo/Pay-Off und Inventar? | Datenlieferung durch PO/Fachbereich | Admin-Pflege nach Lieferung, keine Seeds | z. B. „Trailer Morgen“ 06–10 Mo–Fr – **nur Beispiel**, nicht angelegt |
 | 3 | Soll die Zeitschienenwahl Pflicht werden (manuelle Zeiträume nur noch als markierte Ausnahme)? | optional (Ist) / Pflicht je Medium | optional lassen, Ist-Verhalten beobachten | Trailer: freie Zeit 07–11 bleibt möglich, wird als „abweichend“ markiert nur, wenn eine Zeitschiene gewählt war |
 | 4 | Gültigkeit (von/bis) für Zeitschienen? | keine (Ist, analog Regeln) / eigene Gültigkeit | keine, solange Regeln ebenfalls keine haben | Änderung 06–10 → 07–11 wirkt nur auf neue Auswahlen; gespeicherte Pläne bleiben |

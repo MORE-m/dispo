@@ -8,7 +8,7 @@ final class PlannerEntryValidator
 {
     /**
      * @param  array<int|string, mixed>  $entries
-     * @return list<array{date: string, hour: int, spot_count: int, sort: int}>
+     * @return list<array{date: string, hour: int|null, end_hour_exclusive: int|null, spot_count: int, sort: int, swf_schedule_id: int|null}>
      */
     public function validated(
         array $entries,
@@ -27,10 +27,13 @@ final class PlannerEntryValidator
             $date = $entry['date'] ?? null;
             $hour = $entry['hour'] ?? null;
             $spots = $entry['spot_count'] ?? null;
+            $scheduleId = $entry['swf_schedule_id'] ?? null;
+            $endHour = $entry['end_hour_exclusive'] ?? null;
 
             $empty = $this->isEmptyValue($date)
                 && $this->isEmptyValue($hour)
-                && $this->isEmptyValue($spots);
+                && $this->isEmptyValue($spots)
+                && $this->isEmptyValue($scheduleId);
 
             if ($empty) {
                 continue;
@@ -38,15 +41,24 @@ final class PlannerEntryValidator
 
             $field = $prefix.'.'.$index;
             $valid = true;
+            $hasSchedule = ! $this->isEmptyValue($scheduleId);
 
             if ($this->isEmptyValue($date) || ! is_string($date) || ! $this->isValidDate($date)) {
                 $errors[$field.'.date'] = ['Datum ist erforderlich und muss im Format JJJJ-MM-TT vorliegen.'];
                 $valid = false;
             }
 
-            if ($this->isEmptyValue($hour) || ! $this->isWholeNumber($hour) || (int) $hour < 0 || (int) $hour > 23) {
-                $errors[$field.'.hour'] = ['Preisstunde ist erforderlich und muss zwischen 0 und 23 liegen.'];
-                $valid = false;
+            if ($hasSchedule) {
+                if (! $this->isWholeNumber($scheduleId) || (int) $scheduleId < 1) {
+                    $errors[$field.'.swf_schedule_id'] = ['Die Zeitschiene ist ungültig.'];
+                    $valid = false;
+                }
+                // hour/end dürfen mitkommen (Snapshot), sind aber nicht Pflicht – CatalogResolver setzt sie.
+            } else {
+                if ($this->isEmptyValue($hour) || ! $this->isWholeNumber($hour) || (int) $hour < 0 || (int) $hour > 23) {
+                    $errors[$field.'.hour'] = ['Preisstunde ist erforderlich und muss zwischen 0 und 23 liegen.'];
+                    $valid = false;
+                }
             }
 
             if ($this->isEmptyValue($spots)) {
@@ -67,11 +79,17 @@ final class PlannerEntryValidator
             }
 
             $dateString = (string) $date;
-            $hourInt = (int) $hour;
-            $duplicateKey = $dateString.'|'.$hourInt;
+            $scheduleInt = $hasSchedule ? (int) $scheduleId : null;
+            $hourInt = $this->isEmptyValue($hour) ? null : (int) $hour;
+            $endInt = $this->isEmptyValue($endHour) ? null : (int) $endHour;
+            $duplicateKey = $scheduleInt !== null
+                ? $dateString.'|schedule:'.$scheduleInt
+                : $dateString.'|hour:'.(int) $hourInt;
 
             if (isset($seen[$duplicateKey])) {
-                $errors[$field.'.date'] = ['Datum und Stunde dürfen pro Position nur einmal vorkommen.'];
+                $errors[$field.'.date'] = $scheduleInt !== null
+                    ? ['Datum und Zeitschiene dürfen pro Position nur einmal vorkommen.']
+                    : ['Datum und Stunde dürfen pro Position nur einmal vorkommen.'];
 
                 continue;
             }
@@ -81,8 +99,10 @@ final class PlannerEntryValidator
             $complete[] = [
                 'date' => $dateString,
                 'hour' => $hourInt,
+                'end_hour_exclusive' => $endInt,
                 'spot_count' => (int) $spots,
                 'sort' => count($complete),
+                'swf_schedule_id' => $scheduleInt,
             ];
         }
 

@@ -11,6 +11,7 @@ use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\PriceList;
 use App\Models\PriceListItem;
+use App\Models\SwfSchedule;
 use App\Support\Calculation\CalculationMethodFreezeDescriptor;
 use App\Support\Calculation\CalculationMethodFreezeResolver;
 use App\Support\Calculation\CalculationPositionMethodKeyNormalizer;
@@ -1064,6 +1065,7 @@ final class CatalogResolver
                     $inventoryName,
                     $existingEntries,
                     $useSnapshot,
+                    $position,
                 );
             }
         }
@@ -1078,6 +1080,10 @@ final class CatalogResolver
                     spotCount: (int) $stored->spot_count,
                     dayGroup: $stored->day_group,
                     secondPrice: (string) $stored->second_price,
+                    endHourExclusive: $stored->end_hour_exclusive !== null ? (int) $stored->end_hour_exclusive : null,
+                    swfScheduleId: $stored->swf_schedule_id !== null ? (int) $stored->swf_schedule_id : null,
+                    swfScheduleName: $stored->swf_schedule_name,
+                    swfScheduleDeviates: (bool) $stored->swf_schedule_deviates,
                 );
             }
 
@@ -1088,7 +1094,7 @@ final class CatalogResolver
     }
 
     /**
-     * @param  list<array{date: string, hour: int, spot_count: int, sort: int}>  $entries
+     * @param  list<array{date: string, hour: int|null, end_hour_exclusive: int|null, spot_count: int, sort: int, swf_schedule_id: int|null}>  $entries
      * @param  Collection<string, mixed>  $existingEntries
      * @return list<PlannerEntryInput>
      */
@@ -1098,33 +1104,52 @@ final class CatalogResolver
         string $inventoryName,
         Collection $existingEntries,
         bool $useSnapshot,
+        array $position,
     ): array {
         $this->assertPlannerEntryDatesMatchPriceYear($entries, $priceList);
 
         $plannerEntries = [];
         /** @var array<string, list<string>> $missingByDayGroup */
         $missingByDayGroup = [];
+        $mediumId = isset($position['advertising_medium_id']) ? (int) $position['advertising_medium_id'] : null;
+        $inventoryId = isset($position['inventory_id']) ? (int) $position['inventory_id'] : null;
 
         foreach ($entries as $entry) {
+            if ($entry['swf_schedule_id'] !== null) {
+                $plannerEntries[] = $this->hydrateSchedulePlannerEntry(
+                    $entry,
+                    $priceList,
+                    $inventoryName,
+                    $existingEntries,
+                    $useSnapshot,
+                    $mediumId,
+                    $inventoryId,
+                    $missingByDayGroup,
+                );
+
+                continue;
+            }
+
             $dayGroup = DayGroupFromDate::resolve($entry['date']);
+            $hour = (int) $entry['hour'];
             $price = $this->resolvePlannerEntryPrice(
                 $priceList,
                 $entry['date'],
-                $entry['hour'],
+                $hour,
                 $dayGroup,
                 $existingEntries,
                 $useSnapshot,
             );
 
             if ($price === null) {
-                $missingByDayGroup[$dayGroup->label()][] = $entry['date'].' '.TimeRangeHours::formatHour($entry['hour']);
+                $missingByDayGroup[$dayGroup->label()][] = $entry['date'].' '.TimeRangeHours::formatHour($hour);
 
                 continue;
             }
 
             $plannerEntries[] = new PlannerEntryInput(
                 date: $entry['date'],
-                hour: $entry['hour'],
+                hour: $hour,
                 spotCount: $entry['spot_count'],
                 dayGroup: $dayGroup,
                 secondPrice: $price,
@@ -1138,11 +1163,160 @@ final class CatalogResolver
             ]);
         }
 
-        return $plannerEntries;
+        return array_values(array_filter(
+            $plannerEntries,
+            static fn (?PlannerEntryInput $entry): bool => $entry !== null,
+        ));
     }
 
     /**
-     * @param  list<array{date: string, hour: int, spot_count: int, sort: int}>  $entries
+     * SWF-01 Option A: Datum + Zeitschiene + Anzahl → Ø-Sekundenpreis aller Stunden (fail-closed).
+     *
+     * @param  array{date: string, hour: int|null, end_hour_exclusive: int|null, spot_count: int, sort: int, swf_schedule_id: int|null}  $entry
+     * @param  Collection<string, mixed>  $existingEntries
+     * @param  array<string, list<string>>  $missingByDayGroup
+     */
+    private function hydrateSchedulePlannerEntry(
+        array $entry,
+        PriceList $priceList,
+        string $inventoryName,
+        Collection $existingEntries,
+        bool $useSnapshot,
+        ?int $mediumId,
+        ?int $inventoryId,
+        array &$missingByDayGroup,
+    ): ?PlannerEntryInput {
+        $field = $this->plannerEntriesFieldPrefix().'.'.$entry['sort'].'.swf_schedule_id';
+        $schedule = SwfSchedule::query()->find($entry['swf_schedule_id']);
+        if ($schedule === null) {
+            throw ValidationException::withMessages([
+                $field => 'Die gewählte Zeitschiene existiert nicht.',
+            ]);
+        }
+
+        if ($mediumId !== null && (int) $schedule->advertising_medium_id !== $mediumId) {
+            throw ValidationException::withMessages([
+                $field => 'Die gewählte Zeitschiene gehört zu einem anderen Werbemittel.',
+            ]);
+        }
+
+        if ($schedule->inventory_id !== null && $inventoryId !== null
+            && (int) $schedule->inventory_id !== $inventoryId) {
+            throw ValidationException::withMessages([
+                $field => 'Die gewählte Zeitschiene gilt nicht für dieses Inventar.',
+            ]);
+        }
+
+        $storedSchedule = $existingEntries->first(
+            fn ($row): bool => (int) ($row->swf_schedule_id ?? 0) === (int) $schedule->id
+                && $row->dateIso() === $entry['date'],
+        );
+        if (! $schedule->is_active && $storedSchedule === null) {
+            throw ValidationException::withMessages([
+                $field => 'Die gewählte Zeitschiene ist nicht mehr aktiv.',
+            ]);
+        }
+
+        if ($useSnapshot && $storedSchedule !== null) {
+            return new PlannerEntryInput(
+                date: $entry['date'],
+                hour: (int) $storedSchedule->hour,
+                spotCount: $entry['spot_count'],
+                dayGroup: $storedSchedule->day_group,
+                secondPrice: (string) $storedSchedule->second_price,
+                sort: $entry['sort'],
+                endHourExclusive: $storedSchedule->end_hour_exclusive !== null
+                    ? (int) $storedSchedule->end_hour_exclusive
+                    : null,
+                swfScheduleId: (int) $schedule->id,
+                swfScheduleName: $storedSchedule->swf_schedule_name ?? $schedule->name,
+                swfScheduleDeviates: (bool) $storedSchedule->swf_schedule_deviates,
+            );
+        }
+
+        $dayGroupFromDate = DayGroupFromDate::resolve($entry['date']);
+        // Zeitschiene hat eigene Tagesgruppe; Datum muss dazu passen (Mo–Fr-Schiene nicht am Sa).
+        if ($dayGroupFromDate !== $schedule->day_group) {
+            throw ValidationException::withMessages([
+                $field => sprintf(
+                    'Die Zeitschiene „%s“ gilt für %s, das Datum %s fällt jedoch auf %s.',
+                    $schedule->name,
+                    $schedule->day_group->label(),
+                    $entry['date'],
+                    $dayGroupFromDate->label(),
+                ),
+            ]);
+        }
+
+        $startHour = $schedule->start_hour;
+        $endHour = $schedule->end_hour_exclusive;
+        $deviates = false;
+        if ($entry['hour'] !== null && (int) $entry['hour'] !== $startHour) {
+            $startHour = (int) $entry['hour'];
+            $deviates = true;
+        }
+        if ($entry['end_hour_exclusive'] !== null && (int) $entry['end_hour_exclusive'] !== $endHour) {
+            $endHour = (int) $entry['end_hour_exclusive'];
+            $deviates = true;
+        }
+
+        $hours = [];
+        $missing = [];
+        foreach (TimeRangeHours::expand($startHour, $endHour) as $hour) {
+            $price = $this->resolvePlannerEntryPrice(
+                $priceList,
+                $entry['date'],
+                $hour,
+                $dayGroupFromDate,
+                $existingEntries,
+                $useSnapshot,
+            );
+            if ($price === null) {
+                $missing[] = $entry['date'].' '.TimeRangeHours::formatHour($hour);
+
+                continue;
+            }
+            $hours[] = new PlanRowInput($hour, $dayGroupFromDate, 0, $price);
+        }
+
+        if ($missing !== []) {
+            $missingByDayGroup[$dayGroupFromDate->label()] = array_merge(
+                $missingByDayGroup[$dayGroupFromDate->label()] ?? [],
+                $missing,
+            );
+
+            return null;
+        }
+
+        if ($hours === []) {
+            $missingByDayGroup[$dayGroupFromDate->label()][] = $entry['date'].' (leere Zeitschiene)';
+
+            return null;
+        }
+
+        // Ø über alle Stunden – gleiche Semantik wie CalculationEngine::averageSecondPrice.
+        $sum = '0';
+        foreach ($hours as $hourRow) {
+            $sum = Decimal::add($sum, $hourRow->secondPrice);
+        }
+        $average = Decimal::roundPrice(Decimal::div($sum, (string) count($hours), 4));
+
+        return new PlannerEntryInput(
+            date: $entry['date'],
+            hour: $startHour,
+            spotCount: $entry['spot_count'],
+            dayGroup: $dayGroupFromDate,
+            secondPrice: $average,
+            sort: $entry['sort'],
+            endHourExclusive: $endHour,
+            swfScheduleId: (int) $schedule->id,
+            swfScheduleName: $schedule->name,
+            swfScheduleDeviates: $deviates,
+        );
+    }
+
+    /**
+     * @param  list<array{date: string, hour: int|null, end_hour_exclusive?: int|null, spot_count: int, sort: int, swf_schedule_id?: int|null}>  $entries
      */
     private function assertPlannerEntryDatesMatchPriceYear(array $entries, PriceList $priceList): void
     {
@@ -1195,6 +1369,9 @@ final class CatalogResolver
 
         return $entries->keyBy(function ($row): string {
             $date = $row->dateIso();
+            if ($row->swf_schedule_id !== null) {
+                return $date.'|schedule:'.$row->swf_schedule_id;
+            }
 
             return $date.'|'.$row->hour;
         });

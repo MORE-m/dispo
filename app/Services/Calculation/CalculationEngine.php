@@ -252,10 +252,14 @@ final class CalculationEngine
             $plannerResults[] = [
                 'date' => $entry->date,
                 'hour' => $entry->hour,
+                'end_hour_exclusive' => $entry->endHourExclusive,
                 'day_group' => $entry->dayGroup->value,
                 'spot_count' => $entry->spotCount,
                 'second_price' => Decimal::roundPrice($entry->secondPrice),
                 'line_gross' => Decimal::roundMoney($lineGrossInternal),
+                'swf_schedule_id' => $entry->swfScheduleId,
+                'swf_schedule_name' => $entry->swfScheduleName,
+                'swf_schedule_deviates' => $entry->swfScheduleDeviates,
             ];
         }
 

@@ -3187,12 +3187,16 @@ final class CalculationWriter
         return array_values($position->plannerEntries->map(fn (CalculationPositionPlannerEntry $entry): array => [
             'date' => $entry->dateIso(),
             'hour' => $entry->hour,
+            'end_hour_exclusive' => $entry->end_hour_exclusive,
             'spot_count' => $entry->spot_count,
+            'swf_schedule_id' => $entry->swf_schedule_id,
+            'swf_schedule_name' => $entry->swf_schedule_name,
+            'swf_schedule_deviates' => (bool) $entry->swf_schedule_deviates,
         ])->all());
     }
 
     /**
-     * @return list<array{date: string, hour: int, day_group: string, spot_count: int, second_price: string, line_gross: string}>
+     * @return list<array{date: string, hour: int, end_hour_exclusive: int|null, day_group: string, spot_count: int, second_price: string, line_gross: string, swf_schedule_id: int|null, swf_schedule_name: string|null, swf_schedule_deviates: bool}>
      */
     private function plannerEntriesSnapshotForPosition(CalculationPosition $position): array
     {
@@ -3200,10 +3204,14 @@ final class CalculationWriter
             fn (CalculationPositionPlannerEntry $entry): array => [
                 'date' => $entry->dateIso(),
                 'hour' => $entry->hour,
+                'end_hour_exclusive' => $entry->end_hour_exclusive,
                 'day_group' => $entry->day_group->value,
                 'spot_count' => $entry->spot_count,
                 'second_price' => (string) $entry->second_price,
                 'line_gross' => (string) $entry->line_gross,
+                'swf_schedule_id' => $entry->swf_schedule_id,
+                'swf_schedule_name' => $entry->swf_schedule_name,
+                'swf_schedule_deviates' => (bool) $entry->swf_schedule_deviates,
             ]
         )->all());
     }
@@ -3223,10 +3231,14 @@ final class CalculationWriter
             $model->fill([
                 'date' => $entry['date'],
                 'hour' => $entry['hour'],
+                'end_hour_exclusive' => $entry['end_hour_exclusive'] ?? null,
                 'day_group' => $entry['day_group'],
                 'spot_count' => $entry['spot_count'],
                 'second_price' => $entry['second_price'],
                 'line_gross' => $entry['line_gross'],
+                'swf_schedule_id' => $entry['swf_schedule_id'] ?? null,
+                'swf_schedule_name' => $entry['swf_schedule_name'] ?? null,
+                'swf_schedule_deviates' => (bool) ($entry['swf_schedule_deviates'] ?? false),
             ]);
             $model->position()->associate($position);
             $model->save();

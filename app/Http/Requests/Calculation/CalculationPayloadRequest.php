@@ -320,6 +320,8 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.planner_entries' => ['sometimes', 'array'],
             'positions.*.planner_entries.*.date' => ['nullable', 'date_format:Y-m-d'],
             'positions.*.planner_entries.*.hour' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'positions.*.planner_entries.*.end_hour_exclusive' => ['nullable', 'integer', 'min:1', 'max:24'],
+            'positions.*.planner_entries.*.swf_schedule_id' => ['nullable', 'integer', 'min:1'],
             'positions.*.planner_entries.*.spot_count' => ['nullable'],
             'positions.*.position_discounts' => ['sometimes', 'array'],
             'positions.*.position_discounts.*.type' => ['nullable', Rule::enum(DiscountType::class)],
