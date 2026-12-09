@@ -1,17 +1,22 @@
-# scripts/p4-initial-clone – WP-P4-INITIAL-CLONE (PO-08, 08.12.2026)
+# scripts/p4-initial-clone – WP-P4-INITIAL-CLONE (PO-08, 08./09.12.2026)
 
 Dry-run-sichere Hilfsskripte für die **initiale** Staging-Befüllung per bereinigtem lokalem Clone. Doku: `docs/readiness/artifacts/po-go-p4-initial-clone-2026-12-08/`.
 
 | Skript | Wirkung | Default |
 |---|---|---|
-| `01-readonly-inventory.sh` | Zeilenzahlen, Klassifikationsabdeckung, optional Vergleich mit lokaler Staging-Restore-Probe | read-only |
-| `02-create-isolated-clone.sh` | legt `dispo_initial_clone_<suffix>` aus `dispo_mat_core` an (Quelle nur gelesen) | Dry-Run; `--apply` nötig |
-| `03-cleanup-clone.sh` | bereinigt **nur** die Clone-DB (DELETE/UPDATE in einer Transaktion) | Dry-Run; `--apply` nötig |
-| `04-verify-clone.sh` | Soll/Ist-Verifikation (Exit 1 bei FAIL) | read-only |
-| `05-build-cutover-sql.sh` | erzeugt Transfer-/Precondition-/Postcheck-SQL als Dateien (kein Staging-Kontakt) | schreibt nur nach `--out` (außerhalb Repo) |
+| `01-readonly-inventory.sh` | Zeilenzahlen, Klassifikationsabdeckung | read-only |
+| `02-create-isolated-clone.sh` | legt `dispo_initial_clone_<suffix>` aus `dispo_mat_core` an | Dry-Run; `--apply` |
+| `03-cleanup-clone.sh` | Strip + D-06 in **einer** Transaktion; Commit nur nach Integritätsgates | Dry-Run; `--apply` |
+| `04-verify-clone.sh` | Soll/Ist inkl. fail-closed unklassifizierte Tabellen | read-only |
+| `05-build-cutover-sql.sh` | Transfer-SQL mit Orphan-/Rowcount-Gates **vor** COMMIT, Hash, Apply-Wrapper | nur Dateien unter `--out` |
+| `06-negative-integrity-tests.sh` | Negativfälle auf isolierter Kopie (kein Commit bei Fehler) | schreibt nur Clone-DBs |
 
-Guards: nur lokaler Host; `dispo_mat_core`, `spn26jz7_*`, `*staging*`, `*prod*` sind als Ziel verboten; Clone-Namen müssen `^dispo_initial_clone_[a-z0-9_]{3,40}$` entsprechen; Marker-Tabelle Pflicht; `--crm=include|exclude` ist Pflicht (PO-Entscheidung D-02). Kein `DROP`/`TRUNCATE`. Zugangsdaten nur über `MYSQL_PWD`/`~/.my.cnf`.
+Guards: nur lokaler Host; `dispo_mat_core`, `spn26jz7_*`, `*staging*`, `*prod*` als Ziel verboten; Clone-Namen `^dispo_initial_clone_[a-z0-9_]{3,40}$`; Marker-Tabelle; `--crm=include|exclude` Pflicht (D-02). Kein `DROP`/`TRUNCATE` der Quelle. Kein `--force` auf SQL-Clients.
 
-**Der Apply auf Staging ist bewusst kein Skript** – er steht als manuell auszuführendes Runbook (`04-cutover-runbook.md`) und braucht je Block ein eigenes PO-GO.
+**Transfer** enthält u. a. `social_price_lists` (D-06 entfernt nur die Testzeile 1.234 EUR / „Festpreeeis“), sowie nach Feature-Migration `social_addon_policies`, `social_booster_price_lists`, `swf_schedules`. Unklassifizierte neue Tabellen → STOP.
 
-`tables.sh` muss mit `01-tabellenklassifikation.md` synchron bleiben (83 Tabellen).
+Keine hartcodierte Migrationsanzahl als Soll – Schema-Fingerprint (Migrationen, Tabellen, Spalten, Indizes, FKs).
+
+D-08 robots/noindex: siehe `docs/readiness/artifacts/po-go-p4-initial-clone-2026-12-08/10-staging-robots-noindex-prep.md` (nicht operativ anwenden).
+
+Operativer Staging-Apply nur mit gesonderter Cutover-Freigabe.

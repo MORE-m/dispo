@@ -58,11 +58,25 @@ check "inventories" "14" "$(count_rows "$DB" inventories)"
 check "advertising_media" "42" "$(count_rows "$DB" advertising_media)"
 check "inventory_medium_rules" "202" "$(count_rows "$DB" inventory_medium_rules)"
 check "social_service_types" "17" "$(count_rows "$DB" social_service_types)"
-if [ "$MODE" = "clone" ]; then check "social_price_lists (Standardpreise)" "0" "$(count_rows "$DB" social_price_lists)"
-else report "social_price_lists (Drift; wird gestrippt)" "$(count_rows "$DB" social_price_lists)"; fi
+# D-06: nach Cleanup keine Testzeile 1234; Tabelle ist TRANSFER (fachliche Social-Preise)
+if table_exists "$DB" social_price_lists; then
+  if [ "$MODE" = "clone" ]; then
+    check "social_price_lists ohne D-06-Testzeile 1234" "0" "$(sql_db "$DB" -e "SELECT COUNT(*) FROM social_price_lists WHERE unit_price='1234.00' AND name LIKE '%Festpreeeis%'")"
+    report "social_price_lists Zeilen (Transfer, nach D-06)" "$(count_rows "$DB" social_price_lists)"
+  else
+    report "social_price_lists (Quelle; D-06-Testzeile prüfen)" "$(sql_db "$DB" -e "SELECT COUNT(*), SUM(unit_price='1234.00') FROM social_price_lists" | tr '\t' '/')"
+  fi
+fi
+for optional in social_addon_policies social_booster_price_lists swf_schedules; do
+  if table_exists "$DB" "$optional"; then
+    report "$optional (Pre-UAT-Transfer)" "$(count_rows "$DB" "$optional")"
+  else
+    report "$optional" "fehlt (erscheint nach Feature-Migration auf dem Clone)"
+  fi
+done
 check "production_price_lists aktiv 2027 (>=8 laut Katalog)" "ok" "$([ "$(sql_db "$DB" -e "SELECT COUNT(*) FROM production_price_lists WHERE status='active' AND year=2027" 2>/dev/null || echo 0)" -ge 8 ] && echo ok || echo zu-wenig)"
 report "price_lists Status" "$(sql_db "$DB" -e "SELECT status, COUNT(*) FROM price_lists GROUP BY status" | tr '\t\n' ': ')"
-report "oa_tkp_price_lists Status (S7-PO-04 NICHT behoben, siehe D-03)" "$(sql_db "$DB" -e "SELECT status, COUNT(*) FROM oa_tkp_price_lists GROUP BY status" | tr '\t\n' ': ')"
+report "oa_tkp_price_lists Status (S7-PO-04 NICHT behoben, siehe D-03 – 1:1 übernehmen)" "$(sql_db "$DB" -e "SELECT status, COUNT(*) FROM oa_tkp_price_lists GROUP BY status" | tr '\t\n' ': ')"
 
 echo "== V4 CRM =="
 if [ "$CRM" = "include" ]; then
@@ -92,8 +106,10 @@ check "Orphan-Zeilen (einspaltige FKs)" "0" "$orph"
 report "zusammengesetzte FKs (nicht automatisch geprüft)" "$skipped"
 [ "$FAILS" -eq 0 ] || true
 
-echo "== V6 Schema-Historie =="
-report "migrations (Soll = Staging-Release 1192abe: 80)" "$(count_rows "$DB" migrations)"
+echo "== V6 Schema-Historie (kein hartes Soll „80“) =="
+report "migrations_count" "$(count_rows "$DB" migrations)"
+report "migrations_sha256" "$(sql_db "$DB" -e "SELECT migration FROM migrations ORDER BY migration" | shasum -a 256 | awk '{print $1}')"
+report "tables_count" "$(sql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB}' AND table_type='BASE TABLE' AND table_name<>'${MARKER_TABLE}'")"
 
 echo
 if [ "$FAILS" -eq 0 ]; then info "ERGEBNIS: PASS (0 FAIL)"; exit 0; else info "ERGEBNIS: FAIL ($FAILS Prüfungen)"; exit 1; fi

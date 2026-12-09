@@ -2,8 +2,11 @@
 # WP-P4-INITIAL-CLONE – Tabellenklassifikation (maschinenlesbar).
 # Pflege synchron mit:
 #   docs/readiness/artifacts/po-go-p4-initial-clone-2026-12-08/01-tabellenklassifikation.md
-# Stand: 2026-12-08 · Schema: 83 Tabellen (Migrationen 80/80 identisch Lokal vs. Staging).
+# Stand: 2026-12-09 · nach Pre-UAT-PRs (Social-Policies, Booster-Preislisten, SWF-Zeitschienen).
 # Wird nur gesourced; enthält keine Ausführungslogik.
+#
+# Unklassifizierte Tabellen im Zielschema → fail-closed (03/04/05).
+# Keine hartcodierte Migrationsanzahl als Soll.
 
 # TRANSFER – Stammdaten/Konfiguration (immer Teil des Transfersatzes)
 INITIAL_CLONE_T_CONFIG=(
@@ -33,6 +36,14 @@ INITIAL_CLONE_T_CONFIG=(
   field_rules
   field_set_assignments
   social_service_types
+  # D-06 / PO 08.12.: fachliche Social-Standardpreise gehören zum Transfer;
+  # Testzeile 1.234 EUR wird in 03-cleanup entfernt, kein Strip der Tabelle.
+  social_price_lists
+  # Pre-UAT-02 Social (erscheinen nach Feature-Migration auf dem Clone)
+  social_addon_policies
+  social_booster_price_lists
+  # Pre-UAT-02 SWF
+  swf_schedules
 )
 
 # TRANSFER nur bei --crm=include (PO-Entscheidung D-02); sonst STRIP im Clone / PRESERVE auf Staging
@@ -42,7 +53,7 @@ INITIAL_CLONE_T_CRM=(
   crm_shared_email_domains
 )
 
-# KEEP – wird weder im Clone gestrippt noch übertragen (Schema-Historie; Gate: Menge identisch)
+# KEEP – wird weder im Clone gestrippt noch übertragen (Schema-Historie; Gate: Identitäten vergleichen)
 INITIAL_CLONE_KEEP=(
   migrations
 )
@@ -62,7 +73,6 @@ INITIAL_CLONE_STRIP=(
   crm_imports
   crm_conflicts
   price_list_imports
-  social_price_lists
   calculations
   calculation_field_values
   calculation_order_discounts
@@ -99,13 +109,15 @@ INITIAL_CLONE_STRIP=(
   configuration_snapshot_source_rules
   snapshot_field_definitions
   snapshot_field_rules
+  # Standardangebote: aktuell 0 Zeilen und user-gebunden → STRIP.
+  # Falls später fachliche Vorlagen existieren: vor Transfer Referenzen lösen oder Lücke dokumentieren.
   standard_offers
   standard_offer_versions
   standard_offer_number_sequences
 )
 
-# Reihenfolge für DELETE auf dem Ziel (Kinder zuerst, soweit zyklenfrei; Zyklen werden
-# durch SET FOREIGN_KEY_CHECKS=0 in der Transaktion + Orphan-Check danach abgedeckt).
+# Reihenfolge für DELETE auf dem Ziel (Kinder zuerst, soweit zyklenfrei).
+# Bei Zyklen: temporär FK aus, aber Orphan-Prüfung VOR Commit verpflichtend.
 INITIAL_CLONE_T_CONFIG_DELETE_ORDER=(
   advertising_category_calculation_methods
   advertising_medium_calculation_methods
@@ -120,7 +132,11 @@ INITIAL_CLONE_T_CONFIG_DELETE_ORDER=(
   oa_tkp_price_list_items
   price_list_items
   production_price_lists
+  social_addon_policies
+  social_booster_price_lists
+  social_price_lists
   social_service_types
+  swf_schedules
   advertising_media
   oa_platforms
   oa_tkp_price_lists

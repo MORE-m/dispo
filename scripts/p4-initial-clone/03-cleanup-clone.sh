@@ -48,10 +48,24 @@ echo "== Plan: zu leerende Tabellen (Zeilen vorher) =="
 total=0
 while read -r t; do
   [ -n "$t" ] || continue
+  table_exists "$CLONE" "$t" || { printf '  SKIP  %-48s (Tabelle fehlt – nach Feature-Migration erwarten)\n' "$t"; continue; }
   c="$(count_rows "$CLONE" "$t")"; total=$((total + c))
   printf '  STRIP %-48s %8s\n' "$t" "$c"
 done <<< "$STRIP_TABLES"
 echo "  Summe zu entfernender Zeilen (ohne CRM-Remap): $total"
+
+# D-06: eindeutig als Testdatensatz identifizierte Social-Preislistenzeile 1.234 EUR
+D06_MATCH=0
+if table_exists "$CLONE" social_price_lists; then
+  D06_MATCH="$(sql_db "$CLONE" -e "SELECT COUNT(*) FROM social_price_lists WHERE unit_price='1234.00' AND name LIKE '%Festpreeeis%'")"
+  echo "  D-06 Social-Testpreis 1234 EUR / 'Festpreeeis': ${D06_MATCH} Zeile(n) zur Entfernung"
+  if [ "$D06_MATCH" = "0" ]; then
+    leftover="$(sql_db "$CLONE" -e "SELECT COUNT(*) FROM social_price_lists")"
+    if [ "$leftover" != "0" ]; then
+      die "D-06: social_price_lists enthält ${leftover} Zeile(n), aber keine eindeutige Testzeile 1234/Festpreeeis – Cutover-Schritt blockieren, nicht pauschal löschen."
+    fi
+  fi
+fi
 
 if [ "$CRM" = "include" ]; then
   prov="$(sql_db "$CLONE" -e "SELECT COUNT(*) FROM crm_accounts WHERE is_provisional=1")"
@@ -67,10 +81,12 @@ if [ "$APPLY" -ne 1 ]; then
   exit 0
 fi
 
-# SQL zusammenbauen (eine Transaktion; FK-Checks nur in dieser Session aus wegen Zyklen)
+# Eine Client-Session / eine Transaktion: Strip + D-06 + Inline-Integritätsgates + COMMIT.
+# Bei Fehler (u. a. unbekannte Spalte ABORT_*) bricht der Client ab → implizites ROLLBACK.
 SQL_FILE="$(mktemp -t initial-clone-cleanup)"
 trap 'rm -f "$SQL_FILE"' EXIT
 {
+  echo "SET NAMES utf8mb4;"
   echo "SET FOREIGN_KEY_CHECKS=0;"
   echo "START TRANSACTION;"
   if [ "$CRM" = "include" ]; then
@@ -80,21 +96,39 @@ trap 'rm -f "$SQL_FILE"' EXIT
   fi
   while read -r t; do
     [ -n "$t" ] || continue
+    table_exists "$CLONE" "$t" || continue
     echo "DELETE FROM \`$t\`;"
   done <<< "$STRIP_TABLES"
-  echo "COMMIT;"
+  if [ "$D06_MATCH" != "0" ]; then
+    echo "DELETE FROM social_price_lists WHERE unit_price='1234.00' AND name LIKE '%Festpreeeis%';"
+  fi
   echo "SET FOREIGN_KEY_CHECKS=1;"
+  # STRIP muss leer sein
+  while read -r t; do
+    [ -n "$t" ] || continue
+    table_exists "$CLONE" "$t" || continue
+    echo "SET @__strip_${t} := (SELECT COUNT(*) FROM \`$t\`);"
+    echo "SET @__gate := IF(@__strip_${t}=0, 1, (SELECT \`ABORT_STRIP_NOT_EMPTY_${t}\`));"
+  done <<< "$STRIP_TABLES"
+  if table_exists "$CLONE" social_price_lists; then
+    echo "SET @__d06 := (SELECT COUNT(*) FROM social_price_lists WHERE unit_price='1234.00' AND name LIKE '%Festpreeeis%');"
+    echo "SET @__gate := IF(@__d06=0, 1, (SELECT \`ABORT_D06_TEST_ROW_REMAINS\`));"
+  fi
+  # Orphans (einspaltige FKs) – inkl. Referenzen aus geschützten/STRIP-Tabellen in Transfer-Tabellen
+  while IFS=$'\t' read -r tbl col rtbl rcol; do
+    [ -n "$tbl" ] || continue
+    table_exists "$CLONE" "$tbl" || continue
+    table_exists "$CLONE" "$rtbl" || continue
+    safe="$(echo "${tbl}_${col}" | tr -c 'A-Za-z0-9_' '_')"
+    echo "SET @__orph_${safe} := (SELECT COUNT(*) FROM \`$tbl\` c LEFT JOIN \`$rtbl\` p ON c.\`$col\` = p.\`$rcol\` WHERE c.\`$col\` IS NOT NULL AND p.\`$rcol\` IS NULL);"
+    echo "SET @__gate := IF(@__orph_${safe}=0, 1, (SELECT \`ABORT_ORPHAN_${safe}\`));"
+  done < <(sql -e "SELECT k.table_name, k.column_name, k.referenced_table_name, k.referenced_column_name FROM information_schema.key_column_usage k WHERE k.table_schema='${CLONE}' AND k.referenced_table_name IS NOT NULL AND (SELECT COUNT(*) FROM information_schema.key_column_usage k2 WHERE k2.constraint_schema=k.constraint_schema AND k2.table_name=k.table_name AND k2.constraint_name=k.constraint_name)=1")
+  echo "COMMIT;"
 } > "$SQL_FILE"
 
-info "Führe Bereinigung auf $CLONE aus (eine Transaktion) ..."
-sql_db "$CLONE" < "$SQL_FILE"
-
-echo "== Ist nach Bereinigung (alle STRIP-Tabellen müssen 0 sein) =="
-bad=0
-while read -r t; do
-  [ -n "$t" ] || continue
-  c="$(count_rows "$CLONE" "$t")"
-  if [ "$c" != "0" ]; then echo "  FEHLER $t = $c"; bad=1; fi
-done <<< "$STRIP_TABLES"
-[ "$bad" -eq 0 ] || die "Bereinigung unvollständig."
+info "Führe Bereinigung auf $CLONE aus (Commit nur nach Integritätsgates) ..."
+# --force verbieten: Fehler müssen abbrechen
+if ! "$MYSQL_BIN" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" --show-warnings --batch "$CLONE" < "$SQL_FILE"; then
+  die "Bereinigung FAIL – Transaktion nicht committed (Client-Fehler/Integritätsgate)."
+fi
 info "Bereinigung PASS. Nächster Schritt: 04-verify-clone.sh --db $CLONE --crm=$CRM"
