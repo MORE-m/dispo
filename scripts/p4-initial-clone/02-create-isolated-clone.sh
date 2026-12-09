@@ -34,15 +34,16 @@ info "Ziel (neu, isoliert): $CLONE"
 if [ "$APPLY" -ne 1 ]; then
   info "DRY-RUN – es wurde nichts angelegt. Mit --apply ausführen:"
   echo "  CREATE DATABASE \`$CLONE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-  echo "  mysqldump --single-transaction --routines --triggers --no-tablespaces $SRC | mysql $CLONE"
+  echo "  mysqldump --single-transaction --skip-routines --triggers --no-tablespaces $SRC | mysql $CLONE"
   echo "  CREATE TABLE $CLONE.$MARKER_TABLE (source_db, created_at, sha-Notiz)"
   exit 0
 fi
 
 info "Lege Clone an ..."
 sql -e "CREATE DATABASE \`${CLONE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+# --skip-routines: lokale XAMPP/MariaDB-Proc-Schema-Drift (mysql.proc) darf den Clone nicht blockieren.
 "$MYSQLDUMP_BIN" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" \
-  --single-transaction --routines --triggers --no-tablespaces --default-character-set=utf8mb4 "$SRC" \
+  --single-transaction --skip-routines --triggers --no-tablespaces --default-character-set=utf8mb4 "$SRC" \
   | "$MYSQL_BIN" -h"$MYSQL_HOST" -P"$MYSQL_PORT" -u"$MYSQL_USER" "$CLONE"
 
 sql_db "$CLONE" -e "CREATE TABLE \`${MARKER_TABLE}\` (source_db VARCHAR(64) NOT NULL, created_at DATETIME NOT NULL, note VARCHAR(255) NULL)"
