@@ -687,6 +687,10 @@ export function formatImpressions(value: number): string {
     return new Intl.NumberFormat('de-DE').format(value);
 }
 
+/**
+ * OA-Anzeige: TKP-/Aufschlagswerte mit genau zwei Dezimalstellen (de-DE).
+ * Kein €-Suffix – Einheit ist TKP, nicht Währung. Interne 4-Stellen-Präzision bleibt unberührt.
+ */
 export function formatTkpDisplay(value: string | null | undefined): string {
     if (value == null || value === '') {
         return '–';
@@ -697,10 +701,115 @@ export function formatTkpDisplay(value: string | null | undefined): string {
         return '–';
     }
 
-    return `${new Intl.NumberFormat('de-DE', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
-    }).format(amount)} €`;
+    return new Intl.NumberFormat('de-DE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
+}
+
+/** Draft-Σ der Listen-Targetingaufschläge (nicht server-autoritativ). */
+export function draftTargetingSurchargeTotal(
+    selections: OaTargetingSelectionDraft[],
+): string | null {
+    let total = 0;
+    let hasValue = false;
+
+    for (const row of selections) {
+        if (
+            row.tkp_surcharge_snapshot == null ||
+            row.tkp_surcharge_snapshot === ''
+        ) {
+            continue;
+        }
+        const amount = Number(row.tkp_surcharge_snapshot);
+        if (!Number.isFinite(amount)) {
+            continue;
+        }
+        total += amount;
+        hasValue = true;
+    }
+
+    if (!hasValue) {
+        return selections.length === 0 ? '0' : null;
+    }
+
+    return total.toFixed(4);
+}
+
+/**
+ * Anzeige-Metriken: Server-Preview hat Vorrang, sofern sie zur aktuellen
+ * Targeting-Auswahl passt. Veraltete Previews (Race / Debounce-Lücke) werden
+ * verworfen und durch Draft-Σ ersetzt – nie gegen aktuelle Auswahl stehen lassen
+ * (OA-TARGETING-01 / PRE-UAT-01).
+ */
+export function resolveOaTkpDisplayMetrics(options: {
+    methodResult: OaTkpMethodResult | null | undefined;
+    position: Pick<
+        OaTkpPositionFields,
+        | 'basis_tkp'
+        | 'list_tkp_snapshot'
+        | 'minimum_tkp_snapshot'
+        | 'targeting_surcharge_total'
+        | 'final_tkp'
+        | 'oa_targeting_selections'
+        | 'pricing_settlement_mode'
+    >;
+}): {
+    listTkp: string | null;
+    minTkp: string | null;
+    surcharge: string | null;
+    finalTkp: string | null;
+    fromPreview: boolean;
+} {
+    const { methodResult, position } = options;
+
+    const draftSurcharge = draftTargetingSurchargeTotal(
+        position.oa_targeting_selections,
+    );
+    const draftMatchesPreview =
+        methodResult != null &&
+        draftSurcharge != null &&
+        Number(methodResult.targeting_surcharge_total) ===
+            Number(draftSurcharge);
+
+    const isFixed = position.pricing_settlement_mode === 'fixed_price';
+
+    // Normal: Preview nur, wenn sie zur aktuellen Draft-Σ passt.
+    // Festpreis: Final-TKP kommt aus Festpreis/Impressions – Stale-Σ darf Final nicht leeren.
+    if (
+        methodResult != null &&
+        (isFixed || draftSurcharge == null || draftMatchesPreview)
+    ) {
+        return {
+            listTkp: methodResult.list_tkp,
+            minTkp: methodResult.minimum_tkp,
+            surcharge:
+                !isFixed && draftSurcharge != null && !draftMatchesPreview
+                    ? draftSurcharge
+                    : methodResult.targeting_surcharge_total,
+            finalTkp: methodResult.final_tkp,
+            fromPreview: true,
+        };
+    }
+
+    const basis = Number(position.basis_tkp);
+    const surchargeAmount =
+        draftSurcharge != null ? Number(draftSurcharge) : Number.NaN;
+    const draftFinal =
+        !isFixed &&
+        Number.isFinite(basis) &&
+        basis > 0 &&
+        Number.isFinite(surchargeAmount)
+            ? (basis + surchargeAmount).toFixed(4)
+            : null;
+
+    return {
+        listTkp: position.list_tkp_snapshot,
+        minTkp: position.minimum_tkp_snapshot,
+        surcharge: draftSurcharge,
+        finalTkp: isFixed ? (position.final_tkp ?? null) : draftFinal,
+        fromPreview: false,
+    };
 }
 
 /**

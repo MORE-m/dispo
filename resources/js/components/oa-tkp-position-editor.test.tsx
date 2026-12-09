@@ -49,6 +49,16 @@ describe('OaTkpPositionEditor', () => {
             minimum_tkp_snapshot: '8.0000',
             expected_oa_tkp_price_list_id: 10,
             oa_platform_allocations: [],
+            oa_targeting_selections: [
+                {
+                    oa_targeting_definition_id: 5,
+                    targeting_code: 'geo',
+                    targeting_name: 'Geo',
+                    targeting_category: 'Geo',
+                    tkp_surcharge_snapshot: '2.0000',
+                    targeting_revision_number: 1,
+                },
+            ],
         };
 
         render(
@@ -89,7 +99,7 @@ describe('OaTkpPositionEditor', () => {
         expect(screen.getByTestId('oa-tkp-impressions-0')).toBeTruthy();
         expect(screen.getByTestId('oa-tkp-basis-0')).toBeTruthy();
         expect(screen.getByTestId('oa-tkp-final-0').textContent).toContain(
-            '12,0000',
+            '12,00',
         );
         expect(screen.queryByText('Spotlänge')).toBeNull();
         expect(screen.queryByText('Platform-Verteilung')).toBeNull();
@@ -361,14 +371,14 @@ describe('OaTkpPositionEditor', () => {
         expect(screen.getByText('Effektiver Mindest-TKP')).toBeTruthy();
         expect(screen.getByText('Effektiver TKP')).toBeTruthy();
         expect(screen.getByTestId('oa-tkp-final-0').textContent).toContain(
-            '11,2500',
+            '11,25',
         );
         expect(screen.getByTestId('oa-tkp-fixed-nn-0').textContent).toContain(
             '1.350',
         );
         expect(
             screen.getByTestId('oa-tkp-reference-tkp-0').textContent,
-        ).toContain('12,5000');
+        ).toContain('12,50');
         expect(screen.getByText('Referenz-Mediabrutto')).toBeTruthy();
     });
 
@@ -445,5 +455,33 @@ describe('OaTkpPositionEditor', () => {
         expect(screen.queryByText(/Deezer/i)).toBeNull();
         expect(screen.queryByText('Platform hinzufügen')).toBeNull();
         expect(screen.queryByLabelText(/platform/i)).toBeNull();
+    });
+
+    it('OA-TARGETING-01: without preview uses draft surcharge, not stale saved total', () => {
+        renderEditor(
+            {
+                ...basePosition,
+                targeting_surcharge_total: '0.0000',
+                final_tkp: '10.0000',
+                oa_targeting_selections: [
+                    {
+                        oa_targeting_definition_id: 1,
+                        targeting_code: 'dmp',
+                        targeting_name: 'DMP',
+                        targeting_category: 'DMP',
+                        tkp_surcharge_snapshot: '25.0000',
+                        targeting_revision_number: 1,
+                    },
+                ],
+            },
+            { methodResult: null, mediaGross: null },
+        );
+
+        expect(
+            screen.getByTestId('oa-tkp-targeting-surcharge-0').textContent,
+        ).toContain('25,00');
+        expect(screen.getByTestId('oa-tkp-final-0').textContent).toContain(
+            '35,00',
+        );
     });
 });

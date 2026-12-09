@@ -210,27 +210,27 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             String(fixture.priceList.year),
         );
 
-        await expect(page.getByText('80,0000 €').first()).toBeVisible({
+        await expect(page.getByText('80,00').first()).toBeVisible({
             timeout: 30_000,
         });
-        await expect(page.getByText('20,0000 €').first()).toBeVisible();
+        await expect(page.getByText('20,00').first()).toBeVisible();
 
         await page.locator('[data-test="oa-tkp-impressions-0"]').fill('100000');
         await page.locator('[data-test="oa-tkp-basis-0"]').fill('80.0000');
         await waitForPreview(page);
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '80,0000',
+            '80,00',
         );
         await expect(page.locator('[data-test="oa-tkp-under-min-0"]')).toHaveCount(0);
-        await expect(page.getByText('95,0000')).toHaveCount(0);
+        await expect(page.getByText('95,00')).toHaveCount(0);
 
         await page
             .locator(`[data-test="oa-tkp-targeting-0-${fixture.targeting.id}"]`)
             .click();
         await waitForPreview(page);
-        await expect(page.getByText('25,0000 €').first()).toBeVisible();
+        await expect(page.getByText('25,00').first()).toBeVisible();
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '105,0000',
+            '105,00',
         );
 
         await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
@@ -338,7 +338,7 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             ),
         ).toBeVisible();
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '105,0000',
+            '105,00',
         );
     });
 
@@ -386,14 +386,14 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             await tkpRadio.check();
         }
         await expect(page.locator('[data-test="oa-tkp-editor-0"]')).toBeVisible();
-        await expect(page.getByText('56,0000 €').first()).toBeVisible({
+        await expect(page.getByText('56,00').first()).toBeVisible({
             timeout: 30_000,
         });
         await page.locator('[data-test="oa-tkp-impressions-0"]').fill('50000');
         await page.locator('[data-test="oa-tkp-basis-0"]').fill('56.0000');
         await waitForPreview(page);
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '56,0000',
+            '56,00',
         );
         await assertNoPlatformUi(page);
     });
@@ -410,7 +410,7 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             await tkpRadio.check();
         }
         await expect(page.locator('[data-test="oa-tkp-editor-0"]')).toBeVisible();
-        await expect(page.getByText('20,0000 €').first()).toBeVisible({
+        await expect(page.getByText('20,00').first()).toBeVisible({
             timeout: 30_000,
         });
         await page.locator('[data-test="oa-tkp-impressions-0"]').fill('100000');

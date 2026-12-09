@@ -287,7 +287,7 @@ test.describe('PO-CALC-TKP-OA003-4 Fixed-Price Release Browser Smoke', () => {
 
         await waitForPreview(page);
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '50,0000',
+            '50,00',
         );
         await expect(page.locator('[data-test="oa-tkp-fixed-nn-0"]')).toContainText(
             /5\.000/,
@@ -305,11 +305,11 @@ test.describe('PO-CALC-TKP-OA003-4 Fixed-Price Release Browser Smoke', () => {
             /10\.500/,
         );
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '50,0000',
+            '50,00',
         );
-        await expect(page.getByText('25,0000 €').first()).toBeVisible();
-        await expect(page.getByText('65,0000')).toHaveCount(0);
-        await expect(page.getByText('95,0000')).toHaveCount(0);
+        await expect(page.getByText('25,00').first()).toBeVisible();
+        await expect(page.getByText('65,00')).toHaveCount(0);
+        await expect(page.getByText('95,00')).toHaveCount(0);
         await expect(page.locator('[data-test="oa-tkp-under-min-0"]')).toHaveCount(0);
         await assertNoPlatformUi(page);
 
@@ -379,7 +379,7 @@ test.describe('PO-CALC-TKP-OA003-4 Fixed-Price Release Browser Smoke', () => {
             page.locator('[data-test="oa-tkp-fixed-approval-0"]'),
         ).toBeVisible();
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '50,0000',
+            '50,00',
         );
         await expect(
             page.locator(
@@ -393,9 +393,9 @@ test.describe('PO-CALC-TKP-OA003-4 Fixed-Price Release Browser Smoke', () => {
         await startMidrollFixed(page, 'OA003-4 Under-Min GmbH', '2300', true);
 
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '23,0000',
+            '23,00',
         );
-        await expect(page.getByText('25,0000 €').first()).toBeVisible();
+        await expect(page.getByText('25,00').first()).toBeVisible();
         await expect(page.locator('[data-test="oa-tkp-under-min-0"]')).toBeVisible();
         await expect(
             page.locator('[data-test="oa-tkp-fixed-approval-0"]'),
@@ -456,7 +456,7 @@ test.describe('PO-CALC-TKP-OA003-4 Fixed-Price Release Browser Smoke', () => {
         await basis.fill('80.0000');
         await waitForPreview(page);
         await expect(page.locator('[data-test="oa-tkp-final-0"]')).toContainText(
-            '80,0000',
+            '80,00',
         );
         await expect(page.locator('[data-test="oa-tkp-under-min-0"]')).toHaveCount(0);
 

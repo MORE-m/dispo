@@ -637,7 +637,7 @@ test.describe('WP-P2-07 PO-Abnahme auf laufender Instanz', () => {
                 await page
                     .locator('[data-test="oa-tkp-price-year-0"]')
                     .selectOption('2027');
-                await expect(page.getByText('56,0000 €').first()).toBeVisible({
+                await expect(page.getByText('56,00').first()).toBeVisible({
                     timeout: 30_000,
                 });
                 await page

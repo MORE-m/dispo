@@ -54,7 +54,7 @@ describe('dispo-order-oa-show-display', () => {
             length_seconds: 0,
         });
         expect(meta).toContain('250.000 Impressions');
-        expect(meta).toContain('12,5000 €');
+        expect(meta).toContain('12,50');
         expect(meta).not.toContain('Spots');
         expect(meta).not.toContain('0s');
     });

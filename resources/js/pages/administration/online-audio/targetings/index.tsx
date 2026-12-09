@@ -6,6 +6,7 @@ import PageHeader from '@/components/heading-page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstApiError, oaCsrfHeaders } from '@/lib/oa-tkp-admin';
+import { formatTkpDisplay } from '@/lib/oa-tkp-wizard';
 
 type TargetingRow = {
     id: number;
@@ -162,9 +163,10 @@ export default function OaTargetingsIndex({
 
                 <p className="bg-muted/20 rounded-xl border p-3 text-sm">
                     Abnahme-Hinweis: DMP typisch Listen/Mindest{' '}
-                    <span className="font-mono">25,0000 / 5,0000</span>; Geo
+                    <span className="font-mono">25,00 / 5,00 TKP</span>; Geo
                     unter Kategorie <span className="font-mono">technisch</span>{' '}
-                    oft <span className="font-mono">15,0000 / 3,0000</span>.
+                    oft <span className="font-mono">15,00 / 3,00 TKP</span>.
+                    Aufschläge sind additive TKP-Punkte, keine Prozentwerte.
                 </p>
 
                 {success ? <SuccessState message={success} /> : null}
@@ -316,10 +318,14 @@ export default function OaTargetingsIndex({
                                         {categoryLabel(row, categories)}
                                     </td>
                                     <td className="px-3 py-2 font-mono">
-                                        {row.tkp_surcharge} €
+                                        {formatTkpDisplay(row.tkp_surcharge)}{' '}
+                                        TKP
                                     </td>
                                     <td className="px-3 py-2 font-mono">
-                                        {row.minimum_tkp_surcharge} €
+                                        {formatTkpDisplay(
+                                            row.minimum_tkp_surcharge,
+                                        )}{' '}
+                                        TKP
                                     </td>
                                     <td className="px-3 py-2">
                                         {row.is_active ? 'Ja' : 'Nein'}
