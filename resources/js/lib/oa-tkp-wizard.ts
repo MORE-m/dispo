@@ -737,9 +737,10 @@ export function draftTargetingSurchargeTotal(
 }
 
 /**
- * Anzeige-Metriken: Server-Preview hat Vorrang.
- * Fehlt sie (Debounce/Loading), Draft-Σ nutzen – nie veraltete gespeicherte Totals
- * gegen aktuelle Targeting-Auswahl stehen lassen (OA-TARGETING-01).
+ * Anzeige-Metriken: Server-Preview hat Vorrang, sofern sie zur aktuellen
+ * Targeting-Auswahl passt. Veraltete Previews (Race / Debounce-Lücke) werden
+ * verworfen und durch Draft-Σ ersetzt – nie gegen aktuelle Auswahl stehen lassen
+ * (OA-TARGETING-01 / PRE-UAT-01).
  */
 export function resolveOaTkpDisplayMetrics(options: {
     methodResult: OaTkpMethodResult | null | undefined;
@@ -762,7 +763,21 @@ export function resolveOaTkpDisplayMetrics(options: {
 } {
     const { methodResult, position } = options;
 
-    if (methodResult != null) {
+    const draftSurcharge = draftTargetingSurchargeTotal(
+        position.oa_targeting_selections,
+    );
+    const draftMatchesPreview =
+        methodResult != null &&
+        draftSurcharge != null &&
+        Number(methodResult.targeting_surcharge_total) ===
+            Number(draftSurcharge);
+
+    // Preview nur nutzen, wenn sie zur aktuellen Draft-Σ passt (oder Draft noch
+    // keine berechenbare Σ hat – dann bleibt Server autoritativ).
+    if (
+        methodResult != null &&
+        (draftSurcharge == null || draftMatchesPreview)
+    ) {
         return {
             listTkp: methodResult.list_tkp,
             minTkp: methodResult.minimum_tkp,
@@ -772,9 +787,6 @@ export function resolveOaTkpDisplayMetrics(options: {
         };
     }
 
-    const draftSurcharge = draftTargetingSurchargeTotal(
-        position.oa_targeting_selections,
-    );
     const basis = Number(position.basis_tkp);
     const surchargeAmount =
         draftSurcharge != null ? Number(draftSurcharge) : Number.NaN;

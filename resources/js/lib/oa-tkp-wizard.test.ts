@@ -629,5 +629,24 @@ describe('OA display helpers (PRE-UAT-01)', () => {
         expect(withPreview.fromPreview).toBe(true);
         expect(withPreview.surcharge).toBe('25.0000');
         expect(withPreview.finalTkp).toBe('81.0000');
+
+        // Veraltete Preview (Σ 25) gegen neue Auswahl (Σ 0 nach Entfernen) → Draft.
+        const staleAfterRemove = resolveOaTkpDisplayMetrics({
+            methodResult: {
+                basis_tkp: '56.0000',
+                list_tkp: '56.0000',
+                minimum_tkp: '14.0000',
+                targeting_surcharge_total: '25.0000',
+                final_tkp: '81.0000',
+                below_minimum_tkp: false,
+            },
+            position: {
+                ...position,
+                oa_targeting_selections: [],
+            },
+        });
+        expect(staleAfterRemove.fromPreview).toBe(false);
+        expect(staleAfterRemove.surcharge).toBe('0');
+        expect(staleAfterRemove.finalTkp).toBe('56.0000');
     });
 });
