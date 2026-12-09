@@ -715,7 +715,10 @@ export function draftTargetingSurchargeTotal(
     let hasValue = false;
 
     for (const row of selections) {
-        if (row.tkp_surcharge_snapshot == null || row.tkp_surcharge_snapshot === '') {
+        if (
+            row.tkp_surcharge_snapshot == null ||
+            row.tkp_surcharge_snapshot === ''
+        ) {
             continue;
         }
         const amount = Number(row.tkp_surcharge_snapshot);

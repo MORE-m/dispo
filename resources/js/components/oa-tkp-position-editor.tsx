@@ -171,12 +171,9 @@ export function OaTkpPositionEditor({
         currentPriceYear,
     ]);
 
-    const {
-        listTkp,
-        minTkp,
-        surcharge,
-        finalTkp,
-    } = resolveOaTkpDisplayMetrics({ methodResult, position });
+    const { listTkp, minTkp, surcharge, finalTkp } = resolveOaTkpDisplayMetrics(
+        { methodResult, position },
+    );
     const isFixed = position.pricing_settlement_mode === 'fixed_price';
     const fixedPriceNnDisplay =
         methodResult?.fixed_price_nn != null
