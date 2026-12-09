@@ -772,16 +772,21 @@ export function resolveOaTkpDisplayMetrics(options: {
         Number(methodResult.targeting_surcharge_total) ===
             Number(draftSurcharge);
 
-    // Preview nur nutzen, wenn sie zur aktuellen Draft-Σ passt (oder Draft noch
-    // keine berechenbare Σ hat – dann bleibt Server autoritativ).
+    const isFixed = position.pricing_settlement_mode === 'fixed_price';
+
+    // Normal: Preview nur, wenn sie zur aktuellen Draft-Σ passt.
+    // Festpreis: Final-TKP kommt aus Festpreis/Impressions – Stale-Σ darf Final nicht leeren.
     if (
         methodResult != null &&
-        (draftSurcharge == null || draftMatchesPreview)
+        (isFixed || draftSurcharge == null || draftMatchesPreview)
     ) {
         return {
             listTkp: methodResult.list_tkp,
             minTkp: methodResult.minimum_tkp,
-            surcharge: methodResult.targeting_surcharge_total,
+            surcharge:
+                !isFixed && draftSurcharge != null && !draftMatchesPreview
+                    ? draftSurcharge
+                    : methodResult.targeting_surcharge_total,
             finalTkp: methodResult.final_tkp,
             fromPreview: true,
         };
@@ -791,7 +796,7 @@ export function resolveOaTkpDisplayMetrics(options: {
     const surchargeAmount =
         draftSurcharge != null ? Number(draftSurcharge) : Number.NaN;
     const draftFinal =
-        position.pricing_settlement_mode !== 'fixed_price' &&
+        !isFixed &&
         Number.isFinite(basis) &&
         basis > 0 &&
         Number.isFinite(surchargeAmount)
@@ -802,7 +807,7 @@ export function resolveOaTkpDisplayMetrics(options: {
         listTkp: position.list_tkp_snapshot,
         minTkp: position.minimum_tkp_snapshot,
         surcharge: draftSurcharge,
-        finalTkp: draftFinal,
+        finalTkp: isFixed ? (position.final_tkp ?? null) : draftFinal,
         fromPreview: false,
     };
 }
