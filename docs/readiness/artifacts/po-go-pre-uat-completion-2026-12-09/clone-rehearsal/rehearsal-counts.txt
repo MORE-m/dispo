@@ -1,0 +1,4 @@
+inventories	14
+media	42
+crm	3486
+social_price_lists	0
