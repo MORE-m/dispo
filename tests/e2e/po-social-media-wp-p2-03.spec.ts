@@ -193,6 +193,8 @@ test.describe('WP-P2-03 Social Media Browser Workflow', () => {
             .selectOption({ label: fixture.service_type.name });
         await page.locator('[data-test="social-line-quantity-0-1"]').fill('1');
 
+        // SOC-02: Booster erst nach bewusstem Hinzufügen editierbar.
+        await page.locator('[data-test="social-booster-add-0"]').click();
         await page.locator('[data-test="social-booster-amount-0"]').fill('100');
 
         await page.locator('[data-test="social-add-production-0"]').click();
