@@ -82,7 +82,7 @@ if [ "$APPLY" -ne 1 ]; then
 fi
 
 # Eine Client-Session / eine Transaktion: Strip + D-06 + Inline-Integritätsgates + COMMIT.
-# Bei Fehler (u. a. unbekannte Spalte ABORT_*) bricht der Client ab → implizites ROLLBACK.
+# Bei Fehler (SIGNAL 45000) bricht der Client ab → implizites ROLLBACK.
 SQL_FILE="$(mktemp -t initial-clone-cleanup)"
 trap 'rm -f "$SQL_FILE"' EXIT
 {
@@ -108,11 +108,11 @@ trap 'rm -f "$SQL_FILE"' EXIT
     [ -n "$t" ] || continue
     table_exists "$CLONE" "$t" || continue
     echo "SET @__strip_${t} := (SELECT COUNT(*) FROM \`$t\`);"
-    echo "SET @__gate := IF(@__strip_${t}=0, 1, (SELECT \`ABORT_STRIP_NOT_EMPTY_${t}\`));"
+    sql_abort_unless_zero "@__strip_${t}" "ABORT_STRIP_NOT_EMPTY_${t}"
   done <<< "$STRIP_TABLES"
   if table_exists "$CLONE" social_price_lists; then
     echo "SET @__d06 := (SELECT COUNT(*) FROM social_price_lists WHERE unit_price='1234.00' AND name LIKE '%Festpreeeis%');"
-    echo "SET @__gate := IF(@__d06=0, 1, (SELECT \`ABORT_D06_TEST_ROW_REMAINS\`));"
+    sql_abort_unless_zero "@__d06" "ABORT_D06_TEST_ROW_REMAINS"
   fi
   # Orphans (einspaltige FKs) – inkl. Referenzen aus geschützten/STRIP-Tabellen in Transfer-Tabellen
   while IFS=$'\t' read -r tbl col rtbl rcol; do
@@ -121,7 +121,7 @@ trap 'rm -f "$SQL_FILE"' EXIT
     table_exists "$CLONE" "$rtbl" || continue
     safe="$(echo "${tbl}_${col}" | tr -c 'A-Za-z0-9_' '_')"
     echo "SET @__orph_${safe} := (SELECT COUNT(*) FROM \`$tbl\` c LEFT JOIN \`$rtbl\` p ON c.\`$col\` = p.\`$rcol\` WHERE c.\`$col\` IS NOT NULL AND p.\`$rcol\` IS NULL);"
-    echo "SET @__gate := IF(@__orph_${safe}=0, 1, (SELECT \`ABORT_ORPHAN_${safe}\`));"
+    sql_abort_unless_zero "@__orph_${safe}" "ABORT_ORPHAN_${safe}"
   done < <(sql -e "SELECT k.table_name, k.column_name, k.referenced_table_name, k.referenced_column_name FROM information_schema.key_column_usage k WHERE k.table_schema='${CLONE}' AND k.referenced_table_name IS NOT NULL AND (SELECT COUNT(*) FROM information_schema.key_column_usage k2 WHERE k2.constraint_schema=k.constraint_schema AND k2.table_name=k.table_name AND k2.constraint_name=k.constraint_name)=1")
   echo "COMMIT;"
 } > "$SQL_FILE"

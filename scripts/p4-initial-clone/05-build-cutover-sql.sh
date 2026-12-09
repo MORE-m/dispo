@@ -110,14 +110,14 @@ fi
     soll="$(count_rows "$CLONE" "$t")"
     safe="$(echo "$t" | tr -c 'A-Za-z0-9_' '_')"
     echo "SET @__cnt_${safe} := (SELECT COUNT(*) FROM \`$t\`);"
-    echo "SET @__gate := IF(@__cnt_${safe}=${soll}, 1, (SELECT \`ABORT_ROWCOUNT_MISMATCH_${safe}\`));"
+    sql_abort_unless_eq "@__cnt_${safe}" "${soll}" "ABORT_ROWCOUNT_MISMATCH_${safe}"
   done <<< "$EXISTING_TRANSFER"
   # Orphans inkl. Referenzen aus PRESERVE/STRIP-Tabellen in ersetzte Tabellen
   while IFS=$'\t' read -r tbl col rtbl rcol; do
     [ -n "$tbl" ] || continue
     safe="$(echo "${tbl}_${col}" | tr -c 'A-Za-z0-9_' '_')"
     echo "SET @__orph_${safe} := (SELECT COUNT(*) FROM \`$tbl\` c LEFT JOIN \`$rtbl\` p ON c.\`$col\` = p.\`$rcol\` WHERE c.\`$col\` IS NOT NULL AND p.\`$rcol\` IS NULL);"
-    echo "SET @__gate := IF(@__orph_${safe}=0, 1, (SELECT \`ABORT_ORPHAN_${safe}\`));"
+    sql_abort_unless_zero "@__orph_${safe}" "ABORT_ORPHAN_${safe}"
   done < <(sql -e "SELECT k.table_name, k.column_name, k.referenced_table_name, k.referenced_column_name FROM information_schema.key_column_usage k WHERE k.table_schema='${CLONE}' AND k.referenced_table_name IS NOT NULL AND (SELECT COUNT(*) FROM information_schema.key_column_usage k2 WHERE k2.constraint_schema=k.constraint_schema AND k2.table_name=k.table_name AND k2.constraint_name=k.constraint_name)=1")
   echo "COMMIT;"
   echo "SET AUTOCOMMIT=1;"

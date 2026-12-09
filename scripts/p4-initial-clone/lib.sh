@@ -75,5 +75,25 @@ assert_crm_mode() {
   case "${1:-}" in include|exclude) ;; *) die "--crm=include|exclude ist Pflicht (PO-Entscheidung D-02)." ;; esac
 }
 
+# Fail-closed Gate: MariaDB/MySQL wertet beide IF()-Zweige aus – daher kein
+# `IF(ok, 1, (SELECT ABORT_…))`. Stattdessen PREPARE + SIGNAL nur bei Fehler.
+# Aufruf: sql_abort_unless_zero "@__strip_users" "ABORT_STRIP_NOT_EMPTY_users"
+sql_abort_unless_zero() {
+  local var="$1" msg="$2"
+  echo "SET @__abort_sql := IF(${var}=0, 'DO 0', 'SIGNAL SQLSTATE ''45000'' SET MESSAGE_TEXT=''${msg}''');"
+  echo "PREPARE __abort_stmt FROM @__abort_sql;"
+  echo "EXECUTE __abort_stmt;"
+  echo "DEALLOCATE PREPARE __abort_stmt;"
+}
+
+# Aufruf: sql_abort_unless_eq "@__cnt_x" "17" "ABORT_ROWCOUNT_MISMATCH_x"
+sql_abort_unless_eq() {
+  local var="$1" expected="$2" msg="$3"
+  echo "SET @__abort_sql := IF(${var}=${expected}, 'DO 0', 'SIGNAL SQLSTATE ''45000'' SET MESSAGE_TEXT=''${msg}''');"
+  echo "PREPARE __abort_stmt FROM @__abort_sql;"
+  echo "EXECUTE __abort_stmt;"
+  echo "DEALLOCATE PREPARE __abort_stmt;"
+}
+
 # Marker-Tabelle: beweist, dass die DB von 02-create-isolated-clone.sh angelegt wurde
 MARKER_TABLE="_initial_clone_marker"

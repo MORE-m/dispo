@@ -75,7 +75,10 @@ SET FOREIGN_KEY_CHECKS=0;
 START TRANSACTION;
 DELETE FROM social_service_types;
 SET @c := (SELECT COUNT(*) FROM social_service_types);
-SET @g := IF(@c=17, 1, (SELECT `ABORT_ROWCOUNT_MISMATCH_social_service_types`));
+SET @__abort_sql := IF(@c=17, 'DO 0', 'SIGNAL SQLSTATE ''45000'' SET MESSAGE_TEXT=''ABORT_ROWCOUNT_MISMATCH_social_service_types''');
+PREPARE __abort_stmt FROM @__abort_sql;
+EXECUTE __abort_stmt;
+DEALLOCATE PREPARE __abort_stmt;
 COMMIT;
 SQL
 run_case "missing_required_rowcount" "true" "$TMP/missing_required.sql" "SELECT COUNT(*) FROM social_service_types"
@@ -87,7 +90,10 @@ START TRANSACTION;
 UPDATE inventory_medium_rules SET inventory_id = 999999 WHERE id = (SELECT id FROM (SELECT id FROM inventory_medium_rules LIMIT 1) x);
 SET FOREIGN_KEY_CHECKS=1;
 SET @o := (SELECT COUNT(*) FROM inventory_medium_rules c LEFT JOIN inventories p ON c.inventory_id=p.id WHERE c.inventory_id IS NOT NULL AND p.id IS NULL);
-SET @g := IF(@o=0, 1, (SELECT `ABORT_ORPHAN_inventory_medium_rules`));
+SET @__abort_sql := IF(@o=0, 'DO 0', 'SIGNAL SQLSTATE ''45000'' SET MESSAGE_TEXT=''ABORT_ORPHAN_inventory_medium_rules''');
+PREPARE __abort_stmt FROM @__abort_sql;
+EXECUTE __abort_stmt;
+DEALLOCATE PREPARE __abort_stmt;
 COMMIT;
 SQL
 run_case "orphan_fk" "true" "$TMP/orphan.sql" "SELECT COUNT(*) FROM inventory_medium_rules WHERE inventory_id=999999"
