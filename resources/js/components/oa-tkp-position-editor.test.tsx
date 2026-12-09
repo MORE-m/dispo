@@ -49,6 +49,16 @@ describe('OaTkpPositionEditor', () => {
             minimum_tkp_snapshot: '8.0000',
             expected_oa_tkp_price_list_id: 10,
             oa_platform_allocations: [],
+            oa_targeting_selections: [
+                {
+                    oa_targeting_definition_id: 5,
+                    targeting_code: 'geo',
+                    targeting_name: 'Geo',
+                    targeting_category: 'Geo',
+                    tkp_surcharge_snapshot: '2.0000',
+                    targeting_revision_number: 1,
+                },
+            ],
         };
 
         render(
