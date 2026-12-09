@@ -1,7 +1,10 @@
 # Operatives Phase-4-Runbook (ausführbar, Stand 07.12.2026)
 
-**Kein Schritt dieses Runbooks wurde operativ auf Staging ausgeführt.**  
-Schema/Processing: **2.1.0 / 2.2.0**. Ziel-DB: `spn26jz7_dispo_staging`.
+**Aktualisierung 07.12.2026:** Testdatenbereinigung + P4-B auf Staging ausgeführt.  
+MDT-Inhalts-/Status-Apply und CRM weiter **STOP**.  
+Schema/Processing: **2.1.0 / 2.2.0**. Ziel-DB: `spn26jz7_dispo_staging`. Release: `1192abe…`.
+
+> **Nachtrag 08.12.2026 (PO-08, Masterplan 1.9.11):** Die **initiale** Befüllung von Staging erfolgt per bereinigtem lokalen Clone, **nicht** per MDT-Apply – siehe [`po-go-p4-initial-clone-2026-12-08`](../po-go-p4-initial-clone-2026-12-08/00-overview.md). P4-C/P4-D unten sind für die **Erstbefüllung ersetzt (nicht ausgeführt, nicht „erledigt“)** und bleiben für **spätere inkrementelle Änderungen (MDT-Deltas)** gültig; P4-E (CRM) bleibt eigener Schritt. S7-PO-04/OA ist **nicht behoben**.
 
 Aktueller Paket-Hash (Vorbereitungsexport):  
 `ee30b8e09e8ef5d919e379d65bb6a95630d04376255cfe880c272ced89232ba3`  
@@ -11,10 +14,12 @@ Vor operativem Apply: bei Quelländerung **neu exportieren** und Hash ersetzen.
 
 ## Reihenfolge (verbindlich)
 
-1. **P4-B Staging-Code** vor MDT-Apply (sonst fehlen Social-Schema/Vertrag).
-2. **P4-C Inhalts-Apply** erst nach Konfliktfreigabe (aktuell 17 Medien-Konflikte).
+0. **P4-0 Testdatenbereinigung** (PO-02 Nachtrag) – **DONE** Calc/Dispo 0/0.
+1. **P4-B Staging-Code** – **DONE** `1192abe…` + Social-Migration.
+1b. **Medienkonfliktklärung** – **OFFEN** (17 Konflikte unverändert nach Bereinigung).
+2. **P4-C Inhalts-Apply** erst nach Konfliktfreigabe.
 3. **P4-D Status-Apply** erst nach Inhalts-Apply + Backup B + Receipt.
-4. **P4-E CRM-Import** unabhängig vom MDT, nach eigenem PO-GO (Reihenfolge nach Stammdaten-Apply empfohlen).
+4. **P4-E CRM-Import** unabhängig vom MDT, nach eigenem PO-GO.
 5. **P4-F Verifikation** → Übergang Phase 5.
 
 ---
