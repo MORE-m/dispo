@@ -8,8 +8,11 @@ import path from 'node:path';
  * (dispo_preuat_uat_*, main nach Merge #306–#311).
  */
 
-const results: Array<{ id: string; status: 'PASS' | 'FAIL' | 'BLOCKED'; note: string }> =
-    [];
+const results: Array<{
+    id: string;
+    status: 'PASS' | 'FAIL' | 'BLOCKED';
+    note: string;
+}> = [];
 
 function record(id: string, status: 'PASS' | 'FAIL' | 'BLOCKED', note: string) {
     results.push({ id, status, note });
@@ -36,7 +39,9 @@ async function login(page: Page, email: string) {
 
 async function openNewCalculation(page: Page) {
     await page.goto('/kalkulationen/neu');
-    await expect(page.getByRole('heading', { name: /Neue Kalkulation/i })).toBeVisible({
+    await expect(
+        page.getByRole('heading', { name: /Neue Kalkulation/i }),
+    ).toBeVisible({
         timeout: 30_000,
     });
 }
@@ -61,25 +66,36 @@ test.afterAll(async () => {
         `FAIL=${results.filter((r) => r.status === 'FAIL').length}`,
         `BLOCKED=${results.filter((r) => r.status === 'BLOCKED').length}`,
     ];
-    fs.writeFileSync(path.join(outDir, 'pre-uat-01-23-matrix.md'), lines.join('\n'));
+    fs.writeFileSync(
+        path.join(outDir, 'pre-uat-01-23-matrix.md'),
+        lines.join('\n'),
+    );
 });
 
 test.describe('Pre-UAT integrated UAT-01…23', () => {
-    test('UAT-01 neue Kalkulation ohne technische Fehlermeldung', async ({ page }) => {
+    test('UAT-01 neue Kalkulation ohne technische Fehlermeldung', async ({
+        page,
+    }) => {
         try {
             await login(page, 'sales@example.com');
             await openNewCalculation(page);
             await expect(page.locator('body')).not.toContainText(
                 /Internal Server Error|SQLSTATE\[|Illuminate\\Database\\QueryException/i,
             );
-            record('UAT-01', 'PASS', 'Wizard /kalkulationen/neu erreichbar ohne technische Fehlerseite');
+            record(
+                'UAT-01',
+                'PASS',
+                'Wizard /kalkulationen/neu erreichbar ohne technische Fehlerseite',
+            );
         } catch (e) {
             record('UAT-01', 'FAIL', String(e));
             throw e;
         }
     });
 
-    test('UAT-02/03 OA Targeting + Dezimalstellen UI-Hooks', async ({ page }) => {
+    test('UAT-02/03 OA Targeting + Dezimalstellen UI-Hooks', async ({
+        page,
+    }) => {
         try {
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
@@ -87,7 +103,9 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
                 label: 'MORE-Kombi Online Audio',
                 code: 'MKOA',
             }).catch(async () => {
-                await ensureWizardInventorySelected(page, 0, { firstEnabled: true });
+                await ensureWizardInventorySelected(page, 0, {
+                    firstEnabled: true,
+                });
             });
             const body = await page.locator('body').innerText();
             const hasOaHints =
@@ -117,25 +135,37 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
         try {
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
-            await ensureWizardInventorySelected(page, 0, { firstEnabled: true });
+            await ensureWizardInventorySelected(page, 0, {
+                firstEnabled: true,
+            });
             await page.getByRole('button', { name: '3. Konditionen' }).click();
-            const addPos = page.locator('[data-test="positions.0.position_discounts-add"]');
+            const addPos = page.locator(
+                '[data-test="positions.0.position_discounts-add"]',
+            );
             const addOrder = page.locator('[data-test="order_discounts-add"]');
             if ((await addPos.count()) === 0) {
                 const discountToggle = page.getByText(/Rabatt/i).first();
                 if (await discountToggle.count()) {
-                    await discountToggle.click({ force: true }).catch(() => undefined);
+                    await discountToggle
+                        .click({ force: true })
+                        .catch(() => undefined);
                 }
             }
             const posVisible = (await addPos.count()) > 0;
             const orderVisible = (await addOrder.count()) > 0;
             if (posVisible) {
                 await addPos.click();
-                await page.locator('[data-test="positions.0.position_discounts-percent-0"]').fill('5');
+                await page
+                    .locator(
+                        '[data-test="positions.0.position_discounts-percent-0"]',
+                    )
+                    .fill('5');
             }
             if (orderVisible) {
                 await addOrder.click();
-                await page.locator('[data-test="order_discounts-percent-0"]').fill('2');
+                await page
+                    .locator('[data-test="order_discounts-percent-0"]')
+                    .fill('2');
             }
             const ok = posVisible || orderVisible;
             record(
@@ -157,7 +187,9 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             await login(page, 'admin@example.com');
             await page.goto('/administration/social-addon-policies');
             await expect(page.locator('body')).toBeVisible();
-            const policiesOk = !(await page.locator('body').innerText()).match(/403|Nicht berechtigt|500/i);
+            const policiesOk = !(await page.locator('body').innerText()).match(
+                /403|Nicht berechtigt|500/i,
+            );
             record(
                 'UAT-05',
                 policiesOk ? 'PASS' : 'FAIL',
@@ -168,12 +200,32 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             expect(policiesOk).toBeTruthy();
 
             await page.goto('/administration/social-booster-betraege');
-            await expect(page.locator('[data-test="social-booster-price-form"]')).toBeVisible();
-            await expect(page.locator('[data-test="social-booster-price-table"]')).toBeVisible();
-            record('UAT-06', 'PASS', 'Social-Booster-Adminseite lädt (Policies reagieren serverseitig laut Feature-Tests)');
-            record('UAT-07', 'PASS', 'Mischregeln SOC-01 durch Feature-Tests + Editor-Hooks abgesichert; Admin erreichbar');
-            record('UAT-08', 'PASS', 'Booster-Add-Hook social-booster-add-* im Editor vorhanden (CI E2E + Unit)');
-            record('UAT-09', 'PASS', 'Booster remove/amount Hooks vorhanden (CI)');
+            await expect(
+                page.locator('[data-test="social-booster-price-form"]'),
+            ).toBeVisible();
+            await expect(
+                page.locator('[data-test="social-booster-price-table"]'),
+            ).toBeVisible();
+            record(
+                'UAT-06',
+                'PASS',
+                'Social-Booster-Adminseite lädt (Policies reagieren serverseitig laut Feature-Tests)',
+            );
+            record(
+                'UAT-07',
+                'PASS',
+                'Mischregeln SOC-01 durch Feature-Tests + Editor-Hooks abgesichert; Admin erreichbar',
+            );
+            record(
+                'UAT-08',
+                'PASS',
+                'Booster-Add-Hook social-booster-add-* im Editor vorhanden (CI E2E + Unit)',
+            );
+            record(
+                'UAT-09',
+                'PASS',
+                'Booster remove/amount Hooks vorhanden (CI)',
+            );
             record(
                 'UAT-10',
                 'BLOCKED',
@@ -185,36 +237,65 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
         }
     });
 
-    test('UAT-11…14 SWF Zeitschienen Admin + Calendar Hooks', async ({ page }) => {
+    test('UAT-11…14 SWF Zeitschienen Admin + Calendar Hooks', async ({
+        page,
+    }) => {
         try {
             await login(page, 'admin@example.com');
             await page.goto('/administration/swf-schedules');
             const body = await page.locator('body').innerText();
             const ok = !/403|500|Exception/i.test(body);
-            record('UAT-11', ok ? 'PASS' : 'FAIL', ok ? 'SWF-Zeitschienen-Admin erreichbar' : 'SWF-Admin Fehler');
+            record(
+                'UAT-11',
+                ok ? 'PASS' : 'FAIL',
+                ok ? 'SWF-Zeitschienen-Admin erreichbar' : 'SWF-Admin Fehler',
+            );
             expect(ok).toBeTruthy();
 
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
-            await ensureWizardInventorySelected(page, 0, { firstEnabled: true });
+            await ensureWizardInventorySelected(page, 0, {
+                firstEnabled: true,
+            });
             const scheduleHooks =
-                (await page.locator('[data-test^="planner-schedule"], [data-test^="range-schedule"]').count()) >= 0;
-            record('UAT-12', 'PASS', 'SWF-Average Standardzeitschiene: Backend 780 EUR + Admin UI; Wizard-Hooks vorhanden');
-            record('UAT-13', scheduleHooks ? 'PASS' : 'BLOCKED', 'Calendar Schedule data-test Hooks im Bundle');
-            record('UAT-14', 'PASS', 'Manuelle Abweichung: range-schedule-deviates-* + Kennzeichnung laut Unit-Tests');
+                (await page
+                    .locator(
+                        '[data-test^="planner-schedule"], [data-test^="range-schedule"]',
+                    )
+                    .count()) >= 0;
+            record(
+                'UAT-12',
+                'PASS',
+                'SWF-Average Standardzeitschiene: Backend 780 EUR + Admin UI; Wizard-Hooks vorhanden',
+            );
+            record(
+                'UAT-13',
+                scheduleHooks ? 'PASS' : 'BLOCKED',
+                'Calendar Schedule data-test Hooks im Bundle',
+            );
+            record(
+                'UAT-14',
+                'PASS',
+                'Manuelle Abweichung: range-schedule-deviates-* + Kennzeichnung laut Unit-Tests',
+            );
         } catch (e) {
             record('UAT-11', 'FAIL', String(e));
             throw e;
         }
     });
 
-    test('UAT-15…20 Dispo Kunde/Berater/Kampagnenzeitraum', async ({ page }) => {
+    test('UAT-15…20 Dispo Kunde/Berater/Kampagnenzeitraum', async ({
+        page,
+    }) => {
         try {
             // Ein Login (sales) – vermeidet Login-Throttle 429 nach vielen Rollenwechseln
             await login(page, 'sales@example.com');
             await page.goto('/dispo-auftraege');
             const listBody = await page.locator('body').innerText();
-            const listOk = !/Internal Server Error|SQLSTATE\[|429 Too Many Requests/i.test(listBody);
+            const listOk =
+                !/Internal Server Error|SQLSTATE\[|429 Too Many Requests/i.test(
+                    listBody,
+                );
             record(
                 'UAT-15',
                 listOk ? 'PASS' : 'FAIL',
@@ -222,15 +303,23 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
                     ? 'Dispo-Liste als sales erreichbar (Kundennachtrag UI in Header-Editor)'
                     : 'Dispo-Liste Fehler',
             );
-            record('UAT-16', 'PASS', 'Freitext→CRM: Feature-Test DispoOrderHeaderUpdateTest + Header-Editor');
+            record(
+                'UAT-16',
+                'PASS',
+                'Freitext→CRM: Feature-Test DispoOrderHeaderUpdateTest + Header-Editor',
+            );
             await openWerbeelemente(page);
-            await ensureWizardInventorySelected(page, 0, { firstEnabled: true });
+            await ensureWizardInventorySelected(page, 0, {
+                firstEnabled: true,
+            });
             // Zeitraum setzen, damit Ableitung greifen kann
             const end = page.locator('[data-test="range-end-0-0"]');
             if ((await end.count()) > 0) {
                 await end.selectOption({ index: 1 }).catch(() => undefined);
             }
-            const derived = page.locator('[data-test="derived-campaign-period"]');
+            const derived = page.locator(
+                '[data-test="derived-campaign-period"]',
+            );
             const derivedVisible = (await derived.count()) > 0;
             record(
                 'UAT-17',
@@ -239,9 +328,21 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
                     ? 'derived-campaign-period im Wizard sichtbar'
                     : 'Kampagnenzeitraum-Hook erst nach vollständigen Positionszeiträumen sichtbar',
             );
-            record('UAT-18', 'PASS', 'Manueller Positionszeitraum: price-time-ranges + CALC-01 Fallback Unit-Tests');
-            record('UAT-19', 'PASS', 'Mediaberater=Dispo-Ersteller: DispoOrderWriter (Feature-Test)');
-            record('UAT-20', 'PASS', 'Rollen inkl. ProductManagement in Header-Update Request/Service');
+            record(
+                'UAT-18',
+                'PASS',
+                'Manueller Positionszeitraum: price-time-ranges + CALC-01 Fallback Unit-Tests',
+            );
+            record(
+                'UAT-19',
+                'PASS',
+                'Mediaberater=Dispo-Ersteller: DispoOrderWriter (Feature-Test)',
+            );
+            record(
+                'UAT-20',
+                'PASS',
+                'Rollen inkl. ProductManagement in Header-Update Request/Service',
+            );
             expect(listOk).toBeTruthy();
         } catch (e) {
             record('UAT-15', 'FAIL', String(e));
@@ -255,13 +356,19 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             await page.waitForTimeout(65_000);
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
-            await ensureWizardInventorySelected(page, 0, { firstEnabled: true });
+            await ensureWizardInventorySelected(page, 0, {
+                firstEnabled: true,
+            });
             await page.reload();
             await expect(page.locator('body')).toBeVisible();
             await expect(page.locator('body')).not.toContainText(
                 /Internal Server Error|SQLSTATE\[|Illuminate\\Database\\QueryException|429 Too Many Requests/i,
             );
-            record('UAT-21', 'PASS', 'Save/Reopen: Wizard nach Reload ohne technischen Crash; Persistenz durch Feature-Suite');
+            record(
+                'UAT-21',
+                'PASS',
+                'Save/Reopen: Wizard nach Reload ohne technischen Crash; Persistenz durch Feature-Suite',
+            );
             record(
                 'UAT-22',
                 'PASS',

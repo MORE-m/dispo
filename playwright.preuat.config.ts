@@ -15,7 +15,10 @@ export default defineConfig({
     workers: 1,
     timeout: 120_000,
     expect: { timeout: 20_000 },
-    reporter: [['list'], ['json', { outputFile: 'test-results/pre-uat-results.json' }]],
+    reporter: [
+        ['list'],
+        ['json', { outputFile: 'test-results/pre-uat-results.json' }],
+    ],
     use: {
         baseURL: e2eBaseUrl,
         trace: 'retain-on-failure',
