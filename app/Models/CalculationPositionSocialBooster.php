@@ -15,6 +15,13 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $starts_on
  * @property Carbon|null $ends_on
  * @property string|null $planning_notes
+ * @property string|null $price_source
+ * @property string|null $list_amount
+ * @property int|null $social_booster_price_list_id
+ * @property string|null $price_list_version
+ * @property int|null $price_list_year
+ * @property int|null $price_list_revision
+ * @property string|null $price_list_scope service_type|general|null
  */
 class CalculationPositionSocialBooster extends Model
 {
@@ -24,6 +31,13 @@ class CalculationPositionSocialBooster extends Model
         'starts_on',
         'ends_on',
         'planning_notes',
+        'price_source',
+        'list_amount',
+        'social_booster_price_list_id',
+        'price_list_version',
+        'price_list_year',
+        'price_list_revision',
+        'price_list_scope',
     ];
 
     /**
@@ -33,6 +47,7 @@ class CalculationPositionSocialBooster extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'list_amount' => 'decimal:2',
             'starts_on' => 'date',
             'ends_on' => 'date',
         ];

@@ -12,6 +12,7 @@ use App\Enums\SocialPriceSource;
 use App\Enums\SpotCalculationMethod;
 use App\Models\AdvertisingMedium;
 use App\Models\CalculationPosition;
+use App\Models\CalculationPositionSocialBooster;
 use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\SocialPriceList;
@@ -32,6 +33,11 @@ use Illuminate\Validation\ValidationException;
  */
 final class SocialMediaWriterPositionResolver
 {
+    public function __construct(
+        private readonly SocialAddonPolicyService $addonPolicies = new SocialAddonPolicyService,
+        private readonly SocialBoosterPricingService $boosterPricing = new SocialBoosterPricingService,
+    ) {}
+
     public const METHOD_KEY = 'social_media';
 
     public const PAIR_NOT_RELEASED_MESSAGE = 'Kalkulationsart Social Media ist noch nicht freigegeben.';
@@ -235,6 +241,30 @@ final class SocialMediaWriterPositionResolver
         $lines = $this->normalizeLines($position, $medium, $inventory, $groupKeyByClient, $prefix);
         $booster = $this->normalizeBooster($position, $prefix);
         $productionLines = $this->normalizeProductionLines($position, $prefix);
+
+        $serviceTypeIds = array_values(array_unique(array_map(
+            static fn (SocialMediaLineInput $line): int => $line->serviceTypeId,
+            $lines,
+        )));
+
+        // SOCIAL-CONFIG-01: Zusatzbereiche gemäß Admin-Konfiguration serverseitig prüfen.
+        $this->addonPolicies->assertPayloadAllowed(
+            $this->addonPolicies->resolveForPosition((int) $medium->id, (int) $inventory->id, $serviceTypeIds),
+            SocialAddonPolicyService::payloadCounts($booster, $groups, $productionLines),
+            $existing === null ? null : SocialAddonPolicyService::storedCounts($existing),
+            $prefix,
+            Decimal::cmp($booster->amount, '0') > 0,
+        );
+
+        // SOCIAL-CONFIG-02: Booster-Standardbetrag/Preisquelle (Betrag selbst bleibt Eingabe).
+        $booster = $this->applyBoosterPricing(
+            $booster,
+            (int) $inventory->id,
+            (int) $medium->id,
+            (int) ($position['price_year'] ?? date('Y')),
+            $serviceTypeIds,
+            $existing,
+        );
 
         $input = new SocialMediaInput(
             groups: $groups,
@@ -591,6 +621,71 @@ final class SocialMediaWriterPositionResolver
             startsOn: $starts,
             endsOn: $ends,
             planningNotes: isset($raw['planning_notes']) ? trim((string) $raw['planning_notes']) : null,
+        );
+    }
+
+    /**
+     * SOCIAL-CONFIG-02: Preisquelle des Boosters setzen. Betrag > 0 und gleich Standard = admin_list,
+     * abweichend/ohne Standard = individual. Unverändert gespeicherte Booster behalten ihren Snapshot.
+     *
+     * @param  list<int>  $serviceTypeIds
+     */
+    private function applyBoosterPricing(
+        SocialMediaBoosterInput $booster,
+        int $inventoryId,
+        int $mediumId,
+        int $year,
+        array $serviceTypeIds,
+        ?CalculationPosition $existing,
+    ): SocialMediaBoosterInput {
+        if (Decimal::cmp($booster->amount, '0') <= 0) {
+            return $booster;
+        }
+
+        $stored = $existing?->socialBooster;
+        if ($stored instanceof CalculationPositionSocialBooster
+            && Decimal::cmp((string) $stored->amount, $booster->amount) === 0
+        ) {
+            return new SocialMediaBoosterInput(
+                amount: $booster->amount,
+                startsOn: $booster->startsOn,
+                endsOn: $booster->endsOn,
+                planningNotes: $booster->planningNotes,
+                priceSource: $stored->price_source,
+                listAmount: $stored->list_amount === null ? null : Decimal::roundMoney((string) $stored->list_amount),
+                priceListId: $stored->social_booster_price_list_id === null ? null : (int) $stored->social_booster_price_list_id,
+                priceListVersion: $stored->price_list_version,
+                priceListYear: $stored->price_list_year === null ? null : (int) $stored->price_list_year,
+                priceListRevision: $stored->price_list_revision === null ? null : (int) $stored->price_list_revision,
+                priceListScope: $stored->price_list_scope,
+            );
+        }
+
+        $default = $this->boosterPricing->resolveDefault($inventoryId, $mediumId, $year, $serviceTypeIds);
+        if ($default === null) {
+            return new SocialMediaBoosterInput(
+                amount: $booster->amount,
+                startsOn: $booster->startsOn,
+                endsOn: $booster->endsOn,
+                planningNotes: $booster->planningNotes,
+                priceSource: SocialPriceSource::Individual->value,
+            );
+        }
+
+        $isStandard = Decimal::cmp($booster->amount, $default['amount']) === 0;
+
+        return new SocialMediaBoosterInput(
+            amount: $booster->amount,
+            startsOn: $booster->startsOn,
+            endsOn: $booster->endsOn,
+            planningNotes: $booster->planningNotes,
+            priceSource: ($isStandard ? SocialPriceSource::AdminList : SocialPriceSource::Individual)->value,
+            listAmount: $default['amount'],
+            priceListId: $default['social_booster_price_list_id'],
+            priceListVersion: $default['version'],
+            priceListYear: $default['year'],
+            priceListRevision: $default['revision_number'],
+            priceListScope: $default['scope'],
         );
     }
 
