@@ -448,10 +448,9 @@ test.describe('PO-CALC-TKP-OA003-4 Fixed-Price Release Browser Smoke', () => {
         await expect(basis).toBeVisible();
         await expect(basis).toHaveValue('');
 
-        // Preview blockiert, solange Basis-TKP leer ist.
-        // (Summary zeigt „Berechnet …“ + „TKP-Angaben noch unvollständig“.)
+        // Preview blockiert, solange Basis-TKP leer ist – kein Spinner, Totals geleert.
         await expect(page.getByText(/TKP-Angaben noch unvollständig/i)).toBeVisible();
-        await expect(page.locator('[data-test="preview-loading"]')).toHaveCount(1);
+        await expect(page.locator('[data-test="preview-loading"]')).toHaveCount(0);
 
         await basis.fill('80.0000');
         await waitForPreview(page);

@@ -40,7 +40,16 @@ export function useCalculationPreview<TTotals>({
         }
 
         if (blocked) {
+            // UI-VALIDATION-01 / UI-STALE: bei blockierter Preview keine veralteten
+            // Totals/Fehler stehen lassen (z. B. unvollständige Position nach gültiger).
             pendingRef.current = true;
+            previewSeq.current += 1;
+            controllerRef.current?.abort();
+            controllerRef.current = null;
+            setTotals(null);
+            setError(null);
+            setFieldErrors({});
+            setPreviewLoading(false);
             return;
         }
 

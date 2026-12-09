@@ -152,6 +152,8 @@ import {
     createNextManualPositionDraft,
     hasManualInventorySelection,
     hasManualPositionIds,
+    isManualPreviewIncomplete,
+    manualPreviewIncompleteHint,
 } from '@/lib/wizard-manual-position';
 import { allongeConfigurationHint } from '@/lib/wizard-allonge-confirmation-hint';
 import { applySuccessfulPositionSave } from '@/lib/wizard-allonge-saved-basis';
@@ -2208,11 +2210,17 @@ export default function CalculationWizard({
         setInputsRevision((value) => value + 1);
     }
 
+    // UI-VALIDATION-01: ohne vollständige Position keine Vorschau (sonst technische 422-Meldung).
+    const previewIncomplete =
+        !isBudgetSetup && isManualPreviewIncomplete(positions);
+    const previewIncompleteHint = previewIncomplete
+        ? manualPreviewIncompleteHint(positions)
+        : null;
     const {
         totals,
         previewLoading,
-        error: previewError,
-        fieldErrors: previewFieldErrors,
+        error: rawPreviewError,
+        fieldErrors: rawPreviewFieldErrors,
     } = useCalculationPreview<Totals>({
         url: isStandardOffer
             ? '/standardangebote/vorschau'
@@ -2224,6 +2232,7 @@ export default function CalculationWizard({
         blocked:
             busy ||
             proposalLoading ||
+            previewIncomplete ||
             (!isBudgetSetup &&
                 (draftBlocksOaTkpPreview(
                     positions.filter(hasManualPositionIds),
@@ -2300,6 +2309,9 @@ export default function CalculationWizard({
     const pageValidationErrors = mapValidationErrors(
         (usePage().props.errors ?? {}) as Record<string, string | string[]>,
     );
+    // Veraltete Preview-Fehler nicht anzeigen, solange die Vorschau pausiert ist.
+    const previewError = previewIncomplete ? null : rawPreviewError;
+    const previewFieldErrors = previewIncomplete ? {} : rawPreviewFieldErrors;
     const fieldErrors = {
         ...pageValidationErrors,
         ...previewFieldErrors,
@@ -3493,6 +3505,11 @@ export default function CalculationWizard({
                             </Button>
                         ) : null}
                     </div>
+                ) : null}
+                {canEdit && previewIncompleteHint ? (
+                    <StatusBanner data-test="preview-incomplete-hint">
+                        {previewIncompleteHint}
+                    </StatusBanner>
                 ) : null}
                 {error ? (
                     <ErrorState message={error} data-test="preview-error" />

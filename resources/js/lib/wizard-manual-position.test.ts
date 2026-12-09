@@ -4,6 +4,8 @@ import {
     createManualPositionDraftForInventory,
     createNextManualPositionDraft,
     hasManualInventorySelection,
+    isManualPreviewIncomplete,
+    manualPreviewIncompleteHint,
     type ManualPositionCatalog,
 } from '@/lib/wizard-manual-position';
 
@@ -149,5 +151,44 @@ describe('wizard-manual-position', () => {
     it('does not invent an inventory when previous is missing', () => {
         const next = createNextManualPositionDraft(null, catalogFixture());
         expect(next.inventory_id).toBeNull();
+    });
+});
+
+describe('UI-VALIDATION-01: Preview-Vollständigkeit', () => {
+    const ready = { inventory_id: 10, advertising_medium_id: 1 };
+    const noInventory = { inventory_id: null, advertising_medium_id: null };
+    const noMedium = { inventory_id: 10, advertising_medium_id: null };
+
+    it('blockiert bei leerer Positionsliste', () => {
+        expect(isManualPreviewIncomplete([])).toBe(true);
+        expect(manualPreviewIncompleteHint([])).toBe(
+            'Wähle zunächst ein Inventar aus, um die Kalkulation zu beginnen.',
+        );
+    });
+
+    it('blockiert bei Position ohne Inventar mit Inventar-Hinweis', () => {
+        expect(isManualPreviewIncomplete([noInventory])).toBe(true);
+        expect(manualPreviewIncompleteHint([noInventory])).toBe(
+            'Wähle zunächst ein Inventar aus, um die Kalkulation zu beginnen.',
+        );
+    });
+
+    it('blockiert bei Inventar ohne Werbemittel', () => {
+        expect(isManualPreviewIncomplete([noMedium])).toBe(true);
+        expect(manualPreviewIncompleteHint([noMedium])).toContain(
+            'Werbemittel',
+        );
+    });
+
+    it('blockiert, sobald irgendeine Position unvollständig ist', () => {
+        expect(isManualPreviewIncomplete([ready, noInventory])).toBe(true);
+        expect(manualPreviewIncompleteHint([ready, noInventory])).toContain(
+            'jedes Werbeelement',
+        );
+    });
+
+    it('lässt vollständige Positionen durch', () => {
+        expect(isManualPreviewIncomplete([ready])).toBe(false);
+        expect(manualPreviewIncompleteHint([ready])).toBeNull();
     });
 });
