@@ -1,10 +1,11 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.11` (2026-12-08)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 08.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; **PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026**  
-**Basis-SHA (Dokumentationsstand):** `1192abe65a148dc965175605c159f633e4ed3c2c` (`origin/main` nach Merge PR #305); PO-Freigabe Phase 2/3 lokal 06.12.2026; PO-02 Staging-Testdatenbereinigung in Phase 4 vorgezogen  
+**Version:** `1.9.12` (2026-12-09)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 09.12.2026)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; **PO-09 Pre-UAT Completion + bedingtes Merge-GO #306–#311 (08./09.12.2026)**  
+**Basis-SHA (Dokumentationsstand):** `1192abe65a148dc965175605c159f633e4ed3c2c` (`origin/main` nach Merge PR #305); finaler Post-Merge-SHA folgt nach Integration #306–#311; Phase 2/3 lokal `ACCEPTED` bleibt Baseline  
+
 
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
 
@@ -161,6 +162,32 @@ Siehe Abschnitt 1 (Lokal / Staging / Produktion). Staging bleibt nach Go-live al
 Dokumentation und dry-run-sichere Skripte: [`po-go-p4-initial-clone-2026-12-08`](../readiness/artifacts/po-go-p4-initial-clone-2026-12-08/00-overview.md), `scripts/p4-initial-clone/`. **Status: Vorbereitung (`READINESS`), nichts ausgeführt.**
 
 ---
+
+
+### PO-09 – Pre-UAT Completion und bedingtes Merge-GO (08./09.12.2026)
+
+**Bedingtes Merge-GO** für PR #306–#311 nach Umsetzung der PO-Entscheidungen, Review-Findings und erfolgreicher CI des finalen Feature-HEADs. Isolierte Clone-Generalprobe: GO. **Nicht freigegeben:** operativer Staging-Cutover/Deployment/Migrationen, CRM-Import, operativer MDT-Apply, Produktionsänderungen, ungenehmigte Änderungen an `dispo_mat_core`.
+
+| ID | Entscheidung |
+|---|---|
+| **SWF-01** | Calendar Option A: Datum + Zeitschiene + Anzahl; Ø-Sekundenpreis × Anzahl × Länge × Aufschlag; Referenz 780 EUR; fail-closed; historische Stundenpläne bleiben |
+| **SWF-02** | Vordefinierte Zeitschienen bevorzugen; individuelle Abweichung bewusst; ohne Konfiguration alter Workflow |
+| **SWF-03** | Abweichung nur kennzeichnen; kein Pflichtkommentar; keine Sonderfreigabe |
+| **SOC-01** | Mischpositionen: `required > optional > hidden`; Bestandsschutz |
+| **SOC-02** | Booster-Standard beim bewussten Hinzufügen vorausfüllen |
+| **SOC-03** | Booster-Preis: leistungsartspezifisch → allgemein → individual |
+| **SOC-04** | Pflichtbooster = Betrag > 0; keine Rückwirkung; S4 = 1.500 EUR |
+| **CALC-01** | Kampagnenzeitraum automatisch ableiten; manueller Positionszeitraum als Fallback |
+| **DISPO-01** | Kunde nachtragen; Freitext→CRM bewusst; kein stiller Namensmatch |
+| **DISPO-02** | Standard-Mediaberater = Dispo-Ersteller |
+| **DISPO-03** | Auswählbar: Vertrieb, GF/Management, Admin, Produktmanagement |
+| **D-01** | Fachlicher Tabellenersatz mit Sicherheitsgates |
+| **D-02** | CRM-Modus `exclude` |
+| **D-03** | OA-TKP inkl. aktivem Status 1:1; S7-PO-04 nicht behoben |
+| **D-06** | Social-Preiszeile 1.234 EUR nur bei eindeutigem Testdatensatz entfernen |
+| **D-08** | robots/Noindex vorbereiten; Host-Änderung erst mit Cutover-GO |
+
+Phase 4 bleibt `IN_PROGRESS`. OA-Aktivierungswiderspruch und UI-STALE-01 (solange nicht reproduziert behoben) bleiben offen.
 
 ## 3. Go-live-Scope (Ziel)
 
@@ -412,9 +439,9 @@ Acceptance-Gate:
 | 4 | ~~Staging-Code-Deployment (ADR-003; Backend+Frontend-Build kongruent)~~ | 4 | `VERIFIED` `1192abe…` + Social-Migration |
 | 5 | Operativer Inhalts-Apply Staging (MDT; eigenes PO-GO; Konflikte + Ebene C) – **für Erstbefüllung durch Clone ersetzt (PO-08), nicht ausgeführt; bleibt für spätere Deltas** | 1/4 | `OPEN` (Erstbefüllung: ersetzt) |
 | 6 | Operativer Preisstatus-Apply (MDT; nach Inhalts-Apply + Backup B) – **für Erstbefüllung ersetzt (PO-08); S7-PO-04 NICHT behoben** | 1/4 | `OPEN` (Erstbefüllung: ersetzt) |
-| 7 | **PO-Entscheidungen D-01…D-03 (Clone-Variante, CRM include/exclude, OA-Status) + Pre-UAT-Kaufentscheidungen** | Pre-UAT/4 | `READINESS` – PO-Entscheidung nötig |
-| 8 | **WP-P4-INITIAL-CLONE Generalprobe (isoliert, lokal; eigenes GO)** → danach Cutover (eigenes GO je Block C1–C4) | 4 | `OPEN` (nur Vorbereitung `READINESS`) |
-| 8b | **Merge-GO für Pre-UAT-Feature-PRs** (01 OA, 02 Social/SWF, 03 Dispo-Header, 04 Validation) | Pre-UAT | `OPEN` |
+| 7 | **PO-Entscheidungen D-01…D-08 + SWF/SOC/CALC/DISPO (PO-09)** | Pre-UAT/4 | `ACCEPTED` 08.12.2026 |
+| 8 | **WP-P4-INITIAL-CLONE Generalprobe (isoliert, lokal; eigenes GO)** → danach Cutover (eigenes GO je Block C1–C4) | 4 | `IN_PROGRESS` (Skripte/Gates; operativer Cutover STOP) |
+| 8b | **Merge-GO für Pre-UAT-Feature-PRs** #306–#311 (bedingt nach Gates) | Pre-UAT | `IN_PROGRESS` |
 | 9 | Regulärer CRM-Import Staging (PO-CRM-IMPORT-PATH-1) = WP-PRE-UAT-03 | 4/Pre-UAT | `OPEN` |
 | 10 | Staging-Sicherheitscheckliste ohne Basic Auth (PO-03) inkl. Indexierungsschutz = WP-PRE-UAT-02 | Pre-UAT/5 | `OPEN` |
 | 11 | Erneute UAT-Bereinigung falls neue Phase-5-Testvorgänge (PO-02) | 6 | `OPEN` |
