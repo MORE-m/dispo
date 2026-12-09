@@ -15,6 +15,13 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $starts_on
  * @property Carbon|null $ends_on
  * @property string|null $planning_notes
+ * @property string|null $price_source
+ * @property string|null $list_amount
+ * @property int|null $social_booster_price_list_id
+ * @property string|null $price_list_version
+ * @property int|null $price_list_year
+ * @property int|null $price_list_revision
+ * @property string|null $price_list_scope service_type|general|null
  */
 class CalculationPositionSocialBooster extends Model
 {

@@ -4,7 +4,22 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $dispo_order_position_id
+ * @property string $amount
+ * @property Carbon|null $starts_on
+ * @property Carbon|null $ends_on
+ * @property string|null $planning_notes
+ * @property string|null $price_source
+ * @property string|null $list_amount
+ * @property string|null $price_list_version
+ * @property int|null $price_list_year
+ * @property int|null $price_list_revision
+ * @property string|null $price_list_scope service_type|general|null
+ */
 class DispoOrderPositionSocialBooster extends Model
 {
     protected $fillable = [
