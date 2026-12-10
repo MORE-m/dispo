@@ -141,6 +141,29 @@ class LayeredDiscountTest extends TestCase
         $this->assertSame('900.00', $result->afterPositionDiscount);
     }
 
+    /** PO-09 UAT-04 Referenz: 10.000 × 0,80 × 0,90 = 7.200 (Positions- + Gesamtrabatt). */
+    public function test_po09_reference_10000_times_080_times_090_equals_7200(): void
+    {
+        $position = $this->grossPosition('10000', [
+            new DiscountInput(DiscountType::Quantity, '20'),
+        ]);
+
+        $totals = (new CalculationEngine)->calculate(
+            [$position],
+            '0',
+            null,
+            null,
+            [new DiscountInput(DiscountType::Quantity, '10')],
+            false,
+        );
+
+        $this->assertSame('10000.00', $totals->positions[0]->mediaGross);
+        $this->assertSame('8000.00', $totals->positions[0]->afterPositionDiscount);
+        $this->assertSame('7200.00', $totals->positions[0]->afterOrderDiscount);
+        $this->assertSame('7200.00', $totals->nnInvest);
+        $this->assertSame('0.00', $totals->aeTotal);
+    }
+
     /**
      * @param  list<DiscountInput>  $discounts
      */

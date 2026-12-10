@@ -109,8 +109,8 @@ INITIAL_CLONE_STRIP=(
   configuration_snapshot_source_rules
   snapshot_field_definitions
   snapshot_field_rules
-  # Standardangebote: aktuell 0 Zeilen und user-gebunden → STRIP.
-  # Falls später fachliche Vorlagen existieren: vor Transfer Referenzen lösen oder Lücke dokumentieren.
+  # Standardangebote: aktuell 0 Zeilen und user-gebunden → STRIP (C6).
+  # 04-verify --mode=source FAIL bei COUNT>0 (sonst würden fachliche Vorlagen verworfen).
   standard_offers
   standard_offer_versions
   standard_offer_number_sequences

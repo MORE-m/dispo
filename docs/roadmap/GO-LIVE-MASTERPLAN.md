@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.13` (2026-12-09)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 09.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; **PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026)**  
-**Basis-SHA (Dokumentationsstand):** `6a62e17e` (`origin/main` nach Merge PR #311); Phase 2/3 lokal `ACCEPTED` bleibt Baseline  
+**Version:** `1.9.14` (2026-12-10)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 10.12.2026)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); **PO-09 Acceptance Closure + frische isolierte Clone-Generalprobe (10.12.2026)**  
+**Basis-SHA (Dokumentationsstand):** `1c3ca832` (`origin/main` nach Merge PR #312); Feature-Release `6a62e17e`; Phase 2/3 lokal `ACCEPTED` bleibt Baseline  
 
 
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
@@ -188,6 +188,10 @@ Dokumentation und dry-run-sichere Skripte: [`po-go-p4-initial-clone-2026-12-08`]
 | **D-08** | robots/Noindex vorbereiten; Host-Änderung erst mit Cutover-GO |
 
 Phase 4 bleibt `IN_PROGRESS`. OA-Aktivierungswiderspruch und UI-STALE-01 (solange nicht reproduziert behoben) bleiben offen.
+
+### PO-09 Acceptance Closure (10.12.2026)
+
+Gezielte Nachweislücken + Clone-Security C1–C6 geschlossen; frisches Staging-Backup ≤24 h + isolierte Generalprobe `preuat10a`/`rehearsal10a` PASS (Idempotenz/Rollback). S4 ohne Preislisten nicht mehr als Lieferblocker geführt. Soft-PASS in Pre-UAT-Suite korrigiert. **Closure-PR ohne Merge** bis gesondertes GO. Artefakt: [`po-go-po-09-acceptance-closure-2026-12-10`](../readiness/artifacts/po-go-po-09-acceptance-closure-2026-12-10/00-abschlussbericht-A-L.md).
 
 ## 3. Go-live-Scope (Ziel)
 
@@ -566,9 +570,10 @@ Noch offen bzw. nachzureichen:
 - **WP-P2-07:** Harness **80/80** · Browser **15/15** · AT-01 **23.448** · OA AT-08 **5600** · Artefakte `docs/readiness/artifacts/wp-p2-07-po-abnahme/`
 - **Staging:** Code `1192abe…`; Calc/Dispo 0/0; CRM 3486; Social migrated; **weiter 17 Medienkonflikte** (keine operative Reparatur)
 - **PO-08 (08.12.2026):** Erstbefüllung Staging per bereinigtem lokalem Clone statt MDT-Apply; MDT nur für spätere Deltas; Pre-UAT-Pakete WP-PRE-UAT-01…04 vor voller Staging-UAT
-- **PO-09 (09.12.2026):** PRs #306–#311 MERGED auf `6a62e17e`; isolierte Clone-Generalprobe PASS; Abschlussbericht A–O: [`po-go-pre-uat-completion-2026-12-09`](../readiness/artifacts/po-go-pre-uat-completion-2026-12-09/00-abschlussbericht-A-O.md); Staging/`dispo_mat_core` unberührt
-- **Nicht behoben:** OA-TKP-Aktivierung (S7-PO-04) – Clone umgeht den Guard, D-03 offen; UI-STALE-01 nicht reproduziert; S4-Preise lokal nach D-06 leer
-- **Empfohlener nächster PO-Arbeitsschritt:** D-01/D-02/D-03 final bestätigen + **frisches Staging-Backup ≤24 h** für operative Cutover-Generalprobe anfordern – **kein** Live-Staging-Apply ohne neues Cutover-GO
+- **PO-09 (09.12.2026):** PRs #306–#311 MERGED auf `6a62e17e`; Docs #312 MERGED (`1c3ca832`); Post-Merge-CI `48346459240` SUCCESS; Abschlussbericht A–O: [`po-go-pre-uat-completion-2026-12-09`](../readiness/artifacts/po-go-pre-uat-completion-2026-12-09/00-abschlussbericht-A-O.md)
+- **PO-09 Acceptance Closure (10.12.2026):** C1–C6 + 10 Negativtests; S4/UAT-17/Soft-PASS korrigiert; frisches Staging-Backup + Generalprobe `preuat10a`; Bericht A–L: [`po-go-po-09-acceptance-closure-2026-12-10`](../readiness/artifacts/po-go-po-09-acceptance-closure-2026-12-10/00-abschlussbericht-A-L.md); Staging-Live/`dispo_mat_core` unberührt
+- **Nicht behoben:** OA-TKP-Aktivierung (S7-PO-04) – D-03 1:1; UI-STALE-01 nicht reproduziert (OPEN)
+- **Empfohlener nächster PO-Arbeitsschritt:** **Merge-GO für Closure-PR** `fix/po-09-acceptance-closure` – danach separates Cutover-GO (Schema-Migrate Staging → Apply mit Confirm); **kein** Live-Staging-Apply ohne neues GO
 
 ---
 
@@ -576,6 +581,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.14` | 2026-12-10 | **PO-09 Acceptance Closure:** C1–C6 Apply-Gates; 10 Negativtests realer Apply-Pfad; UAT Soft-PASS/S4/UAT-17 korrigiert; frisches Staging-Backup + Generalprobe `preuat10a`; Closure-PR ohne Merge; UI-STALE OPEN; kein Live-Cutover |
 | `1.9.13` | 2026-12-09 | **PO-09 Completion:** #306–#311 MERGED (`6a62e17e`); Pre-UAT-01…04 lokal VERIFIED; isolierte Clone-Generalprobe+Negativtests PASS; Abschlussbericht A–O; kein Staging-Cutover; S7-PO-04/UI-STALE/S4-Preise offen |
 | `1.9.12` | 2026-12-09 | PO-09 Merge-GO + Clone-Gates SIGNAL; Feature-Branches; Masterplan-Zwischenstand vor Merge |
 | `1.9.11` | 2026-12-08 | **PO-08:** Erstbefüllung Staging per bereinigtem lokalem Clone statt MDT-Apply (MDT nur inkrementell); Pre-UAT-Scope WP-PRE-UAT-01…04 verbindlich (Kalkulation/Produkt/Dispo-UI); PRs #306–#311 OPEN; Phase 4 `IN_PROGRESS`, Phase 2/3 `ACCEPTED` unverändert; Clone-Doku + dry-run-sichere Skripte (`po-go-p4-initial-clone-2026-12-08`, `scripts/p4-initial-clone/`); OA/S7-PO-04 **nicht behoben** (Clone umgeht Guard, D-03); CRM-ID-Kollision D-02 zur PO-Entscheidung; nichts ausgeführt, kein ACCEPTED |

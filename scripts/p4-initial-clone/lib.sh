@@ -97,3 +97,70 @@ sql_abort_unless_eq() {
 
 # Marker-Tabelle: beweist, dass die DB von 02-create-isolated-clone.sh angelegt wurde
 MARKER_TABLE="_initial_clone_marker"
+
+# Schema-Fingerprint-Bausteine (Marker-Tabelle ausgeschlossen – Staging hat sie nicht).
+schema_fingerprint_migrations_sha() {
+  local db="$1"
+  sql_db "$db" -e "SELECT migration FROM migrations ORDER BY migration" | shasum -a 256 | awk '{print $1}'
+}
+schema_fingerprint_tables_sha() {
+  local db="$1"
+  sql -e "SELECT table_name, engine, table_collation FROM information_schema.tables WHERE table_schema='${db}' AND table_type='BASE TABLE' AND table_name<>'${MARKER_TABLE}' ORDER BY 1" | shasum -a 256 | awk '{print $1}'
+}
+schema_fingerprint_columns_sha() {
+  local db="$1"
+  sql -e "SELECT table_name, column_name, column_type, is_nullable, column_key, extra FROM information_schema.columns WHERE table_schema='${db}' AND table_name<>'${MARKER_TABLE}' ORDER BY 1,2" | shasum -a 256 | awk '{print $1}'
+}
+schema_fingerprint_indexes_sha() {
+  local db="$1"
+  sql -e "SELECT table_name, index_name, non_unique, seq_in_index, column_name FROM information_schema.statistics WHERE table_schema='${db}' AND table_name<>'${MARKER_TABLE}' ORDER BY 1,2,4" | shasum -a 256 | awk '{print $1}'
+}
+schema_fingerprint_fks_sha() {
+  local db="$1"
+  sql -e "SELECT table_name, column_name, referenced_table_name, referenced_column_name, constraint_name FROM information_schema.key_column_usage WHERE table_schema='${db}' AND referenced_table_name IS NOT NULL AND table_name<>'${MARKER_TABLE}' ORDER BY 1,2,5" | shasum -a 256 | awk '{print $1}'
+}
+schema_non_innodb_count() {
+  local db="$1"
+  sql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${db}' AND table_type='BASE TABLE' AND table_name<>'${MARKER_TABLE}' AND UPPER(IFNULL(engine,''))<>'INNODB'"
+}
+
+# Erzeugt Orphan-Abort-SQL für zusammengesetzte FKs (fail-closed bei >2 Spalten).
+# Ausgabe: SQL-Statements auf stdout.
+emit_composite_fk_orphan_gates() {
+  local db="$1"
+  local constraints
+  constraints="$(sql -e "
+    SELECT k.constraint_name, k.table_name, k.referenced_table_name, COUNT(*) AS col_count
+    FROM information_schema.key_column_usage k
+    WHERE k.table_schema='${db}' AND k.referenced_table_name IS NOT NULL AND k.table_name<>'${MARKER_TABLE}'
+    GROUP BY k.constraint_name, k.table_name, k.referenced_table_name
+    HAVING COUNT(*) > 1
+    ORDER BY 1
+  ")"
+  [ -n "$constraints" ] || return 0
+  while IFS=$'\t' read -r cname tbl rtbl col_count; do
+    [ -n "$cname" ] || continue
+    if [ "$col_count" -gt 2 ]; then
+      die "Nicht unterstützter zusammengesetzter FK (${col_count} Spalten): ${cname} auf ${tbl} → fail-closed."
+    fi
+    local cols rcols
+    cols="$(sql -e "
+      SELECT column_name FROM information_schema.key_column_usage
+      WHERE constraint_schema='${db}' AND constraint_name='${cname}' AND table_name='${tbl}'
+      ORDER BY ordinal_position
+    " | paste -sd ',' -)"
+    rcols="$(sql -e "
+      SELECT referenced_column_name FROM information_schema.key_column_usage
+      WHERE constraint_schema='${db}' AND constraint_name='${cname}' AND table_name='${tbl}'
+      ORDER BY ordinal_position
+    " | paste -sd ',' -)"
+    local c1 c2 r1 r2
+    IFS=',' read -r c1 c2 <<< "$cols"
+    IFS=',' read -r r1 r2 <<< "$rcols"
+    [ -n "$c1" ] && [ -n "$c2" ] && [ -n "$r1" ] && [ -n "$r2" ] || die "Composite-FK ${cname}: Spaltenauflösung fehlgeschlagen."
+    local safe
+    safe="$(echo "${tbl}_${cname}" | tr -c 'A-Za-z0-9_' '_')"
+    echo "SET @__orph_${safe} := (SELECT COUNT(*) FROM \`${tbl}\` c LEFT JOIN \`${rtbl}\` p ON c.\`${c1}\` = p.\`${r1}\` AND c.\`${c2}\` = p.\`${r2}\` WHERE (c.\`${c1}\` IS NOT NULL OR c.\`${c2}\` IS NOT NULL) AND p.\`${r1}\` IS NULL);"
+    sql_abort_unless_zero "@__orph_${safe}" "ABORT_ORPHAN_COMPOSITE_${safe}"
+  done <<< "$constraints"
+}

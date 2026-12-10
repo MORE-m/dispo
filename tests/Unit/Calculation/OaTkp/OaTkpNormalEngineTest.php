@@ -79,6 +79,29 @@ class OaTkpNormalEngineTest extends TestCase
         $this->assertSame('100.0000', $result->effectivePayFactorPercent);
     }
 
+    /** PO-09 UAT-02/03: Basis-TKP 56 + Targeting 25 = Final 81; 100.000 Imp = 8.100 Media-Brutto. */
+    #[Test]
+    public function po09_reference_basis_56_plus_targeting_25_yields_8100_media_gross(): void
+    {
+        $result = $this->engine->calculatePosition($this->baseInput(
+            impressions: 100_000,
+            basisTkp: '56.0000',
+            listTkp: '56.0000',
+            minimumTkp: '14.0000',
+            targetings: [
+                new OaTkpTargetingSelectionInput('dmp', 'DMP', 'dmp', '25.0000', minimumTkpSurcharge: '5.0000'),
+            ],
+            aePercent: '0',
+            isAeEligible: false,
+        ), aeEnabled: false);
+
+        $this->assertSame('81.0000', $result->finalTkp);
+        $this->assertSame('25.0000', $result->targetingSurchargeTotal);
+        $this->assertSame('8100.00', $result->mediaGross);
+        $this->assertSame('8100.00', $result->nnInvest);
+        $this->assertMatchesRegularExpression('/^\d+\.\d{2}$/', $result->mediaGross);
+    }
+
     #[Test]
     public function empty_platform_allocations_are_accepted_without_price_effect(): void
     {
