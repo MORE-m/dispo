@@ -149,5 +149,9 @@ report "migrations_count" "$(count_rows "$DB" migrations)"
 report "migrations_sha256" "$(sql_db "$DB" -e "SELECT migration FROM migrations ORDER BY migration" | shasum -a 256 | awk '{print $1}')"
 report "tables_count" "$(sql -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB}' AND table_type='BASE TABLE' AND table_name<>'${MARKER_TABLE}'")"
 
+echo "== V7 Preserve-/Preflight-Fingerprints (CHECKSUM+Counts, kein Content-Leak) =="
+report "preserve_state_sha256" "$(preserve_state_fingerprint "$DB" "$CRM")"
+report "target_preflight_sha256" "$(target_preflight_fingerprint "$DB" "$CRM")"
+
 echo
 if [ "$FAILS" -eq 0 ]; then info "ERGEBNIS: PASS (0 FAIL)"; exit 0; else info "ERGEBNIS: FAIL ($FAILS Prüfungen)"; exit 1; fi

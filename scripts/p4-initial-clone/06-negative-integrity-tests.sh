@@ -61,15 +61,9 @@ info "Zielvorlage=$TEMPLATE"
 PASS=0
 FAIL=0
 
-fingerprint_users_crm() {
-  local db="$1"
-  {
-    sql_db "$db" -e "SELECT id,email,role,is_active FROM users ORDER BY id"
-    sql_db "$db" -e "SELECT id,is_provisional,current_version_id FROM crm_accounts ORDER BY id"
-    sql_db "$db" -e "SELECT COUNT(*) FROM calculations"
-    sql_db "$db" -e "SELECT COUNT(*) FROM dispo_orders"
-    sql_db "$db" -e "SELECT COUNT(*) FROM inventories"
-  } | shasum -a 256 | awk '{print $1}'
+# Vollständiger Preserve-Fingerprint (CHECKSUM aller Strip/Preserve-Tabellen, kein Content-Leak)
+fingerprint_preserve_full() {
+  preserve_state_fingerprint "$1" "$CRM"
 }
 
 clone_target() {
@@ -92,9 +86,9 @@ rehash_apply() {
 finish_case() {
   local name="$1" db="$2" before="$3" rc="$4"
   local after
-  after="$(fingerprint_users_crm "$db")"
+  after="$(fingerprint_preserve_full "$db")"
   if [ "$rc" -ne 0 ] && [ "$before" = "$after" ]; then
-    echo "  PASS  $name (rc=$rc, Fingerprint unverändert)"
+    echo "  PASS  $name (rc=$rc, Preserve-Fingerprint unverändert)"
     PASS=$((PASS + 1))
   else
     echo "  FAIL  $name (rc=$rc before=$before after=$after)"
@@ -116,7 +110,7 @@ prepare_work() {
 # --- Cases ---
 
 info "CASE 01_sql_error_after_exchange"
-DB="$(clone_target)"; BEFORE="$(fingerprint_users_crm "$DB")"
+DB="$(clone_target)"; BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "01"
 python3 - "$CASE_TRANSFER" <<'PY'
 import pathlib,sys
@@ -132,7 +126,7 @@ set +e; "$CASE_APPLY" "$DB" >"$TMP/01.out" 2>"$TMP/01.err"; RC=$?; set -e
 finish_case "01_sql_error_after_exchange" "$DB" "$BEFORE" "$RC"
 
 info "CASE 02_missing_required_record"
-DB="$(clone_target)"; BEFORE="$(fingerprint_users_crm "$DB")"
+DB="$(clone_target)"; BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "02"
 python3 - "$CASE_TRANSFER" <<'PY'
 import pathlib,re,sys
@@ -147,7 +141,7 @@ set +e; "$CASE_APPLY" "$DB" >"$TMP/02.out" 2>"$TMP/02.err"; RC=$?; set -e
 finish_case "02_missing_required_record" "$DB" "$BEFORE" "$RC"
 
 info "CASE 03_orphan_fk"
-DB="$(clone_target)"; BEFORE="$(fingerprint_users_crm "$DB")"
+DB="$(clone_target)"; BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "03"
 python3 - "$CASE_TRANSFER" <<'PY'
 import pathlib,sys
@@ -162,7 +156,7 @@ set +e; "$CASE_APPLY" "$DB" >"$TMP/03.out" 2>"$TMP/03.err"; RC=$?; set -e
 finish_case "03_orphan_fk" "$DB" "$BEFORE" "$RC"
 
 info "CASE 04_bad_user_crm_mapping"
-DB="$(clone_target)"; BEFORE="$(fingerprint_users_crm "$DB")"
+DB="$(clone_target)"; BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "04"
 python3 - "$CASE_TRANSFER" <<'PY'
 import pathlib,sys
@@ -181,26 +175,36 @@ finish_case "04_bad_user_crm_mapping" "$DB" "$BEFORE" "$RC"
 info "CASE 05_unexpected_protected_reference"
 DB="$(clone_target)"
 sql_db "$DB" -e "SET FOREIGN_KEY_CHECKS=0; INSERT INTO configuration_snapshots (field_set_id, field_set_version_id, source, format_version, context_advertising_medium_id, created_at) VALUES (1, 1, 'neg-test', 1, 999999, NOW()); SET FOREIGN_KEY_CHECKS=1;"
-BEFORE="$(fingerprint_users_crm "$DB")"
+BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "05"
 set +e; "$CASE_APPLY" "$DB" >"$TMP/05.out" 2>"$TMP/05.err"; RC=$?; set -e
 finish_case "05_unexpected_protected_reference" "$DB" "$BEFORE" "$RC"
 
 info "CASE 06_changed_target_inventory"
+# Drift: bestehendes Ziel-Inventar ändern (Schema unverändert, Bewegungsdaten leer),
+# Apply an zuvor verifizierten Baseline-SHA binden → fail-closed vor Datenänderung.
 DB="$(clone_target)"
-sql_db "$DB" -e "SET FOREIGN_KEY_CHECKS=0; INSERT INTO calculations (number, number_year, number_seq, advisor_id, status, created_at, updated_at) VALUES ('NEG-DRIFT-1', 2026, 999001, 1, 'draft', NOW(), NOW()); SET FOREIGN_KEY_CHECKS=1;"
-BEFORE="$(fingerprint_users_crm "$DB")"
+inv_n="$(sql_db "$DB" -e "SELECT COUNT(*) FROM inventories")"
+[ "$inv_n" -ge 1 ] || die "CASE 06: inventories leer – Drift-Simulation nicht möglich."
+BASELINE="$("$PKG/compute-target-preflight-fp.sh" "$DB")"
+sql_db "$DB" -e "UPDATE inventories SET name=CONCAT(name,'__NEG_DRIFT'), updated_at=NOW() WHERE id=(SELECT id FROM (SELECT id FROM inventories ORDER BY id LIMIT 1) x)"
+BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "06"
+export CUTOVER_TARGET_BASELINE_SHA="$BASELINE"
 set +e; "$CASE_APPLY" "$DB" >"$TMP/06.out" 2>"$TMP/06.err"; RC=$?; set -e
+unset CUTOVER_TARGET_BASELINE_SHA
+if ! grep -q "Ziel-Drift" "$TMP/06.err" 2>/dev/null; then
+  echo "  WARN  06: erwartetes 'Ziel-Drift' in stderr nicht gefunden"
+fi
 finish_case "06_changed_target_inventory" "$DB" "$BEFORE" "$RC"
 
 info "CASE 07_wrong_database"
-before_core="$(fingerprint_users_crm dispo_mat_core 2>/dev/null || echo unavailable)"
+before_core="$(fingerprint_preserve_full dispo_mat_core 2>/dev/null || echo unavailable)"
 set +e
 "$APPLY" dispo_mat_core >"$TMP/07a.out" 2>"$TMP/07a.err"; rc1=$?
 "$APPLY" spn26jz7_dispo_staging >"$TMP/07b.out" 2>"$TMP/07b.err"; rc2=$?
 set -e
-after_core="$(fingerprint_users_crm dispo_mat_core 2>/dev/null || echo unavailable)"
+after_core="$(fingerprint_preserve_full dispo_mat_core 2>/dev/null || echo unavailable)"
 if [ "$rc1" -ne 0 ] && [ "$rc2" -ne 0 ] && [ "$before_core" = "$after_core" ]; then
   echo "  PASS  07_wrong_database (mat_core rc=$rc1 staging rc=$rc2)"
   PASS=$((PASS + 1))
@@ -212,7 +216,7 @@ fi
 info "CASE 08_incomplete_table"
 DB="$(clone_target)"
 sql_db "$DB" -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS social_service_types; SET FOREIGN_KEY_CHECKS=1;"
-BEFORE="$(fingerprint_users_crm "$DB")"
+BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "08"
 set +e; "$CASE_APPLY" "$DB" >"$TMP/08.out" 2>"$TMP/08.err"; RC=$?; set -e
 finish_case "08_incomplete_table" "$DB" "$BEFORE" "$RC"
@@ -221,13 +225,13 @@ info "CASE 09_mismatched_migration"
 DB="$(clone_target)"
 # migrations hat oft keine id-Spalte chronologisch – letzte Migration per Name entfernen
 sql_db "$DB" -e "DELETE FROM migrations WHERE migration=(SELECT m FROM (SELECT migration AS m FROM migrations ORDER BY migration DESC LIMIT 1) x)"
-BEFORE="$(fingerprint_users_crm "$DB")"
+BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "09"
 set +e; "$CASE_APPLY" "$DB" >"$TMP/09.out" 2>"$TMP/09.err"; RC=$?; set -e
 finish_case "09_mismatched_migration" "$DB" "$BEFORE" "$RC"
 
 info "CASE 10_invalid_package_hash"
-DB="$(clone_target)"; BEFORE="$(fingerprint_users_crm "$DB")"
+DB="$(clone_target)"; BEFORE="$(fingerprint_preserve_full "$DB")"
 prepare_work "10"
 echo "-- hash-tamper" >> "$CASE_TRANSFER"
 set +e; "$CASE_APPLY" "$DB" >"$TMP/10.out" 2>"$TMP/10.err"; RC=$?; set -e

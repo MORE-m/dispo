@@ -166,13 +166,53 @@ FP="$OUT/schema-fingerprint.txt"
 
 PKG_HASH="$(shasum -a 256 "$TFILE" | awk '{print $1}')"
 
+# Tabellenlisten für Preflight (kein Content-Leak; nur CHECKSUM+Counts)
+initial_clone_strip_tables "$CRM" > "$OUT/preserve-tables.txt"
+initial_clone_transfer_tables "$CRM" > "$OUT/transfer-tables.txt"
+
+# Preflight-Hilfsskript: deterministischer Ziel-Ausgangsstand
+PREFLIGHT="$OUT/compute-target-preflight-fp.sh"
+cat > "$PREFLIGHT" <<'PREOF'
+#!/usr/bin/env bash
+# Deterministischer Ziel-Fingerprint (CHECKSUM TABLE + row counts). Keine Zellinhalte.
+# Usage: compute-target-preflight-fp.sh <db> [--preserve-only]
+set -euo pipefail
+DB="${1:-}"; MODE="${2:-}"
+[ -n "$DB" ] || { echo "Usage: $0 <db> [--preserve-only]" >&2; exit 2; }
+SELF="$(cd "$(dirname "$0")" && pwd)"
+MYSQL_BIN="${MYSQL_BIN:-mysql}"
+if [ -x /Applications/XAMPP/xamppfiles/bin/mysql ]; then MYSQL_BIN="/Applications/XAMPP/xamppfiles/bin/mysql"; fi
+q() { "$MYSQL_BIN" -h"${MYSQL_HOST:-127.0.0.1}" -P"${MYSQL_PORT:-3306}" -u"${MYSQL_USER:-root}" -N -B "$@"; }
+CRM_MODE="$(cat "$SELF/crm-mode.txt" 2>/dev/null || echo exclude)"
+{
+  echo "crm_mode=$CRM_MODE"
+  echo "mig=$(q "$DB" -e "SELECT migration FROM migrations ORDER BY migration" | shasum -a 256 | awk '{print $1}')"
+  while read -r t; do
+    [ -n "$t" ] || continue
+    q -e "SELECT 1 FROM information_schema.tables WHERE table_schema='$DB' AND table_name='$t' LIMIT 1" | grep -q 1 || continue
+    q -e "CHECKSUM TABLE \`$DB\`.\`$t\`"
+    echo "rows:$t=$(q "$DB" -e "SELECT COUNT(*) FROM \`$t\`")"
+  done < "$SELF/preserve-tables.txt"
+  if [ "$MODE" != "--preserve-only" ]; then
+    while read -r t; do
+      [ -n "$t" ] || continue
+      q -e "SELECT 1 FROM information_schema.tables WHERE table_schema='$DB' AND table_name='$t' LIMIT 1" | grep -q 1 || continue
+      q -e "CHECKSUM TABLE \`$DB\`.\`$t\`"
+      echo "xfer_rows:$t=$(q "$DB" -e "SELECT COUNT(*) FROM \`$t\`")"
+    done < "$SELF/transfer-tables.txt"
+  fi
+} | shasum -a 256 | awk '{print $1}'
+PREOF
+chmod +x "$PREFLIGHT"
+echo "$CRM" > "$OUT/crm-mode.txt"
+
 # Apply-Wrapper (operativ nur mit PO-GO; hier nur Artefakt)
 APPLY="$OUT/apply-transfer.sh"
 cat > "$APPLY" <<EOF
 #!/usr/bin/env bash
 # Apply-Wrapper – isolierte Generalprobe vs. operativer Staging-Cutover klar getrennt.
 # Default: NUR dispo_initial_clone_* (Dress-Rehearsal).
-# Staging: nur mit CUTOVER_ALLOW_STAGING=1 UND CUTOVER_CONFIRM_TARGET=<exakter DB-Name>.
+# Staging: CUTOVER_ALLOW_STAGING=1 + CUTOVER_CONFIRM_TARGET + CUTOVER_TARGET_BASELINE_SHA.
 set -euo pipefail
 TARGET="\${1:-}"
 EXPECTED_HASH="${PKG_HASH}"
@@ -183,7 +223,10 @@ EXPECTED_COL_SHA="${COL_SHA}"
 EXPECTED_IDX_SHA="${IDX_SHA}"
 EXPECTED_FK_SHA="${FK_SHA}"
 MARKER_TABLE="${MARKER_TABLE}"
-TRANSFER_SQL="\$(cd "\$(dirname "\$0")" && pwd)/transfer-${TS}.sql"
+CRM_MODE="${CRM}"
+SELF="\$(cd "\$(dirname "\$0")" && pwd)"
+TRANSFER_SQL="\$SELF/transfer-${TS}.sql"
+PREFLIGHT_BIN="\$SELF/compute-target-preflight-fp.sh"
 MYSQL_BIN="\${MYSQL_BIN:-mysql}"
 if [ -x /Applications/XAMPP/xamppfiles/bin/mysql ]; then MYSQL_BIN="/Applications/XAMPP/xamppfiles/bin/mysql"; fi
 MYSQL_HOST="\${MYSQL_HOST:-127.0.0.1}"
@@ -191,6 +234,7 @@ MYSQL_PORT="\${MYSQL_PORT:-3306}"
 MYSQL_USER="\${MYSQL_USER:-root}"
 q() { "\$MYSQL_BIN" -h"\$MYSQL_HOST" -P"\$MYSQL_PORT" -u"\$MYSQL_USER" -N -B "\$@"; }
 [ -n "\$TARGET" ] || { echo "Usage: \$0 <target_db>"; exit 2; }
+REQUIRE_BASELINE=0
 case "\$TARGET" in
   dispo_mat_core|dispo|dispo_test|mysql|information_schema|performance_schema|sys)
     echo "ABBRUCH: geschützte DB '\$TARGET'"; exit 2 ;;
@@ -200,17 +244,35 @@ case "\$TARGET" in
       echo "         Operativer Cutover nur mit CUTOVER_ALLOW_STAGING=1 und CUTOVER_CONFIRM_TARGET=\$TARGET."
       exit 2
     fi
+    REQUIRE_BASELINE=1
     echo "OPERATIV: Staging-Apply explizit freigegeben (CUTOVER_ALLOW_STAGING=1, Confirm ok)."
     ;;
   spn26jz7_*|*prod*|*produktion*|*staging*)
     echo "ABBRUCH: DB '\$TARGET' sieht nach Staging/Produktion aus und ist hier nicht freigegeben."; exit 2 ;;
   dispo_initial_clone_*)
-    ;; # isolierte Generalprobe erlaubt
+    ;; # isolierte Generalprobe erlaubt; Baseline optional, falls gesetzt Pflicht
   *)
     echo "ABBRUCH: unerwarteter Zielname '\$TARGET'"; exit 2 ;;
 esac
 ACTUAL="\$(shasum -a 256 "\$TRANSFER_SQL" | awk '{print \$1}')"
 [ "\$ACTUAL" = "\$EXPECTED_HASH" ] || { echo "ABBRUCH: Paket-Hash mismatch Soll=\$EXPECTED_HASH Ist=\$ACTUAL"; exit 2; }
+
+# Ziel-Ausgangsstand / Drift-Gate (Preserve+Transfer-Checksums)
+CURRENT_BASELINE="\$("\$PREFLIGHT_BIN" "\$TARGET")"
+if [ "\$REQUIRE_BASELINE" -eq 1 ]; then
+  [ -n "\${CUTOVER_TARGET_BASELINE_SHA:-}" ] || { echo "ABBRUCH: CUTOVER_TARGET_BASELINE_SHA fehlt (operativer Cutover an verifizierten Zielstand binden)."; exit 2; }
+fi
+if [ -n "\${CUTOVER_TARGET_BASELINE_SHA:-}" ]; then
+  [ "\$CURRENT_BASELINE" = "\$CUTOVER_TARGET_BASELINE_SHA" ] || {
+    echo "ABBRUCH: Ziel-Drift – Preflight-Fingerprint weicht ab."
+    echo "         Soll=\$CUTOVER_TARGET_BASELINE_SHA"
+    echo "         Ist=\$CURRENT_BASELINE"
+    exit 2
+  }
+  echo "Ziel-Baseline OK (\$CURRENT_BASELINE)."
+fi
+# Preserve-only vor Apply (Bestandsschutz-Nachweis nach Apply)
+PRESERVE_BEFORE="\$("\$PREFLIGHT_BIN" "\$TARGET" --preserve-only)"
 
 # C2: Schema-Fingerprint gegen Ziel prüfen (vor Datenänderung)
 IST_MIG_COUNT="\$(q "\$TARGET" -e "SELECT COUNT(*) FROM migrations")"
@@ -238,6 +300,15 @@ admin_c="\$(q "\$TARGET" -e "SELECT COUNT(*) FROM users WHERE role='admin' AND i
 
 # Kein --force: SQL-Fehler stoppen und verhindern COMMIT
 "\$MYSQL_BIN" -h"\$MYSQL_HOST" -P"\$MYSQL_PORT" -u"\$MYSQL_USER" --batch --show-warnings "\$TARGET" < "\$TRANSFER_SQL"
+
+PRESERVE_AFTER="\$("\$PREFLIGHT_BIN" "\$TARGET" --preserve-only)"
+[ "\$PRESERVE_BEFORE" = "\$PRESERVE_AFTER" ] || {
+  echo "ABBRUCH: Preserve-Bestandsschutz verletzt nach Apply."
+  echo "         before=\$PRESERVE_BEFORE after=\$PRESERVE_AFTER"
+  exit 2
+}
+echo "Preserve-Bestandsschutz OK (\$PRESERVE_AFTER)."
+echo "Apply OK target=\$TARGET package=\$EXPECTED_HASH crm=\$CRM_MODE"
 EOF
 chmod +x "$APPLY"
 

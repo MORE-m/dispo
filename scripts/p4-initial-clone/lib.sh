@@ -98,6 +98,43 @@ sql_abort_unless_eq() {
 # Marker-Tabelle: beweist, dass die DB von 02-create-isolated-clone.sh angelegt wurde
 MARKER_TABLE="_initial_clone_marker"
 
+# Preserve auf Staging = STRIP-Klassifikation (wird nicht übertragen).
+# Deterministischer Fingerprint ohne Inhalts-Leak: CHECKSUM TABLE + Zeilenzahl.
+# crm=exclude: CRM-Tabellen gehören zum Preserve-Fingerprint.
+preserve_state_fingerprint() {
+  local db="$1" crm="${2:-exclude}"
+  local tables t
+  tables="$(initial_clone_strip_tables "$crm")"
+  {
+    echo "crm_mode=${crm}"
+    while read -r t; do
+      [ -n "$t" ] || continue
+      table_exists "$db" "$t" || continue
+      # CHECKSUM TABLE liefert deterministicen Hash ohne Zellinhalte in Logs
+      sql -e "CHECKSUM TABLE \`${db}\`.\`${t}\`"
+      echo "rows:${t}=$(count_rows "$db" "$t")"
+    done <<< "$tables"
+  } | shasum -a 256 | awk '{print $1}'
+}
+
+# Ziel-Ausgangsstand: Preserve + aktuelle Transfer-Counts/Checksums (Drift vor Apply).
+target_preflight_fingerprint() {
+  local db="$1" crm="${2:-exclude}"
+  local tables t
+  {
+    echo "preserve=$(preserve_state_fingerprint "$db" "$crm")"
+    echo "schema_mig=$(schema_fingerprint_migrations_sha "$db")"
+    echo "schema_tab=$(schema_fingerprint_tables_sha "$db")"
+    tables="$(initial_clone_transfer_tables "$crm")"
+    while read -r t; do
+      [ -n "$t" ] || continue
+      table_exists "$db" "$t" || continue
+      sql -e "CHECKSUM TABLE \`${db}\`.\`${t}\`"
+      echo "xfer_rows:${t}=$(count_rows "$db" "$t")"
+    done <<< "$tables"
+  } | shasum -a 256 | awk '{print $1}'
+}
+
 # Schema-Fingerprint-Bausteine (Marker-Tabelle ausgeschlossen – Staging hat sie nicht).
 schema_fingerprint_migrations_sha() {
   local db="$1"
