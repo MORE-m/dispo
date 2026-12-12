@@ -193,8 +193,8 @@ prepare_work "06"
 export CUTOVER_TARGET_BASELINE_SHA="$BASELINE"
 set +e; "$CASE_APPLY" "$DB" >"$TMP/06.out" 2>"$TMP/06.err"; RC=$?; set -e
 unset CUTOVER_TARGET_BASELINE_SHA
-if ! grep -q "Ziel-Drift" "$TMP/06.err" 2>/dev/null; then
-  echo "  WARN  06: erwartetes 'Ziel-Drift' in stderr nicht gefunden"
+if ! grep -q "Ziel-Drift" "$TMP/06.out" "$TMP/06.err" 2>/dev/null; then
+  echo "  WARN  06: erwartetes 'Ziel-Drift' in Apply-Ausgabe nicht gefunden"
 fi
 finish_case "06_changed_target_inventory" "$DB" "$BEFORE" "$RC"
 
