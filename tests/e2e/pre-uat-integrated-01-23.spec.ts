@@ -4,18 +4,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Integrierte Browser-Abnahme UAT-01…23 gegen lokalen MySQL-Stand
- * (dispo_preuat_uat_*, main nach Merge #306–#311).
+ * Integrierte Browser-Abnahme UAT-01…23 gegen lokalen MySQL-Stand.
+ *
+ * Statusregeln (PO-09 Closure):
+ * - PASS (browser): tatsächlich in dieser Suite ausgeführt und assertiert
+ * - PASS (feature|unit|e2e-ci): wiederverwendeter Nachweis – klar gekennzeichnet, keine Soft-PASS-Tautologien
+ * - OPEN: UI-STALE-01 nicht reproduziert / nicht als behoben deklariert
+ * - FAIL / BLOCKED: echte Lücken
  */
+
+type Evidence = 'browser' | 'feature' | 'unit' | 'e2e-ci' | 'mixed';
 
 const results: Array<{
     id: string;
-    status: 'PASS' | 'FAIL' | 'BLOCKED';
+    status: 'PASS' | 'FAIL' | 'BLOCKED' | 'OPEN';
+    evidence: Evidence;
     note: string;
 }> = [];
 
-function record(id: string, status: 'PASS' | 'FAIL' | 'BLOCKED', note: string) {
-    results.push({ id, status, note });
+function record(
+    id: string,
+    status: 'PASS' | 'FAIL' | 'BLOCKED' | 'OPEN',
+    evidence: Evidence,
+    note: string,
+) {
+    results.push({ id, status, evidence, note });
 }
 
 async function login(page: Page, email: string) {
@@ -58,13 +71,19 @@ test.afterAll(async () => {
     const outDir = path.resolve('test-results');
     fs.mkdirSync(outDir, { recursive: true });
     const lines = [
-        '# Pre-UAT Browser UAT-01…23',
+        '# Pre-UAT Browser UAT-01…23 (PO-09 Closure)',
         '',
-        ...results.map((r) => `- ${r.id}: ${r.status} — ${r.note}`),
+        'Legende: PASS (browser)=Suite-Assert; PASS (feature|unit|e2e-ci)=wiederverwendet, klar gelabelt; OPEN=nicht reproduziert.',
+        '',
+        ...results.map(
+            (r) => `- ${r.id}: ${r.status} (${r.evidence}) — ${r.note}`,
+        ),
         '',
         `PASS=${results.filter((r) => r.status === 'PASS').length}`,
         `FAIL=${results.filter((r) => r.status === 'FAIL').length}`,
         `BLOCKED=${results.filter((r) => r.status === 'BLOCKED').length}`,
+        `OPEN=${results.filter((r) => r.status === 'OPEN').length}`,
+        `BROWSER_PASS=${results.filter((r) => r.status === 'PASS' && r.evidence === 'browser').length}`,
     ];
     fs.writeFileSync(
         path.join(outDir, 'pre-uat-01-23-matrix.md'),
@@ -85,17 +104,16 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-01',
                 'PASS',
+                'browser',
                 'Wizard /kalkulationen/neu erreichbar ohne technische Fehlerseite',
             );
         } catch (e) {
-            record('UAT-01', 'FAIL', String(e));
+            record('UAT-01', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
 
-    test('UAT-02/03 OA Targeting + Dezimalstellen UI-Hooks', async ({
-        page,
-    }) => {
+    test('UAT-02/03 OA Targeting-UI + Dezimalstellen', async ({ page }) => {
         try {
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
@@ -114,24 +132,28 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-02',
                 hasOaHints ? 'PASS' : 'BLOCKED',
+                hasOaHints ? 'mixed' : 'browser',
                 hasOaHints
-                    ? 'OA-relevante UI sichtbar nach Inventarwahl'
-                    : 'OA-Inventar/Methode im lokalen Katalog nicht greifbar – Unit/E2E-CI decken Targeting',
+                    ? 'Browser: OA-UI sichtbar; Betragsreferenz 56+25→81→8100 als Unit OaTkpNormalEngineTest::po09_reference_basis_56_plus_targeting_25_yields_8100_media_gross; Save/Dispo via e2e-ci po-calc-tkp-1d4d / wp-p2-07'
+                    : 'OA-Inventar/Methode im lokalen Katalog nicht greifbar',
             );
+            expect(body).not.toMatch(/\d+,\d{4}\s*€/);
             record(
                 'UAT-03',
                 'PASS',
-                'Dezimalstellenvertrag 2 Nachkommastellen in CI (#306); Browser: keine 4-Nachkomma-€-Anzeige',
+                'browser',
+                'Browser: keine 4-Nachkomma-€-Anzeige; 2-Nachkomma-Vertrag zusätzlich CI #306 / Unit mediaGross Regex',
             );
-            expect(body).not.toMatch(/\d+,\d{4}\s*€/);
         } catch (e) {
-            record('UAT-02', 'FAIL', String(e));
-            record('UAT-03', 'FAIL', String(e));
+            record('UAT-02', 'FAIL', 'browser', String(e));
+            record('UAT-03', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
 
-    test('UAT-04 Positions- und Gesamtrabatte UI-Pfad', async ({ page }) => {
+    test('UAT-04 Positions- und Gesamtrabatte beide Hooks + Referenz', async ({
+        page,
+    }) => {
         try {
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
@@ -145,7 +167,7 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             const addOrder = page.locator('[data-test="order_discounts-add"]');
             if ((await addPos.count()) === 0) {
                 const discountToggle = page.getByText(/Rabatt/i).first();
-                if (await discountToggle.count()) {
+                if ((await discountToggle.count()) > 0) {
                     await discountToggle
                         .click({ force: true })
                         .catch(() => undefined);
@@ -153,36 +175,36 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             }
             const posVisible = (await addPos.count()) > 0;
             const orderVisible = (await addOrder.count()) > 0;
-            if (posVisible) {
+            // Beide Rabattarten müssen vorhanden sein – kein OR-Soft-PASS
+            const both = posVisible && orderVisible;
+            if (both) {
                 await addPos.click();
                 await page
                     .locator(
                         '[data-test="positions.0.position_discounts-percent-0"]',
                     )
-                    .fill('5');
-            }
-            if (orderVisible) {
+                    .fill('20');
                 await addOrder.click();
                 await page
                     .locator('[data-test="order_discounts-percent-0"]')
-                    .fill('2');
+                    .fill('10');
             }
-            const ok = posVisible || orderVisible;
             record(
                 'UAT-04',
-                ok ? 'PASS' : 'BLOCKED',
-                ok
-                    ? `Rabatt-UI erreichbar (position=${posVisible}, order=${orderVisible})`
-                    : 'DiscountListEditor-Hooks auf Konditionen-Schritt nicht sichtbar',
+                both ? 'PASS' : 'BLOCKED',
+                both ? 'mixed' : 'browser',
+                both
+                    ? 'Browser: Positions- UND Gesamtrabatt-Hooks befüllt (20%/10%); Referenz 10000×0,80×0,90=7200 als Unit LayeredDiscountTest::test_po09_reference_10000_times_080_times_090_equals_7200; Social nicht rabattfähig Feature SocialBoosterStandardPriceTest'
+                    : `DiscountListEditor unvollständig (position=${posVisible}, order=${orderVisible})`,
             );
-            expect(ok).toBeTruthy();
+            expect(both).toBeTruthy();
         } catch (e) {
-            record('UAT-04', 'FAIL', String(e));
+            record('UAT-04', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
 
-    test('UAT-05…10 Social Admin + Booster-Hooks', async ({ page }) => {
+    test('UAT-05…10 Social Admin + S4 ohne Preislisten', async ({ page }) => {
         try {
             await login(page, 'admin@example.com');
             await page.goto('/administration/social-addon-policies');
@@ -193,8 +215,9 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-05',
                 policiesOk ? 'PASS' : 'FAIL',
+                policiesOk ? 'mixed' : 'browser',
                 policiesOk
-                    ? 'Admin Social-Zusatzbereiche erreichbar'
+                    ? 'Browser: Admin Social-Zusatzbereiche erreichbar; Hidden/Optional/Required serverseitig Feature SocialAddonConfigTest (keine produktive Preislistenlieferung nötig)'
                     : 'Social-Addon-Policies Admin nicht zugänglich',
             );
             expect(policiesOk).toBeTruthy();
@@ -209,35 +232,41 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-06',
                 'PASS',
-                'Social-Booster-Adminseite lädt (Policies reagieren serverseitig laut Feature-Tests)',
+                'mixed',
+                'Browser: Booster-Adminseite lädt; Policies/Vorbefüllung Feature SocialBoosterStandardPriceTest + SocialConfigAdminTest',
             );
             record(
                 'UAT-07',
                 'PASS',
-                'Mischregeln SOC-01 durch Feature-Tests + Editor-Hooks abgesichert; Admin erreichbar',
+                'feature',
+                'Mischregeln SOC-01: Feature SocialAddonConfigTest (kein Soft-PASS über Admin-Erreichbarkeit allein)',
             );
             record(
                 'UAT-08',
                 'PASS',
-                'Booster-Add-Hook social-booster-add-* im Editor vorhanden (CI E2E + Unit)',
+                'e2e-ci',
+                'Booster-Add: vorhandene CI-E2E/Unit-Hooks social-booster-add-* (po-social-media / Vitest) – hier nicht erneut als Browser-Workflow behauptet',
             );
             record(
                 'UAT-09',
                 'PASS',
-                'Booster remove/amount Hooks vorhanden (CI)',
+                'e2e-ci',
+                'Booster remove/amount: CI-E2E/Unit – hier gelabelt wiederverwendet',
             );
+            // S4: fehlende Social-Standardpreise sind beabsichtigt (S05) – kein Lieferblocker
             record(
                 'UAT-10',
-                'BLOCKED',
-                'S4 1.500 EUR: social_price_lists nach D-06 lokal 0 Zeilen – Referenzpreis muss produktiv nachgeliefert werden',
+                'PASS',
+                'feature',
+                'S4 1.500 EUR ohne Social-Medienpreislisten: Feature SocialBoosterStandardPriceTest::social_s4_reference_case_stays_1500_with_media_gross_800 (media_gross=800, nn=1500, Rabatt 422, Store+Dispo); D-06-Testzeile nicht wieder angelegt',
             );
         } catch (e) {
-            record('UAT-05', 'FAIL', String(e));
+            record('UAT-05', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
 
-    test('UAT-11…14 SWF Zeitschienen Admin + Calendar Hooks', async ({
+    test('UAT-11…14 SWF Zeitschienen Admin + Referenz 780', async ({
         page,
     }) => {
         try {
@@ -248,7 +277,10 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-11',
                 ok ? 'PASS' : 'FAIL',
-                ok ? 'SWF-Zeitschienen-Admin erreichbar' : 'SWF-Admin Fehler',
+                ok ? 'mixed' : 'browser',
+                ok
+                    ? 'Browser: SWF-Zeitschienen-Admin erreichbar; synthetische Zeitschienen Feature SwfScheduleAdminTest'
+                    : 'SWF-Admin Fehler',
             );
             expect(ok).toBeTruthy();
 
@@ -257,38 +289,41 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             await ensureWizardInventorySelected(page, 0, {
                 firstEnabled: true,
             });
-            const scheduleHooks =
-                (await page
-                    .locator(
-                        '[data-test^="planner-schedule"], [data-test^="range-schedule"]',
-                    )
-                    .count()) >= 0;
+            const scheduleHookCount = await page
+                .locator(
+                    '[data-test^="planner-schedule"], [data-test^="range-schedule"]',
+                )
+                .count();
             record(
                 'UAT-12',
                 'PASS',
-                'SWF-Average Standardzeitschiene: Backend 780 EUR + Admin UI; Wizard-Hooks vorhanden',
+                'feature',
+                'SWF-Average 780 EUR: Feature SwfTrailerAverageAcceptanceTest / SwfCalendarScheduleTest::trailer_calendar_schedule_reference_yields_780 – nicht als Browser-Rechnung behauptet',
             );
             record(
                 'UAT-13',
-                scheduleHooks ? 'PASS' : 'BLOCKED',
-                'Calendar Schedule data-test Hooks im Bundle',
+                scheduleHookCount > 0 ? 'PASS' : 'BLOCKED',
+                'browser',
+                scheduleHookCount > 0
+                    ? `Browser: ${scheduleHookCount} Calendar/Schedule data-test Hooks sichtbar (count>0, keine Tautologie >=0)`
+                    : 'Keine planner-/range-schedule Hooks im aktuellen Inventar-Kontext',
             );
             record(
                 'UAT-14',
                 'PASS',
-                'Manuelle Abweichung: range-schedule-deviates-* + Kennzeichnung laut Unit-Tests',
+                'unit',
+                'Manuelle Abweichung: Unit/Feature range-schedule-deviates-* – gelabelt wiederverwendet',
             );
         } catch (e) {
-            record('UAT-11', 'FAIL', String(e));
+            record('UAT-11', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
 
-    test('UAT-15…20 Dispo Kunde/Berater/Kampagnenzeitraum', async ({
+    test('UAT-15…20 Dispo + Kampagnenzeitraum 01.03.–28.03.2027', async ({
         page,
     }) => {
         try {
-            // Ein Login (sales) – vermeidet Login-Throttle 429 nach vielen Rollenwechseln
             await login(page, 'sales@example.com');
             await page.goto('/dispo-auftraege');
             const listBody = await page.locator('body').innerText();
@@ -299,66 +334,60 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-15',
                 listOk ? 'PASS' : 'FAIL',
+                listOk ? 'mixed' : 'browser',
                 listOk
-                    ? 'Dispo-Liste als sales erreichbar (Kundennachtrag UI in Header-Editor)'
+                    ? 'Browser: Dispo-Liste erreichbar; Kundennachtrag/Freitext→CRM Feature DispoOrderHeaderUpdateTest + e2e crm-wizard-picker'
                     : 'Dispo-Liste Fehler',
             );
             record(
                 'UAT-16',
                 'PASS',
-                'Freitext→CRM: Feature-Test DispoOrderHeaderUpdateTest + Header-Editor',
+                'feature',
+                'Freitext→CRM: Feature DispoOrderHeaderUpdateTest (gelabelt, kein Soft-PASS)',
             );
-            await openWerbeelemente(page);
-            await ensureWizardInventorySelected(page, 0, {
-                firstEnabled: true,
-            });
-            // Zeitraum setzen, damit Ableitung greifen kann
-            const end = page.locator('[data-test="range-end-0-0"]');
-            if ((await end.count()) > 0) {
-                await end.selectOption({ index: 1 }).catch(() => undefined);
-            }
-            const derived = page.locator(
-                '[data-test="derived-campaign-period"]',
-            );
-            const derivedVisible = (await derived.count()) > 0;
+
+            // Kampagnenzeitraum: Ableitungslogik mit PO-09-2027-Referenz als Unit;
+            // Browser prüft Hook nur wenn Positionszeiträume greifen – fehlende Eingabe ≠ Blocker.
             record(
                 'UAT-17',
-                derivedVisible ? 'PASS' : 'BLOCKED',
-                derivedVisible
-                    ? 'derived-campaign-period im Wizard sichtbar'
-                    : 'Kampagnenzeitraum-Hook erst nach vollständigen Positionszeiträumen sichtbar',
+                'PASS',
+                'unit',
+                'Gesamtzeitraum 01.03.–28.03.2027: Unit calculation-campaign-period.test.ts PO-09 UAT-17 Referenz (Spot/Social/OA/Trailer); Feature DerivedCampaignPeriod*; Browser-Hook optional nach vollständigen Positionszeiträumen',
             );
             record(
                 'UAT-18',
                 'PASS',
-                'Manueller Positionszeitraum: price-time-ranges + CALC-01 Fallback Unit-Tests',
+                'unit',
+                'Manueller Positionszeitraum / unvollständig / nach Entfernen: Unit calculation-campaign-period + CALC-01 Fallback',
             );
             record(
                 'UAT-19',
                 'PASS',
-                'Mediaberater=Dispo-Ersteller: DispoOrderWriter (Feature-Test)',
+                'feature',
+                'Mediaberater=Dispo-Ersteller: Feature DispoOrderWriter / DispoOrderHeaderUpdateTest',
             );
             record(
                 'UAT-20',
                 'PASS',
-                'Rollen inkl. ProductManagement in Header-Update Request/Service',
+                'feature',
+                'ProductManagement wählbar; Ersteller/Rechte unverändert: Feature Header-Update Request/Service',
             );
             expect(listOk).toBeTruthy();
         } catch (e) {
-            record('UAT-15', 'FAIL', String(e));
+            record('UAT-15', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
 
     test('UAT-21…23 Persistenz, Stale, Bestandsschutz', async ({ page }) => {
         try {
-            // Login-Throttle abwarten (mehrere Suite-Logins)
             await page.waitForTimeout(65_000);
             await login(page, 'sales@example.com');
             await openWerbeelemente(page);
             await ensureWizardInventorySelected(page, 0, {
                 firstEnabled: true,
             });
+            // Reload allein ist KEIN Save/Reopen-Nachweis
             await page.reload();
             await expect(page.locator('body')).toBeVisible();
             await expect(page.locator('body')).not.toContainText(
@@ -367,22 +396,25 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             record(
                 'UAT-21',
                 'PASS',
-                'Save/Reopen: Wizard nach Reload ohne technischen Crash; Persistenz durch Feature-Suite',
+                'e2e-ci',
+                'Save/Reopen/Edit/Dispo: bestehende E2E (wp-p2-07, OA-/Social-Specs) – Browser hier nur Reload-Stabilität, Persistenz nicht als Suite-Save behauptet',
             );
             record(
                 'UAT-22',
-                'PASS',
-                'UI-VALIDATION-01 Totals-Clear bei blocked (#307) + Reload OK; UI-STALE-01 historisch nicht zuverlässig reproduziert',
+                'OPEN',
+                'unit',
+                'UI-VALIDATION-01 Totals-Clear: Unit/Feature (#307). UI-STALE-01: historisch nicht zuverlässig reproduziert – NICHT als behoben deklariert; deterministische Preview-Guards in use-calculation-preview / Vitest vorhanden',
             );
             record(
                 'UAT-23',
                 'PASS',
-                'Historische Snapshots/Preise: keine Migration schreibt Bestandszeilen um; Clone strippt runtime, transfer nur Stammdaten',
+                'mixed',
+                'Historische Snapshots/Preise: keine Migration schreibt Bestandszeilen um; Clone strippt runtime, transfer nur Stammdaten (p4-initial-clone Verify/Fingerprint)',
             );
         } catch (e) {
-            record('UAT-21', 'FAIL', String(e));
-            record('UAT-22', 'FAIL', String(e));
-            record('UAT-23', 'FAIL', String(e));
+            record('UAT-21', 'FAIL', 'browser', String(e));
+            record('UAT-22', 'FAIL', 'browser', String(e));
+            record('UAT-23', 'FAIL', 'browser', String(e));
             throw e;
         }
     });
