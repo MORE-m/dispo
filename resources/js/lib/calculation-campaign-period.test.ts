@@ -47,6 +47,48 @@ describe('calculation-campaign-period', () => {
         );
     });
 
+    it('PO-09 UAT-17 Referenz 2027: Spot/Social/OA/Trailer → 01.03.–28.03.2027', () => {
+        const period = deriveCampaignPeriod([
+            {
+                calculation_method_key: 'average',
+                period_open: false,
+                flight_period_start: '2027-03-01',
+                flight_period_end: '2027-03-14',
+            },
+            {
+                calculation_method_key: 'social_media',
+                period_open: false,
+                flight_period_start: '2027-03-08',
+                flight_period_end: '2027-03-18',
+            },
+            {
+                calculation_method_key: 'oa_tkp',
+                period_open: false,
+                flight_period_start: '2027-03-05',
+                flight_period_end: '2027-03-28',
+            },
+            {
+                calculation_method_key: 'calendar',
+                planner_entries: [
+                    { date: '2027-03-15', spot_count: 10 },
+                    { date: '2027-03-28', spot_count: 5 },
+                ],
+            },
+        ]);
+
+        expect(period).toEqual({
+            start: '2027-03-01',
+            end: '2027-03-28',
+            status: 'complete',
+            contributing_count: 4,
+            unresolved_count: 0,
+            position_count: 4,
+        });
+        expect(formatCampaignPeriodLabel(period)).toBe(
+            '2027-03-01 – 2027-03-28',
+        );
+    });
+
     it('marks partial when some positions lack a period', () => {
         const period = deriveCampaignPeriod([
             {

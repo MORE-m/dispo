@@ -35,6 +35,14 @@ db_exists "$CLONE" || die "Clone-DB '$CLONE' nicht vorhanden."
 table_exists "$CLONE" "$MARKER_TABLE" || die "Marker-Tabelle fehlt – '$CLONE' wurde nicht von 02-create-isolated-clone.sh angelegt."
 [ "$(sql_db "$CLONE" -e "SELECT source_db FROM \`$MARKER_TABLE\` LIMIT 1")" = "$SOURCE_DB_DEFAULT" ] || die "Marker-Quelle ungleich $SOURCE_DB_DEFAULT."
 
+# C6: Quellprüfung VOR Bereinigung – fachliche Standardangebote dürfen nicht
+# erst gelöscht und dann als „leer = OK“ nachgewiesen werden.
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+info "C6-Quellgate: 04-verify-clone.sh --mode=source gegen $SOURCE_DB_DEFAULT …"
+"$SELF_DIR/04-verify-clone.sh" --db "$SOURCE_DB_DEFAULT" --mode=source --crm="$CRM" > /tmp/p4-source-verify-before-cleanup.log \
+  || die "Quell-Verifikation FAIL – siehe /tmp/p4-source-verify-before-cleanup.log (Standardangebote/C6 vor STRIP prüfen)."
+grep -n "C6 standard_offers" /tmp/p4-source-verify-before-cleanup.log || true
+
 # Unklassifizierte Tabellen => STOP (neue Migration ohne Klassifikation)
 known="$(initial_clone_all_known_tables | sort -u)"
 actual="$(sql -e "SELECT table_name FROM information_schema.tables WHERE table_schema='${CLONE}' AND table_type='BASE TABLE' AND table_name<>'${MARKER_TABLE}' ORDER BY 1" | sort -u)"
