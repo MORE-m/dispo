@@ -956,6 +956,7 @@ export default function SocialMediaEditor({
                                 type="button"
                                 variant="outline"
                                 size="sm"
+                                data-test={`social-add-influencer-${positionIndex}`}
                                 onClick={() =>
                                     onChange({
                                         social_groups: [
