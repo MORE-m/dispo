@@ -3,6 +3,7 @@
 namespace App\Services\Social\Admin;
 
 use App\Enums\PriceListStatus;
+use App\Models\Influencer;
 use App\Models\Inventory;
 use App\Models\SocialPriceList;
 use App\Models\SocialServiceType;
@@ -166,8 +167,8 @@ final class SocialPriceListAdminWriter
             return null;
         }
         $id = (int) $raw;
-        /** @var \App\Models\Influencer|null $influencer */
-        $influencer = \App\Models\Influencer::query()->whereKey($id)->first();
+        /** @var Influencer|null $influencer */
+        $influencer = Influencer::query()->whereKey($id)->first();
         if ($influencer === null || ! $influencer->is_active) {
             throw ValidationException::withMessages([
                 'influencer_id' => 'Influencer ist unbekannt oder nicht aktiv.',

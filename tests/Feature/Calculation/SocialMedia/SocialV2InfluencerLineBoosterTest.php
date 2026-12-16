@@ -8,6 +8,7 @@ use App\Models\Calculation;
 use App\Models\DispoOrderPositionSocialLine;
 use App\Models\Influencer;
 use App\Models\User;
+use App\Services\Calculation\CalculationWriter;
 use App\Services\DispoOrder\DispoOrderWriter;
 use App\Support\Advertising\CanonicalAdvertisingCategories;
 use App\Support\Calculation\EngineProfileRegistry;
@@ -274,7 +275,7 @@ class SocialV2InfluencerLineBoosterTest extends TestCase
         $this->assertSame('950.00', (string) $position->nn_invest);
 
         $calc = $calc->fresh();
-        $update = app(\App\Services\Calculation\CalculationWriter::class)->payloadFromCalculation($calc);
+        $update = app(CalculationWriter::class)->payloadFromCalculation($calc);
         $update['lock_version'] = $calc->lock_version;
         foreach ($update['positions'] as $index => $_) {
             unset(

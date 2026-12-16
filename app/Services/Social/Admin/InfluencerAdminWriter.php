@@ -102,7 +102,6 @@ final class InfluencerAdminWriter
     }
 
     /**
-     * @param  mixed  $ids
      * @return list<int>
      */
     private function assertInventoryIds(mixed $ids): array
@@ -127,7 +126,6 @@ final class InfluencerAdminWriter
     }
 
     /**
-     * @param  mixed  $ids
      * @return list<int>
      */
     private function assertSocialMediumIds(mixed $ids): array

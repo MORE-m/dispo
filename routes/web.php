@@ -10,6 +10,7 @@ use App\Http\Controllers\Administration\CrmImportController;
 use App\Http\Controllers\Administration\FieldDefinitionAdminController;
 use App\Http\Controllers\Administration\FieldSetAdminController;
 use App\Http\Controllers\Administration\FieldSetAssignmentAdminController;
+use App\Http\Controllers\Administration\InfluencerAdminController;
 use App\Http\Controllers\Administration\InventoryAdminController;
 use App\Http\Controllers\Administration\InventoryMediumRuleAdminController;
 use App\Http\Controllers\Administration\NotificationOutboxAdminController;
@@ -21,7 +22,6 @@ use App\Http\Controllers\Administration\OnlineAudio\OaTkpPriceListAdminControlle
 use App\Http\Controllers\Administration\PriceListAdminController;
 use App\Http\Controllers\Administration\PriceListImportController;
 use App\Http\Controllers\Administration\ProductionPriceListAdminController;
-use App\Http\Controllers\Administration\InfluencerAdminController;
 use App\Http\Controllers\Administration\SocialAddonPolicyAdminController;
 use App\Http\Controllers\Administration\SocialBoosterPriceListAdminController;
 use App\Http\Controllers\Administration\SocialPriceListAdminController;

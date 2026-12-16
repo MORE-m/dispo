@@ -6,6 +6,7 @@ use App\Enums\SocialPriceSource;
 use App\Enums\SocialServiceUnit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * WP-P2-03 / SOC-001/002: eingefrorene Social-Leistungszeile.
@@ -30,8 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $line_total
  * @property string|null $planning_notes
  * @property string $booster_amount
- * @property \Illuminate\Support\Carbon|null $booster_starts_on
- * @property \Illuminate\Support\Carbon|null $booster_ends_on
+ * @property Carbon|null $booster_starts_on
+ * @property Carbon|null $booster_ends_on
  * @property string|null $booster_planning_notes
  * @property string|null $booster_price_source
  * @property string|null $booster_list_amount
