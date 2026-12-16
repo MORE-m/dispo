@@ -39,7 +39,10 @@ async function selectMediumByCodeOrLabel(
         await select.selectOption(value!);
         return;
     }
-    const byLabel = select.locator('option').filter({ hasText: labelHint }).first();
+    const byLabel = select
+        .locator('option')
+        .filter({ hasText: labelHint })
+        .first();
     await expect(byLabel).toBeAttached({ timeout: 15_000 });
     const value = await byLabel.getAttribute('value');
     expect(value).toBeTruthy();
@@ -86,9 +89,9 @@ async function forceInventory(
 
 async function fillMinimalSpots(page: Page, index: number) {
     const rangeSpots = page.locator(`[data-test="range-spots-${index}-0"]`);
-    const scheduleSpots = page.locator(
-        `[data-test^="planner-schedule-spots-${index}-"]`,
-    ).first();
+    const scheduleSpots = page
+        .locator(`[data-test^="planner-schedule-spots-${index}-"]`)
+        .first();
     if ((await rangeSpots.count()) > 0) {
         await rangeSpots.fill('50');
         return;
@@ -105,12 +108,10 @@ async function fillMinimalSpots(page: Page, index: number) {
     }
 }
 
-async function addPositionDiscount(
-    page: Page,
-    index: number,
-    percent: string,
-) {
-    const panel = page.locator(`[data-test="position-discounts-panel-${index}"]`);
+async function addPositionDiscount(page: Page, index: number, percent: string) {
+    const panel = page.locator(
+        `[data-test="position-discounts-panel-${index}"]`,
+    );
     await expect(panel).toBeVisible({ timeout: 30_000 });
     const add = page.locator(
         `[data-test="positions.${index}.position_discounts-add"]`,
@@ -238,7 +239,7 @@ test.describe('CALC-DISCOUNT-01 Positionsrabatt-UX', () => {
             fullPage: true,
         });
 
-        // Reopen → Werbeelemente: Rabatte noch da
+        // Reopen → Werbeelemente: Positionsrabatte noch da
         await page.goto(editUrl);
         await page.getByRole('button', { name: '2. Werbeelemente' }).click();
         await expect(
@@ -256,7 +257,6 @@ test.describe('CALC-DISCOUNT-01 Positionsrabatt-UX', () => {
                 '[data-test="positions.2.position_discounts-percent-0"]',
             ),
         ).toHaveValue(/^(5|5\.0+)$/);
-        // Position 2 muss anderes Inventar als 0/1 haben (nicht nur gleicher RH-Clone)
         const inv0 = await page
             .locator('[data-test="position-inventory-0"]')
             .inputValue();
@@ -269,26 +269,65 @@ test.describe('CALC-DISCOUNT-01 Positionsrabatt-UX', () => {
             page.locator('[data-test="position-discounts-panel-2"]'),
         ).toContainText(/MORE Hamburg-Kombi|Werbespot/i);
 
+        // Gesamtrabatt nach Reopen unter Konditionen
+        await page.getByRole('button', { name: '3. Konditionen' }).click();
+        await expect(
+            page.locator('[data-test="order_discounts-percent-0"]'),
+        ).toHaveValue(/^(10|10\.0+)$/);
+
+        // Bearbeiten: Positionsrabatt 20 → 15
+        await page.getByRole('button', { name: '2. Werbeelemente' }).click();
+        await page
+            .locator('[data-test="positions.0.position_discounts-percent-0"]')
+            .fill('15');
+        await expect(
+            page.locator(
+                '[data-test="positions.0.position_discounts-percent-0"]',
+            ),
+        ).toHaveValue('15');
+
+        // Entfernen: Positionsrabatt Position 2
+        await page
+            .locator('[data-test="positions.2.position_discounts-remove-0"]')
+            .click();
+        await expect(
+            page.locator(
+                '[data-test="positions.2.position_discounts-percent-0"]',
+            ),
+        ).toHaveCount(0);
+
         await page.screenshot({
             path: path.join(shotDir, '04-reopen-werbeelemente.png'),
             fullPage: true,
         });
 
-        // Dispo-Entwurf wenn möglich
-        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
-        const dispoBtn = page.getByRole('button', {
-            name: /Dispoauftrag|Entwurf/i,
-        });
-        if (
-            (await dispoBtn.count()) > 0 &&
-            (await dispoBtn.first().isEnabled())
-        ) {
-            await dispoBtn.first().click();
-            await page.waitForTimeout(2000);
-            await page.screenshot({
-                path: path.join(shotDir, '05-dispo.png'),
-                fullPage: true,
-            });
+        const saveAgain = page.locator('[data-test="wizard-save"]');
+        if ((await saveAgain.count()) > 0) {
+            await saveAgain.click();
+        } else {
+            await page.getByRole('button', { name: /^Speichern$/i }).click();
         }
+        await expect(page).toHaveURL(/\/kalkulationen\/\d+/, {
+            timeout: 90_000,
+        });
+
+        // Pflicht: Dispo-Übernahme inkl. Positionsrabatte
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        const openDispo = page.locator('[data-test="dispo-order-create-open"]');
+        await expect(openDispo).toBeVisible({ timeout: 30_000 });
+        await openDispo.click();
+        await expect(
+            page.locator('[data-test="dispo-order-create-dialog"]'),
+        ).toBeVisible({ timeout: 15_000 });
+        await page.locator('[data-test="dispo-order-submit"]').click();
+        await expect(page).toHaveURL(/\/dispoauftraege\/\d+/, {
+            timeout: 60_000,
+        });
+        await expect(page.locator('body')).toContainText(/15\s*%|Rabatt/i);
+
+        await page.screenshot({
+            path: path.join(shotDir, '05-dispo.png'),
+            fullPage: true,
+        });
     });
 });

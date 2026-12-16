@@ -5788,9 +5788,7 @@ export default function CalculationWizard({
                                             className={wizardCardHeaderClass}
                                         >
                                             <CardTitle
-                                                className={
-                                                    wizardCardTitleClass
-                                                }
+                                                className={wizardCardTitleClass}
                                             >
                                                 Positionsrabatte
                                                 (Zusammenfassung)
@@ -5800,10 +5798,11 @@ export default function CalculationWizard({
                                             className={`${wizardCardContentClass} space-y-3`}
                                         >
                                             <p className="text-muted-foreground text-sm">
-                                                Individuelle Rabatte werden unter
-                                                „2. Werbeelemente“ gepflegt.
-                                                Hier nur Übersicht – keine zweite
-                                                Berechnung oder Bearbeitung.
+                                                Individuelle Rabatte werden
+                                                unter „2. Werbeelemente“
+                                                gepflegt. Hier nur Übersicht –
+                                                keine zweite Berechnung oder
+                                                Bearbeitung.
                                             </p>
                                             <ul className="space-y-2 text-sm">
                                                 {positions.map(
@@ -5931,8 +5930,7 @@ export default function CalculationWizard({
                                                             displayTotals
                                                                 ?.positions[
                                                                 index
-                                                            ]
-                                                                ?.production_lines
+                                                            ]?.production_lines
                                                         }
                                                         canEdit={canEdit}
                                                         supported={productionSupported(
