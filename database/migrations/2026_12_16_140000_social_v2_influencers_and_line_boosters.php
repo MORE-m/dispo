@@ -176,7 +176,11 @@ return new class extends Migration
         });
 
         Schema::table('calculation_position_social_lines', function (Blueprint $table): void {
-            $table->dropForeign('calc_pos_social_lines_booster_price_fk');
+            $this->dropForeignByNameOrColumn(
+                $table,
+                'calc_pos_social_lines_booster_price_fk',
+                'social_booster_price_list_id',
+            );
             $table->dropColumn([
                 'booster_amount',
                 'booster_starts_on',
@@ -197,12 +201,30 @@ return new class extends Migration
         });
 
         Schema::table('calculation_position_social_groups', function (Blueprint $table): void {
-            $table->dropForeign('calc_pos_social_groups_influencer_fk');
+            $this->dropForeignByNameOrColumn(
+                $table,
+                'calc_pos_social_groups_influencer_fk',
+                'influencer_id',
+            );
             $table->dropColumn(['influencer_id', 'influencer_display_name']);
         });
 
         Schema::dropIfExists('influencer_advertising_medium');
         Schema::dropIfExists('influencer_inventory');
         Schema::dropIfExists('influencers');
+    }
+
+    /**
+     * SQLite kennt keine benannten Constraints in ALTER TABLE.
+     */
+    private function dropForeignByNameOrColumn(Blueprint $table, string $name, string $column): void
+    {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            $table->dropForeign([$column]);
+
+            return;
+        }
+
+        $table->dropForeign($name);
     }
 };
