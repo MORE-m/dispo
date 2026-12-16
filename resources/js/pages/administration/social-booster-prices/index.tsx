@@ -10,12 +10,20 @@ type ServiceType = {
     name: string;
     advertising_medium_id: number;
 };
+type Influencer = {
+    id: number;
+    display_name: string;
+    inventory_ids: number[];
+    advertising_medium_ids: number[];
+};
 type BoosterList = {
     id: number;
     name: string;
     inventory_name: string | null;
     medium_name: string | null;
     service_type_name: string | null;
+    influencer_id?: number | null;
+    influencer_name?: string | null;
     year: number;
     revision_number: number;
     status: string;
@@ -35,17 +43,20 @@ export default function SocialBoosterPricesIndex({
     inventories,
     inventoriesByMedium,
     serviceTypes,
+    influencers = [],
 }: {
     lists: BoosterList[];
     media: Medium[];
     inventories: Inventory[];
     inventoriesByMedium: Record<string, number[]>;
     serviceTypes: ServiceType[];
+    influencers?: Influencer[];
 }) {
     const form = useForm({
         advertising_medium_id: media[0]?.id ?? 0,
         inventory_id: '' as number | '',
         social_service_type_id: '' as number | '',
+        influencer_id: '' as number | '',
         year: new Date().getFullYear(),
         name: '',
         amount: '',
@@ -60,6 +71,15 @@ export default function SocialBoosterPricesIndex({
         (type) =>
             type.advertising_medium_id === form.data.advertising_medium_id,
     );
+    const scopedInfluencers = influencers.filter((influencer) => {
+        const inventoryOk =
+            form.data.inventory_id === '' ||
+            influencer.inventory_ids.includes(Number(form.data.inventory_id));
+        const mediumOk = influencer.advertising_medium_ids.includes(
+            form.data.advertising_medium_id,
+        );
+        return inventoryOk && mediumOk;
+    });
 
     return (
         <>
@@ -106,6 +126,7 @@ export default function SocialBoosterPricesIndex({
                                     ),
                                     inventory_id: '',
                                     social_service_type_id: '',
+                                    influencer_id: '',
                                 })
                             }
                         >
@@ -122,18 +143,48 @@ export default function SocialBoosterPricesIndex({
                             className="mt-1 w-full rounded border px-3 py-2"
                             value={form.data.inventory_id}
                             onChange={(e) =>
-                                form.setData(
-                                    'inventory_id',
-                                    e.target.value === ''
-                                        ? ''
-                                        : Number(e.target.value),
-                                )
+                                form.setData({
+                                    ...form.data,
+                                    inventory_id:
+                                        e.target.value === ''
+                                            ? ''
+                                            : Number(e.target.value),
+                                    influencer_id: '',
+                                })
                             }
                         >
                             <option value="">Inventar wählen</option>
                             {mediumInventories.map((inventory) => (
                                 <option key={inventory.id} value={inventory.id}>
                                     {inventory.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="text-sm">
+                        Influencer (optional)
+                        <select
+                            className="mt-1 w-full rounded border px-3 py-2"
+                            data-test="social-booster-price-influencer"
+                            value={form.data.influencer_id}
+                            onChange={(e) =>
+                                form.setData(
+                                    'influencer_id',
+                                    e.target.value === ''
+                                        ? ''
+                                        : Number(e.target.value),
+                                )
+                            }
+                        >
+                            <option value="">
+                                Allgemein (ohne Influencer)
+                            </option>
+                            {scopedInfluencers.map((influencer) => (
+                                <option
+                                    key={influencer.id}
+                                    value={influencer.id}
+                                >
+                                    {influencer.display_name}
                                 </option>
                             ))}
                         </select>
@@ -215,6 +266,7 @@ export default function SocialBoosterPricesIndex({
                             <th className="py-2">Werbemittel</th>
                             <th>Inventar</th>
                             <th>Leistungsart</th>
+                            <th>Influencer</th>
                             <th>Jahr</th>
                             <th>Rev</th>
                             <th>Betrag</th>
@@ -226,7 +278,7 @@ export default function SocialBoosterPricesIndex({
                         {lists.length === 0 && (
                             <tr>
                                 <td
-                                    colSpan={8}
+                                    colSpan={9}
                                     className="text-muted-foreground py-3"
                                 >
                                     Keine Standardbeträge hinterlegt: der
@@ -239,6 +291,7 @@ export default function SocialBoosterPricesIndex({
                                 <td className="py-2">{list.medium_name}</td>
                                 <td>{list.inventory_name}</td>
                                 <td>{list.service_type_name ?? 'Alle'}</td>
+                                <td>{list.influencer_name ?? 'Allgemein'}</td>
                                 <td>{list.year}</td>
                                 <td>{list.revision_number}</td>
                                 <td>{list.amount}</td>

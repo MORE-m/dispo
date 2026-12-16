@@ -188,6 +188,9 @@ class DispoOrderController extends Controller
 
         $dispoOrder->load([
             'positions.fieldValues.snapshotFieldDefinition',
+            'positions.socialGroups',
+            'positions.socialLines',
+            'positions.socialBooster',
             'productionLines',
             'fieldValues.snapshotFieldDefinition',
             'configurationSnapshot.fieldDefinitions',
@@ -1108,6 +1111,29 @@ class DispoOrderController extends Controller
                     'operational_flight_valid' => OperationalFlightContract::positionHasValidFlight($position),
                     'dynamic_field_values' => $dynamicValues['positions'][(int) $position->id] ?? [],
                     'dynamic_field_captured' => $dynamicValues['positions_captured'][(int) $position->id] ?? [],
+                    'social_booster_model' => (string) ($position->social_booster_model ?? 'legacy'),
+                    'social_groups' => $position->socialGroups->map(static fn ($group): array => [
+                        'id' => $group->id,
+                        'label' => $group->label,
+                        'influencer_id' => $group->influencer_id,
+                        'influencer_display_name' => $group->influencer_display_name,
+                        'sort' => (int) $group->sort,
+                    ])->values()->all(),
+                    'social_lines' => $position->socialLines->map(static fn ($line): array => [
+                        'id' => $line->id,
+                        'service_type_name' => $line->service_type_name,
+                        'service_type_code' => $line->service_type_code,
+                        'quantity' => (string) $line->quantity,
+                        'unit_price' => (string) $line->unit_price,
+                        'line_total' => (string) $line->line_total,
+                        'booster_amount' => (string) ($line->booster_amount ?? '0'),
+                        'social_group_id' => $line->social_group_id,
+                        'sort' => (int) $line->sort,
+                    ])->values()->all(),
+                    'social_booster' => $position->socialBooster === null ? null : [
+                        'amount' => (string) $position->socialBooster->amount,
+                        'planning_notes' => $position->socialBooster->planning_notes,
+                    ],
                 ];
             })->all(),
         ];

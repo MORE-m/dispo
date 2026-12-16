@@ -25,6 +25,16 @@ class DispoOrderPositionSocialLine extends Model
         'social_price_list_revision',
         'line_total',
         'planning_notes',
+        'booster_amount',
+        'booster_starts_on',
+        'booster_ends_on',
+        'booster_planning_notes',
+        'booster_price_source',
+        'booster_list_amount',
+        'booster_price_list_version',
+        'booster_price_list_year',
+        'booster_price_list_revision',
+        'booster_price_list_scope',
         'sort',
     ];
 
@@ -41,6 +51,12 @@ class DispoOrderPositionSocialLine extends Model
             'social_price_list_year' => 'integer',
             'social_price_list_revision' => 'integer',
             'line_total' => 'decimal:2',
+            'booster_amount' => 'decimal:2',
+            'booster_starts_on' => 'date',
+            'booster_ends_on' => 'date',
+            'booster_list_amount' => 'decimal:2',
+            'booster_price_list_year' => 'integer',
+            'booster_price_list_revision' => 'integer',
             'sort' => 'integer',
         ];
     }

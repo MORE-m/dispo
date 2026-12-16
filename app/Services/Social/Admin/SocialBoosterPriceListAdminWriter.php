@@ -4,6 +4,7 @@ namespace App\Services\Social\Admin;
 
 use App\Enums\PriceListStatus;
 use App\Models\AdvertisingMedium;
+use App\Models\Influencer;
 use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\SocialBoosterPriceList;
@@ -36,6 +37,11 @@ final class SocialBoosterPriceListAdminWriter
             $medium = $this->assertSocialMedium((int) ($payload['advertising_medium_id'] ?? 0));
             $inventory = $this->assertInventory((int) ($payload['inventory_id'] ?? 0), $medium);
             $type = $this->assertServiceType($payload['social_service_type_id'] ?? null, $medium);
+            $influencerId = $this->assertOptionalInfluencerId(
+                $payload['influencer_id'] ?? null,
+                (int) $inventory->id,
+                (int) $medium->id,
+            );
             $year = $this->assertYear($payload['year'] ?? null);
             $name = $this->assertName((string) ($payload['name'] ?? ''));
             $amount = $this->assertAmount($payload['amount'] ?? null);
@@ -45,6 +51,7 @@ final class SocialBoosterPriceListAdminWriter
                 (int) $medium->id,
                 $type?->id !== null ? (int) $type->id : null,
                 $year,
+                $influencerId,
             );
             $this->lockScope($scopeKey);
 
@@ -56,6 +63,8 @@ final class SocialBoosterPriceListAdminWriter
                 'inventory_id' => $inventory->id,
                 'advertising_medium_id' => $medium->id,
                 'social_service_type_id' => $type?->id,
+                'influencer_id' => $influencerId,
+                'influencer_scope_id' => SocialBoosterPriceList::influencerScopeId($influencerId),
                 'year' => $year,
                 'name' => $name,
                 'version' => (string) $revision,
@@ -200,6 +209,32 @@ final class SocialBoosterPriceListAdminWriter
         return $type;
     }
 
+    private function assertOptionalInfluencerId(mixed $raw, int $inventoryId, int $mediumId): ?int
+    {
+        if ($raw === null || $raw === '' || (int) $raw === 0) {
+            return null;
+        }
+
+        $id = (int) $raw;
+        /** @var Influencer|null $influencer */
+        $influencer = Influencer::query()->whereKey($id)->first();
+        if ($influencer === null || ! $influencer->is_active) {
+            throw ValidationException::withMessages([
+                'influencer_id' => 'Influencer ist unbekannt oder nicht aktiv.',
+            ]);
+        }
+
+        $assignedInventory = $influencer->inventories()->whereKey($inventoryId)->exists();
+        $assignedMedium = $influencer->advertisingMedia()->whereKey($mediumId)->exists();
+        if (! $assignedInventory || ! $assignedMedium) {
+            throw ValidationException::withMessages([
+                'influencer_id' => 'Influencer ist für dieses Inventar bzw. Werbemittel nicht zugeordnet.',
+            ]);
+        }
+
+        return $id;
+    }
+
     private function assertYear(mixed $raw): int
     {
         $year = is_numeric($raw) ? (int) $raw : 0;
@@ -273,6 +308,8 @@ final class SocialBoosterPriceListAdminWriter
             'inventory_id' => $list->inventory_id,
             'advertising_medium_id' => $list->advertising_medium_id,
             'social_service_type_id' => $list->social_service_type_id,
+            'influencer_id' => $list->influencer_id,
+            'influencer_scope_id' => $list->influencer_scope_id,
             'year' => $list->year,
             'revision_number' => $list->revision_number,
             'status' => $list->status->value,

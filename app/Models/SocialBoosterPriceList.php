@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  * @property int $inventory_id
  * @property int $advertising_medium_id
  * @property int|null $social_service_type_id
+ * @property int|null $influencer_id
+ * @property int $influencer_scope_id
  * @property int $year
  * @property string $name
  * @property string $version
@@ -34,6 +36,8 @@ class SocialBoosterPriceList extends Model
         'inventory_id',
         'advertising_medium_id',
         'social_service_type_id',
+        'influencer_id',
+        'influencer_scope_id',
         'year',
         'name',
         'version',
@@ -62,9 +66,26 @@ class SocialBoosterPriceList extends Model
         ];
     }
 
-    public static function scopeKeyFor(int $inventoryId, int $mediumId, ?int $serviceTypeId, int $year): string
+    public static function scopeKeyFor(
+        int $inventoryId,
+        int $mediumId,
+        ?int $serviceTypeId,
+        int $year,
+        ?int $influencerId = null,
+    ): string {
+        return sprintf(
+            'i%d:m%d:t%d:inf%d:y%d',
+            $inventoryId,
+            $mediumId,
+            $serviceTypeId ?? 0,
+            $influencerId ?? 0,
+            $year,
+        );
+    }
+
+    public static function influencerScopeId(?int $influencerId): int
     {
-        return sprintf('i%d:m%d:t%d:y%d', $inventoryId, $mediumId, $serviceTypeId ?? 0, $year);
+        return $influencerId ?? 0;
     }
 
     /**
@@ -89,5 +110,13 @@ class SocialBoosterPriceList extends Model
     public function serviceType(): BelongsTo
     {
         return $this->belongsTo(SocialServiceType::class, 'social_service_type_id');
+    }
+
+    /**
+     * @return BelongsTo<Influencer, $this>
+     */
+    public function influencer(): BelongsTo
+    {
+        return $this->belongsTo(Influencer::class);
     }
 }

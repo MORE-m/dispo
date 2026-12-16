@@ -379,6 +379,7 @@ type PositionDraft = {
     social_groups: import('@/lib/social-media-wizard').SocialGroupDraft[];
     social_lines: import('@/lib/social-media-wizard').SocialLineDraft[];
     social_booster: import('@/lib/social-media-wizard').SocialBoosterDraft;
+    social_booster_model: import('@/lib/social-media-wizard').SocialBoosterModel;
 };
 
 type PeriodValue = { start: string | null; end: string | null } | null;
@@ -4844,6 +4845,9 @@ export default function CalculationWizard({
                                                                                 position.social_lines,
                                                                             social_booster:
                                                                                 position.social_booster,
+                                                                            social_booster_model:
+                                                                                position.social_booster_model ??
+                                                                                'per_line',
                                                                             production_lines:
                                                                                 position.production_lines ??
                                                                                 [],

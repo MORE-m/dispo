@@ -12,6 +12,15 @@ export const SOCIAL_MEDIA_METHOD_KEY = 'social_media';
 
 export type SocialPriceSource = 'admin_list' | 'individual';
 
+export type SocialLineBoosterDraft = {
+    amount: string;
+    starts_on: string;
+    ends_on: string;
+    planning_notes: string;
+    price_source?: 'admin_list' | 'individual' | null;
+    list_amount?: string | null;
+};
+
 export type SocialLineDraft = {
     client_key: string;
     social_group_client_key: string | null;
@@ -25,12 +34,17 @@ export type SocialLineDraft = {
     list_unit_price: string | null;
     price_source: SocialPriceSource;
     planning_notes: string;
+    /** SOCIAL-V2: Boosterbudget der Leistungszeile (Gesamtbetrag, keine × Menge). */
+    booster: SocialLineBoosterDraft;
     sort: number;
 };
 
 export type SocialGroupDraft = {
     client_key: string;
     label: string;
+    /** SOCIAL-V2: Stammdaten-Influencer; null = Legacy-Freitext / ohne Influencer. */
+    influencer_id: number | null;
+    influencer_display_name: string | null;
     sort: number;
 };
 
@@ -44,10 +58,14 @@ export type SocialBoosterDraft = {
     list_amount?: string | null;
 };
 
+export type SocialBoosterModel = 'legacy' | 'per_line';
+
 export type SocialMediaDraftFields = {
     social_groups: SocialGroupDraft[];
     social_lines: SocialLineDraft[];
     social_booster: SocialBoosterDraft;
+    /** SOCIAL-V2 REV-03: legacy = positionsweit; per_line = Summe der Leistungszeilen. */
+    social_booster_model: SocialBoosterModel;
     /** Zusatzkosten; teilt PositionDraft.production_lines (erweitert um Social-Felder). */
     production_lines: ProductionLineDraft[];
 };
@@ -70,12 +88,13 @@ export function emptySocialBooster(): SocialBoosterDraft {
 /** Nur Social-Kernfelder – überschreibt keine Spot-`production_lines`. */
 export function emptySocialMediaCoreFields(): Pick<
     SocialMediaDraftFields,
-    'social_groups' | 'social_lines' | 'social_booster'
+    'social_groups' | 'social_lines' | 'social_booster' | 'social_booster_model'
 > {
     return {
         social_groups: [],
         social_lines: [],
         social_booster: emptySocialBooster(),
+        social_booster_model: 'per_line',
     };
 }
 
@@ -108,6 +127,15 @@ function scalarString(value: unknown, fallback = ''): string {
     return fallback;
 }
 
+export function emptySocialLineBooster(): SocialLineBoosterDraft {
+    return {
+        amount: '',
+        starts_on: '',
+        ends_on: '',
+        planning_notes: '',
+    };
+}
+
 export function createEmptySocialLine(sort = 10): SocialLineDraft {
     return {
         client_key: newClientKey('line'),
@@ -122,6 +150,7 @@ export function createEmptySocialLine(sort = 10): SocialLineDraft {
         list_unit_price: null,
         price_source: 'individual',
         planning_notes: '',
+        booster: emptySocialLineBooster(),
         sort,
     };
 }
@@ -130,6 +159,8 @@ export function createEmptySocialGroup(sort = 10): SocialGroupDraft {
     return {
         client_key: newClientKey('group'),
         label: '',
+        influencer_id: null,
+        influencer_display_name: null,
         sort,
     };
 }
@@ -256,12 +287,19 @@ export function buildSocialMediaPayload(position: {
     social_groups: SocialGroupDraft[];
     social_lines: SocialLineDraft[];
     social_booster: SocialBoosterDraft;
+    social_booster_model?: SocialBoosterModel;
     production_lines: SocialMediaDraftFields['production_lines'];
     dynamic_field_values: Record<
         string,
         string | number | boolean | null | Record<string, string | null>
     >;
 }) {
+    const boosterModel = position.social_booster_model ?? 'per_line';
+    const lineBoosterSum = position.social_lines.reduce((sum, line) => {
+        const value = Number((line.booster.amount || '0').replace(',', '.'));
+        return sum + (Number.isFinite(value) ? value : 0);
+    }, 0);
+
     return {
         id: position.id ?? null,
         client_key: position.client_key,
@@ -272,9 +310,12 @@ export function buildSocialMediaPayload(position: {
         position_discount_percent: '0' as const,
         ae_percent: '0' as const,
         position_discounts: [] as never[],
+        social_booster_model: boosterModel,
         social_groups: position.social_groups.map((g) => ({
             client_key: g.client_key,
-            label: g.label,
+            label: g.influencer_display_name || g.label,
+            influencer_id: g.influencer_id,
+            influencer_display_name: g.influencer_display_name,
             sort: g.sort,
         })),
         social_lines: position.social_lines.map((line) => ({
@@ -287,13 +328,37 @@ export function buildSocialMediaPayload(position: {
             unit_price: line.unit_price.replace(',', '.'),
             price_source: line.price_source,
             planning_notes: line.planning_notes || null,
+            booster_amount: (line.booster.amount || '0').replace(',', '.'),
+            booster_starts_on: line.booster.starts_on || null,
+            booster_ends_on: line.booster.ends_on || null,
+            booster_planning_notes: line.booster.planning_notes || null,
             sort: line.sort,
         })),
         social_booster: {
-            amount: (position.social_booster.amount || '0').replace(',', '.'),
-            starts_on: position.social_booster.starts_on || null,
-            ends_on: position.social_booster.ends_on || null,
-            planning_notes: position.social_booster.planning_notes || null,
+            // per_line: abgeleitete Summe nur zur Anzeige/Persistenz; Engine nutzt Lines.
+            // legacy: positionsweiter Betrag.
+            amount: String(
+                boosterModel === 'per_line'
+                    ? lineBoosterSum
+                    : Number(
+                          (position.social_booster.amount || '0').replace(
+                              ',',
+                              '.',
+                          ),
+                      ) || 0,
+            ),
+            starts_on:
+                boosterModel === 'per_line'
+                    ? null
+                    : position.social_booster.starts_on || null,
+            ends_on:
+                boosterModel === 'per_line'
+                    ? null
+                    : position.social_booster.ends_on || null,
+            planning_notes:
+                boosterModel === 'per_line'
+                    ? null
+                    : position.social_booster.planning_notes || null,
         },
         production_lines: position.production_lines
             .filter(
@@ -318,11 +383,19 @@ export function hydrateSocialMediaFromSaved(position: {
     social_groups?: Array<Record<string, unknown>> | null;
     social_lines?: Array<Record<string, unknown>> | null;
     social_booster?: Record<string, unknown> | null;
+    social_booster_model?: string | null;
     production_lines?: Array<Record<string, unknown>> | null;
 }): SocialMediaDraftFields {
     const groups = (position.social_groups ?? []).map((g, index) => ({
         client_key: scalarString(g.client_key, `group-${index + 1}`),
         label: scalarString(g.label),
+        influencer_id:
+            typeof g.influencer_id === 'number' ? g.influencer_id : null,
+        influencer_display_name:
+            g.influencer_display_name === null ||
+            g.influencer_display_name === undefined
+                ? null
+                : scalarString(g.influencer_display_name),
         sort: Number(g.sort ?? (index + 1) * 10),
     }));
 
@@ -365,27 +438,50 @@ export function hydrateSocialMediaFromSaved(position: {
                     ? 'admin_list'
                     : 'individual',
             planning_notes: scalarString(line.planning_notes),
+            booster: {
+                amount: scalarString(line.booster_amount),
+                starts_on: scalarString(line.booster_starts_on),
+                ends_on: scalarString(line.booster_ends_on),
+                planning_notes: scalarString(line.booster_planning_notes),
+                price_source:
+                    line.booster_price_source === 'admin_list' ||
+                    line.booster_price_source === 'individual'
+                        ? line.booster_price_source
+                        : null,
+                list_amount:
+                    line.booster_list_amount === null ||
+                    line.booster_list_amount === undefined
+                        ? null
+                        : scalarString(line.booster_list_amount),
+            },
             sort: Number(line.sort ?? (index + 1) * 10),
         } satisfies SocialLineDraft;
     });
 
+    const boosterModel: SocialBoosterModel =
+        position.social_booster_model === 'legacy' ? 'legacy' : 'per_line';
+
     const boosterRaw = position.social_booster ?? {};
-    const booster: SocialBoosterDraft = {
-        amount: scalarString(boosterRaw.amount),
-        starts_on: scalarString(boosterRaw.starts_on),
-        ends_on: scalarString(boosterRaw.ends_on),
-        planning_notes: scalarString(boosterRaw.planning_notes),
-        price_source:
-            boosterRaw.price_source === 'admin_list' ||
-            boosterRaw.price_source === 'individual'
-                ? boosterRaw.price_source
-                : null,
-        list_amount:
-            boosterRaw.list_amount === null ||
-            boosterRaw.list_amount === undefined
-                ? null
-                : scalarString(boosterRaw.list_amount),
-    };
+    // per_line: Aggregat nicht als editierbaren Legacy-Booster übernehmen (REV-03).
+    const booster: SocialBoosterDraft =
+        boosterModel === 'per_line'
+            ? emptySocialBooster()
+            : {
+                  amount: scalarString(boosterRaw.amount),
+                  starts_on: scalarString(boosterRaw.starts_on),
+                  ends_on: scalarString(boosterRaw.ends_on),
+                  planning_notes: scalarString(boosterRaw.planning_notes),
+                  price_source:
+                      boosterRaw.price_source === 'admin_list' ||
+                      boosterRaw.price_source === 'individual'
+                          ? boosterRaw.price_source
+                          : null,
+                  list_amount:
+                      boosterRaw.list_amount === null ||
+                      boosterRaw.list_amount === undefined
+                          ? null
+                          : scalarString(boosterRaw.list_amount),
+              };
 
     const production = (position.production_lines ?? []).map((line, index) => ({
         client_key: scalarString(line.client_key, `prod-${index + 1}`),
@@ -404,6 +500,7 @@ export function hydrateSocialMediaFromSaved(position: {
         social_groups: groups,
         social_lines: lines.length > 0 ? lines : [createEmptySocialLine()],
         social_booster: booster,
+        social_booster_model: boosterModel,
         production_lines: production,
     };
 }

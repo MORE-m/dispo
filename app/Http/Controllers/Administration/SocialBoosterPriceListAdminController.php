@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Administration;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdvertisingMedium;
+use App\Models\Influencer;
 use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\SocialBoosterPriceList;
@@ -25,7 +26,7 @@ class SocialBoosterPriceListAdminController extends Controller
         $this->authorize('access-administration');
 
         $lists = SocialBoosterPriceList::query()
-            ->with(['inventory', 'serviceType', 'advertisingMedium'])
+            ->with(['inventory', 'serviceType', 'advertisingMedium', 'influencer'])
             ->orderByDesc('year')
             ->orderByDesc('revision_number')
             ->limit(200)
@@ -40,6 +41,8 @@ class SocialBoosterPriceListAdminController extends Controller
                 'medium_name' => $list->advertisingMedium?->name,
                 'social_service_type_id' => $list->social_service_type_id,
                 'service_type_name' => $list->serviceType?->name,
+                'influencer_id' => $list->influencer_id,
+                'influencer_name' => $list->influencer?->display_name,
                 'year' => $list->year,
                 'revision_number' => $list->revision_number,
                 'status' => $list->status->value,
@@ -59,6 +62,18 @@ class SocialBoosterPriceListAdminController extends Controller
             $inventoriesByMedium[(int) $rule->advertising_medium_id][] = (int) $rule->inventory_id;
         }
 
+        $influencers = Influencer::query()
+            ->where('is_active', true)
+            ->with(['inventories:id', 'advertisingMedia:id'])
+            ->orderBy('display_name')
+            ->get()
+            ->map(fn (Influencer $influencer): array => [
+                'id' => $influencer->id,
+                'display_name' => $influencer->display_name,
+                'inventory_ids' => $influencer->inventories->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+                'advertising_medium_ids' => $influencer->advertisingMedia->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+            ]);
+
         return Inertia::render('administration/social-booster-prices/index', [
             'lists' => $lists,
             'media' => $media,
@@ -69,6 +84,7 @@ class SocialBoosterPriceListAdminController extends Controller
                 ->orderBy('sort')
                 ->orderBy('name')
                 ->get(['id', 'code', 'name', 'advertising_medium_id']),
+            'influencers' => $influencers,
         ]);
     }
 

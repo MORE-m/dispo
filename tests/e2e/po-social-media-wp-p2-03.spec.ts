@@ -193,9 +193,11 @@ test.describe('WP-P2-03 Social Media Browser Workflow', () => {
             .selectOption({ label: fixture.service_type.name });
         await page.locator('[data-test="social-line-quantity-0-1"]').fill('1');
 
-        // SOC-02: Booster erst nach bewusstem Hinzufügen editierbar.
-        await page.locator('[data-test="social-booster-add-0"]').click();
-        await page.locator('[data-test="social-booster-amount-0"]').fill('100');
+        // SOCIAL-V2: Boosterbudget je Leistungszeile (bewusst hinzufügen).
+        await page.locator('[data-test="social-line-booster-add-0-0"]').click();
+        await page
+            .locator('[data-test="social-line-booster-amount-0-0"]')
+            .fill('100');
 
         await page.locator('[data-test="social-add-production-0"]').click();
         await page
@@ -219,7 +221,7 @@ test.describe('WP-P2-03 Social Media Browser Workflow', () => {
             fullPage: true,
         });
         await page
-            .locator('[data-test="social-booster-amount-0"]')
+            .locator('[data-test="social-line-booster-amount-0-0"]')
             .scrollIntoViewIfNeeded();
         await page
             .locator('[data-test="social-production-label-0-0"]')
@@ -264,6 +266,20 @@ test.describe('WP-P2-03 Social Media Browser Workflow', () => {
             ),
         ).toBe(100);
         expect(
+            sqliteScalar(
+                'select cast(social_booster_model as text) from calculation_positions where id=?',
+                [positionId],
+            ),
+        ).toBe('per_line');
+        expect(
+            Number(
+                sqliteScalar(
+                    'select cast(booster_amount as text) from calculation_position_social_lines where calculation_position_id=? order by sort limit 1',
+                    [positionId],
+                ),
+            ),
+        ).toBe(100);
+        expect(
             Number(
                 sqliteScalar(
                     'select count(*) from calculation_position_social_lines where calculation_position_id=?',
@@ -293,7 +309,7 @@ test.describe('WP-P2-03 Social Media Browser Workflow', () => {
             page.locator('[data-test="social-line-0-1"]'),
         ).toBeVisible({ timeout: 30_000 });
         await expect(
-            page.locator('[data-test="social-booster-amount-0"]'),
+            page.locator('[data-test="social-line-booster-amount-0-0"]'),
         ).toHaveValue(/100/);
 
         // Screenshots: gespeicherte Kalkulation (Wizard Schritt 2)

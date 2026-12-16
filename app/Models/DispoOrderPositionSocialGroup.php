@@ -12,6 +12,8 @@ class DispoOrderPositionSocialGroup extends Model
         'dispo_order_position_id',
         'client_key',
         'label',
+        'influencer_id',
+        'influencer_display_name',
         'sort',
     ];
 

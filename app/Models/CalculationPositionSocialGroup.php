@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $calculation_position_id
  * @property string|null $client_key
  * @property string $label
+ * @property int|null $influencer_id
+ * @property string|null $influencer_display_name
  * @property int $sort
  */
 class CalculationPositionSocialGroup extends Model
@@ -21,6 +23,8 @@ class CalculationPositionSocialGroup extends Model
         'calculation_position_id',
         'client_key',
         'label',
+        'influencer_id',
+        'influencer_display_name',
         'sort',
     ];
 
@@ -48,5 +52,13 @@ class CalculationPositionSocialGroup extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(CalculationPositionSocialLine::class, 'social_group_id')->orderBy('sort');
+    }
+
+    /**
+     * @return BelongsTo<Influencer, $this>
+     */
+    public function influencer(): BelongsTo
+    {
+        return $this->belongsTo(Influencer::class);
     }
 }

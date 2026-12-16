@@ -42,6 +42,10 @@ INITIAL_CLONE_T_CONFIG=(
   # Pre-UAT-02 Social (erscheinen nach Feature-Migration auf dem Clone)
   social_addon_policies
   social_booster_price_lists
+  # SOCIAL-V2: Influencer-Stammdaten und Zuordnungen (fachliche Konfiguration)
+  influencers
+  influencer_inventory
+  influencer_advertising_medium
   # Pre-UAT-02 SWF
   swf_schedules
 )

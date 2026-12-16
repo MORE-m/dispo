@@ -12,9 +12,11 @@ use App\Models\AdvertisingCategory;
 use App\Models\AdvertisingMedium;
 use App\Models\AdvertisingMediumCalculationMethod;
 use App\Models\CalculationMethod;
+use App\Models\Influencer;
 use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\Organization;
+use App\Models\SocialBoosterPriceList;
 use App\Models\SocialPriceList;
 use App\Models\SocialServiceType;
 use App\Models\User;
@@ -44,6 +46,12 @@ class E2ESocialMediaWpP203Seeder extends Seeder
     public const string MEDIUM_CODE = 'online_facebook_e2e';
 
     public const string SERVICE_CODE = 'story_e2e';
+
+    public const string REEL_SERVICE_CODE = 'reel_e2e';
+
+    public const string INFLUENCER_ACTIVE = 'E2E Influencer Aktiv';
+
+    public const string INFLUENCER_INACTIVE = 'E2E Influencer Inaktiv';
 
     public function run(): void
     {
@@ -195,18 +203,33 @@ class E2ESocialMediaWpP203Seeder extends Seeder
             ],
         );
 
+        $reelType = SocialServiceType::query()->updateOrCreate(
+            ['code' => self::REEL_SERVICE_CODE],
+            [
+                'name' => 'Reel E2E',
+                'advertising_medium_id' => $medium->id,
+                'unit' => SocialServiceUnit::Piece->value,
+                'sort' => 20,
+                'is_active' => true,
+                'lock_version' => 1,
+            ],
+        );
+
         $year = PriceListCalendar::currentYear();
         $price = SocialPriceList::query()
             ->where('inventory_id', $inventory->id)
             ->where('social_service_type_id', $serviceType->id)
             ->where('year', $year)
             ->where('status', PriceListStatus::Active->value)
+            ->where('influencer_scope_id', 0)
             ->first();
         if ($price === null) {
             $price = SocialPriceList::factory()->create([
                 'inventory_id' => $inventory->id,
                 'advertising_medium_id' => $medium->id,
                 'social_service_type_id' => $serviceType->id,
+                'influencer_id' => null,
+                'influencer_scope_id' => 0,
                 'year' => $year,
                 'status' => PriceListStatus::Active,
                 'unit' => SocialServiceUnit::Piece,
@@ -216,6 +239,95 @@ class E2ESocialMediaWpP203Seeder extends Seeder
                 'name' => 'Social E2E Preis',
             ]);
         }
+
+        $reelPrice = SocialPriceList::query()
+            ->where('inventory_id', $inventory->id)
+            ->where('social_service_type_id', $reelType->id)
+            ->where('year', $year)
+            ->where('status', PriceListStatus::Active->value)
+            ->where('influencer_scope_id', 0)
+            ->first();
+        if ($reelPrice === null) {
+            $reelPrice = SocialPriceList::factory()->create([
+                'inventory_id' => $inventory->id,
+                'advertising_medium_id' => $medium->id,
+                'social_service_type_id' => $reelType->id,
+                'influencer_id' => null,
+                'influencer_scope_id' => 0,
+                'year' => $year,
+                'status' => PriceListStatus::Active,
+                'unit' => SocialServiceUnit::Piece,
+                'unit_price' => '800.00',
+                'revision_number' => 1,
+                'version' => '1',
+                'name' => 'Social E2E Reel Preis',
+            ]);
+        }
+
+        $activeInfluencer = Influencer::query()->updateOrCreate(
+            ['display_name' => self::INFLUENCER_ACTIVE],
+            ['is_active' => true, 'lock_version' => 1],
+        );
+        $activeInfluencer->inventories()->sync([(int) $inventory->id]);
+        $activeInfluencer->advertisingMedia()->sync([(int) $medium->id]);
+
+        $inactiveInfluencer = Influencer::query()->updateOrCreate(
+            ['display_name' => self::INFLUENCER_INACTIVE],
+            ['is_active' => false, 'lock_version' => 1],
+        );
+        $inactiveInfluencer->inventories()->sync([(int) $inventory->id]);
+        $inactiveInfluencer->advertisingMedia()->sync([(int) $medium->id]);
+
+        $storyBooster = SocialBoosterPriceList::query()->updateOrCreate(
+            [
+                'inventory_id' => $inventory->id,
+                'advertising_medium_id' => $medium->id,
+                'social_service_type_id' => $serviceType->id,
+                'year' => $year,
+                'influencer_scope_id' => 0,
+            ],
+            [
+                'name' => 'E2E Story Booster',
+                'version' => '1',
+                'revision_number' => 1,
+                'lock_version' => 1,
+                'status' => PriceListStatus::Active->value,
+                'amount' => '50.00',
+                'influencer_id' => null,
+                'scope_key' => SocialBoosterPriceList::scopeKeyFor(
+                    (int) $inventory->id,
+                    (int) $medium->id,
+                    (int) $serviceType->id,
+                    $year,
+                    null,
+                ),
+            ],
+        );
+        $reelBooster = SocialBoosterPriceList::query()->updateOrCreate(
+            [
+                'inventory_id' => $inventory->id,
+                'advertising_medium_id' => $medium->id,
+                'social_service_type_id' => $reelType->id,
+                'year' => $year,
+                'influencer_scope_id' => 0,
+            ],
+            [
+                'name' => 'E2E Reel Booster',
+                'version' => '1',
+                'revision_number' => 1,
+                'lock_version' => 1,
+                'status' => PriceListStatus::Active->value,
+                'amount' => '150.00',
+                'influencer_id' => null,
+                'scope_key' => SocialBoosterPriceList::scopeKeyFor(
+                    (int) $inventory->id,
+                    (int) $medium->id,
+                    (int) $reelType->id,
+                    $year,
+                    null,
+                ),
+            ],
+        );
 
         AdvertisingMedium::query()
             ->where('id', '!=', $medium->id)
@@ -245,10 +357,36 @@ class E2ESocialMediaWpP203Seeder extends Seeder
                 'code' => $serviceType->code,
                 'name' => $serviceType->name,
             ],
+            'reel_service_type' => [
+                'id' => $reelType->id,
+                'code' => $reelType->code,
+                'name' => $reelType->name,
+            ],
             'price' => [
                 'id' => $price->id,
                 'unit_price' => (string) $price->unit_price,
                 'year' => $year,
+            ],
+            'reel_price' => [
+                'id' => $reelPrice->id,
+                'unit_price' => (string) $reelPrice->unit_price,
+                'year' => $year,
+            ],
+            'influencer_active' => [
+                'id' => $activeInfluencer->id,
+                'display_name' => $activeInfluencer->display_name,
+            ],
+            'influencer_inactive' => [
+                'id' => $inactiveInfluencer->id,
+                'display_name' => $inactiveInfluencer->display_name,
+            ],
+            'booster_story' => [
+                'id' => $storyBooster->id,
+                'amount' => (string) $storyBooster->amount,
+            ],
+            'booster_reel' => [
+                'id' => $reelBooster->id,
+                'amount' => (string) $reelBooster->amount,
             ],
             'registry' => [
                 'catalog_pair_status' => 'released',

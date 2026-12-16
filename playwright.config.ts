@@ -63,6 +63,7 @@ export default defineConfig({
         '**/po-free-position-native-4.spec.ts',
         '**/po-free-position-native-5.spec.ts',
         '**/po-social-media-wp-p2-03.spec.ts',
+        '**/po-social-v2.spec.ts',
         '**/po-swf-promo-1-*.spec.ts',
         '**/po-swf-contest-1-*.spec.ts',
         '**/po-swf-calendar-1-*.spec.ts',

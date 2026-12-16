@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Http\Controllers\Controller;
+use App\Models\Influencer;
 use App\Models\Inventory;
 use App\Models\SocialPriceList;
 use App\Models\SocialServiceType;
@@ -36,6 +37,10 @@ class SocialPriceListAdminController extends Controller
                 'medium_code' => $list->advertisingMedium?->code,
                 'service_type_code' => $list->serviceType?->code,
                 'service_type_name' => $list->serviceType?->name,
+                'influencer_id' => $list->influencer_id,
+                'influencer_name' => $list->influencer_id !== null
+                    ? Influencer::query()->whereKey($list->influencer_id)->value('display_name')
+                    : null,
                 'year' => $list->year,
                 'revision_number' => $list->revision_number,
                 'status' => $list->status->value,
@@ -47,6 +52,17 @@ class SocialPriceListAdminController extends Controller
             'lists' => $lists,
             'inventories' => Inventory::query()->orderBy('name')->get(['id', 'code', 'name']),
             'serviceTypes' => SocialServiceType::query()->orderBy('name')->get(['id', 'code', 'name', 'advertising_medium_id']),
+            'influencers' => Influencer::query()
+                ->where('is_active', true)
+                ->with(['inventories:id', 'advertisingMedia:id'])
+                ->orderBy('display_name')
+                ->get()
+                ->map(fn (Influencer $influencer): array => [
+                    'id' => $influencer->id,
+                    'display_name' => $influencer->display_name,
+                    'inventory_ids' => $influencer->inventories->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+                    'advertising_medium_ids' => $influencer->advertisingMedia->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+                ]),
         ]);
     }
 

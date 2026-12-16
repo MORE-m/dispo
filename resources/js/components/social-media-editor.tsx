@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
+    addonPolicyForServiceType,
     addonUiMode,
     boosterPriceBadge,
     CAPTURED_HIDDEN_HINT,
@@ -8,6 +9,7 @@ import {
     formatEuro,
     missingRequiredProductionTypes,
     pickBoosterDefault,
+    pickBoosterForLine,
     productionBlockVisible,
     SOCIAL_ADDON_LABELS,
     selectableProductionTypes,
@@ -19,6 +21,7 @@ import {
     createEmptySocialGroup,
     createEmptySocialLine,
     emptySocialBooster,
+    emptySocialLineBooster,
     lineTotal,
     type SocialMediaDraftFields,
     type SocialLineDraft,
@@ -61,9 +64,16 @@ function firstError(
     return value;
 }
 
+type InfluencerOption = {
+    id: number;
+    display_name: string;
+};
+
 type MetadataResponse = {
     service_types: ServiceTypeOption[];
     prices_by_service_type_id: Record<string, PriceMeta>;
+    prices_by_influencer_id?: Record<string, Record<string, PriceMeta>>;
+    influencers?: InfluencerOption[];
     addon_policies?: SocialAddonPolicyMeta;
     booster_prices?: BoosterPriceMeta;
 };
@@ -97,11 +107,21 @@ export default function SocialMediaEditor({
     const [boosterMeta, setBoosterMeta] = useState<BoosterPriceMeta | null>(
         null,
     );
+    const [influencers, setInfluencers] = useState<InfluencerOption[]>([]);
+    const [pricesByInfluencer, setPricesByInfluencer] = useState<
+        Record<string, Record<string, PriceMeta>>
+    >({});
+    /** REV-02: bewusst geöffnete Line-Booster, unabhängig vom Betrag. */
+    const [openBoosterKeys, setOpenBoosterKeys] = useState<Set<string>>(
+        () => new Set(),
+    );
 
     useEffect(() => {
         if (!inventoryId || !advertisingMediumId) {
             setServiceTypes([]);
             setPrices({});
+            setPricesByInfluencer({});
+            setInfluencers([]);
             setAddonMeta(null);
             setBoosterMeta(null);
             return;
@@ -120,6 +140,8 @@ export default function SocialMediaEditor({
                 if (cancelled) return;
                 setServiceTypes(data.service_types ?? []);
                 setPrices(data.prices_by_service_type_id ?? {});
+                setPricesByInfluencer(data.prices_by_influencer_id ?? {});
+                setInfluencers(data.influencers ?? []);
                 setAddonMeta(data.addon_policies ?? null);
                 setBoosterMeta(data.booster_prices ?? null);
                 setLoadError(null);
@@ -146,7 +168,17 @@ export default function SocialMediaEditor({
         if (!type) {
             return;
         }
-        const price = prices[String(typeId)];
+        const line = position.social_lines[index];
+        const group = position.social_groups.find(
+            (row) => row.client_key === line?.social_group_client_key,
+        );
+        const influencerPrice =
+            group?.influencer_id != null
+                ? pricesByInfluencer[String(group.influencer_id)]?.[
+                      String(typeId)
+                  ]
+                : undefined;
+        const price = influencerPrice ?? prices[String(typeId)];
         updateLine(index, {
             social_service_type_id: type.id,
             service_type_code: type.code,
@@ -197,6 +229,16 @@ export default function SocialMediaEditor({
         position.production_lines,
     );
 
+    // REV-01: Single-Influencer-V2 vs. historische Multi-Gruppen.
+    const isMultiGroup = position.social_groups.length > 1;
+    const primaryGroup =
+        position.social_groups.length === 1 ? position.social_groups[0] : null;
+
+    // REV-03: Legacy-Positionsbooster nur bei explizitem Legacy-Vertrag.
+    const boosterModel = position.social_booster_model ?? 'per_line';
+    const showLegacyBooster =
+        boosterModel === 'legacy' && boosterMode !== 'hidden';
+
     const addProductionLine = (type: SocialProductionAddonKey) =>
         onChange({
             production_lines: [
@@ -213,6 +255,66 @@ export default function SocialMediaEditor({
             ],
         });
 
+    const addSocialLine = () => {
+        const sort = (position.social_lines.length + 1) * 10;
+        const line = createEmptySocialLine(sort);
+        // REV-01: neue Zeilen automatisch der einzigen Gruppe zuordnen.
+        if (position.social_groups.length === 1) {
+            line.social_group_client_key = position.social_groups[0].client_key;
+        }
+        onChange({
+            social_lines: [...position.social_lines, line],
+        });
+    };
+
+    const applyPrimaryInfluencer = (influencerId: number | null) => {
+        if (influencerId == null) {
+            onChange({
+                social_groups: [],
+                social_lines: position.social_lines.map((line) => ({
+                    ...line,
+                    social_group_client_key: null,
+                })),
+            });
+            return;
+        }
+        const selected = influencers.find((row) => row.id === influencerId);
+        const displayName = selected?.display_name ?? null;
+        if (primaryGroup) {
+            onChange({
+                social_groups: [
+                    {
+                        ...primaryGroup,
+                        influencer_id: influencerId,
+                        influencer_display_name: displayName,
+                        label: displayName ?? primaryGroup.label,
+                    },
+                ],
+                social_lines: position.social_lines.map((line) => ({
+                    ...line,
+                    social_group_client_key:
+                        line.social_group_client_key ?? primaryGroup.client_key,
+                })),
+            });
+            return;
+        }
+        const group = {
+            ...createEmptySocialGroup(
+                (position.social_groups.length + 1) * 10 || 10,
+            ),
+            influencer_id: influencerId,
+            influencer_display_name: displayName,
+            label: displayName ?? '',
+        };
+        onChange({
+            social_groups: [group],
+            social_lines: position.social_lines.map((line) => ({
+                ...line,
+                social_group_client_key: group.client_key,
+            })),
+        });
+    };
+
     return (
         <div
             className="space-y-4"
@@ -220,6 +322,236 @@ export default function SocialMediaEditor({
         >
             {loadError && (
                 <p className="text-destructive text-sm">{loadError}</p>
+            )}
+
+            {/* REV-01: Influencer zuerst */}
+            {groupsMode !== 'hidden' && (
+                <div
+                    className="space-y-2 rounded border p-3"
+                    data-test={`social-groups-block-${positionIndex}`}
+                    data-addon-state={groupsMode}
+                >
+                    <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-medium">
+                            Influencer
+                            {groupsMode === 'required' ? (
+                                <RequiredMarker />
+                            ) : (
+                                ' (optional)'
+                            )}
+                        </h3>
+                        {canEdit &&
+                            isMultiGroup &&
+                            groupsMode !== 'captured_hidden' && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    data-test={`social-add-influencer-${positionIndex}`}
+                                    onClick={() =>
+                                        onChange({
+                                            social_groups: [
+                                                ...position.social_groups,
+                                                createEmptySocialGroup(
+                                                    (position.social_groups
+                                                        .length +
+                                                        1) *
+                                                        10,
+                                                ),
+                                            ],
+                                        })
+                                    }
+                                >
+                                    Influencer hinzufügen
+                                </Button>
+                            )}
+                    </div>
+                    {groupsMode === 'captured_hidden' && (
+                        <p className="text-sm text-amber-700">
+                            {CAPTURED_HIDDEN_HINT}
+                        </p>
+                    )}
+                    {groupsMode === 'required' && influencers.length === 0 && (
+                        <p
+                            className="text-destructive text-sm"
+                            data-test={`social-influencer-config-missing-${positionIndex}`}
+                        >
+                            Für dieses Inventar und Werbemittel ist kein aktiver
+                            Influencer konfiguriert. Bitte zuerst im Admin
+                            zuordnen.
+                        </p>
+                    )}
+                    {groupsMode === 'required' &&
+                        influencers.length > 0 &&
+                        position.social_groups.length === 0 && (
+                            <p className="text-destructive text-sm">
+                                Influencer-Auswahl ist Pflicht.
+                            </p>
+                        )}
+                    {firstError(fieldErrors, `${prefix}.social_groups`) && (
+                        <p className="text-destructive text-sm">
+                            {firstError(fieldErrors, `${prefix}.social_groups`)}
+                        </p>
+                    )}
+
+                    {!isMultiGroup ? (
+                        <div className="flex gap-2">
+                            {influencers.length > 0 ? (
+                                <select
+                                    className="flex-1 rounded border px-2 py-1"
+                                    disabled={
+                                        !canEdit ||
+                                        groupsMode === 'captured_hidden'
+                                    }
+                                    data-test={`social-influencer-select-${positionIndex}-0`}
+                                    value={primaryGroup?.influencer_id ?? ''}
+                                    onChange={(e) =>
+                                        applyPrimaryInfluencer(
+                                            Number(e.target.value) || null,
+                                        )
+                                    }
+                                >
+                                    <option value="">Influencer wählen</option>
+                                    {influencers.map((influencer) => (
+                                        <option
+                                            key={influencer.id}
+                                            value={influencer.id}
+                                        >
+                                            {influencer.display_name}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : primaryGroup ? (
+                                <input
+                                    className="flex-1 rounded border px-2 py-1"
+                                    disabled={
+                                        !canEdit ||
+                                        groupsMode === 'captured_hidden'
+                                    }
+                                    data-test={`social-influencer-select-${positionIndex}-0`}
+                                    placeholder="Influencer-Name (Legacy)"
+                                    value={primaryGroup.label}
+                                    onChange={(e) => {
+                                        onChange({
+                                            social_groups: [
+                                                {
+                                                    ...primaryGroup,
+                                                    label: e.target.value,
+                                                    influencer_display_name:
+                                                        e.target.value || null,
+                                                },
+                                            ],
+                                        });
+                                    }}
+                                />
+                            ) : null}
+                            {canEdit && primaryGroup && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => applyPrimaryInfluencer(null)}
+                                >
+                                    Entfernen
+                                </Button>
+                            )}
+                        </div>
+                    ) : (
+                        position.social_groups.map((group, index) => (
+                            <div key={group.client_key} className="flex gap-2">
+                                {influencers.length > 0 ? (
+                                    <select
+                                        className="flex-1 rounded border px-2 py-1"
+                                        disabled={!canEdit}
+                                        data-test={`social-influencer-select-${positionIndex}-${index}`}
+                                        value={group.influencer_id ?? ''}
+                                        onChange={(e) => {
+                                            const id =
+                                                Number(e.target.value) || null;
+                                            const selected = influencers.find(
+                                                (row) => row.id === id,
+                                            );
+                                            const next = [
+                                                ...position.social_groups,
+                                            ];
+                                            next[index] = {
+                                                ...group,
+                                                influencer_id: id,
+                                                influencer_display_name:
+                                                    selected?.display_name ??
+                                                    null,
+                                                label:
+                                                    selected?.display_name ??
+                                                    group.label,
+                                            };
+                                            onChange({ social_groups: next });
+                                        }}
+                                    >
+                                        <option value="">
+                                            Influencer wählen
+                                        </option>
+                                        {influencers.map((influencer) => (
+                                            <option
+                                                key={influencer.id}
+                                                value={influencer.id}
+                                            >
+                                                {influencer.display_name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <input
+                                        className="flex-1 rounded border px-2 py-1"
+                                        disabled={!canEdit}
+                                        placeholder="Influencer-Name (Legacy)"
+                                        value={group.label}
+                                        onChange={(e) => {
+                                            const next = [
+                                                ...position.social_groups,
+                                            ];
+                                            next[index] = {
+                                                ...group,
+                                                label: e.target.value,
+                                                influencer_display_name:
+                                                    e.target.value || null,
+                                            };
+                                            onChange({ social_groups: next });
+                                        }}
+                                    />
+                                )}
+                                {canEdit && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() =>
+                                            onChange({
+                                                social_groups:
+                                                    position.social_groups.filter(
+                                                        (_, i) => i !== index,
+                                                    ),
+                                                social_lines:
+                                                    position.social_lines.map(
+                                                        (line) =>
+                                                            line.social_group_client_key ===
+                                                            group.client_key
+                                                                ? {
+                                                                      ...line,
+                                                                      social_group_client_key:
+                                                                          null,
+                                                                  }
+                                                                : line,
+                                                    ),
+                                            })
+                                        }
+                                    >
+                                        Entfernen
+                                    </Button>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
             )}
 
             <div className="space-y-3">
@@ -231,17 +563,7 @@ export default function SocialMediaEditor({
                             variant="outline"
                             size="sm"
                             data-test={`social-add-line-${positionIndex}`}
-                            onClick={() =>
-                                onChange({
-                                    social_lines: [
-                                        ...position.social_lines,
-                                        createEmptySocialLine(
-                                            (position.social_lines.length + 1) *
-                                                10,
-                                        ),
-                                    ],
-                                })
-                            }
+                            onClick={addSocialLine}
                         >
                             Leistung hinzufügen
                         </Button>
@@ -256,119 +578,334 @@ export default function SocialMediaEditor({
 
                 {position.social_lines.map((line, index) => {
                     const total = lineTotal(line.quantity, line.unit_price);
+                    const group = position.social_groups.find(
+                        (row) =>
+                            row.client_key === line.social_group_client_key,
+                    );
+                    const lineBoosterPolicy = addonPolicyForServiceType(
+                        addonMeta,
+                        line.social_service_type_id,
+                        'booster',
+                    );
+                    const lineBoosterAmount = Number(
+                        (line.booster?.amount || '0').replace(',', '.'),
+                    );
+                    const lineBoosterHasContent =
+                        (Number.isFinite(lineBoosterAmount) &&
+                            lineBoosterAmount > 0) ||
+                        Boolean(line.booster?.starts_on) ||
+                        Boolean(line.booster?.ends_on) ||
+                        Boolean(line.booster?.planning_notes);
+                    const lineBoosterMode = addonUiMode(
+                        lineBoosterPolicy,
+                        lineBoosterHasContent,
+                    );
+                    const lineStandard = pickBoosterForLine(
+                        boosterMeta,
+                        line.social_service_type_id,
+                        group?.influencer_id,
+                    );
+                    const lineBoosterBadge = boosterPriceBadge(
+                        line.booster?.amount ?? '',
+                        lineStandard,
+                    );
+                    // REV-02: Felder bleiben offen, auch bei leerem Betrag.
+                    const lineBoosterFieldsOpen =
+                        openBoosterKeys.has(line.client_key) ||
+                        lineBoosterMode === 'required' ||
+                        lineBoosterHasContent;
                     return (
                         <div
                             key={line.client_key}
-                            className="grid gap-2 rounded border p-3 md:grid-cols-6"
+                            className="space-y-2 rounded border p-3"
                             data-test={`social-line-${positionIndex}-${index}`}
                         >
-                            {position.social_groups.length > 0 ? (
+                            <div className="grid gap-2 md:grid-cols-6">
+                                {isMultiGroup ? (
+                                    <select
+                                        className="rounded border px-2 py-1"
+                                        disabled={!canEdit}
+                                        value={
+                                            line.social_group_client_key ?? ''
+                                        }
+                                        onChange={(e) =>
+                                            updateLine(index, {
+                                                social_group_client_key:
+                                                    e.target.value || null,
+                                            })
+                                        }
+                                    >
+                                        <option value="">
+                                            Ohne Influencer
+                                        </option>
+                                        {position.social_groups.map((g) => (
+                                            <option
+                                                key={g.client_key}
+                                                value={g.client_key}
+                                            >
+                                                {g.influencer_display_name ||
+                                                    g.label ||
+                                                    'Influencer'}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : null}
                                 <select
-                                    className="rounded border px-2 py-1"
+                                    className="rounded border px-2 py-1 md:col-span-2"
                                     disabled={!canEdit}
-                                    value={line.social_group_client_key ?? ''}
+                                    data-test={`social-line-service-type-${positionIndex}-${index}`}
+                                    value={line.social_service_type_id ?? ''}
                                     onChange={(e) =>
-                                        updateLine(index, {
-                                            social_group_client_key:
-                                                e.target.value || null,
-                                        })
+                                        applyServiceType(
+                                            index,
+                                            Number(e.target.value),
+                                        )
                                     }
                                 >
-                                    <option value="">Ohne Influencer</option>
-                                    {position.social_groups.map((group) => (
-                                        <option
-                                            key={group.client_key}
-                                            value={group.client_key}
-                                        >
-                                            {group.label || 'Influencer'}
+                                    <option value="">
+                                        Leistungsart wählen
+                                    </option>
+                                    {serviceTypes.map((type) => (
+                                        <option key={type.id} value={type.id}>
+                                            {type.name}
                                         </option>
                                     ))}
                                 </select>
-                            ) : null}
-                            <select
-                                className="rounded border px-2 py-1 md:col-span-2"
-                                disabled={!canEdit}
-                                data-test={`social-line-service-type-${positionIndex}-${index}`}
-                                value={line.social_service_type_id ?? ''}
-                                onChange={(e) =>
-                                    applyServiceType(
-                                        index,
-                                        Number(e.target.value),
-                                    )
-                                }
-                            >
-                                <option value="">Leistungsart wählen</option>
-                                {serviceTypes.map((type) => (
-                                    <option key={type.id} value={type.id}>
-                                        {type.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <input
-                                className="rounded border px-2 py-1"
-                                disabled={!canEdit}
-                                data-test={`social-line-quantity-${positionIndex}-${index}`}
-                                placeholder="Menge"
-                                value={line.quantity}
-                                onChange={(e) =>
-                                    updateLine(index, {
-                                        quantity: e.target.value,
-                                    })
-                                }
-                            />
-                            <input
-                                className="rounded border px-2 py-1"
-                                disabled={!canEdit}
-                                data-test={`social-line-unit-price-${positionIndex}-${index}`}
-                                placeholder="Einzelpreis"
-                                value={line.unit_price}
-                                onChange={(e) => {
-                                    const nextPrice = e.target.value;
-                                    const list = line.list_unit_price;
-                                    updateLine(index, {
-                                        unit_price: nextPrice,
-                                        price_source:
-                                            list !== null &&
-                                            nextPrice.replace(',', '.') === list
-                                                ? 'admin_list'
-                                                : 'individual',
-                                    });
-                                }}
-                            />
-                            <div className="self-center text-sm">
-                                {total ?? '—'} €
-                                <div className="text-muted-foreground text-xs">
-                                    {line.price_source === 'admin_list'
-                                        ? 'Standardpreis'
-                                        : 'Individuell'}
-                                    {line.list_unit_price
-                                        ? ` (Liste ${line.list_unit_price})`
-                                        : ' (kein Standardpreis)'}
-                                </div>
-                            </div>
-                            {canEdit && position.social_lines.length > 1 && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                        onChange({
-                                            social_lines:
-                                                position.social_lines.filter(
-                                                    (_, i) => i !== index,
-                                                ),
+                                <input
+                                    className="rounded border px-2 py-1"
+                                    disabled={!canEdit}
+                                    data-test={`social-line-quantity-${positionIndex}-${index}`}
+                                    placeholder="Menge"
+                                    value={line.quantity}
+                                    onChange={(e) =>
+                                        updateLine(index, {
+                                            quantity: e.target.value,
                                         })
                                     }
+                                />
+                                <input
+                                    className="rounded border px-2 py-1"
+                                    disabled={!canEdit}
+                                    data-test={`social-line-unit-price-${positionIndex}-${index}`}
+                                    placeholder="Einzelpreis"
+                                    value={line.unit_price}
+                                    onChange={(e) => {
+                                        const nextPrice = e.target.value;
+                                        const list = line.list_unit_price;
+                                        updateLine(index, {
+                                            unit_price: nextPrice,
+                                            price_source:
+                                                list !== null &&
+                                                nextPrice.replace(',', '.') ===
+                                                    list
+                                                    ? 'admin_list'
+                                                    : 'individual',
+                                        });
+                                    }}
+                                />
+                                <div className="self-center text-sm">
+                                    {total ?? '—'} €
+                                    <div className="text-muted-foreground text-xs">
+                                        {line.price_source === 'admin_list'
+                                            ? 'Standardpreis'
+                                            : 'Individuell'}
+                                        {line.list_unit_price
+                                            ? ` (Liste ${line.list_unit_price})`
+                                            : ' (kein Standardpreis)'}
+                                    </div>
+                                </div>
+                                {canEdit &&
+                                    position.social_lines.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() =>
+                                                onChange({
+                                                    social_lines:
+                                                        position.social_lines.filter(
+                                                            (_, i) =>
+                                                                i !== index,
+                                                        ),
+                                                })
+                                            }
+                                        >
+                                            Entfernen
+                                        </Button>
+                                    )}
+                            </div>
+
+                            {lineBoosterMode !== 'hidden' && (
+                                <div
+                                    className="bg-muted/20 space-y-2 rounded border p-2"
+                                    data-test={`social-line-booster-${positionIndex}-${index}`}
+                                    data-addon-state={lineBoosterMode}
                                 >
-                                    Entfernen
-                                </Button>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-sm font-medium">
+                                            Boosterbudget
+                                            {lineBoosterMode === 'required' && (
+                                                <RequiredMarker />
+                                            )}
+                                        </span>
+                                        {lineBoosterBadge !== 'none' && (
+                                            <span className="text-muted-foreground text-xs">
+                                                {lineBoosterBadge === 'standard'
+                                                    ? 'Standard'
+                                                    : lineBoosterBadge ===
+                                                        'individual'
+                                                      ? 'Individuell'
+                                                      : 'Freie Eingabe'}
+                                            </span>
+                                        )}
+                                        {canEdit &&
+                                            lineBoosterMode === 'optional' &&
+                                            !lineBoosterFieldsOpen && (
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    data-test={`social-line-booster-add-${positionIndex}-${index}`}
+                                                    onClick={() => {
+                                                        setOpenBoosterKeys(
+                                                            (prev) => {
+                                                                const next =
+                                                                    new Set(
+                                                                        prev,
+                                                                    );
+                                                                next.add(
+                                                                    line.client_key,
+                                                                );
+                                                                return next;
+                                                            },
+                                                        );
+                                                        updateLine(index, {
+                                                            booster: {
+                                                                ...emptySocialLineBooster(),
+                                                                amount:
+                                                                    lineStandard?.amount ??
+                                                                    '',
+                                                                list_amount:
+                                                                    lineStandard?.amount ??
+                                                                    null,
+                                                                price_source:
+                                                                    lineStandard
+                                                                        ? 'admin_list'
+                                                                        : 'individual',
+                                                            },
+                                                        });
+                                                    }}
+                                                >
+                                                    Booster hinzufügen
+                                                </Button>
+                                            )}
+                                    </div>
+                                    {lineBoosterFieldsOpen && (
+                                        <div className="grid gap-2 md:grid-cols-4">
+                                            <input
+                                                className="rounded border px-2 py-1"
+                                                disabled={!canEdit}
+                                                data-test={`social-line-booster-amount-${positionIndex}-${index}`}
+                                                placeholder="Booster €"
+                                                value={
+                                                    line.booster?.amount ?? ''
+                                                }
+                                                onChange={(e) =>
+                                                    updateLine(index, {
+                                                        booster: {
+                                                            ...(line.booster ??
+                                                                emptySocialLineBooster()),
+                                                            amount: e.target
+                                                                .value,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                            <input
+                                                className="rounded border px-2 py-1"
+                                                disabled={!canEdit}
+                                                type="date"
+                                                value={
+                                                    line.booster?.starts_on ??
+                                                    ''
+                                                }
+                                                onChange={(e) =>
+                                                    updateLine(index, {
+                                                        booster: {
+                                                            ...(line.booster ??
+                                                                emptySocialLineBooster()),
+                                                            starts_on:
+                                                                e.target.value,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                            <input
+                                                className="rounded border px-2 py-1"
+                                                disabled={!canEdit}
+                                                type="date"
+                                                value={
+                                                    line.booster?.ends_on ?? ''
+                                                }
+                                                onChange={(e) =>
+                                                    updateLine(index, {
+                                                        booster: {
+                                                            ...(line.booster ??
+                                                                emptySocialLineBooster()),
+                                                            ends_on:
+                                                                e.target.value,
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                            {canEdit &&
+                                                lineBoosterMode !==
+                                                    'required' && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        data-test={`social-line-booster-remove-${positionIndex}-${index}`}
+                                                        onClick={() => {
+                                                            setOpenBoosterKeys(
+                                                                (prev) => {
+                                                                    const next =
+                                                                        new Set(
+                                                                            prev,
+                                                                        );
+                                                                    next.delete(
+                                                                        line.client_key,
+                                                                    );
+                                                                    return next;
+                                                                },
+                                                            );
+                                                            updateLine(index, {
+                                                                booster:
+                                                                    emptySocialLineBooster(),
+                                                            });
+                                                        }}
+                                                    >
+                                                        Booster entfernen
+                                                    </Button>
+                                                )}
+                                        </div>
+                                    )}
+                                    <p className="text-muted-foreground text-xs">
+                                        Keine automatische Multiplikation mit
+                                        Menge oder Laufzeit.
+                                        {lineStandard
+                                            ? ` Standard: ${formatEuro(lineStandard.amount)} €`
+                                            : ''}
+                                    </p>
+                                </div>
                             )}
                         </div>
                     );
                 })}
             </div>
 
-            {boosterMode !== 'hidden' && (
+            {/* REV-03: positionsweiter Booster nur bei Legacy-Modell */}
+            {showLegacyBooster && (
                 <div
                     className="space-y-2 rounded border p-3"
                     data-test={`social-booster-${positionIndex}`}
@@ -719,116 +1256,6 @@ export default function SocialMediaEditor({
                             )}
                         </div>
                     ))}
-                </div>
-            )}
-
-            {groupsMode !== 'hidden' && (
-                <div
-                    className="space-y-2 rounded border p-3"
-                    data-test={`social-groups-block-${positionIndex}`}
-                    data-addon-state={groupsMode}
-                >
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-medium">
-                            Influencer-Unterpositionen
-                            {groupsMode === 'required' ? (
-                                <RequiredMarker />
-                            ) : (
-                                ' (optional)'
-                            )}
-                        </h3>
-                        {canEdit && groupsMode !== 'captured_hidden' && (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    onChange({
-                                        social_groups: [
-                                            ...position.social_groups,
-                                            createEmptySocialGroup(
-                                                (position.social_groups.length +
-                                                    1) *
-                                                    10,
-                                            ),
-                                        ],
-                                    })
-                                }
-                            >
-                                Influencer hinzufügen
-                            </Button>
-                        )}
-                    </div>
-                    {groupsMode === 'captured_hidden' && (
-                        <p className="text-sm text-amber-700">
-                            {CAPTURED_HIDDEN_HINT}
-                        </p>
-                    )}
-                    {groupsMode === 'required' &&
-                        position.social_groups.length === 0 && (
-                            <p className="text-destructive text-sm">
-                                Mindestens eine Influencer-Unterposition ist
-                                Pflicht.
-                            </p>
-                        )}
-                    {firstError(fieldErrors, `${prefix}.social_groups`) && (
-                        <p className="text-destructive text-sm">
-                            {firstError(fieldErrors, `${prefix}.social_groups`)}
-                        </p>
-                    )}
-                    {position.social_groups.map((group, index) => (
-                        <div key={group.client_key} className="flex gap-2">
-                            <input
-                                className="flex-1 rounded border px-2 py-1"
-                                disabled={!canEdit}
-                                placeholder="Influencer-Name"
-                                value={group.label}
-                                onChange={(e) => {
-                                    const next = [...position.social_groups];
-                                    next[index] = {
-                                        ...group,
-                                        label: e.target.value,
-                                    };
-                                    onChange({ social_groups: next });
-                                }}
-                            />
-                            {canEdit && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                        onChange({
-                                            social_groups:
-                                                position.social_groups.filter(
-                                                    (_, i) => i !== index,
-                                                ),
-                                            social_lines:
-                                                position.social_lines.map(
-                                                    (line) =>
-                                                        line.social_group_client_key ===
-                                                        group.client_key
-                                                            ? {
-                                                                  ...line,
-                                                                  social_group_client_key:
-                                                                      null,
-                                                              }
-                                                            : line,
-                                                ),
-                                        })
-                                    }
-                                >
-                                    Entfernen
-                                </Button>
-                            )}
-                        </div>
-                    ))}
-                    {position.social_groups.length > 0 && (
-                        <p className="text-muted-foreground text-xs">
-                            Leistungen können über die Gruppen-Zuordnung einem
-                            Influencer zugeordnet werden (SOC-003).
-                        </p>
-                    )}
                 </div>
             )}
 

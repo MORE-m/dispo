@@ -7,17 +7,16 @@ use App\Models\SocialBoosterPriceList;
 use App\Services\Calculation\Decimal;
 
 /**
- * SOCIAL-CONFIG-02: Booster-Standardbetrag (einmaliger Gesamtbetrag je Position, nicht je Tag/Einheit).
+ * SOCIAL-CONFIG-02 / SOCIAL-V2: Booster-Standardbetrag je Leistungszeile (Gesamtbetrag, nicht × Menge).
  *
- * Auflösung (SOC-03, keine Addition): aktive Liste je Inventar × Medium × Jahr.
- *  1. Leistungsart-spezifischer Betrag, wenn alle in der Position vorkommenden Leistungsarten mit
- *     spezifischem Betrag denselben Betrag haben;
- *  2. sonst (kein spezifischer Betrag oder Konflikt unterschiedlicher Beträge) der allgemeine
- *     Betrag ohne Leistungsart;
- *  3. sonst kein Standard (Individualpreis / freie Eingabe).
+ * Auflösung (keine Addition mehrerer Standards in einer Zeile):
+ *  1. Influencer + Leistungsart
+ *  2. Leistungsart (ohne Influencer)
+ *  3. allgemeiner Betrag (ohne Leistungsart/Influencer)
+ *  4. sonst kein Standard (Individualpreis)
  *
- * Die gewählte Ebene wird als `scope` (service_type|general) mitgeliefert und am Booster gespeichert.
- * Es werden niemals Beträge erfunden; ohne aktive Liste gibt es keinen Vorschlag.
+ * Legacy SOC-03 (gemeinsamer Booster mehrerer Leistungsarten) gilt nur noch für
+ * positionsweite Legacy-Eingaben über {@see pick()}.
  */
 final class SocialBoosterPricingService
 {
@@ -25,12 +24,16 @@ final class SocialBoosterPricingService
 
     public const SCOPE_GENERAL = 'general';
 
+    public const SCOPE_INFLUENCER_SERVICE_TYPE = 'influencer_service_type';
+
     /**
-     * Metadaten für den Kalkulator.
-     *
      * @return array{
      *     general: array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null,
-     *     by_service_type_id: array<int, array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}>
+     *     by_service_type_id: array<int, array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}>,
+     *     by_influencer_id: array<int, array{
+     *         general: array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null,
+     *         by_service_type_id: array<int, array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}>
+     *     }>
      * }
      */
     public function metadata(int $inventoryId, int $mediumId, int $year): array
@@ -46,6 +49,8 @@ final class SocialBoosterPricingService
 
         $general = null;
         $byType = [];
+        $byInfluencer = [];
+
         foreach ($lists as $list) {
             $row = [
                 'social_booster_price_list_id' => (int) $list->id,
@@ -54,6 +59,23 @@ final class SocialBoosterPricingService
                 'year' => (int) $list->year,
                 'revision_number' => (int) $list->revision_number,
             ];
+            $influencerId = $list->influencer_id !== null ? (int) $list->influencer_id : null;
+
+            if ($influencerId !== null) {
+                $byInfluencer[$influencerId] ??= [
+                    'general' => null,
+                    'by_service_type_id' => [],
+                ];
+                if ($list->social_service_type_id === null) {
+                    $byInfluencer[$influencerId]['general'] = $row + ['scope' => self::SCOPE_GENERAL];
+                } else {
+                    $byInfluencer[$influencerId]['by_service_type_id'][(int) $list->social_service_type_id] =
+                        $row + ['scope' => self::SCOPE_INFLUENCER_SERVICE_TYPE];
+                }
+
+                continue;
+            }
+
             if ($list->social_service_type_id === null) {
                 $general = $row + ['scope' => self::SCOPE_GENERAL];
             } else {
@@ -61,7 +83,11 @@ final class SocialBoosterPricingService
             }
         }
 
-        return ['general' => $general, 'by_service_type_id' => $byType];
+        return [
+            'general' => $general,
+            'by_service_type_id' => $byType,
+            'by_influencer_id' => $byInfluencer,
+        ];
     }
 
     /**
@@ -74,7 +100,28 @@ final class SocialBoosterPricingService
     }
 
     /**
-     * @param  array{general: array<string, mixed>|null, by_service_type_id: array<int, array<string, mixed>>}  $metadata
+     * SOCIAL-V2: Standardbetrag für genau eine Leistungszeile (+ optional Influencer).
+     *
+     * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null
+     */
+    public function resolveForLine(
+        int $inventoryId,
+        int $mediumId,
+        int $year,
+        ?int $serviceTypeId,
+        ?int $influencerId = null,
+    ): ?array {
+        return self::pickForLine(
+            $this->metadata($inventoryId, $mediumId, $year),
+            $serviceTypeId,
+            $influencerId,
+        );
+    }
+
+    /**
+     * Legacy: gemeinsamer Booster für mehrere Leistungsarten (SOC-03).
+     *
+     * @param  array{general: array<string, mixed>|null, by_service_type_id: array<int, array<string, mixed>>, by_influencer_id?: array<int, array<string, mixed>>}  $metadata
      * @param  list<int>  $serviceTypeIds
      * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null
      */
@@ -100,6 +147,41 @@ final class SocialBoosterPricingService
                 /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string} $first */
                 return $first;
             }
+        }
+
+        /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null $general */
+        $general = $metadata['general'];
+
+        return $general;
+    }
+
+    /**
+     * @param  array{general: array<string, mixed>|null, by_service_type_id: array<int, array<string, mixed>>, by_influencer_id?: array<int, array{general: ?array<string, mixed>, by_service_type_id: array<int, array<string, mixed>>}>}  $metadata
+     * @return array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null
+     */
+    public static function pickForLine(array $metadata, ?int $serviceTypeId, ?int $influencerId = null): ?array
+    {
+        if ($influencerId !== null && isset($metadata['by_influencer_id'][$influencerId])) {
+            $inf = $metadata['by_influencer_id'][$influencerId];
+            if ($serviceTypeId !== null && isset($inf['by_service_type_id'][$serviceTypeId])) {
+                /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string} $row */
+                $row = $inf['by_service_type_id'][$serviceTypeId];
+
+                return $row;
+            }
+            if ($inf['general'] !== null) {
+                /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string} $row */
+                $row = $inf['general'];
+
+                return $row;
+            }
+        }
+
+        if ($serviceTypeId !== null && isset($metadata['by_service_type_id'][$serviceTypeId])) {
+            /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string} $row */
+            $row = $metadata['by_service_type_id'][$serviceTypeId];
+
+            return $row;
         }
 
         /** @var array{social_booster_price_list_id: int, amount: string, version: string, year: int, revision_number: int, scope: string}|null $general */

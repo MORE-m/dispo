@@ -8,11 +8,15 @@ use App\Enums\EngineCapabilityStatus;
 use App\Enums\PriceListStatus;
 use App\Enums\PricingSettlementMode;
 use App\Enums\ProductionType;
+use App\Enums\SocialAddonKey;
+use App\Enums\SocialAddonState;
+use App\Enums\SocialBoosterModel;
 use App\Enums\SocialPriceSource;
 use App\Enums\SpotCalculationMethod;
 use App\Models\AdvertisingMedium;
 use App\Models\CalculationPosition;
 use App\Models\CalculationPositionSocialBooster;
+use App\Models\Influencer;
 use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
 use App\Models\SocialPriceList;
@@ -237,33 +241,117 @@ final class SocialMediaWriterPositionResolver
             throw ValidationException::withMessages(["{$prefix}.{$field}" => $message]);
         }
 
-        [$groups, $groupKeyByClient] = $this->normalizeGroups($position, $prefix);
-        $lines = $this->normalizeLines($position, $medium, $inventory, $groupKeyByClient, $prefix);
+        $storedInfluencerIds = [];
+        if ($existing !== null) {
+            $existing->loadMissing('socialGroups');
+            foreach ($existing->socialGroups as $storedGroup) {
+                if ($storedGroup->influencer_id !== null) {
+                    $storedInfluencerIds[(int) $storedGroup->influencer_id] = true;
+                }
+            }
+        }
+        [$groups, $groupKeyByClient] = $this->normalizeGroups(
+            $position,
+            $prefix,
+            (int) $inventory->id,
+            (int) $medium->id,
+            $storedInfluencerIds,
+        );
+        $lines = $this->normalizeLines(
+            $position,
+            $medium,
+            $inventory,
+            $groupKeyByClient,
+            $groups,
+            $prefix,
+            $existing,
+        );
         $booster = $this->normalizeBooster($position, $prefix);
         $productionLines = $this->normalizeProductionLines($position, $prefix);
 
         $serviceTypeIds = array_values(array_unique(array_map(
-            static fn (SocialMediaLineInput $line): int => $line->serviceTypeId,
+            static fn (SocialMediaLineInput $line): int => (int) ($line->serviceTypeId ?? 0),
             $lines,
         )));
 
-        // SOCIAL-CONFIG-01: Zusatzbereiche gemäß Admin-Konfiguration serverseitig prüfen.
+        $boosterModel = $this->resolveBoosterModel($position, $existing);
+        $lineBoosterSum = '0.00';
+        foreach ($lines as $line) {
+            $lineBoosterSum = Decimal::roundMoney(Decimal::add($lineBoosterSum, $line->boosterAmount));
+        }
+
+        $effective = $this->addonPolicies->resolveForPosition(
+            (int) $medium->id,
+            (int) $inventory->id,
+            $serviceTypeIds,
+        );
+
+        $this->assertInfluencerRequirements(
+            $effective,
+            $groups,
+            $lines,
+            $prefix,
+        );
+
+        // SOCIAL-V2 REV-05: Line-Booster-Policies immer bei per_line prüfen (auch Betrag 0).
+        if ($boosterModel === SocialBoosterModel::PerLine) {
+            $existingByClient = null;
+            if ($existing !== null) {
+                $existing->loadMissing('socialLines');
+                $existingByClient = [];
+                foreach ($existing->socialLines as $storedLine) {
+                    $key = (string) ($storedLine->client_key ?? '');
+                    if ($key === '') {
+                        continue;
+                    }
+                    $existingByClient[$key] = [
+                        'amount' => (string) ($storedLine->booster_amount ?? '0'),
+                        'has_extra' => $storedLine->booster_starts_on !== null
+                            || $storedLine->booster_ends_on !== null
+                            || ($storedLine->booster_planning_notes !== null
+                                && trim((string) $storedLine->booster_planning_notes) !== ''),
+                    ];
+                }
+            }
+            $this->addonPolicies->assertLineBoostersAllowed(
+                $this->addonPolicies->resolveByServiceType(
+                    (int) $medium->id,
+                    (int) $inventory->id,
+                    $serviceTypeIds,
+                ),
+                $lines,
+                $existingByClient,
+                $prefix,
+            );
+            // Positionsweite Booster-Pflicht gilt nicht mehr – Line-Policies sind maßgeblich.
+            $effective[SocialAddonKey::Booster->value] = SocialAddonState::Optional->value;
+            // Abgeleitete Positions-Summe für Persistenz/Anzeige; Engine ignoriert sie bei per_line.
+            $booster = new SocialMediaBoosterInput(
+                amount: $lineBoosterSum,
+                startsOn: null,
+                endsOn: null,
+                planningNotes: null,
+                priceSource: SocialPriceSource::Individual->value,
+            );
+        } else {
+            // Legacy: positionsweite Preisquelle (Policy unten gemeinsam).
+            $booster = $this->applyBoosterPricing(
+                $booster,
+                (int) $inventory->id,
+                (int) $medium->id,
+                (int) ($position['price_year'] ?? date('Y')),
+                $serviceTypeIds,
+                $existing,
+            );
+        }
+
+        // SOCIAL-CONFIG-01: Zusatzbereiche; bei per_line ist Booster positionsweit optional.
         $this->addonPolicies->assertPayloadAllowed(
-            $this->addonPolicies->resolveForPosition((int) $medium->id, (int) $inventory->id, $serviceTypeIds),
+            $effective,
             SocialAddonPolicyService::payloadCounts($booster, $groups, $productionLines),
             $existing === null ? null : SocialAddonPolicyService::storedCounts($existing),
             $prefix,
             Decimal::cmp($booster->amount, '0') > 0,
-        );
-
-        // SOCIAL-CONFIG-02: Booster-Standardbetrag/Preisquelle (Betrag selbst bleibt Eingabe).
-        $booster = $this->applyBoosterPricing(
-            $booster,
-            (int) $inventory->id,
-            (int) $medium->id,
-            (int) ($position['price_year'] ?? date('Y')),
-            $serviceTypeIds,
-            $existing,
         );
 
         $input = new SocialMediaInput(
@@ -275,6 +363,7 @@ final class SocialMediaWriterPositionResolver
             isAeEligible: false,
             positionKey: null,
             inventoryName: (string) $inventory->name,
+            boosterModel: $boosterModel->value,
         );
 
         return [
@@ -392,10 +481,16 @@ final class SocialMediaWriterPositionResolver
 
     /**
      * @param  array<string, mixed>  $position
+     * @param  array<int, true>  $storedInfluencerIds  bereits gespeicherte Influencer (Bestandsschutz)
      * @return array{0: list<SocialMediaGroupInput>, 1: array<string, int>}
      */
-    private function normalizeGroups(array $position, string $prefix): array
-    {
+    private function normalizeGroups(
+        array $position,
+        string $prefix,
+        int $inventoryId,
+        int $mediumId,
+        array $storedInfluencerIds,
+    ): array {
         $raw = $position['social_groups'] ?? [];
         if (! is_array($raw)) {
             throw ValidationException::withMessages([
@@ -411,7 +506,52 @@ final class SocialMediaWriterPositionResolver
                     "{$prefix}.social_groups.{$index}" => 'Ungültige Influencer-Unterposition.',
                 ]);
             }
+            $influencerId = isset($row['influencer_id']) && (int) $row['influencer_id'] > 0
+                ? (int) $row['influencer_id']
+                : null;
+            $influencerDisplayName = isset($row['influencer_display_name'])
+                ? trim((string) $row['influencer_display_name'])
+                : null;
+            if ($influencerDisplayName === '') {
+                $influencerDisplayName = null;
+            }
+
+            if ($influencerId !== null) {
+                $influencer = Influencer::query()
+                    ->with(['inventories:id', 'advertisingMedia:id'])
+                    ->whereKey($influencerId)
+                    ->first();
+                if ($influencer === null) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.social_groups.{$index}.influencer_id" => 'Influencer ist unbekannt.',
+                    ]);
+                }
+                $assignedInventory = $influencer->inventories->contains(
+                    static fn ($inventory): bool => (int) $inventory->id === $inventoryId,
+                );
+                $assignedMedium = $influencer->advertisingMedia->contains(
+                    static fn ($medium): bool => (int) $medium->id === $mediumId,
+                );
+                if (! $assignedInventory || ! $assignedMedium) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.social_groups.{$index}.influencer_id" => 'Influencer ist für diese Inventar-/Werbemittel-Kombination nicht freigegeben.',
+                    ]);
+                }
+                $wasAlreadyStored = isset($storedInfluencerIds[$influencerId]);
+                if (! $influencer->is_active && ! $wasAlreadyStored) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.social_groups.{$index}.influencer_id" => 'Deaktivierte Influencer können nicht neu ausgewählt werden.',
+                    ]);
+                }
+                if ($influencerDisplayName === null) {
+                    $influencerDisplayName = (string) $influencer->display_name;
+                }
+            }
+
             $label = trim((string) ($row['label'] ?? ''));
+            if ($label === '' && $influencerDisplayName !== null) {
+                $label = $influencerDisplayName;
+            }
             if ($label === '') {
                 throw ValidationException::withMessages([
                     "{$prefix}.social_groups.{$index}.label" => 'Bezeichnung der Influencer-Unterposition ist erforderlich.',
@@ -424,6 +564,8 @@ final class SocialMediaWriterPositionResolver
                 label: $label,
                 sort: $sort,
                 sortKey: $index,
+                influencerId: $influencerId,
+                influencerDisplayName: $influencerDisplayName ?? $label,
             );
             $byClient[$clientKey] = $index;
         }
@@ -434,6 +576,7 @@ final class SocialMediaWriterPositionResolver
     /**
      * @param  array<string, mixed>  $position
      * @param  array<string, int>  $groupKeyByClient
+     * @param  list<SocialMediaGroupInput>  $groups
      * @return list<SocialMediaLineInput>
      */
     private function normalizeLines(
@@ -441,7 +584,9 @@ final class SocialMediaWriterPositionResolver
         AdvertisingMedium $medium,
         Inventory $inventory,
         array $groupKeyByClient,
+        array $groups,
         string $prefix,
+        ?CalculationPosition $existing,
     ): array {
         $raw = $position['social_lines'] ?? [];
         if (! is_array($raw) || $raw === []) {
@@ -452,6 +597,15 @@ final class SocialMediaWriterPositionResolver
 
         $priceYear = (int) ($position['price_year'] ?? date('Y'));
         $lines = [];
+        $storedByClient = [];
+        if ($existing !== null) {
+            $existing->loadMissing('socialLines');
+            foreach ($existing->socialLines as $storedLine) {
+                if ($storedLine->client_key !== null && $storedLine->client_key !== '') {
+                    $storedByClient[(string) $storedLine->client_key] = $storedLine;
+                }
+            }
+        }
 
         foreach (array_values($raw) as $index => $row) {
             if (! is_array($row)) {
@@ -465,13 +619,25 @@ final class SocialMediaWriterPositionResolver
             $clientPriceSource = SocialPriceSource::tryFrom((string) ($row['price_source'] ?? ''));
             $unitPriceRaw = $row['unit_price'] ?? null;
 
-            $activeList = SocialPriceList::query()
-                ->where('inventory_id', $inventory->id)
-                ->where('social_service_type_id', $serviceType->id)
-                ->where('year', $priceYear)
-                ->where('status', PriceListStatus::Active->value)
-                ->orderByDesc('revision_number')
-                ->first();
+            $groupClient = isset($row['social_group_client_key']) ? trim((string) $row['social_group_client_key']) : '';
+            $groupSortKey = null;
+            $influencerId = null;
+            if ($groupClient !== '') {
+                if (! array_key_exists($groupClient, $groupKeyByClient)) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.social_lines.{$index}.social_group_client_key" => 'Unbekannte Influencer-Unterposition.',
+                    ]);
+                }
+                $groupSortKey = $groupKeyByClient[$groupClient];
+                $influencerId = $groups[$groupSortKey]->influencerId ?? null;
+            }
+
+            $activeList = $this->resolveActiveSocialPriceList(
+                (int) $inventory->id,
+                (int) $serviceType->id,
+                $priceYear,
+                $influencerId,
+            );
 
             $listUnitPrice = $activeList !== null ? Decimal::roundMoney((string) $activeList->unit_price) : null;
             $agreed = $unitPriceRaw !== null && self::isFilled($unitPriceRaw)
@@ -507,21 +673,16 @@ final class SocialMediaWriterPositionResolver
                 $listUnitPrice = Decimal::roundMoney((string) $activeList->unit_price);
             }
 
-            $groupClient = isset($row['social_group_client_key']) ? trim((string) $row['social_group_client_key']) : '';
-            $groupSortKey = null;
-            if ($groupClient !== '') {
-                if (! array_key_exists($groupClient, $groupKeyByClient)) {
-                    throw ValidationException::withMessages([
-                        "{$prefix}.social_lines.{$index}.social_group_client_key" => 'Unbekannte Influencer-Unterposition.',
-                    ]);
-                }
-                $groupSortKey = $groupKeyByClient[$groupClient];
-            }
-
             $lineTotal = Decimal::roundMoney(Decimal::mul($quantity, $agreed));
+            $boosterAmount = $this->assertUnitPrice(
+                (string) ($row['booster_amount'] ?? '0'),
+                "{$prefix}.social_lines.{$index}.booster_amount",
+                allowZero: true,
+            );
 
-            $lines[] = new SocialMediaLineInput(
-                clientKey: trim((string) ($row['client_key'] ?? ('line-'.($index + 1)))),
+            $clientKey = trim((string) ($row['client_key'] ?? ('line-'.($index + 1))));
+            $line = new SocialMediaLineInput(
+                clientKey: $clientKey,
                 socialGroupSortKey: $groupSortKey,
                 serviceTypeId: (int) $serviceType->id,
                 serviceTypeCode: (string) $serviceType->code,
@@ -539,10 +700,182 @@ final class SocialMediaWriterPositionResolver
                 lineTotal: $lineTotal,
                 planningNotes: isset($row['planning_notes']) ? trim((string) $row['planning_notes']) : null,
                 sort: (int) ($row['sort'] ?? (($index + 1) * 10)),
+                boosterAmount: $boosterAmount,
+                boosterStartsOn: $this->nullableDate($row['booster_starts_on'] ?? null, "{$prefix}.social_lines.{$index}.booster_starts_on"),
+                boosterEndsOn: $this->nullableDate($row['booster_ends_on'] ?? null, "{$prefix}.social_lines.{$index}.booster_ends_on"),
+                boosterPlanningNotes: isset($row['booster_planning_notes'])
+                    ? trim((string) $row['booster_planning_notes'])
+                    : null,
+            );
+
+            $lines[] = $this->applyLineBoosterPricing(
+                $line,
+                (int) $inventory->id,
+                (int) $medium->id,
+                $priceYear,
+                $influencerId,
+                $storedByClient[$clientKey] ?? null,
             );
         }
 
         return $lines;
+    }
+
+    private function resolveActiveSocialPriceList(
+        int $inventoryId,
+        int $serviceTypeId,
+        int $year,
+        ?int $influencerId,
+    ): ?SocialPriceList {
+        $base = SocialPriceList::query()
+            ->where('inventory_id', $inventoryId)
+            ->where('social_service_type_id', $serviceTypeId)
+            ->where('year', $year)
+            ->where('status', PriceListStatus::Active->value);
+
+        if ($influencerId !== null) {
+            $specific = (clone $base)
+                ->where('influencer_scope_id', SocialPriceList::influencerScopeId($influencerId))
+                ->orderByDesc('revision_number')
+                ->first();
+            if ($specific !== null) {
+                return $specific;
+            }
+        }
+
+        return (clone $base)
+            ->where('influencer_scope_id', 0)
+            ->orderByDesc('revision_number')
+            ->first();
+    }
+
+    /**
+     * SOCIAL-V2: Preisquelle je Line-Booster; gespeicherte Beträge nicht neu bepreisen.
+     */
+    private function applyLineBoosterPricing(
+        SocialMediaLineInput $line,
+        int $inventoryId,
+        int $mediumId,
+        int $year,
+        ?int $influencerId,
+        mixed $storedLine,
+    ): SocialMediaLineInput {
+        if (Decimal::cmp($line->boosterAmount, '0') <= 0) {
+            return $line;
+        }
+
+        if ($storedLine !== null
+            && Decimal::cmp((string) ($storedLine->booster_amount ?? '0'), $line->boosterAmount) === 0
+        ) {
+            return new SocialMediaLineInput(
+                clientKey: $line->clientKey,
+                socialGroupSortKey: $line->socialGroupSortKey,
+                serviceTypeId: $line->serviceTypeId,
+                serviceTypeCode: $line->serviceTypeCode,
+                serviceTypeName: $line->serviceTypeName,
+                description: $line->description,
+                quantity: $line->quantity,
+                unit: $line->unit,
+                unitPrice: $line->unitPrice,
+                listUnitPrice: $line->listUnitPrice,
+                priceSource: $line->priceSource,
+                socialPriceListId: $line->socialPriceListId,
+                socialPriceListVersion: $line->socialPriceListVersion,
+                socialPriceListYear: $line->socialPriceListYear,
+                socialPriceListRevision: $line->socialPriceListRevision,
+                lineTotal: $line->lineTotal,
+                planningNotes: $line->planningNotes,
+                sort: $line->sort,
+                boosterAmount: $line->boosterAmount,
+                boosterStartsOn: $line->boosterStartsOn,
+                boosterEndsOn: $line->boosterEndsOn,
+                boosterPlanningNotes: $line->boosterPlanningNotes,
+                boosterPriceSource: $storedLine->booster_price_source,
+                boosterListAmount: $storedLine->booster_list_amount === null
+                    ? null
+                    : Decimal::roundMoney((string) $storedLine->booster_list_amount),
+                socialBoosterPriceListId: $storedLine->social_booster_price_list_id === null
+                    ? null
+                    : (int) $storedLine->social_booster_price_list_id,
+                boosterPriceListVersion: $storedLine->booster_price_list_version,
+                boosterPriceListYear: $storedLine->booster_price_list_year === null
+                    ? null
+                    : (int) $storedLine->booster_price_list_year,
+                boosterPriceListRevision: $storedLine->booster_price_list_revision === null
+                    ? null
+                    : (int) $storedLine->booster_price_list_revision,
+                boosterPriceListScope: $storedLine->booster_price_list_scope,
+            );
+        }
+
+        $meta = $this->boosterPricing->metadata($inventoryId, $mediumId, $year);
+        $default = SocialBoosterPricingService::pickForLine(
+            $meta,
+            $line->serviceTypeId,
+            $influencerId,
+        );
+
+        if ($default === null) {
+            return new SocialMediaLineInput(
+                clientKey: $line->clientKey,
+                socialGroupSortKey: $line->socialGroupSortKey,
+                serviceTypeId: $line->serviceTypeId,
+                serviceTypeCode: $line->serviceTypeCode,
+                serviceTypeName: $line->serviceTypeName,
+                description: $line->description,
+                quantity: $line->quantity,
+                unit: $line->unit,
+                unitPrice: $line->unitPrice,
+                listUnitPrice: $line->listUnitPrice,
+                priceSource: $line->priceSource,
+                socialPriceListId: $line->socialPriceListId,
+                socialPriceListVersion: $line->socialPriceListVersion,
+                socialPriceListYear: $line->socialPriceListYear,
+                socialPriceListRevision: $line->socialPriceListRevision,
+                lineTotal: $line->lineTotal,
+                planningNotes: $line->planningNotes,
+                sort: $line->sort,
+                boosterAmount: $line->boosterAmount,
+                boosterStartsOn: $line->boosterStartsOn,
+                boosterEndsOn: $line->boosterEndsOn,
+                boosterPlanningNotes: $line->boosterPlanningNotes,
+                boosterPriceSource: SocialPriceSource::Individual->value,
+            );
+        }
+
+        $isStandard = Decimal::cmp($line->boosterAmount, $default['amount']) === 0;
+
+        return new SocialMediaLineInput(
+            clientKey: $line->clientKey,
+            socialGroupSortKey: $line->socialGroupSortKey,
+            serviceTypeId: $line->serviceTypeId,
+            serviceTypeCode: $line->serviceTypeCode,
+            serviceTypeName: $line->serviceTypeName,
+            description: $line->description,
+            quantity: $line->quantity,
+            unit: $line->unit,
+            unitPrice: $line->unitPrice,
+            listUnitPrice: $line->listUnitPrice,
+            priceSource: $line->priceSource,
+            socialPriceListId: $line->socialPriceListId,
+            socialPriceListVersion: $line->socialPriceListVersion,
+            socialPriceListYear: $line->socialPriceListYear,
+            socialPriceListRevision: $line->socialPriceListRevision,
+            lineTotal: $line->lineTotal,
+            planningNotes: $line->planningNotes,
+            sort: $line->sort,
+            boosterAmount: $line->boosterAmount,
+            boosterStartsOn: $line->boosterStartsOn,
+            boosterEndsOn: $line->boosterEndsOn,
+            boosterPlanningNotes: $line->boosterPlanningNotes,
+            boosterPriceSource: ($isStandard ? SocialPriceSource::AdminList : SocialPriceSource::Individual)->value,
+            boosterListAmount: Decimal::roundMoney((string) $default['amount']),
+            socialBoosterPriceListId: $default['social_booster_price_list_id'],
+            boosterPriceListVersion: $default['version'],
+            boosterPriceListYear: $default['year'],
+            boosterPriceListRevision: $default['revision_number'],
+            boosterPriceListScope: $default['scope'],
+        );
     }
 
     /**
@@ -789,6 +1122,100 @@ final class SocialMediaWriterPositionResolver
         }
 
         return Decimal::roundMoney($normalized);
+    }
+
+    /**
+     * REV-03: Neue Social-Positionen = per_line; gespeicherter Vertrag bleibt erhalten.
+     *
+     * @param  array<string, mixed>  $position
+     */
+    private function resolveBoosterModel(array $position, ?CalculationPosition $existing): SocialBoosterModel
+    {
+        if (isset($position['social_booster_model'])) {
+            return SocialBoosterModel::tryFromMixed($position['social_booster_model']);
+        }
+
+        if ($existing !== null) {
+            $stored = $existing->social_booster_model ?? null;
+            if ($stored !== null && $stored !== '') {
+                return SocialBoosterModel::tryFromMixed($stored);
+            }
+        }
+
+        // Neue Position ohne explizites Feld → V2-Vertrag.
+        return $existing === null ? SocialBoosterModel::PerLine : SocialBoosterModel::Legacy;
+    }
+
+    /**
+     * REV-04: Bei Pflicht-Influencer muss jede Leistungszeile einem gültigen Stammdaten-Influencer gehören.
+     *
+     * @param  array<string, string>  $effective
+     * @param  list<SocialMediaGroupInput>  $groups
+     * @param  list<SocialMediaLineInput>  $lines
+     */
+    private function assertInfluencerRequirements(
+        array $effective,
+        array $groups,
+        array $lines,
+        string $prefix,
+    ): void {
+        $state = SocialAddonState::tryFrom(
+            (string) ($effective[SocialAddonKey::InfluencerGroups->value] ?? ''),
+        ) ?? SocialAddonState::default();
+
+        if ($state !== SocialAddonState::Required) {
+            // Auch optional: wenn Gruppen mit influencer_id gesetzt sind, müssen Lines zuordenbar sein –
+            // die Zuordnungsprüfung in normalizeGroups deckt Inventar/Medium bereits ab.
+            return;
+        }
+
+        if ($groups === []) {
+            throw ValidationException::withMessages([
+                "{$prefix}.social_groups" => 'Für dieses Werbemittel ist ein Influencer erforderlich. Bitte Influencer auswählen oder im Admin zuordnen.',
+            ]);
+        }
+
+        foreach ($groups as $index => $group) {
+            if ($group->influencerId === null || $group->influencerId <= 0) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_groups.{$index}.influencer_id" => 'Bei verpflichtendem Influencer-Werbemittel ist ein gültiger Influencer aus den Stammdaten erforderlich (kein Freitext).',
+                ]);
+            }
+        }
+
+        $groupBySort = [];
+        foreach ($groups as $group) {
+            $groupBySort[$group->sortKey] = $group;
+        }
+
+        foreach ($lines as $index => $line) {
+            if ($line->socialGroupSortKey === null || ! isset($groupBySort[$line->socialGroupSortKey])) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_lines.{$index}.social_group_client_key" => 'Jede Leistung muss dem ausgewählten Influencer zugeordnet sein.',
+                ]);
+            }
+            $group = $groupBySort[$line->socialGroupSortKey];
+            if ($group->influencerId === null) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.social_lines.{$index}.social_group_client_key" => 'Leistungen benötigen einen gültigen Influencer.',
+                ]);
+            }
+        }
+    }
+
+    private function nullableDate(mixed $raw, string $field): ?string
+    {
+        if (! self::isFilled($raw)) {
+            return null;
+        }
+        $value = (string) $raw;
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            throw ValidationException::withMessages([
+                $field => 'Datum muss YYYY-MM-DD sein.',
+            ]);
+        }
+
+        return $value;
     }
 
     private static function isFilled(mixed $value): bool

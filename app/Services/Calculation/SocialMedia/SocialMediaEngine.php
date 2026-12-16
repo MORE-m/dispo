@@ -70,7 +70,7 @@ final class SocialMediaEngine
             aeEnabled: false,
         );
 
-        $boosterAmount = $this->assertMoney($input->booster->amount, 'social_booster.amount', allowZero: true);
+        $boosterAmount = $this->resolveBoosterAmount($input);
         $production = $this->calculateProductionLines($productionLinePayloads);
 
         $nnInvest = Decimal::roundMoney(Decimal::add(
@@ -107,6 +107,7 @@ final class SocialMediaEngine
             productionLines: $production['lines'],
             nnInvest: $nnInvest,
             effectiveDiscountPercent: $free->effectiveDiscountPercent,
+            boosterModel: $input->boosterModel,
             effectivePayFactorPercent: $free->effectivePayFactorPercent,
             aePercent: '0',
             isDiscountable: false,
@@ -196,6 +197,37 @@ final class SocialMediaEngine
         }
 
         return $normalized;
+    }
+
+    /**
+     * SOCIAL-V2 REV-03: Expliziter Vertrag – nicht über positive Beträge raten.
+     *
+     * - per_line: immer Σ Line-Booster (auch 0), Positionsbetrag nur abgeleitet/ignoriert
+     * - legacy: positionsweiter Booster unverändert
+     *
+     * @return numeric-string
+     */
+    private function resolveBoosterAmount(SocialMediaInput $input): string
+    {
+        $lineSum = '0.00';
+        foreach ($input->lines as $lineIndex => $line) {
+            $amount = $this->assertMoney(
+                $line->boosterAmount,
+                "social_lines.{$lineIndex}.booster_amount",
+                allowZero: true,
+            );
+            $lineSum = Decimal::roundMoney(Decimal::add($lineSum, $amount));
+        }
+
+        if ($input->boosterModel === 'per_line') {
+            return $lineSum;
+        }
+
+        return $this->assertMoney(
+            $input->booster->amount,
+            'social_booster.amount',
+            allowZero: true,
+        );
     }
 
     /**
