@@ -165,7 +165,8 @@ async function reopenStepTwo(page: Page) {
 }
 
 async function addPositionDiscount(page: Page, percent: string) {
-    await page.getByRole('button', { name: '3. Konditionen' }).click();
+    // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
+    await page.getByRole('button', { name: '2. Werbeelemente' }).click();
     await page
         .locator('[data-test="positions.0.position_discounts-add"]')
         .click();
@@ -262,7 +263,7 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         await expect(
             page.locator('[data-test="position-free-price-0"]'),
         ).toHaveValue(/^(5\.000(,00)?|5000(\.00)?)$/);
-        await page.getByRole('button', { name: '3. Konditionen' }).click();
+        // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
         await expect(
             page.locator(
                 '[data-test="positions.0.position_discounts-percent-0"]',
