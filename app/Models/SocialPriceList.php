@@ -19,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @property int $inventory_id
  * @property int $advertising_medium_id
  * @property int $social_service_type_id
+ * @property int|null $influencer_id
+ * @property int $influencer_scope_id
  * @property int $year
  * @property string $name
  * @property string $version
@@ -39,6 +41,8 @@ class SocialPriceList extends Model
         'inventory_id',
         'advertising_medium_id',
         'social_service_type_id',
+        'influencer_id',
+        'influencer_scope_id',
         'year',
         'name',
         'version',
@@ -50,6 +54,11 @@ class SocialPriceList extends Model
         'published_at',
         'archived_at',
     ];
+
+    public static function influencerScopeId(?int $influencerId): int
+    {
+        return $influencerId ?? 0;
+    }
 
     /**
      * @return array<string, string>
@@ -90,5 +99,13 @@ class SocialPriceList extends Model
     public function serviceType(): BelongsTo
     {
         return $this->belongsTo(SocialServiceType::class, 'social_service_type_id');
+    }
+
+    /**
+     * @return BelongsTo<Influencer, $this>
+     */
+    public function influencer(): BelongsTo
+    {
+        return $this->belongsTo(Influencer::class);
     }
 }

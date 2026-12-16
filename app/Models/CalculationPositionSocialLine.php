@@ -29,6 +29,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $social_price_list_revision
  * @property string $line_total
  * @property string|null $planning_notes
+ * @property string $booster_amount
+ * @property \Illuminate\Support\Carbon|null $booster_starts_on
+ * @property \Illuminate\Support\Carbon|null $booster_ends_on
+ * @property string|null $booster_planning_notes
+ * @property string|null $booster_price_source
+ * @property string|null $booster_list_amount
+ * @property int|null $social_booster_price_list_id
+ * @property string|null $booster_price_list_version
+ * @property int|null $booster_price_list_year
+ * @property int|null $booster_price_list_revision
+ * @property string|null $booster_price_list_scope
  * @property int $sort
  */
 class CalculationPositionSocialLine extends Model
@@ -52,6 +63,17 @@ class CalculationPositionSocialLine extends Model
         'social_price_list_revision',
         'line_total',
         'planning_notes',
+        'booster_amount',
+        'booster_starts_on',
+        'booster_ends_on',
+        'booster_planning_notes',
+        'booster_price_source',
+        'booster_list_amount',
+        'social_booster_price_list_id',
+        'booster_price_list_version',
+        'booster_price_list_year',
+        'booster_price_list_revision',
+        'booster_price_list_scope',
         'sort',
     ];
 
@@ -68,6 +90,12 @@ class CalculationPositionSocialLine extends Model
             'social_price_list_year' => 'integer',
             'social_price_list_revision' => 'integer',
             'line_total' => 'decimal:2',
+            'booster_amount' => 'decimal:2',
+            'booster_starts_on' => 'date',
+            'booster_ends_on' => 'date',
+            'booster_list_amount' => 'decimal:2',
+            'booster_price_list_year' => 'integer',
+            'booster_price_list_revision' => 'integer',
             'sort' => 'integer',
         ];
     }

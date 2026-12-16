@@ -21,6 +21,7 @@ use App\Http\Controllers\Administration\OnlineAudio\OaTkpPriceListAdminControlle
 use App\Http\Controllers\Administration\PriceListAdminController;
 use App\Http\Controllers\Administration\PriceListImportController;
 use App\Http\Controllers\Administration\ProductionPriceListAdminController;
+use App\Http\Controllers\Administration\InfluencerAdminController;
 use App\Http\Controllers\Administration\SocialAddonPolicyAdminController;
 use App\Http\Controllers\Administration\SocialBoosterPriceListAdminController;
 use App\Http\Controllers\Administration\SocialPriceListAdminController;
@@ -336,6 +337,15 @@ Route::middleware(['auth'])->group(function () {
             ->name('administration.social-service-types.update');
         Route::post('administration/social-leistungsarten/{socialServiceType}/deaktivieren', [SocialServiceTypeAdminController::class, 'deactivate'])
             ->name('administration.social-service-types.deactivate');
+
+        Route::get('administration/influencer', [InfluencerAdminController::class, 'index'])
+            ->name('administration.influencers.index');
+        Route::post('administration/influencer', [InfluencerAdminController::class, 'store'])
+            ->name('administration.influencers.store');
+        Route::put('administration/influencer/{influencer}', [InfluencerAdminController::class, 'update'])
+            ->name('administration.influencers.update');
+        Route::post('administration/influencer/{influencer}/deaktivieren', [InfluencerAdminController::class, 'deactivate'])
+            ->name('administration.influencers.deactivate');
 
         // SWF-SCHEDULE-01: feste Zeitschienen für SWF (Trailer/Promo/Pay-Off/…), nur Admin.
         Route::get('administration/swf-zeitschienen', [SwfScheduleAdminController::class, 'index'])

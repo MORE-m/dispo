@@ -76,6 +76,14 @@ class AdministrationHubController extends Controller
                     'available' => true,
                 ],
                 [
+                    'key' => 'influencers',
+                    'title' => 'Influencer',
+                    'description' => 'Influencer-Stamm mit Inventar- und Social-Plattform-Zuordnung (SOCIAL-V2).',
+                    'href' => '/administration/influencer',
+                    'available' => true,
+                ],
+
+                [
                     'key' => 'swf-schedules',
                     'title' => 'SWF-Zeitschienen',
                     'description' => 'Feste Zeitschienen für Trailer, Promo und Pay-Off pflegen (SWF-008).',
