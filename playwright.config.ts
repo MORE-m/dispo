@@ -89,6 +89,8 @@ export default defineConfig({
         '**/bar07-overview.spec.ts',
         '**/wp-p2-07-po-abnahme.spec.ts',
         '**/pre-uat-integrated-01-23.spec.ts',
+        // CALC-DISCOUNT-01: isolierte MySQL-Instanz (playwright.calc-discount-01.config.ts)
+        '**/calc-discount-01-position-ux.spec.ts',
     ],
     // Hauptsuite: seriell (u. a. DF-3.2a mutiert Feldsets). DF-3.2b / DF-3.3-fs /
     // DF-3.3a2α / DF-3.3a2β / DF-3.3b / ADV-001b / ADV-001c3a / ADV-001c3b1 /

@@ -104,7 +104,8 @@ async function createFreeCalculation(
     await waitForPreview(page);
 
     if (discountPercent !== null) {
-        await page.getByRole('button', { name: '3. Konditionen' }).click();
+        // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
+        await page.getByRole('button', { name: '2. Werbeelemente' }).click();
         await page
             .locator('[data-test="positions.0.position_discounts-add"]')
             .click();

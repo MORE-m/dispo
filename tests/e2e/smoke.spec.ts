@@ -504,7 +504,7 @@ test('Preiszeiträume, gestaffelte Rabatte und AE bleiben persistent', async ({
     });
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.getByRole('button', { name: '3. Konditionen' }).click();
+    // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
     await page.locator('[data-test="positions.0.position_discounts-add"]').click();
     await page
         .locator('[data-test="positions.0.position_discounts-type-0"]')
@@ -519,6 +519,11 @@ test('Preiszeiträume, gestaffelte Rabatte und AE bleiben persistent', async ({
     await page
         .locator('[data-test="positions.0.position_discounts-percent-1"]')
         .fill('5');
+    // CALC-DISCOUNT-01: Bruttoausgangswert neben Positionsrabatten unter Werbeelemente
+    await expect(page.getByText('Bruttoausgangswert')).toBeVisible();
+    await expect(page.getByText('Bruttoausgangswert')).not.toContainText('–');
+
+    await page.getByRole('button', { name: '3. Konditionen' }).click();
     await page.locator('[data-test="order_discounts-add"]').click();
     await page.locator('[data-test="order_discounts-type-0"]').selectOption('quantity');
     const discountedPreview = waitForNextPreview(page);
@@ -530,8 +535,6 @@ test('Preiszeiträume, gestaffelte Rabatte und AE bleiben persistent', async ({
     ).not.toContainText('1.200,00');
 
     await expect(page.locator('[data-test="ae-enabled"]')).not.toBeChecked();
-    await expect(page.getByText('Bruttoausgangswert')).toBeVisible();
-    await expect(page.getByText('Bruttoausgangswert')).not.toContainText('–');
     await expect(page.locator('[data-test="preview-net-total"]').first()).toContainText(
         /€/,
     );
@@ -607,14 +610,15 @@ test('Preiszeiträume, gestaffelte Rabatte und AE bleiben persistent', async ({
     await expect(page.locator('[data-test="position-total-spots-0"]')).toContainText(
         '30',
     );
-
-    await page.getByRole('button', { name: '3. Konditionen' }).click();
+    // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
     await expect(
         page.locator('[data-test="positions.0.position_discounts-percent-0"]'),
     ).toHaveValue(/10/);
     await expect(
         page.locator('[data-test="positions.0.position_discounts-percent-1"]'),
     ).toHaveValue(/5/);
+
+    await page.getByRole('button', { name: '3. Konditionen' }).click();
     await expect(page.locator('[data-test="order_discounts-percent-0"]')).toHaveValue(
         /10/,
     );

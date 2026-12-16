@@ -886,6 +886,79 @@ function positionInventoryName(
     );
 }
 
+/** CALC-DISCOUNT-01: Inventar + Werbemittel eindeutig (auch bei gleichem Inventar). */
+function positionMediumName(
+    position: {
+        advertising_medium_id: number | null;
+        advertising_medium_name?: string | null;
+    },
+    catalog: Catalog,
+): string {
+    const frozen = (position.advertising_medium_name ?? '').trim();
+    if (frozen !== '') {
+        return frozen;
+    }
+
+    if (position.advertising_medium_id === null) {
+        return 'Kein Werbemittel gewählt';
+    }
+
+    const medium = catalog.media.find(
+        (item) => item.id === position.advertising_medium_id,
+    );
+
+    return medium?.name ?? 'Werbemittel';
+}
+
+function positionElementLabel(
+    position: {
+        inventory_id: number | null;
+        inventory_name?: string | null;
+        advertising_medium_id: number | null;
+        advertising_medium_name?: string | null;
+    },
+    catalog: Catalog,
+): string {
+    return `${positionInventoryName(position, catalog)} · ${positionMediumName(position, catalog)}`;
+}
+
+function positionDiscountsEditorDisabled(
+    position: PositionDraft,
+    catalog: Catalog,
+    productionLinesDiscountable: boolean,
+): boolean {
+    if (
+        position.inventory_id === null ||
+        position.advertising_medium_id === null
+    ) {
+        return true;
+    }
+
+    const rule = ruleFor(
+        catalog,
+        position.inventory_id,
+        position.advertising_medium_id,
+    );
+    const fixedSettlement = isFixedPriceSettlement(
+        position.pricing_settlement_mode,
+    );
+
+    if (isSocialMedia(position) || fixedSettlement) {
+        return true;
+    }
+
+    if (isFreePosition(position)) {
+        return (
+            rule?.is_discountable === false ||
+            catalog.media.find(
+                (item) => item.id === position.advertising_medium_id,
+            )?.is_discountable === false
+        );
+    }
+
+    return rule?.is_discountable === false && !productionLinesDiscountable;
+}
+
 function methodOptionsForMedium(
     catalog: Catalog,
     mediumId: number,
@@ -5498,6 +5571,135 @@ export default function CalculationWizard({
                                                                 ) : null}
                                                             </>
                                                         )}
+
+                                                        {hasManualPositionIds(
+                                                            position,
+                                                        ) ? (
+                                                            <div
+                                                                className="border-border/60 space-y-3 border-t pt-6"
+                                                                data-test={`position-discounts-panel-${index}`}
+                                                            >
+                                                                <p className="text-muted-foreground text-sm">
+                                                                    Bruttoausgangswert{' '}
+                                                                    <span className="text-foreground font-medium">
+                                                                        {displayTotals &&
+                                                                        !previewLoading &&
+                                                                        displayTotals
+                                                                            .positions[
+                                                                            index
+                                                                        ]
+                                                                            ?.media_gross
+                                                                            ? money(
+                                                                                  displayTotals
+                                                                                      .positions[
+                                                                                      index
+                                                                                  ]
+                                                                                      .media_gross,
+                                                                              )
+                                                                            : previewLoading
+                                                                              ? '…'
+                                                                              : '–'}
+                                                                    </span>
+                                                                </p>
+                                                                {isFixedPriceSettlement(
+                                                                    position.pricing_settlement_mode,
+                                                                ) ? (
+                                                                    <p
+                                                                        className="text-muted-foreground text-sm"
+                                                                        data-test={`position-discounts-fixed-hint-${index}`}
+                                                                    >
+                                                                        Im
+                                                                        Festpreismodus
+                                                                        werden
+                                                                        Positionsrabatte
+                                                                        nicht
+                                                                        angewendet
+                                                                        (Eingaben
+                                                                        bleiben
+                                                                        für
+                                                                        einen
+                                                                        Wechsel
+                                                                        zurück
+                                                                        gespeichert).
+                                                                    </p>
+                                                                ) : null}
+                                                                <DiscountListEditor
+                                                                    title={`Positionsrabatte – ${positionElementLabel(position, catalog)}`}
+                                                                    description="Individuelle Rabatte nur für dieses Werbeelement; werden vor dem Gesamtrabatt nacheinander gerechnet."
+                                                                    discounts={
+                                                                        position.position_discounts
+                                                                    }
+                                                                    types={
+                                                                        discountTypes
+                                                                    }
+                                                                    canEdit={
+                                                                        canEdit
+                                                                    }
+                                                                    disabled={positionDiscountsEditorDisabled(
+                                                                        position,
+                                                                        catalog,
+                                                                        (
+                                                                            displayTotals
+                                                                                ?.positions[
+                                                                                index
+                                                                            ]
+                                                                                ?.production_lines ??
+                                                                            []
+                                                                        ).some(
+                                                                            (
+                                                                                line,
+                                                                            ) =>
+                                                                                line.is_discountable ===
+                                                                                true,
+                                                                        ),
+                                                                    )}
+                                                                    fieldPrefix={`positions.${index}.position_discounts`}
+                                                                    fieldErrors={
+                                                                        fieldErrors
+                                                                    }
+                                                                    breakdown={
+                                                                        displayTotals
+                                                                            ?.positions[
+                                                                            index
+                                                                        ]
+                                                                            ?.position_discounts
+                                                                    }
+                                                                    onChange={(
+                                                                        position_discounts,
+                                                                    ) =>
+                                                                        updatePosition(
+                                                                            index,
+                                                                            {
+                                                                                position_discounts,
+                                                                            },
+                                                                        )
+                                                                    }
+                                                                />
+                                                                {displayTotals
+                                                                    ?.positions[
+                                                                    index
+                                                                ]
+                                                                    ?.after_position_discount ? (
+                                                                    <p
+                                                                        className="text-sm"
+                                                                        data-test={`position-after-discount-${index}`}
+                                                                    >
+                                                                        Media-Netto
+                                                                        nach
+                                                                        Positionsrabatten{' '}
+                                                                        <span className="font-medium">
+                                                                            {money(
+                                                                                displayTotals
+                                                                                    .positions[
+                                                                                    index
+                                                                                ]
+                                                                                    .after_position_discount,
+                                                                            )}
+                                                                        </span>
+                                                                    </p>
+                                                                ) : null}
+                                                            </div>
+                                                        ) : null}
                                                     </CardContent>
                                                 </Card>
                                             </section>
@@ -5578,10 +5780,104 @@ export default function CalculationWizard({
                                 </div>
                             ) : (
                                 <div className="space-y-6">
+                                    <Card
+                                        className={wizardCardClass}
+                                        data-test="position-discounts-summary"
+                                    >
+                                        <CardHeader
+                                            className={wizardCardHeaderClass}
+                                        >
+                                            <CardTitle
+                                                className={wizardCardTitleClass}
+                                            >
+                                                Positionsrabatte
+                                                (Zusammenfassung)
+                                            </CardTitle>
+                                        </CardHeader>
+                                        <CardContent
+                                            className={`${wizardCardContentClass} space-y-3`}
+                                        >
+                                            <p className="text-muted-foreground text-sm">
+                                                Individuelle Rabatte werden
+                                                unter „2. Werbeelemente“
+                                                gepflegt. Hier nur Übersicht –
+                                                keine zweite Berechnung oder
+                                                Bearbeitung.
+                                            </p>
+                                            <ul className="space-y-2 text-sm">
+                                                {positions.map(
+                                                    (position, index) => {
+                                                        if (
+                                                            !hasManualPositionIds(
+                                                                position,
+                                                            )
+                                                        ) {
+                                                            return null;
+                                                        }
+
+                                                        const applied =
+                                                            payloadDiscounts(
+                                                                position.position_discounts,
+                                                            );
+                                                        const result =
+                                                            displayTotals
+                                                                ?.positions[
+                                                                index
+                                                            ];
+
+                                                        return (
+                                                            <li
+                                                                key={`pos-disc-sum-${position.client_key}`}
+                                                                className="border-border/60 rounded-lg border p-3"
+                                                                data-test={`position-discounts-summary-${index}`}
+                                                            >
+                                                                <p className="font-medium">
+                                                                    {positionElementLabel(
+                                                                        position,
+                                                                        catalog,
+                                                                    )}
+                                                                </p>
+                                                                <p className="text-muted-foreground mt-1">
+                                                                    Media-Brutto{' '}
+                                                                    {result?.media_gross
+                                                                        ? money(
+                                                                              result.media_gross,
+                                                                          )
+                                                                        : '–'}
+                                                                    {applied.length >
+                                                                    0
+                                                                        ? ` · ${applied
+                                                                              .map(
+                                                                                  (
+                                                                                      d,
+                                                                                  ) =>
+                                                                                      `${d.percent} %`,
+                                                                              )
+                                                                              .join(
+                                                                                  ' + ',
+                                                                              )}`
+                                                                        : ' · keine Positionsrabatte'}
+                                                                    {result?.after_position_discount
+                                                                        ? ` → Media-Netto ${money(result.after_position_discount)}`
+                                                                        : ''}
+                                                                </p>
+                                                            </li>
+                                                        );
+                                                    },
+                                                )}
+                                            </ul>
+                                        </CardContent>
+                                    </Card>
                                     {positions.map((position, index) => {
-                                        // PO-CALC-DISPO-UX-1: Konditionen erst für vollständig
-                                        // ausgewählte Werbeelemente (Inventar + Werbemittel).
+                                        // Produktion bleibt unter Konditionen; Positionsrabatte unter Werbeelemente.
                                         if (!hasManualPositionIds(position)) {
+                                            return null;
+                                        }
+
+                                        if (
+                                            isFreePosition(position) ||
+                                            isSocialMedia(position)
+                                        ) {
                                             return null;
                                         }
 
@@ -5591,19 +5887,10 @@ export default function CalculationWizard({
                                                     item.id ===
                                                     position.inventory_id,
                                             );
-                                        const rule = ruleFor(
-                                            catalog,
-                                            position.inventory_id,
-                                            position.advertising_medium_id,
-                                        );
-                                        const fixedSettlement =
-                                            isFixedPriceSettlement(
-                                                position.pricing_settlement_mode,
-                                            );
 
                                         return (
                                             <Card
-                                                key={`cond-${position.client_key}`}
+                                                key={`cond-prod-${position.client_key}`}
                                                 className={wizardCardClass}
                                             >
                                                 <CardHeader
@@ -5615,7 +5902,7 @@ export default function CalculationWizard({
                                                         className={`${wizardCardTitleClass} flex items-center gap-2`}
                                                     >
                                                         <LogoSlot
-                                                            name={positionInventoryName(
+                                                            name={positionElementLabel(
                                                                 position,
                                                                 catalog,
                                                             )}
@@ -5623,8 +5910,8 @@ export default function CalculationWizard({
                                                                 inventory?.logo_path
                                                             }
                                                         />
-                                                        Rabatte für{' '}
-                                                        {positionInventoryName(
+                                                        Produktion –{' '}
+                                                        {positionElementLabel(
                                                             position,
                                                             catalog,
                                                         )}
@@ -5633,198 +5920,65 @@ export default function CalculationWizard({
                                                 <CardContent
                                                     className={`${wizardCardContentClass} space-y-4`}
                                                 >
-                                                    <p className="text-muted-foreground text-sm">
-                                                        Bruttoausgangswert{' '}
-                                                        <span className="text-foreground font-medium">
-                                                            {displayTotals &&
-                                                            !previewLoading &&
+                                                    <ProductionLinesEditor
+                                                        positionIndex={index}
+                                                        lines={
+                                                            position.production_lines ??
+                                                            []
+                                                        }
+                                                        results={
                                                             displayTotals
                                                                 ?.positions[
                                                                 index
-                                                            ]?.media_gross
-                                                                ? money(
-                                                                      displayTotals
-                                                                          .positions[
-                                                                          index
-                                                                      ]
-                                                                          .media_gross,
-                                                                  )
-                                                                : previewLoading
-                                                                  ? '…'
-                                                                  : '–'}
-                                                        </span>
-                                                    </p>
-                                                    {fixedSettlement ? (
-                                                        <p
-                                                            className="text-muted-foreground text-sm"
-                                                            data-test={`position-discounts-fixed-hint-${index}`}
-                                                        >
-                                                            Im Festpreismodus
-                                                            werden
-                                                            Positionsrabatte
-                                                            nicht angewendet
-                                                            (Eingaben bleiben
-                                                            für einen Wechsel
-                                                            zurück gespeichert).
-                                                        </p>
-                                                    ) : null}
-                                                    <DiscountListEditor
-                                                        title={`Positionsrabatte – ${positionInventoryName(position, catalog)}`}
-                                                        description="Individuelle Rabatte nur für dieses Werbeelement; werden vor dem Gesamtrabatt nacheinander gerechnet."
-                                                        discounts={
-                                                            position.position_discounts
+                                                            ]?.production_lines
                                                         }
-                                                        types={discountTypes}
                                                         canEdit={canEdit}
-                                                        disabled={
-                                                            // WP-P2-03: Social – Rabatt immer aus (SOC-005).
-                                                            isSocialMedia(
-                                                                position,
-                                                            ) ||
-                                                            // NATIVE-3: Free – nur Regel/Medium-Flag, keine Produktionszeilen.
-                                                            (isFreePosition(
-                                                                position,
-                                                            ) &&
-                                                                (rule?.is_discountable ===
-                                                                    false ||
+                                                        supported={productionSupported(
+                                                            {
+                                                                mediumKind:
                                                                     catalog.media.find(
                                                                         (
                                                                             item,
                                                                         ) =>
                                                                             item.id ===
                                                                             position.advertising_medium_id,
-                                                                    )
-                                                                        ?.is_discountable ===
-                                                                        false)) ||
-                                                            (!isFreePosition(
-                                                                position,
-                                                            ) &&
-                                                                !isSocialMedia(
-                                                                    position,
-                                                                ) &&
-                                                                rule?.is_discountable ===
-                                                                    false &&
-                                                                !(
-                                                                    displayTotals
-                                                                        ?.positions[
-                                                                        index
-                                                                    ]
-                                                                        ?.production_lines ??
-                                                                    []
-                                                                ).some(
-                                                                    (line) =>
-                                                                        line.is_discountable ===
-                                                                        true,
-                                                                )) ||
-                                                            fixedSettlement
+                                                                    )?.kind,
+                                                                mediumCode:
+                                                                    catalog.media.find(
+                                                                        (
+                                                                            item,
+                                                                        ) =>
+                                                                            item.id ===
+                                                                            position.advertising_medium_id,
+                                                                    )?.code,
+                                                                methodKey:
+                                                                    position.calculation_method_key,
+                                                                settlementMode:
+                                                                    position.pricing_settlement_mode,
+                                                            },
+                                                        )}
+                                                        previewLoading={
+                                                            previewLoading
                                                         }
-                                                        fieldPrefix={`positions.${index}.position_discounts`}
+                                                        error={
+                                                            fieldErrors[
+                                                                `positions.${index}.production_lines`
+                                                            ]?.[0]
+                                                        }
                                                         fieldErrors={
                                                             fieldErrors
                                                         }
-                                                        breakdown={
-                                                            displayTotals
-                                                                ?.positions[
-                                                                index
-                                                            ]
-                                                                ?.position_discounts
-                                                        }
                                                         onChange={(
-                                                            position_discounts,
+                                                            production_lines,
                                                         ) =>
                                                             updatePosition(
                                                                 index,
                                                                 {
-                                                                    position_discounts,
+                                                                    production_lines,
                                                                 },
                                                             )
                                                         }
                                                     />
-                                                    {displayTotals?.positions[
-                                                        index
-                                                    ]
-                                                        ?.after_position_discount ? (
-                                                        <p className="text-sm">
-                                                            Verbleibende
-                                                            Positionssumme{' '}
-                                                            <span className="font-medium">
-                                                                {money(
-                                                                    displayTotals
-                                                                        .positions[
-                                                                        index
-                                                                    ]
-                                                                        .after_position_discount,
-                                                                )}
-                                                            </span>
-                                                        </p>
-                                                    ) : null}
-                                                    {!isFreePosition(
-                                                        position,
-                                                    ) &&
-                                                    !isSocialMedia(position) ? (
-                                                        <ProductionLinesEditor
-                                                            positionIndex={
-                                                                index
-                                                            }
-                                                            lines={
-                                                                position.production_lines ??
-                                                                []
-                                                            }
-                                                            results={
-                                                                displayTotals
-                                                                    ?.positions[
-                                                                    index
-                                                                ]
-                                                                    ?.production_lines
-                                                            }
-                                                            canEdit={canEdit}
-                                                            supported={productionSupported(
-                                                                {
-                                                                    mediumKind:
-                                                                        catalog.media.find(
-                                                                            (
-                                                                                item,
-                                                                            ) =>
-                                                                                item.id ===
-                                                                                position.advertising_medium_id,
-                                                                        )?.kind,
-                                                                    mediumCode:
-                                                                        catalog.media.find(
-                                                                            (
-                                                                                item,
-                                                                            ) =>
-                                                                                item.id ===
-                                                                                position.advertising_medium_id,
-                                                                        )?.code,
-                                                                    methodKey:
-                                                                        position.calculation_method_key,
-                                                                    settlementMode:
-                                                                        position.pricing_settlement_mode,
-                                                                },
-                                                            )}
-                                                            previewLoading={
-                                                                previewLoading
-                                                            }
-                                                            error={
-                                                                fieldErrors[
-                                                                    `positions.${index}.production_lines`
-                                                                ]?.[0]
-                                                            }
-                                                            fieldErrors={
-                                                                fieldErrors
-                                                            }
-                                                            onChange={(
-                                                                production_lines,
-                                                            ) =>
-                                                                updatePosition(
-                                                                    index,
-                                                                    {
-                                                                        production_lines,
-                                                                    },
-                                                                )
-                                                            }
-                                                        />
-                                                    ) : null}
                                                 </CardContent>
                                             </Card>
                                         );

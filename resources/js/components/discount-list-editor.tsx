@@ -176,6 +176,7 @@ export function DiscountListEditor({
                                             type="button"
                                             variant="outline"
                                             size="sm"
+                                            data-test={`${fieldPrefix}-remove-${index}`}
                                             onClick={() =>
                                                 onChange(
                                                     discounts.filter(
