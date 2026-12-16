@@ -411,7 +411,20 @@ final class SocialMediaWriterPositionResolver
                     "{$prefix}.social_groups.{$index}" => 'Ungültige Influencer-Unterposition.',
                 ]);
             }
+            $influencerId = isset($row['influencer_id']) && (int) $row['influencer_id'] > 0
+                ? (int) $row['influencer_id']
+                : null;
+            $influencerDisplayName = isset($row['influencer_display_name'])
+                ? trim((string) $row['influencer_display_name'])
+                : null;
+            if ($influencerDisplayName === '') {
+                $influencerDisplayName = null;
+            }
+
             $label = trim((string) ($row['label'] ?? ''));
+            if ($label === '' && $influencerDisplayName !== null) {
+                $label = $influencerDisplayName;
+            }
             if ($label === '') {
                 throw ValidationException::withMessages([
                     "{$prefix}.social_groups.{$index}.label" => 'Bezeichnung der Influencer-Unterposition ist erforderlich.',
@@ -424,6 +437,8 @@ final class SocialMediaWriterPositionResolver
                 label: $label,
                 sort: $sort,
                 sortKey: $index,
+                influencerId: $influencerId,
+                influencerDisplayName: $influencerDisplayName ?? $label,
             );
             $byClient[$clientKey] = $index;
         }
@@ -519,6 +534,11 @@ final class SocialMediaWriterPositionResolver
             }
 
             $lineTotal = Decimal::roundMoney(Decimal::mul($quantity, $agreed));
+            $boosterAmount = $this->assertUnitPrice(
+                (string) ($row['booster_amount'] ?? '0'),
+                "{$prefix}.social_lines.{$index}.booster_amount",
+                allowZero: true,
+            );
 
             $lines[] = new SocialMediaLineInput(
                 clientKey: trim((string) ($row['client_key'] ?? ('line-'.($index + 1)))),
@@ -539,6 +559,12 @@ final class SocialMediaWriterPositionResolver
                 lineTotal: $lineTotal,
                 planningNotes: isset($row['planning_notes']) ? trim((string) $row['planning_notes']) : null,
                 sort: (int) ($row['sort'] ?? (($index + 1) * 10)),
+                boosterAmount: $boosterAmount,
+                boosterStartsOn: $this->nullableDate($row['booster_starts_on'] ?? null, "{$prefix}.social_lines.{$index}.booster_starts_on"),
+                boosterEndsOn: $this->nullableDate($row['booster_ends_on'] ?? null, "{$prefix}.social_lines.{$index}.booster_ends_on"),
+                boosterPlanningNotes: isset($row['booster_planning_notes'])
+                    ? trim((string) $row['booster_planning_notes'])
+                    : null,
             );
         }
 
@@ -789,6 +815,21 @@ final class SocialMediaWriterPositionResolver
         }
 
         return Decimal::roundMoney($normalized);
+    }
+
+    private function nullableDate(mixed $raw, string $field): ?string
+    {
+        if (! self::isFilled($raw)) {
+            return null;
+        }
+        $value = (string) $raw;
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            throw ValidationException::withMessages([
+                $field => 'Datum muss YYYY-MM-DD sein.',
+            ]);
+        }
+
+        return $value;
     }
 
     private static function isFilled(mixed $value): bool

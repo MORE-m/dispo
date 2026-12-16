@@ -2544,6 +2544,8 @@ final class CalculationWriter
                 'id' => $group->id,
                 'client_key' => $group->client_key,
                 'label' => $group->label,
+                'influencer_id' => $group->influencer_id,
+                'influencer_display_name' => $group->influencer_display_name,
                 'sort' => (int) $group->sort,
             ])->values()->all(),
             'social_lines' => $position->socialLines->map(static fn ($line): array => [
@@ -2567,6 +2569,19 @@ final class CalculationWriter
                 'social_price_list_revision' => $line->social_price_list_revision,
                 'line_total' => Decimal::roundMoney((string) $line->line_total),
                 'planning_notes' => $line->planning_notes,
+                'booster_amount' => Decimal::roundMoney((string) ($line->booster_amount ?? '0')),
+                'booster_starts_on' => optional($line->booster_starts_on)?->toDateString(),
+                'booster_ends_on' => optional($line->booster_ends_on)?->toDateString(),
+                'booster_planning_notes' => $line->booster_planning_notes,
+                'booster_price_source' => $line->booster_price_source,
+                'booster_list_amount' => $line->booster_list_amount === null
+                    ? null
+                    : Decimal::roundMoney((string) $line->booster_list_amount),
+                'social_booster_price_list_id' => $line->social_booster_price_list_id,
+                'booster_price_list_version' => $line->booster_price_list_version,
+                'booster_price_list_year' => $line->booster_price_list_year,
+                'booster_price_list_revision' => $line->booster_price_list_revision,
+                'booster_price_list_scope' => $line->booster_price_list_scope,
                 'sort' => (int) $line->sort,
             ])->values()->all(),
             'social_booster' => $position->socialBooster === null ? [
@@ -3664,6 +3679,8 @@ final class CalculationWriter
                 'calculation_position_id' => $position->id,
                 'client_key' => $group->clientKey,
                 'label' => $group->label,
+                'influencer_id' => $group->influencerId,
+                'influencer_display_name' => $group->influencerDisplayName,
                 'sort' => $group->sort,
             ]);
             $groupIdBySortKey[$group->sortKey] = (int) $created->id;
@@ -3693,6 +3710,17 @@ final class CalculationWriter
                 'social_price_list_revision' => $line->socialPriceListRevision,
                 'line_total' => $line->lineTotal,
                 'planning_notes' => $line->planningNotes,
+                'booster_amount' => $line->boosterAmount,
+                'booster_starts_on' => $line->boosterStartsOn,
+                'booster_ends_on' => $line->boosterEndsOn,
+                'booster_planning_notes' => $line->boosterPlanningNotes,
+                'booster_price_source' => $line->boosterPriceSource,
+                'booster_list_amount' => $line->boosterListAmount,
+                'social_booster_price_list_id' => $line->socialBoosterPriceListId,
+                'booster_price_list_version' => $line->boosterPriceListVersion,
+                'booster_price_list_year' => $line->boosterPriceListYear,
+                'booster_price_list_revision' => $line->boosterPriceListRevision,
+                'booster_price_list_scope' => $line->boosterPriceListScope,
                 'sort' => $line->sort,
             ]);
         }

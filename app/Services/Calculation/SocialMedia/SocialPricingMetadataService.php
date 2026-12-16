@@ -3,12 +3,13 @@
 namespace App\Services\Calculation\SocialMedia;
 
 use App\Enums\PriceListStatus;
+use App\Models\Influencer;
 use App\Models\SocialPriceList;
 use App\Models\SocialServiceType;
 use App\Services\Calculation\Decimal;
 
 /**
- * WP-P2-03: aktive Leistungsarten und Standardpreise für Wizard-Auswahl.
+ * WP-P2-03 / SOCIAL-V2: aktive Leistungsarten, Preise, Influencer und Booster-Standards.
  */
 final class SocialPricingMetadataService
 {
@@ -18,33 +19,7 @@ final class SocialPricingMetadataService
     ) {}
 
     /**
-     * @return array{
-     *     service_types: list<array{
-     *         id: int,
-     *         code: string,
-     *         name: string,
-     *         description: string|null,
-     *         unit: string,
-     *         unit_label: string,
-     *         sort: int
-     *     }>,
-     *     prices_by_service_type_id: array<int, array{
-     *         social_price_list_id: int,
-     *         unit_price: string,
-     *         unit: string,
-     *         version: string,
-     *         year: int,
-     *         revision_number: int
-     *     }>,
-     *     addon_policies: array{
-     *         default: array<string, string>,
-     *         by_service_type_id: array<int, array<string, string>>
-     *     },
-     *     booster_prices: array{
-     *         general: array<string, mixed>|null,
-     *         by_service_type_id: array<int, array<string, mixed>>
-     *     }
-     * }
+     * @return array<string, mixed>
      */
     public function resolve(int $inventoryId, int $advertisingMediumId, int $year): array
     {
@@ -62,11 +37,18 @@ final class SocialPricingMetadataService
             ->where('status', PriceListStatus::Active->value)
             ->orderByDesc('revision_number')
             ->get()
-            ->unique('social_service_type_id');
+            ->unique(fn (SocialPriceList $list): string => sprintf(
+                '%d:%d',
+                (int) $list->social_service_type_id,
+                SocialPriceList::influencerScopeId(
+                    $list->influencer_id !== null ? (int) $list->influencer_id : null,
+                ),
+            ));
 
         $byType = [];
+        $byInfluencer = [];
         foreach ($prices as $price) {
-            $byType[(int) $price->social_service_type_id] = [
+            $row = [
                 'social_price_list_id' => (int) $price->id,
                 'unit_price' => Decimal::roundMoney((string) $price->unit_price),
                 'unit' => $price->unit->value,
@@ -74,7 +56,28 @@ final class SocialPricingMetadataService
                 'year' => (int) $price->year,
                 'revision_number' => (int) $price->revision_number,
             ];
+            $typeId = (int) $price->social_service_type_id;
+            if ($price->influencer_id !== null) {
+                $infId = (int) $price->influencer_id;
+                $byInfluencer[$infId] ??= [];
+                $byInfluencer[$infId][$typeId] = $row;
+            } else {
+                $byType[$typeId] = $row;
+            }
         }
+
+        $influencers = Influencer::query()
+            ->where('is_active', true)
+            ->whereHas('inventories', fn ($q) => $q->whereKey($inventoryId))
+            ->whereHas('advertisingMedia', fn ($q) => $q->whereKey($advertisingMediumId))
+            ->orderBy('display_name')
+            ->get(['id', 'display_name', 'lock_version'])
+            ->map(fn (Influencer $influencer): array => [
+                'id' => (int) $influencer->id,
+                'display_name' => (string) $influencer->display_name,
+            ])
+            ->values()
+            ->all();
 
         return [
             'service_types' => array_values($types->map(fn (SocialServiceType $type): array => [
@@ -87,7 +90,8 @@ final class SocialPricingMetadataService
                 'sort' => (int) $type->sort,
             ])->all()),
             'prices_by_service_type_id' => $byType,
-            // SOCIAL-CONFIG-01: Zustand je Zusatzbereich (Default + je Leistungsart, bereits aufgelöst).
+            'prices_by_influencer_id' => $byInfluencer,
+            'influencers' => $influencers,
             'addon_policies' => [
                 'default' => $this->addonPolicies->resolveDefault($advertisingMediumId, $inventoryId),
                 'by_service_type_id' => $this->addonPolicies->resolveByServiceType(
@@ -96,7 +100,6 @@ final class SocialPricingMetadataService
                     array_values($types->pluck('id')->map(static fn ($id): int => (int) $id)->all()),
                 ),
             ],
-            // SOCIAL-CONFIG-02: Booster-Standardbeträge (leer, solange Admin nichts aktiviert hat).
             'booster_prices' => $this->boosterPricing->metadata($inventoryId, $advertisingMediumId, $year),
         ];
     }
