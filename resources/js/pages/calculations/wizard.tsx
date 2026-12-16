@@ -5580,7 +5580,7 @@ export default function CalculationWizard({
                                                                 data-test={`position-discounts-panel-${index}`}
                                                             >
                                                                 <p className="text-muted-foreground text-sm">
-                                                                    Media-Brutto{' '}
+                                                                    Bruttoausgangswert{' '}
                                                                     <span className="text-foreground font-medium">
                                                                         {displayTotals &&
                                                                         !previewLoading &&

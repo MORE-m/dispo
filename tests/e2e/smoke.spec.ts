@@ -519,6 +519,9 @@ test('Preiszeiträume, gestaffelte Rabatte und AE bleiben persistent', async ({
     await page
         .locator('[data-test="positions.0.position_discounts-percent-1"]')
         .fill('5');
+    // CALC-DISCOUNT-01: Bruttoausgangswert neben Positionsrabatten unter Werbeelemente
+    await expect(page.getByText('Bruttoausgangswert')).toBeVisible();
+    await expect(page.getByText('Bruttoausgangswert')).not.toContainText('–');
 
     await page.getByRole('button', { name: '3. Konditionen' }).click();
     await page.locator('[data-test="order_discounts-add"]').click();
@@ -532,8 +535,6 @@ test('Preiszeiträume, gestaffelte Rabatte und AE bleiben persistent', async ({
     ).not.toContainText('1.200,00');
 
     await expect(page.locator('[data-test="ae-enabled"]')).not.toBeChecked();
-    await expect(page.getByText('Bruttoausgangswert')).toBeVisible();
-    await expect(page.getByText('Bruttoausgangswert')).not.toContainText('–');
     await expect(page.locator('[data-test="preview-net-total"]').first()).toContainText(
         /€/,
     );
