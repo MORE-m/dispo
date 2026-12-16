@@ -160,30 +160,29 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
             await ensureWizardInventorySelected(page, 0, {
                 firstEnabled: true,
             });
-            await page.getByRole('button', { name: '3. Konditionen' }).click();
+            // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
             const addPos = page.locator(
                 '[data-test="positions.0.position_discounts-add"]',
             );
-            const addOrder = page.locator('[data-test="order_discounts-add"]');
-            if ((await addPos.count()) === 0) {
-                const discountToggle = page.getByText(/Rabatt/i).first();
-                if ((await discountToggle.count()) > 0) {
-                    await discountToggle
-                        .click({ force: true })
-                        .catch(() => undefined);
-                }
-            }
             const posVisible = (await addPos.count()) > 0;
-            const orderVisible = (await addOrder.count()) > 0;
-            // Beide Rabattarten müssen vorhanden sein – kein OR-Soft-PASS
-            const both = posVisible && orderVisible;
-            if (both) {
+            if (posVisible) {
                 await addPos.click();
                 await page
                     .locator(
                         '[data-test="positions.0.position_discounts-percent-0"]',
                     )
                     .fill('20');
+            }
+            await page.getByRole('button', { name: '3. Konditionen' }).click();
+            const addOrder = page.locator('[data-test="order_discounts-add"]');
+            const orderVisible = (await addOrder.count()) > 0;
+            const summaryVisible =
+                (await page
+                    .locator('[data-test="position-discounts-summary"]')
+                    .count()) > 0;
+            // Beide Rabattarten müssen vorhanden sein – kein OR-Soft-PASS
+            const both = posVisible && orderVisible && summaryVisible;
+            if (both) {
                 await addOrder.click();
                 await page
                     .locator('[data-test="order_discounts-percent-0"]')
@@ -194,8 +193,8 @@ test.describe('Pre-UAT integrated UAT-01…23', () => {
                 both ? 'PASS' : 'BLOCKED',
                 both ? 'mixed' : 'browser',
                 both
-                    ? 'Browser: Positions- UND Gesamtrabatt-Hooks befüllt (20%/10%); Referenz 10000×0,80×0,90=7200 als Unit LayeredDiscountTest::test_po09_reference_10000_times_080_times_090_equals_7200; Social nicht rabattfähig Feature SocialBoosterStandardPriceTest'
-                    : `DiscountListEditor unvollständig (position=${posVisible}, order=${orderVisible})`,
+                    ? 'Browser: Positionsrabatt unter Werbeelemente + Gesamtrabatt unter Konditionen (20%/10%); Summary ohne zweite Pflege; Referenz 10000×0,80×0,90=7200 Unit LayeredDiscountTest'
+                    : `DiscountListEditor unvollständig (position=${posVisible}, order=${orderVisible}, summary=${summaryVisible})`,
             );
             expect(both).toBeTruthy();
         } catch (e) {
