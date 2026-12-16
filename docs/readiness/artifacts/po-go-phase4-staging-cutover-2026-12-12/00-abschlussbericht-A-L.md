@@ -27,7 +27,7 @@ Offen unverändert: **UI-STALE-01**, **OA-Aktivierungswiderspruch S7-PO-04** (D-
 | Frontend | Build aus demselben freigegebenen Release |
 | Staging `.env` / `APP_KEY` / Storage | erhalten |
 | Seeds / `migrate:fresh` | nicht ausgeführt |
-| Wartungsmodus | während Cutover aktiv (`--secret=cutover20261212`); nach PASS beendet |
+| Wartungsmodus | während Cutover aktiv (zeitlich begrenzter Bypass-Secret; Wert hier redigiert); nach PASS beendet und Bypass **ungültig** |
 
 Docs-only Merge **PR #315** → `cfe414d1` (nach Cutover; Staging-Code bleibt Funktionsrelease `6950d170`).
 
