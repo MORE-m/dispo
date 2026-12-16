@@ -6,16 +6,20 @@
 
 ## 1. Merge
 
-- [ ] PO-GO für Merge von #318 erteilt
-- [ ] CI auf Feature-HEAD grün
-- [ ] Keine Staging-Migration vor Merge nötig; Merge allein deployed nichts
+- [x] PO-GO für Merge von #318 erteilt (Review-Korrekturen REV-01…10, 2026-12-16)
+- [ ] CI auf Feature-HEAD grün (`ci`, `mysql`, `e2e-spt008`)
+- [ ] Draft → Ready; Merge ohne erneute Zwischenfreigabe bei erfüllten Gates
+- [x] Keine Staging-Migration vor Merge nötig; Merge allein deployed nichts
 
-## 2. Abgesicherte lokale Migration (nur isolierte DB)
+## 2. Abgesicherte lokale Release-Aktivierung (nach Merge)
 
-- [ ] Ziel-DB ≠ `dispo_mat_core` und ≠ Staging
-- [ ] Backup der Ziel-DB
-- [ ] `php artisan migrate` (enthält `2026_12_16_140000_social_v2_influencers_and_line_boosters`)
-- [ ] Smoke: Admin Influencer + Calculator Line-Booster
+- [ ] `dispo-main` synchronisieren
+- [ ] Frisches vollständiges Backup von `dispo_mat_core`
+- [ ] Isolierter Restore + Migration-Probe (inkl. `140000` + `180000` Booster-Model)
+- [ ] Migration auf `dispo_mat_core` anwenden
+- [ ] Frontend neu bauen
+- [ ] Bestandsschutz: keine Löschung von Kalkulationen/Dispoaufträgen; keine D-06-Bereinigung
+- [ ] Smoke: Admin Influencer + Calculator Line-Booster (keine erfundenen Produktivpreise)
 
 ## 3. Staging-Deployment (nach gesondertem PO-GO)
 

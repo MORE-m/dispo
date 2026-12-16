@@ -36,6 +36,7 @@ function metadata(overrides: Record<string, unknown> = {}) {
         prices_by_service_type_id: {},
         addon_policies: { default: {}, by_service_type_id: [] },
         booster_prices: { general: null, by_service_type_id: [] },
+        influencers: [],
         ...overrides,
     };
 }
@@ -79,26 +80,28 @@ function renderEditor(
     return onChange;
 }
 
-describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
+describe('SocialMediaEditor Line-Booster (REV-01/02, SOCIAL-CONFIG-01/02)', () => {
     beforeEach(() => vi.unstubAllGlobals());
     afterEach(() => cleanup());
 
-    it('zeigt ohne Konfiguration alle Zusatzbereiche wie bisher (Booster, Zusatzkosten, Influencer)', async () => {
+    it('zeigt Line-Booster und Zusatzkosten; kein positionsweiter Legacy-Booster bei per_line', async () => {
         mockMetadata(metadata());
         renderEditor(draft());
         await waitFor(() => expect(fetch).toHaveBeenCalled());
 
-        expect(screen.getByTestId('social-booster-0')).toBeInTheDocument();
         expect(
-            screen.getByTestId('social-add-production-0'),
+            screen.getByTestId('social-line-booster-0-0'),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/Influencer-Unterpositionen/),
+            screen.queryByTestId('social-booster-0'),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByTestId('social-add-production-0'),
         ).toBeInTheDocument();
         expect(screen.queryByText('Pflicht')).not.toBeInTheDocument();
     });
 
-    it('blendet ausgeblendeten Booster, Influencer und Zusatzkosten für neue Positionen aus', async () => {
+    it('blendet ausgeblendeten Line-Booster und Zusatzkosten für neue Positionen aus', async () => {
         mockMetadata(
             metadata({
                 addon_policies: {
@@ -118,18 +121,16 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
 
         await waitFor(() =>
             expect(
-                screen.queryByTestId('social-booster-0'),
+                screen.queryByTestId('social-line-booster-0-0'),
             ).not.toBeInTheDocument(),
         );
         expect(
             screen.queryByTestId('social-add-production-0'),
         ).not.toBeInTheDocument();
-        expect(
-            screen.queryByText(/Influencer-Unterpositionen/),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByTestId('social-booster-0')).not.toBeInTheDocument();
     });
 
-    it('markiert Pflicht-Booster und meldet fehlende Pflicht-Zusatzkosten', async () => {
+    it('markiert Pflicht-Line-Booster und meldet fehlende Pflicht-Zusatzkosten', async () => {
         mockMetadata(
             metadata({
                 addon_policies: {
@@ -144,7 +145,7 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
         renderEditor(draft());
 
         await waitFor(() =>
-            expect(screen.getByTestId('social-booster-0')).toHaveAttribute(
+            expect(screen.getByTestId('social-line-booster-0-0')).toHaveAttribute(
                 'data-addon-state',
                 'required',
             ),
@@ -155,7 +156,7 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
         ).toHaveTextContent('Fremdkosten ist Pflicht');
     });
 
-    it('reagiert auf Leistungsart-Wechsel und zeigt bereits erfassten Booster mit Hinweis statt ihn zu verwerfen', async () => {
+    it('zeigt bereits erfassten Line-Booster bei Hidden-Policy als captured_hidden statt zu verwerfen', async () => {
         mockMetadata(
             metadata({
                 addon_policies: {
@@ -169,35 +170,35 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
         );
         const withBooster = draft({
             social_lines: [
-                { ...createEmptySocialLine(), social_service_type_id: 2 },
+                {
+                    ...createEmptySocialLine(),
+                    social_service_type_id: 2,
+                    booster: {
+                        amount: '100',
+                        starts_on: '',
+                        ends_on: '',
+                        planning_notes: '',
+                        list_amount: null,
+                        price_source: 'individual',
+                    },
+                },
             ],
-            social_booster: {
-                amount: '100',
-                starts_on: '',
-                ends_on: '',
-                planning_notes: '',
-            },
         });
         const onChange = renderEditor(withBooster);
 
         await waitFor(() =>
-            expect(
-                screen.getByTestId('social-booster-captured-hint-0'),
-            ).toBeInTheDocument(),
+            expect(screen.getByTestId('social-line-booster-0-0')).toHaveAttribute(
+                'data-addon-state',
+                'captured_hidden',
+            ),
         );
-        // Betrag bleibt im Entwurf stehen (kein onChange durch die Konfigurationsänderung).
-        expect(screen.getByTestId('social-booster-amount-0')).toHaveValue(
-            '100',
-        );
+        expect(
+            screen.getByTestId('social-line-booster-amount-0-0'),
+        ).toHaveValue('100');
         expect(onChange).not.toHaveBeenCalled();
-
-        fireEvent.click(screen.getByTestId('social-booster-remove-0'));
-        expect(onChange).toHaveBeenCalledWith({
-            social_booster: expect.objectContaining({ amount: '' }),
-        });
     });
 
-    it('füllt beim bewussten Hinzufügen den Booster-Standardbetrag vor', async () => {
+    it('füllt beim bewussten Hinzufügen den Line-Booster-Standardbetrag vor', async () => {
         mockMetadata(
             metadata({
                 booster_prices: {
@@ -214,69 +215,63 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
         );
         const onChange = renderEditor(draft());
 
-        const add = await screen.findByTestId('social-booster-add-0');
-        expect(add).toHaveTextContent('150,00');
+        const add = await screen.findByTestId('social-line-booster-add-0-0');
         fireEvent.click(add);
-        expect(onChange).toHaveBeenCalledWith({
-            social_booster: expect.objectContaining({ amount: '150.00' }),
-        });
-    });
-
-    it('kennzeichnet Standardbetrag, Abweichung und freie Eingabe ohne Standard', async () => {
-        mockMetadata(
-            metadata({
-                booster_prices: {
-                    general: {
-                        social_booster_price_list_id: 3,
-                        amount: '150.00',
-                        version: '1',
-                        year: 2027,
-                        revision_number: 1,
-                    },
-                    by_service_type_id: [],
-                },
+        expect(onChange).toHaveBeenCalledWith(
+            expect.objectContaining({
+                social_lines: [
+                    expect.objectContaining({
+                        booster: expect.objectContaining({
+                            amount: '150.00',
+                        }),
+                    }),
+                ],
             }),
         );
-        const booster = (amount: string) =>
-            draft({
-                social_booster: {
-                    amount,
-                    starts_on: '',
-                    ends_on: '',
-                    planning_notes: '',
-                },
-            });
-
-        renderEditor(booster('150.00'));
-        await waitFor(() =>
-            expect(
-                screen.getByTestId('social-booster-price-badge-0'),
-            ).toHaveAttribute('data-badge', 'standard'),
-        );
-        cleanup();
-
-        renderEditor(booster('175.00'));
-        await waitFor(() =>
-            expect(
-                screen.getByTestId('social-booster-price-badge-0'),
-            ).toHaveAttribute('data-badge', 'individual'),
-        );
-        cleanup();
-
-        mockMetadata(metadata());
-        renderEditor(booster('120.00'));
-        await waitFor(() =>
-            expect(
-                screen.getByTestId('social-booster-price-badge-0'),
-            ).toHaveAttribute('data-badge', 'free'),
-        );
-        // freie Eingabe möglich: kein Standard-Button
-        expect(
-            screen.queryByTestId('social-booster-apply-standard-0'),
-        ).not.toBeInTheDocument();
     });
 
-    it('zeigt Serverfehler zum Booster an', async () => {
+    it('öffnet Line-Booster ohne Standard und erlaubt freie Eingabe (REV-02)', async () => {
+        mockMetadata(metadata());
+        const onChange = renderEditor(draft());
+
+        const add = await screen.findByTestId('social-line-booster-add-0-0');
+        fireEvent.click(add);
+        expect(onChange).toHaveBeenCalledWith(
+            expect.objectContaining({
+                social_lines: [
+                    expect.objectContaining({
+                        booster: expect.objectContaining({ amount: '' }),
+                    }),
+                ],
+            }),
+        );
+
+        // Nach Öffnen mit Betrag: Felder sichtbar
+        cleanup();
+        renderEditor(
+            draft({
+                social_lines: [
+                    {
+                        ...createEmptySocialLine(),
+                        social_service_type_id: 1,
+                        booster: {
+                            amount: '42.50',
+                            starts_on: '',
+                            ends_on: '',
+                            planning_notes: '',
+                            list_amount: null,
+                            price_source: 'individual',
+                        },
+                    },
+                ],
+            }),
+        );
+        expect(
+            await screen.findByTestId('social-line-booster-amount-0-0'),
+        ).toHaveValue('42.50');
+    });
+
+    it('zeigt Serverfehler zum Line-Booster an', async () => {
         mockMetadata(
             metadata({
                 addon_policies: {
@@ -286,11 +281,33 @@ describe('SocialMediaEditor Zusatzbereiche (SOCIAL-CONFIG-01/02)', () => {
             }),
         );
         renderEditor(draft(), vi.fn(), {
-            'positions.0.social_booster.amount':
-                'Booster ist für diese Social-Konfiguration Pflicht (Betrag größer 0 erforderlich).',
+            'positions.0.social_lines.0.booster_amount':
+                'Booster ist für diese Leistungsart Pflicht (Betrag größer 0 erforderlich).',
         });
         expect(
-            await screen.findByTestId('social-booster-error-0'),
-        ).toHaveTextContent('Pflicht');
+            await screen.findByTestId('social-line-booster-0-0'),
+        ).toBeInTheDocument();
+        expect(screen.getByText(/Pflicht/)).toBeInTheDocument();
+    });
+
+    it('zeigt Legacy-Booster nur bei social_booster_model=legacy', async () => {
+        mockMetadata(metadata());
+        renderEditor(
+            draft({
+                social_booster_model: 'legacy',
+                social_booster: {
+                    amount: '100',
+                    starts_on: '',
+                    ends_on: '',
+                    planning_notes: '',
+                },
+            }),
+        );
+        await waitFor(() =>
+            expect(screen.getByTestId('social-booster-0')).toBeInTheDocument(),
+        );
+        expect(screen.getByTestId('social-booster-amount-0')).toHaveValue(
+            '100',
+        );
     });
 });
