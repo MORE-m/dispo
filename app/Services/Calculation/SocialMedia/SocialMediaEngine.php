@@ -70,7 +70,7 @@ final class SocialMediaEngine
             aeEnabled: false,
         );
 
-        $boosterAmount = $this->assertMoney($input->booster->amount, 'social_booster.amount', allowZero: true);
+        $boosterAmount = $this->resolveBoosterAmount($input);
         $production = $this->calculateProductionLines($productionLinePayloads);
 
         $nnInvest = Decimal::roundMoney(Decimal::add(
@@ -196,6 +196,41 @@ final class SocialMediaEngine
         }
 
         return $normalized;
+    }
+
+    /**
+     * SOCIAL-V2: Summe der Line-Booster; Legacy nur wenn alle Line-Booster 0 und Position-Booster gesetzt.
+     *
+     * @return numeric-string
+     */
+    private function resolveBoosterAmount(SocialMediaInput $input): string
+    {
+        $lineSum = '0.00';
+        $hasLineBooster = false;
+        foreach ($input->lines as $lineIndex => $line) {
+            $amount = $this->assertMoney(
+                $line->boosterAmount,
+                "social_lines.{$lineIndex}.booster_amount",
+                allowZero: true,
+            );
+            if (Decimal::cmp($amount, '0') > 0) {
+                $hasLineBooster = true;
+            }
+            $lineSum = Decimal::roundMoney(Decimal::add($lineSum, $amount));
+        }
+
+        $positionBooster = $this->assertMoney(
+            $input->booster->amount,
+            'social_booster.amount',
+            allowZero: true,
+        );
+
+        if ($hasLineBooster) {
+            return $lineSum;
+        }
+
+        // Legacy: positionsweiter Booster unverändert; keine erfundene Umverteilung auf Lines.
+        return $positionBooster;
     }
 
     /**
