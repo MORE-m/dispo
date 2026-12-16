@@ -98,8 +98,8 @@ Legende: **V** = Implementiert und im Browser verifiziert · **A** = Implementie
 | Feld | Wert |
 |---|---|
 | Branch | `fix/calc-discount-01-position-ux` |
-| Feature-HEAD | *(nach Push)* |
-| PR | *(Link nach `gh pr create`)* |
+| Feature-HEAD | `7c4bda02` |
+| PR | [#317](https://github.com/MORE-m/dispo/pull/317) |
 | CI | nach Push; Merge/Deploy nur mit gesondertem GO |
 | Geänderte Kern-Datei | `resources/js/pages/calculations/wizard.tsx` |
 | Tests | `tests/e2e/calc-discount-01-position-ux.spec.ts`, Anpassung UAT-04; Unit LayeredDiscount unverändert PASS |
