@@ -90,6 +90,62 @@ final class SocialAddonPolicyService
     }
 
     /**
+     * SOCIAL-V2: Booster-Policy je Leistungszeile (nicht positionsweit kombinieren).
+     *
+     * @param  array<int, array<string, string>>  $byServiceType
+     * @param  list<SocialMediaLineInput>  $lines
+     * @param  array<int, array{amount: string, has_extra: bool}>|null  $existingBySort  sort => gespeicherter Line-Booster
+     *
+     * @throws ValidationException
+     */
+    public function assertLineBoostersAllowed(
+        array $byServiceType,
+        array $lines,
+        ?array $existingBySort,
+        string $prefix,
+    ): void {
+        $errors = [];
+        $defaultState = SocialAddonState::default();
+
+        foreach ($lines as $index => $line) {
+            $typeId = (int) ($line->serviceTypeId ?? 0);
+            $state = SocialAddonState::tryFrom(
+                (string) ($byServiceType[$typeId][SocialAddonKey::Booster->value] ?? $defaultState->value),
+            ) ?? $defaultState;
+
+            $amountPositive = Decimal::cmp($line->boosterAmount, '0') > 0;
+            $hasContent = $amountPositive
+                || ($line->boosterStartsOn !== null && $line->boosterStartsOn !== '')
+                || ($line->boosterEndsOn !== null && $line->boosterEndsOn !== '')
+                || ($line->boosterPlanningNotes !== null && trim($line->boosterPlanningNotes) !== '');
+
+            $stored = $existingBySort[$line->sort] ?? null;
+            $storedHasContent = $stored !== null && (
+                Decimal::cmp($stored['amount'], '0') > 0 || $stored['has_extra']
+            );
+
+            $field = "{$prefix}.social_lines.{$index}.booster_amount";
+
+            if ($state === SocialAddonState::Hidden && $hasContent && ! $storedHasContent) {
+                $errors[$field] = 'Booster ist für diese Leistungsart nicht vorgesehen und kann nicht neu erfasst werden.';
+
+                continue;
+            }
+
+            if ($state === SocialAddonState::Required && ! $amountPositive) {
+                if ($existingBySort !== null && ! $storedHasContent) {
+                    continue;
+                }
+                $errors[$field] = 'Booster ist für diese Leistungsart Pflicht (Betrag größer 0 erforderlich).';
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    /**
      * Serverseitige Prüfung unzulässiger Kombinationen.
      *
      * - Ausgeblendet: nichts Neues erlaubt; bereits gespeicherte Bestände (bestehende Position)

@@ -427,6 +427,8 @@ final class DispoOrderWriter
                 'dispo_order_position_id' => $orderPosition->id,
                 'client_key' => $group->client_key,
                 'label' => $group->label,
+                'influencer_id' => $group->influencer_id,
+                'influencer_display_name' => $group->influencer_display_name,
                 'sort' => $group->sort,
             ]);
             $groupIdMap[(int) $group->id] = (int) $created->id;
@@ -454,6 +456,16 @@ final class DispoOrderWriter
                 'social_price_list_revision' => $line->social_price_list_revision,
                 'line_total' => $line->line_total,
                 'planning_notes' => $line->planning_notes,
+                'booster_amount' => $line->booster_amount ?? '0',
+                'booster_starts_on' => $line->booster_starts_on,
+                'booster_ends_on' => $line->booster_ends_on,
+                'booster_planning_notes' => $line->booster_planning_notes,
+                'booster_price_source' => $line->booster_price_source,
+                'booster_list_amount' => $line->booster_list_amount,
+                'booster_price_list_version' => $line->booster_price_list_version,
+                'booster_price_list_year' => $line->booster_price_list_year,
+                'booster_price_list_revision' => $line->booster_price_list_revision,
+                'booster_price_list_scope' => $line->booster_price_list_scope,
                 'sort' => $line->sort,
             ]);
         }

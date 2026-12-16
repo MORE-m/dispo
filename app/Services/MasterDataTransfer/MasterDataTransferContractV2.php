@@ -7,6 +7,13 @@ namespace App\Services\MasterDataTransfer;
  *
  * Schema 2.1.0 (WP-P2-03): neue Pflicht-DATA_FILES für Social-Stammdaten
  * (social_service_types, social_price_lists). Verarbeitung 2.2.0 ergänzt Preisstatus-Familie social.
+ *
+ * SOCIAL-V2 MDT-Erweiterungsbedarf (noch nicht im Vertrag 2.1.0 / kein Apply hier):
+ * - influencers, influencer_inventory, influencer_advertising_medium
+ * - social_booster_price_lists (inkl. optional influencer_id)
+ * - social_price_lists.influencer_id / influencer_scope_id
+ * Initial-Clone klassifiziert diese Tabellen bereits als TRANSFER (fachliche Konfiguration).
+ * Kein operativer MDT-Apply und keine Schema-Bump in diesem Slice.
  */
 final class MasterDataTransferContractV2
 {

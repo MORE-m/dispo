@@ -174,10 +174,67 @@ export type BoosterPriceRow = {
 export type BoosterPriceMeta = {
     general?: BoosterPriceRow | null;
     by_service_type_id?:
-        | Record<string, BoosterPriceRow>
-        | BoosterPriceRow[]
-        | null;
+        Record<string, BoosterPriceRow> | BoosterPriceRow[] | null;
+    by_influencer_id?: Record<
+        string,
+        {
+            general?: BoosterPriceRow | null;
+            by_service_type_id?: Record<string, BoosterPriceRow> | null;
+        }
+    > | null;
 };
+
+/** SOCIAL-V2: Booster-Policy genau für eine Leistungsart (ohne Mischregel über alle Lines). */
+export function addonPolicyForServiceType(
+    meta: SocialAddonPolicyMeta | null | undefined,
+    serviceTypeId: number | null | undefined,
+    key: SocialAddonKey,
+): SocialAddonState {
+    if (!meta) {
+        return 'optional';
+    }
+    if (typeof serviceTypeId === 'number' && serviceTypeId > 0) {
+        const byType = (meta.by_service_type_id ?? {}) as Record<
+            string,
+            PartialPolicy | undefined
+        >;
+        const specific = byType[String(serviceTypeId)];
+        if (specific?.[key]) {
+            return toState(specific[key]);
+        }
+    }
+    return toState(meta.default?.[key]);
+}
+
+/** SOCIAL-V2: Standardbetrag je Leistungszeile (+ optional Influencer). */
+export function pickBoosterForLine(
+    meta: BoosterPriceMeta | null | undefined,
+    serviceTypeId: number | null | undefined,
+    influencerId: number | null | undefined,
+): BoosterPriceRow | null {
+    if (!meta) {
+        return null;
+    }
+    if (typeof influencerId === 'number' && influencerId > 0) {
+        const inf = meta.by_influencer_id?.[String(influencerId)];
+        if (inf) {
+            if (
+                typeof serviceTypeId === 'number' &&
+                serviceTypeId > 0 &&
+                inf.by_service_type_id?.[String(serviceTypeId)]
+            ) {
+                return inf.by_service_type_id[String(serviceTypeId)] ?? null;
+            }
+            if (inf.general) {
+                return inf.general;
+            }
+        }
+    }
+    return pickBoosterDefault(
+        meta,
+        typeof serviceTypeId === 'number' ? [serviceTypeId] : [],
+    );
+}
 
 function amountNumber(value: string): number {
     return Number(String(value).replace(',', '.'));
