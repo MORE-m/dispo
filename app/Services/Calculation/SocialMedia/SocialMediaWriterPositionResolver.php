@@ -481,10 +481,8 @@ final class SocialMediaWriterPositionResolver
 
     /**
      * @param  array<string, mixed>  $position
-     * @return array{0: list<SocialMediaGroupInput>, 1: array<string, int>}
-     */
-    /**
      * @param  array<int, true>  $storedInfluencerIds  bereits gespeicherte Influencer (Bestandsschutz)
+     * @return array{0: list<SocialMediaGroupInput>, 1: array<string, int>}
      */
     private function normalizeGroups(
         array $position,
@@ -871,7 +869,7 @@ final class SocialMediaWriterPositionResolver
             boosterEndsOn: $line->boosterEndsOn,
             boosterPlanningNotes: $line->boosterPlanningNotes,
             boosterPriceSource: ($isStandard ? SocialPriceSource::AdminList : SocialPriceSource::Individual)->value,
-            boosterListAmount: $default['amount'],
+            boosterListAmount: Decimal::roundMoney((string) $default['amount']),
             socialBoosterPriceListId: $default['social_booster_price_list_id'],
             boosterPriceListVersion: $default['version'],
             boosterPriceListYear: $default['year'],
@@ -1128,6 +1126,8 @@ final class SocialMediaWriterPositionResolver
 
     /**
      * REV-03: Neue Social-Positionen = per_line; gespeicherter Vertrag bleibt erhalten.
+     *
+     * @param  array<string, mixed>  $position
      */
     private function resolveBoosterModel(array $position, ?CalculationPosition $existing): SocialBoosterModel
     {
