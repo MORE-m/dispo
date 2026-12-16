@@ -77,35 +77,38 @@ CalculationWriter, Payload/Hydrate, DispoOrderWriter spiegeln Influencer + Line-
 | T15 | Policy-Service Line-Booster + Frontend `addonPolicyForServiceType` |
 | T16 | Feature S4 1500 |
 | T17 | Playwright Save/Reopen |
-| T18 | Feature Dispo-Spiegel Influencer+Booster |
+| T18 | Playwright Dispo-Übernahme + Screenshot `T18-dispo-order.png` |
 | T19 | Snapshot-Felder + Legacy-Pfad (keine Auto-Neubepreisung) |
 | T20 | Engine/Feature: keine Rabatte/AE, keine Doppelung |
 
 Screenshots: `docs/readiness/artifacts/po-go-social-v2-2026-12-16/screenshots/`
 
-Playwright: `npx playwright test -c playwright.po-social-v2.config.ts` → **3 passed**
+Playwright: `npx playwright test -c playwright.po-social-v2.config.ts` → **5 passed**
+
+REV-Korrekturen: siehe `02-rev-01-10-korrekturbericht.md` (REV-01…10 geschlossen).
 
 ## M. Bisherige PO-Anforderungen / OA
 
 - Positionsrabatte (#317) abgeschlossen.
 - OA-Targeting / S7-PO-04: weiterhin **OPEN** (keine eigenmächtige Preislisten-/Aktivierungsänderung).
+- UI-STALE-01: weiterhin **OPEN**.
 - Gezielte OA-Engine-/Feature-Regression im Rahmen dieses Auftrags mitlaufen lassen; Browser-OA-Smoke nicht Teil des Social-V2-PRs.
 
 ## N. Review-PR
 
-- https://github.com/MORE-m/dispo/pull/318 (Draft)
-- CI nach Push abwarten; Merge **nur mit PO-GO**
+- https://github.com/MORE-m/dispo/pull/318
+- PO-GO 2026-12-16: bedingtes Merge-GO nach grüner CI (ci + mysql + e2e-spt008), Restore-Probe und Browserabnahme.
+- Nach Merge: lokale Release-Aktivierung auf `dispo_mat_core` (Backup → Restore-Probe → Apply → Frontend-Build).
 
 ## O. Freigabevorlage
 
-Siehe `01-freigabevorlage.md` in diesem Ordner (eine konsolidierte Vorlage).
+Siehe `01-freigabevorlage.md` in diesem Ordner (eine konsolidierte Vorlage für Staging-Deployment, Testdatenbereinigung und Phase-5).
 
 ---
 
-### STOP (verbindlich)
+### STOP (verbindlich nach lokalem Release)
 
-- Kein Merge #318 ohne PO-GO
-- Kein Social-V2-Deployment / keine Staging-Migration
+- Kein Staging-Deployment / keine Staging-Migration / kein Staging-Cleanup
 - Kein CRM-Import durch Cursor
-- Keine Änderungen an `dispo_mat_core`
 - Keine erfundenen produktiven Influencer/Preise
+- Keine OA-Preislisten-/Aktivierungsänderungen

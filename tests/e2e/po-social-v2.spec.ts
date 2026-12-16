@@ -59,6 +59,7 @@ function sqliteScalar(
 }
 
 async function login(page: Page, email: string) {
+    await page.context().clearCookies();
     await page.goto('/login');
     await page.locator('#email').fill(email);
     await page.locator('#password').fill('password');
@@ -204,8 +205,7 @@ test.describe('SOCIAL-V2 Browser', () => {
             .locator('[data-test="social-line-service-type-0-0"]')
             .selectOption({ label: fixture.service_type.name });
 
-        // T03/T04/T06: Influencer-Auswahl nur aktive
-        await page.locator('[data-test="social-add-influencer-0"]').click();
+        // T03/T04/T06: Influencer-Auswahl direkt vor Leistungen (nur aktive)
         const select = page.locator(
             '[data-test="social-influencer-select-0-0"]',
         );
@@ -276,5 +276,115 @@ test.describe('SOCIAL-V2 Browser', () => {
             page.locator('[data-test="social-influencer-select-0-0"]'),
         ).toHaveValue(String(fixture.influencer_active.id));
         await shot(page, 'T17-reopen');
+    });
+
+    test('SOC-V2-T08/T15 Admin-Preise und freies Boosterbudget ohne Standard', async ({
+        page,
+    }) => {
+        const fixture = loadFixture();
+        await login(page, 'admin@example.com');
+
+        await page.goto('/administration/social-preise');
+        await expect(
+            page.locator('[data-test="social-price-influencer"]'),
+        ).toBeVisible();
+        await shot(page, 'T08-admin-social-prices');
+
+        await page.goto('/administration/social-booster-betraege');
+        await expect(
+            page.locator('[data-test="social-booster-price-form"]'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="social-booster-price-influencer"]'),
+        ).toBeVisible();
+        await shot(page, 'T08-admin-booster-prices');
+
+        // Alle Booster-Standards entfernen → freies individuelles Budget (REV-02 / H)
+        sqliteScalar('delete from social_booster_price_lists');
+
+        await login(page, 'sales@example.com');
+        await openSocialEditor(page, fixture);
+        await ensureLine(page);
+        await page
+            .locator('[data-test="social-line-service-type-0-0"]')
+            .selectOption({ label: fixture.service_type.name });
+        await page.locator('[data-test="social-line-quantity-0-0"]').fill('1');
+        await page.locator('[data-test="social-line-booster-add-0-0"]').click();
+        const boosterInput = page.locator(
+            '[data-test="social-line-booster-amount-0-0"]',
+        );
+        await expect(boosterInput).toBeVisible();
+        await expect(boosterInput).toHaveValue('');
+        await boosterInput.fill('42.50');
+        await expect(boosterInput).toHaveValue('42.50');
+        await boosterInput.fill('');
+        await expect(boosterInput).toBeVisible();
+        await boosterInput.fill('42.50');
+        await shot(page, 'T15-individual-booster-no-standard');
+
+        const calcId = await saveCalculation(page);
+        expect(
+            sqliteScalar(
+                'select cast(booster_amount as text) from calculation_position_social_lines where calculation_position_id=(select id from calculation_positions where calculation_id=? limit 1) limit 1',
+                [calcId],
+            ),
+        ).toContain('42.5');
+    });
+
+    test('SOC-V2-T18 Dispo-Übernahme und Anzeige', async ({ page }) => {
+        const fixture = loadFixture();
+        await login(page, 'sales@example.com');
+        await openSocialEditor(page, fixture);
+        await ensureLine(page);
+        await page
+            .locator('[data-test="social-influencer-select-0-0"]')
+            .selectOption({
+                label: fixture.influencer_active.display_name,
+            });
+        await page
+            .locator('[data-test="social-line-service-type-0-0"]')
+            .selectOption({ label: fixture.reel_service_type.name });
+        await page.locator('[data-test="social-line-quantity-0-0"]').fill('1');
+        await page
+            .locator('[data-test="social-line-unit-price-0-0"]')
+            .fill('400.00');
+        await page.locator('[data-test="social-line-booster-add-0-0"]').click();
+        await page
+            .locator('[data-test="social-line-booster-amount-0-0"]')
+            .fill('50.00');
+
+        const calcId = await saveCalculation(page);
+
+        await page.goto(`/kalkulationen/${calcId}`);
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        await waitForPreview(page);
+        await expect(
+            page.locator('[data-test="dispo-order-create-open"]'),
+        ).toBeVisible({ timeout: 30_000 });
+        await page.locator('[data-test="dispo-order-create-open"]').click();
+        await expect(
+            page.locator('[data-test="dispo-order-create-dialog"]'),
+        ).toBeVisible({ timeout: 30_000 });
+        await page.locator('[data-test="dispo-order-submit"]').click();
+        await expect(page).toHaveURL(/\/dispoauftraege\/\d+$/, {
+            timeout: 60_000,
+        });
+
+        await expect(
+            page.getByText(fixture.influencer_active.display_name),
+        ).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText(/Booster/i).first()).toBeVisible();
+        await shot(page, 'T18-dispo-order');
+
+        const orderId = Number(
+            page.url().match(/\/dispoauftraege\/(\d+)/)?.[1] ?? '0',
+        );
+        expect(orderId).toBeGreaterThan(0);
+        expect(
+            sqliteScalar(
+                'select cast(booster_amount as text) from dispo_order_position_social_lines where dispo_order_position_id=(select id from dispo_order_positions where dispo_order_id=? limit 1) limit 1',
+                [orderId],
+            ),
+        ).toContain('50');
     });
 });

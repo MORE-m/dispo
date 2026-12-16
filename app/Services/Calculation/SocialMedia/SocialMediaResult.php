@@ -44,5 +44,7 @@ final readonly class SocialMediaResult
         public bool $isDiscountable = false,
         public bool $isAeEligible = false,
         public PricingSettlementMode $pricingSettlementMode = PricingSettlementMode::Normal,
+        /** @var 'legacy'|'per_line' */
+        public string $boosterModel = 'legacy',
     ) {}
 }

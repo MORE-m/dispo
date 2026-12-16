@@ -88,6 +88,7 @@ class SocialMediaEngineTest extends TestCase
                     $this->line('story', null, '1', '300.00', '300.00', boosterAmount: '50.00'),
                 ],
                 booster: new SocialMediaBoosterInput(amount: '0.00', startsOn: null, endsOn: null, planningNotes: null),
+                boosterModel: 'per_line',
             ),
             [
                 [
@@ -126,11 +127,30 @@ class SocialMediaEngineTest extends TestCase
             groups: [],
             lines: [$this->line('l1', null, '1', '800.00', '800.00', boosterAmount: '0.00')],
             booster: new SocialMediaBoosterInput(amount: '150.00', startsOn: null, endsOn: null, planningNotes: null),
+            boosterModel: 'legacy',
         ));
 
         $this->assertSame('800.00', $result->mediaGross);
         $this->assertSame('150.00', $result->boosterAmount);
         $this->assertSame('950.00', $result->nnInvest);
+    }
+
+    public function test_per_line_zero_ignores_derived_position_aggregate(): void
+    {
+        // REV-03: nach Entfernen der Line-Booster darf gespeicherte Aggregat-Summe (150) nicht zurückkehren.
+        $result = (new SocialMediaEngine)->calculatePosition(new SocialMediaInput(
+            groups: [],
+            lines: [
+                $this->line('a', null, '1', '400.00', '400.00', boosterAmount: '0.00'),
+                $this->line('b', null, '1', '400.00', '400.00', boosterAmount: '0.00'),
+            ],
+            booster: new SocialMediaBoosterInput(amount: '150.00', startsOn: null, endsOn: null, planningNotes: null),
+            boosterModel: 'per_line',
+        ));
+
+        $this->assertSame('800.00', $result->mediaGross);
+        $this->assertSame('0.00', $result->boosterAmount);
+        $this->assertSame('800.00', $result->nnInvest);
     }
 
     private function line(

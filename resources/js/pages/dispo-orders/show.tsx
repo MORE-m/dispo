@@ -229,6 +229,29 @@ type OrderPosition = {
     calculation_method_name?: string | null;
     effective_pay_factor_percent?: string | null;
     effective_total_discount_percent?: string | null;
+    social_booster_model?: string | null;
+    social_groups?: Array<{
+        id: number;
+        label: string;
+        influencer_id?: number | null;
+        influencer_display_name?: string | null;
+        sort?: number;
+    }>;
+    social_lines?: Array<{
+        id: number;
+        service_type_name: string;
+        service_type_code?: string;
+        quantity: string;
+        unit_price: string;
+        line_total: string;
+        booster_amount: string;
+        social_group_id?: number | null;
+        sort?: number;
+    }>;
+    social_booster?: {
+        amount: string;
+        planning_notes?: string | null;
+    } | null;
     time_ranges: {
         start_hour: number;
         end_hour_exclusive: number;
@@ -2792,6 +2815,66 @@ export default function DispoOrderShow({
                                                     </li>
                                                 ))}
                                             </ul>
+                                        ) : null}
+                                        {position.social_lines &&
+                                        position.social_lines.length > 0 ? (
+                                            <div
+                                                className="text-muted-foreground mt-2 space-y-1 text-xs"
+                                                data-test={`dispo-social-detail-${position.id}`}
+                                            >
+                                                {(
+                                                    position.social_groups ?? []
+                                                ).map((group) => (
+                                                    <p key={group.id}>
+                                                        Influencer:{' '}
+                                                        {group.influencer_display_name ||
+                                                            group.label ||
+                                                            '—'}
+                                                    </p>
+                                                ))}
+                                                <ul className="space-y-0.5">
+                                                    {position.social_lines.map(
+                                                        (line) => (
+                                                            <li key={line.id}>
+                                                                {
+                                                                    line.service_type_name
+                                                                }{' '}
+                                                                ×{' '}
+                                                                {line.quantity}{' '}
+                                                                ·{' '}
+                                                                {money(
+                                                                    line.unit_price,
+                                                                )}{' '}
+                                                                · Medien{' '}
+                                                                {money(
+                                                                    line.line_total,
+                                                                )}
+                                                                {Number(
+                                                                    line.booster_amount,
+                                                                ) > 0
+                                                                    ? ` · Booster ${money(line.booster_amount)}`
+                                                                    : ''}
+                                                            </li>
+                                                        ),
+                                                    )}
+                                                </ul>
+                                                {position.social_booster_model ===
+                                                    'legacy' &&
+                                                position.social_booster &&
+                                                Number(
+                                                    position.social_booster
+                                                        .amount,
+                                                ) > 0 ? (
+                                                    <p>
+                                                        Booster (historisch):{' '}
+                                                        {money(
+                                                            position
+                                                                .social_booster
+                                                                .amount,
+                                                        )}
+                                                    </p>
+                                                ) : null}
+                                            </div>
                                         ) : null}
                                         {position.position_discounts.length >
                                         0 ? (

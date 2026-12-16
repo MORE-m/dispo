@@ -123,6 +123,7 @@ class CalculationPosition extends Model
         'production_gross',
         'production_nn_invest',
         'social_booster_amount',
+        'social_booster_model',
         'position_discount_amount',
         'order_discount_amount',
         'ae_amount',

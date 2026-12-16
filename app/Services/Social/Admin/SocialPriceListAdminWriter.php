@@ -34,17 +34,26 @@ final class SocialPriceListAdminWriter
             $name = $this->assertName((string) ($payload['name'] ?? ''));
             $unitPrice = $this->assertUnitPrice($payload['unit_price'] ?? null);
 
-            $this->lockScope((int) $inventory->id, (int) $serviceType->id, $year);
+            $influencerId = $this->assertOptionalInfluencerId(
+                $payload['influencer_id'] ?? null,
+                (int) $inventory->id,
+                (int) $serviceType->advertising_medium_id,
+            );
+            $influencerScopeId = SocialPriceList::influencerScopeId($influencerId);
+            $this->lockScope((int) $inventory->id, (int) $serviceType->id, $year, $influencerScopeId);
             $revision = (int) (SocialPriceList::query()
                 ->where('inventory_id', $inventory->id)
                 ->where('social_service_type_id', $serviceType->id)
                 ->where('year', $year)
+                ->where('influencer_scope_id', $influencerScopeId)
                 ->max('revision_number') ?? 0) + 1;
 
             $list = SocialPriceList::query()->create([
                 'inventory_id' => $inventory->id,
                 'advertising_medium_id' => $serviceType->advertising_medium_id,
                 'social_service_type_id' => $serviceType->id,
+                'influencer_id' => $influencerId,
+                'influencer_scope_id' => $influencerScopeId,
                 'year' => $year,
                 'name' => $name,
                 'version' => (string) $revision,
@@ -67,7 +76,10 @@ final class SocialPriceListAdminWriter
     public function updateDraft(SocialPriceList $list, array $payload, User $actor): SocialPriceList
     {
         return DB::transaction(function () use ($list, $payload, $actor): SocialPriceList {
-            $this->lockScope((int) $list->inventory_id, (int) $list->social_service_type_id, (int) $list->year);
+            $scopeId = SocialPriceList::influencerScopeId(
+                $list->influencer_id !== null ? (int) $list->influencer_id : null,
+            );
+            $this->lockScope((int) $list->inventory_id, (int) $list->social_service_type_id, (int) $list->year, $scopeId);
             /** @var SocialPriceList $locked */
             $locked = SocialPriceList::query()->whereKey($list->id)->lockForUpdate()->firstOrFail();
             $this->assertLock($locked, (int) ($payload['lock_version'] ?? 0));
@@ -95,7 +107,10 @@ final class SocialPriceListAdminWriter
             $inventoryId = (int) $list->inventory_id;
             $serviceTypeId = (int) $list->social_service_type_id;
             $year = (int) $list->year;
-            $this->lockScope($inventoryId, $serviceTypeId, $year);
+            $scopeId = SocialPriceList::influencerScopeId(
+                $list->influencer_id !== null ? (int) $list->influencer_id : null,
+            );
+            $this->lockScope($inventoryId, $serviceTypeId, $year, $scopeId);
 
             /** @var SocialPriceList $locked */
             $locked = SocialPriceList::query()->whereKey($list->id)->lockForUpdate()->firstOrFail();
@@ -106,6 +121,7 @@ final class SocialPriceListAdminWriter
                 ->where('inventory_id', $inventoryId)
                 ->where('social_service_type_id', $serviceTypeId)
                 ->where('year', $year)
+                ->where('influencer_scope_id', $scopeId)
                 ->where('status', PriceListStatus::Active->value)
                 ->where('id', '!=', $locked->id)
                 ->lockForUpdate()
@@ -132,15 +148,41 @@ final class SocialPriceListAdminWriter
         });
     }
 
-    private function lockScope(int $inventoryId, int $serviceTypeId, int $year): void
+    private function lockScope(int $inventoryId, int $serviceTypeId, int $year, int $influencerScopeId = 0): void
     {
         SocialPriceList::query()
             ->where('inventory_id', $inventoryId)
             ->where('social_service_type_id', $serviceTypeId)
             ->where('year', $year)
+            ->where('influencer_scope_id', $influencerScopeId)
             ->orderBy('id')
             ->lockForUpdate()
             ->get();
+    }
+
+    private function assertOptionalInfluencerId(mixed $raw, int $inventoryId, int $mediumId): ?int
+    {
+        if ($raw === null || $raw === '' || (int) $raw <= 0) {
+            return null;
+        }
+        $id = (int) $raw;
+        /** @var \App\Models\Influencer|null $influencer */
+        $influencer = \App\Models\Influencer::query()->whereKey($id)->first();
+        if ($influencer === null || ! $influencer->is_active) {
+            throw ValidationException::withMessages([
+                'influencer_id' => 'Influencer ist unbekannt oder nicht aktiv.',
+            ]);
+        }
+
+        $assignedInventory = $influencer->inventories()->whereKey($inventoryId)->exists();
+        $assignedMedium = $influencer->advertisingMedia()->whereKey($mediumId)->exists();
+        if (! $assignedInventory || ! $assignedMedium) {
+            throw ValidationException::withMessages([
+                'influencer_id' => 'Influencer ist für dieses Inventar bzw. Werbemittel nicht zugeordnet.',
+            ]);
+        }
+
+        return $id;
     }
 
     private function assertInventory(int $id): Inventory
@@ -239,6 +281,8 @@ final class SocialPriceListAdminWriter
             'id' => $list->id,
             'inventory_id' => $list->inventory_id,
             'social_service_type_id' => $list->social_service_type_id,
+            'influencer_id' => $list->influencer_id,
+            'influencer_scope_id' => $list->influencer_scope_id,
             'year' => $list->year,
             'revision_number' => $list->revision_number,
             'status' => $list->status->value,

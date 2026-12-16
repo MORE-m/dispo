@@ -37,7 +37,11 @@ final class SocialBoosterPriceListAdminWriter
             $medium = $this->assertSocialMedium((int) ($payload['advertising_medium_id'] ?? 0));
             $inventory = $this->assertInventory((int) ($payload['inventory_id'] ?? 0), $medium);
             $type = $this->assertServiceType($payload['social_service_type_id'] ?? null, $medium);
-            $influencerId = $this->assertOptionalInfluencerId($payload['influencer_id'] ?? null);
+            $influencerId = $this->assertOptionalInfluencerId(
+                $payload['influencer_id'] ?? null,
+                (int) $inventory->id,
+                (int) $medium->id,
+            );
             $year = $this->assertYear($payload['year'] ?? null);
             $name = $this->assertName((string) ($payload['name'] ?? ''));
             $amount = $this->assertAmount($payload['amount'] ?? null);
@@ -205,16 +209,26 @@ final class SocialBoosterPriceListAdminWriter
         return $type;
     }
 
-    private function assertOptionalInfluencerId(mixed $raw): ?int
+    private function assertOptionalInfluencerId(mixed $raw, int $inventoryId, int $mediumId): ?int
     {
         if ($raw === null || $raw === '' || (int) $raw === 0) {
             return null;
         }
 
         $id = (int) $raw;
-        if (! Influencer::query()->whereKey($id)->exists()) {
+        /** @var Influencer|null $influencer */
+        $influencer = Influencer::query()->whereKey($id)->first();
+        if ($influencer === null || ! $influencer->is_active) {
             throw ValidationException::withMessages([
-                'influencer_id' => 'Influencer ist unbekannt.',
+                'influencer_id' => 'Influencer ist unbekannt oder nicht aktiv.',
+            ]);
+        }
+
+        $assignedInventory = $influencer->inventories()->whereKey($inventoryId)->exists();
+        $assignedMedium = $influencer->advertisingMedia()->whereKey($mediumId)->exists();
+        if (! $assignedInventory || ! $assignedMedium) {
+            throw ValidationException::withMessages([
+                'influencer_id' => 'Influencer ist für dieses Inventar bzw. Werbemittel nicht zugeordnet.',
             ]);
         }
 

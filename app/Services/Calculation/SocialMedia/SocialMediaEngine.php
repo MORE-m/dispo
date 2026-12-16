@@ -107,6 +107,7 @@ final class SocialMediaEngine
             productionLines: $production['lines'],
             nnInvest: $nnInvest,
             effectiveDiscountPercent: $free->effectiveDiscountPercent,
+            boosterModel: $input->boosterModel,
             effectivePayFactorPercent: $free->effectivePayFactorPercent,
             aePercent: '0',
             isDiscountable: false,
@@ -199,38 +200,34 @@ final class SocialMediaEngine
     }
 
     /**
-     * SOCIAL-V2: Summe der Line-Booster; Legacy nur wenn alle Line-Booster 0 und Position-Booster gesetzt.
+     * SOCIAL-V2 REV-03: Expliziter Vertrag – nicht über positive Beträge raten.
+     *
+     * - per_line: immer Σ Line-Booster (auch 0), Positionsbetrag nur abgeleitet/ignoriert
+     * - legacy: positionsweiter Booster unverändert
      *
      * @return numeric-string
      */
     private function resolveBoosterAmount(SocialMediaInput $input): string
     {
         $lineSum = '0.00';
-        $hasLineBooster = false;
         foreach ($input->lines as $lineIndex => $line) {
             $amount = $this->assertMoney(
                 $line->boosterAmount,
                 "social_lines.{$lineIndex}.booster_amount",
                 allowZero: true,
             );
-            if (Decimal::cmp($amount, '0') > 0) {
-                $hasLineBooster = true;
-            }
             $lineSum = Decimal::roundMoney(Decimal::add($lineSum, $amount));
         }
 
-        $positionBooster = $this->assertMoney(
+        if ($input->boosterModel === 'per_line') {
+            return $lineSum;
+        }
+
+        return $this->assertMoney(
             $input->booster->amount,
             'social_booster.amount',
             allowZero: true,
         );
-
-        if ($hasLineBooster) {
-            return $lineSum;
-        }
-
-        // Legacy: positionsweiter Booster unverändert; keine erfundene Umverteilung auf Lines.
-        return $positionBooster;
     }
 
     /**

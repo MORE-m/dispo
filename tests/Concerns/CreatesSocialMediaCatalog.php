@@ -165,6 +165,8 @@ trait CreatesSocialMediaCatalog
                     'sort' => 10,
                 ],
             ],
+            // Bestehende Fixture-Tests nutzen Legacy-Positionsbooster.
+            'social_booster_model' => 'legacy',
             'social_booster' => [
                 'amount' => '100.00',
                 'starts_on' => '2027-03-01',

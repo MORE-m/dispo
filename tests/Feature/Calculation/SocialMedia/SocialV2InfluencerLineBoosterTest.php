@@ -90,6 +90,7 @@ class SocialV2InfluencerLineBoosterTest extends TestCase
         $lineB = (string) str()->uuid();
 
         $position = $this->socialPosition($ctx, [
+            'social_booster_model' => 'per_line',
             'social_groups' => [[
                 'client_key' => $groupKey,
                 'label' => 'Fixture Influencer',
@@ -211,6 +212,101 @@ class SocialV2InfluencerLineBoosterTest extends TestCase
         $this->assertCount(2, $dispoLines);
         $this->assertSame('100.00', (string) $dispoLines[0]->booster_amount);
         $this->assertSame('50.00', (string) $dispoLines[1]->booster_amount);
+        $this->assertSame('per_line', (string) $calcPosition->social_booster_model);
+    }
+
+    #[Test]
+    public function rev03_removing_line_boosters_does_not_resurrect_aggregate(): void
+    {
+        EngineProfileRegistry::fakeSocialMediaPairReleasedForTests();
+        $ctx = $this->seedSocialContext();
+        $groupKey = (string) str()->uuid();
+        $lineA = (string) str()->uuid();
+        $lineB = (string) str()->uuid();
+
+        $base = [
+            'social_booster_model' => 'per_line',
+            'social_groups' => [[
+                'client_key' => $groupKey,
+                'label' => 'Ohne',
+                'sort' => 10,
+            ]],
+            'social_lines' => [
+                [
+                    'client_key' => $lineA,
+                    'social_group_client_key' => $groupKey,
+                    'social_service_type_id' => (int) $ctx['serviceType']->id,
+                    'service_type_code' => $ctx['serviceType']->code,
+                    'quantity' => '1',
+                    'unit_price' => '400.00',
+                    'price_source' => 'individual',
+                    'booster_amount' => '100.00',
+                    'sort' => 10,
+                ],
+                [
+                    'client_key' => $lineB,
+                    'social_group_client_key' => $groupKey,
+                    'social_service_type_id' => (int) $ctx['serviceType']->id,
+                    'service_type_code' => $ctx['serviceType']->code,
+                    'quantity' => '1',
+                    'unit_price' => '400.00',
+                    'price_source' => 'individual',
+                    'booster_amount' => '50.00',
+                    'sort' => 20,
+                ],
+            ],
+            'social_booster' => ['amount' => '150.00', 'starts_on' => null, 'ends_on' => null, 'planning_notes' => null],
+            'production_lines' => [],
+        ];
+
+        $this->actingAs($ctx['user'])
+            ->postJson(route('calculations.store'), $this->withLiveSchemaFingerprint([
+                'planning_mode' => 'manual',
+                'order_discount_percent' => '0',
+                'ae_enabled' => false,
+                'positions' => [$this->socialPosition($ctx, $base)],
+            ]))
+            ->assertRedirect();
+
+        $calc = Calculation::query()->firstOrFail();
+        $position = $calc->positions()->firstOrFail();
+        $this->assertSame('150.00', (string) $position->social_booster_amount);
+        $this->assertSame('950.00', (string) $position->nn_invest);
+
+        $calc = $calc->fresh();
+        $update = app(\App\Services\Calculation\CalculationWriter::class)->payloadFromCalculation($calc);
+        $update['lock_version'] = $calc->lock_version;
+        foreach ($update['positions'] as $index => $_) {
+            unset(
+                $update['positions'][$index]['engine_profile_key'],
+                $update['positions'][$index]['length_seconds'],
+                $update['positions'][$index]['total_spot_count'],
+            );
+            if (empty($update['positions'][$index]['client_key'])) {
+                $update['positions'][$index]['client_key'] = (string) str()->uuid();
+            }
+        }
+        $update['positions'] = $this->withPositionSchemaFingerprints($calc, $update['positions']);
+        $update['positions'][0]['social_booster_model'] = 'per_line';
+        $update['positions'][0]['social_lines'][0]['booster_amount'] = '0';
+        $update['positions'][0]['social_lines'][1]['booster_amount'] = '0';
+        $update['positions'][0]['social_booster']['amount'] = '150.00'; // absichtlich altes Aggregat
+
+        $this->actingAs($ctx['user'])
+            ->putJson(route('calculations.update', $calc), $update)
+            ->assertRedirect();
+
+        $fresh = $calc->fresh('positions')->positions->firstOrFail();
+        $this->assertSame('0.00', (string) $fresh->social_booster_amount);
+        $this->assertSame('800.00', (string) $fresh->nn_invest);
+        $this->assertSame('per_line', (string) $fresh->social_booster_model);
+
+        $order = app(DispoOrderWriter::class)
+            ->createFromCalculation($calc->fresh(), [(int) $fresh->id], $ctx['user'])
+            ->order;
+        $snap = $order->positions()->firstOrFail();
+        $this->assertSame('800.00', (string) $snap->nn_invest);
+        $this->assertSame('0.00', number_format((float) $snap->socialLines()->sum('booster_amount'), 2, '.', ''));
     }
 
     #[Test]

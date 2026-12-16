@@ -292,6 +292,7 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.social_lines.*.booster_ends_on' => ['nullable', 'date'],
             'positions.*.social_lines.*.booster_planning_notes' => ['nullable', 'string', 'max:2000'],
             'positions.*.social_lines.*.sort' => ['nullable', 'integer', 'min:0'],
+            'positions.*.social_booster_model' => ['sometimes', 'nullable', 'string', 'in:legacy,per_line'],
             'positions.*.social_booster' => ['sometimes', 'nullable', 'array'],
             'positions.*.social_booster.amount' => ['nullable'],
             'positions.*.social_booster.starts_on' => ['nullable', 'date'],

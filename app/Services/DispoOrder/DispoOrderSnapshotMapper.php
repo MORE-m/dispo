@@ -361,6 +361,7 @@ final class DispoOrderSnapshotMapper
         $base['effective_total_discount_percent'] = $position->effective_total_discount_percent === null
             ? null
             : (string) $position->effective_total_discount_percent;
+        $base['social_booster_model'] = (string) ($position->social_booster_model ?? 'legacy');
 
         return $base;
     }

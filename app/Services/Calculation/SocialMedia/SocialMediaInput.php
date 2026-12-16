@@ -24,5 +24,7 @@ final readonly class SocialMediaInput
         public bool $isAeEligible = false,
         public ?string $positionKey = null,
         public ?string $inventoryName = null,
+        /** @var 'legacy'|'per_line' */
+        public string $boosterModel = 'legacy',
     ) {}
 }

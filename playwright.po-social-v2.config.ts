@@ -59,7 +59,7 @@ export default defineConfig({
         },
     ],
     webServer: {
-        command: `test -d public/build/assets || npm run build; mkdir -p database && rm -f "${e2eDb}" && touch "${e2eDb}" && echo "E2E_DB_ISOLATION APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=${e2eDb} PORT=${e2ePort}" && php artisan migrate --force && php artisan db:seed --class=E2ESocialMediaWpP203Seeder --force && php artisan serve --host=127.0.0.1 --port=${e2ePort}`,
+        command: `npm run build; mkdir -p database && rm -f "${e2eDb}" && touch "${e2eDb}" && echo "E2E_DB_ISOLATION APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=${e2eDb} PORT=${e2ePort}" && php artisan migrate --force && php artisan db:seed --class=E2ESocialMediaWpP203Seeder --force && php artisan serve --host=127.0.0.1 --port=${e2ePort}`,
         url: `${e2eBaseUrl}/health`,
         reuseExistingServer: false,
         timeout: 300_000,

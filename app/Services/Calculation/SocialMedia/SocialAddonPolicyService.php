@@ -94,14 +94,14 @@ final class SocialAddonPolicyService
      *
      * @param  array<int, array<string, string>>  $byServiceType
      * @param  list<SocialMediaLineInput>  $lines
-     * @param  array<int, array{amount: string, has_extra: bool}>|null  $existingBySort  sort => gespeicherter Line-Booster
+     * @param  array<string, array{amount: string, has_extra: bool}>|null  $existingByClientKey  client_key => gespeicherter Line-Booster
      *
      * @throws ValidationException
      */
     public function assertLineBoostersAllowed(
         array $byServiceType,
         array $lines,
-        ?array $existingBySort,
+        ?array $existingByClientKey,
         string $prefix,
     ): void {
         $errors = [];
@@ -119,10 +119,11 @@ final class SocialAddonPolicyService
                 || ($line->boosterEndsOn !== null && $line->boosterEndsOn !== '')
                 || ($line->boosterPlanningNotes !== null && trim($line->boosterPlanningNotes) !== '');
 
-            $stored = $existingBySort[$line->sort] ?? null;
+            $stored = $existingByClientKey[$line->clientKey] ?? null;
             $storedHasContent = $stored !== null && (
                 Decimal::cmp($stored['amount'], '0') > 0 || $stored['has_extra']
             );
+            $isExistingUnchangedLine = $existingByClientKey !== null && array_key_exists($line->clientKey, $existingByClientKey);
 
             $field = "{$prefix}.social_lines.{$index}.booster_amount";
 
@@ -133,7 +134,8 @@ final class SocialAddonPolicyService
             }
 
             if ($state === SocialAddonState::Required && ! $amountPositive) {
-                if ($existingBySort !== null && ! $storedHasContent) {
+                // Bestandsschutz nur für unveränderte historische Zeilen ohne Booster – nicht für neue Lines.
+                if ($isExistingUnchangedLine && ! $storedHasContent) {
                     continue;
                 }
                 $errors[$field] = 'Booster ist für diese Leistungsart Pflicht (Betrag größer 0 erforderlich).';

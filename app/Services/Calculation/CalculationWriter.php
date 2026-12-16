@@ -2540,6 +2540,7 @@ final class CalculationWriter
             'calculation_method_key' => $position->calculation_method_key,
             'engine_profile_key' => $position->engine_profile_key,
             'social_booster_amount' => Decimal::roundMoney((string) ($position->social_booster_amount ?? '0')),
+            'social_booster_model' => (string) ($position->social_booster_model ?? 'legacy'),
             'social_groups' => $position->socialGroups->map(static fn ($group): array => [
                 'id' => $group->id,
                 'client_key' => $group->client_key,
@@ -3647,6 +3648,7 @@ final class CalculationWriter
             'production_gross' => $social->productionGross,
             'production_nn_invest' => $social->productionNnInvest,
             'social_booster_amount' => $social->boosterAmount,
+            'social_booster_model' => $social->boosterModel,
             'position_discount_amount' => $social->positionDiscountAmount,
             'order_discount_amount' => $social->orderDiscountAmount,
             'ae_amount' => $social->aeAmount,

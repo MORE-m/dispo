@@ -131,6 +131,7 @@ class DispoOrderPosition extends Model
         'order_discount_amount',
         'ae_amount',
         'nn_invest',
+        'social_booster_model',
         'pricing_settlement_mode',
         'fixed_price_nn',
         'effective_pay_factor_percent',
