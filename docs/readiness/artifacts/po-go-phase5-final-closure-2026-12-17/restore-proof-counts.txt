@@ -1,0 +1,8 @@
+migrations	87
+influencers	10
+social_price_lists	47
+social_active	44
+social_addon_policies	23
+crm_accounts	3486
+calculations	2
+inventories_logo	14

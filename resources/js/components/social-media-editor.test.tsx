@@ -290,6 +290,43 @@ describe('SocialMediaEditor Line-Booster (REV-01/02, SOCIAL-CONFIG-01/02)', () =
         expect(screen.getByText(/Pflicht/)).toBeInTheDocument();
     });
 
+    it('bewahrt individuellen Line-Booster beim Hinzufügen einer zweiten Leistungszeile', async () => {
+        mockMetadata(metadata());
+        const onChange = vi.fn();
+        const line = {
+            ...createEmptySocialLine(10),
+            social_service_type_id: 1,
+            unit_price: '200',
+            booster: {
+                amount: '100',
+                starts_on: '',
+                ends_on: '',
+                planning_notes: '',
+                list_amount: null,
+                price_source: 'individual' as const,
+            },
+        };
+        renderEditor(
+            draft({
+                social_lines: [line],
+            }),
+            onChange,
+        );
+        await waitFor(() => expect(fetch).toHaveBeenCalled());
+        expect(
+            screen.getByTestId('social-line-booster-amount-0-0'),
+        ).toHaveValue('100');
+
+        fireEvent.click(screen.getByTestId('social-add-line-0'));
+
+        expect(onChange).toHaveBeenCalled();
+        const last = onChange.mock.calls.at(-1)?.[0] as {
+            social_lines: Array<{ booster?: { amount?: string } }>;
+        };
+        expect(last.social_lines).toHaveLength(2);
+        expect(last.social_lines[0]?.booster?.amount).toBe('100');
+    });
+
     it('zeigt Legacy-Booster nur bei social_booster_model=legacy', async () => {
         mockMetadata(metadata());
         renderEditor(

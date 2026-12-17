@@ -1,0 +1,27 @@
+DB=dispo_p5_final_closure_20261217
+influencers=[{"id":3,"display_name":"Christian Stübinger"},{"id":6,"display_name":"Finn Rieken"},{"id":7,"display_name":"Isaac Hoffmann"},{"id":8,"display_name":"Lea Kruse"},{"id":12,"display_name":"Lynn Kühner"},{"id":9,"display_name":"Selma Pütz"},{"id":5,"display_name":"Tim Gafron"}]
+general_prices=[]
+finn={"11":{"social_price_list_id":12,"unit_price":"200.00","unit":"piece","version":"1","year":2027,"revision_number":1},"13":{"social_price_list_id":13,"unit_price":"400.00","unit":"piece","version":"1","year":2027,"revision_number":1},"12":{"social_price_list_id":14,"unit_price":"200.00","unit":"piece","version":"1","year":2027,"revision_number":1}}
+chris={"11":{"social_price_list_id":9,"unit_price":"2500.00","unit":"piece","version":"1","year":2027,"revision_number":1},"13":{"social_price_list_id":10,"unit_price":"2500.00","unit":"piece","version":"1","year":2027,"revision_number":1},"12":{"social_price_list_id":11,"unit_price":"1560.00","unit":"piece","version":"1","year":2027,"revision_number":1}}
+lilly_scope_on_rh="none"
+lilly_rock={"11":{"social_price_list_id":30,"unit_price":"400.00","unit":"piece","version":"1","year":2027,"revision_number":1},"13":{"social_price_list_id":31,"unit_price":"600.00","unit":"piece","version":"1","year":2027,"revision_number":1},"12":{"social_price_list_id":32,"unit_price":"400.00","unit":"piece","version":"1","year":2027,"revision_number":1}}
+melli_caravan={"11":{"social_price_list_id":33,"unit_price":"375.00","unit":"piece","version":"1","year":2027,"revision_number":1},"13":{"social_price_list_id":34,"unit_price":"500.00","unit":"piece","version":"1","year":2027,"revision_number":1},"12":{"social_price_list_id":35,"unit_price":"500.00","unit":"piece","version":"1","year":2027,"revision_number":1}}
+fb_general={"1":{"social_price_list_id":36,"unit_price":"500.00","unit":"piece","version":"1","year":2027,"revision_number":1},"21":{"social_price_list_id":45,"unit_price":"350.00","unit":"piece","version":"1","year":2027,"revision_number":1},"22":{"social_price_list_id":46,"unit_price":"525.00","unit":"piece","version":"1","year":2027,"revision_number":1}}
+booster_rh_inf={"general":null,"by_service_type_id":[],"by_influencer_id":[]}
+PASSFinn Post 200
+PASSFinn Story 200
+PASSFinn Reel 400
+PASSChris Post 2500
+PASSLilly not on RH
+PASSLilly Rock Post 400
+PASSFB Post 500
+ Error Object of class App\Enums\PriceListStatus could not be converted to string.
+DB=dispo_p5_final_closure_20261217
+list 12 Finn Rieken Instagram Post status=archived rev=1 price=200.00
+list 9 Christian Stübinger Instagram Post status=archived rev=1 price=2500.00
+list 56 PHASE5-FINAL Finn Post RevProbe status=active rev=2 price=200.00
+list 57 PHASE5-FINAL Christian Post RevProbe status=active rev=2 price=2500.00
+finn_after={"social_price_list_id":56,"unit_price":"200.00","unit":"piece","version":"2","year":2027,"revision_number":2}
+chris_after={"social_price_list_id":57,"unit_price":"2500.00","unit":"piece","version":"2","year":2027,"revision_number":2}
+pred_finn=archived
+pred_chris=archived
