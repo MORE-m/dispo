@@ -126,5 +126,15 @@ class InventoryLogoTest extends TestCase
         $this->assertNull(
             Inventory::query()->where('code', 'inv_unrelated_without_logo')->value('logo_path'),
         );
+
+        $migration->down();
+
+        foreach ($expected as $code => $path) {
+            $this->assertSame(
+                $path,
+                Inventory::query()->where('code', $code)->value('logo_path'),
+                "logo_path for {$code} must survive down()",
+            );
+        }
     }
 }
