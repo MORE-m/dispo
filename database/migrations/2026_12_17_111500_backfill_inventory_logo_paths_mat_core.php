@@ -42,16 +42,15 @@ return new class extends Migration
         }
     }
 
+    /**
+     * Safe rollback contract (migration #87 / staging already applied):
+     * Do NOT null logo_path. Paths may already have been set operationally
+     * before this backfill; a blanket null would destroy live sender logos.
+     * Rollback is intentionally a no-op; assets under public/images/senders
+     * remain the source of truth for the canonical MAT-CORE mapping above.
+     */
     public function down(): void
     {
-        if (! Schema::hasTable('inventories')) {
-            return;
-        }
-
-        foreach (array_keys($this->logoPathsByCode()) as $code) {
-            DB::table('inventories')
-                ->where('code', $code)
-                ->update(['logo_path' => null]);
-        }
+        // Preserve inventory logo_path values on rollback.
     }
 };
