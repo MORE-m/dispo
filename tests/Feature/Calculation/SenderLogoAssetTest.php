@@ -54,6 +54,14 @@ class SenderLogoAssetTest extends TestCase
             'caravan-fm.png',
             'more-hamburg-kombi.png',
             'more-hamburg-kombi-plus.png',
+            'more-kombi-events-caravan-fm.png',
+            'more-kombi-events-radio-hamburg.png',
+            'more-kombi-online-audio.png',
+            'more-kombi-events-rock-antenne-hamburg.png',
+            'more-kombi-events-80er-90er-oldie-antenne-hamburg.png',
+            'more-kombi-podcast.png',
+            'ffn-hamburg-plus.png',
+            'radio-bollerwagen-dab-plus-hamburg.png',
         ] as $file) {
             $path = public_path("images/senders/{$file}");
             $this->assertFileExists($path);
