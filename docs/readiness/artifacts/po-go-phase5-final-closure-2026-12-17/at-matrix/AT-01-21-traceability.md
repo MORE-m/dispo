@@ -15,7 +15,7 @@
 | `ACTUAL_BUG` | Auf `e96ca6ab` reproduzierter Produktfehler. |
 | `MISSING_CONFIG` | Fachlich blockiert, weil Staging-Konfiguration fehlt, draft oder fail-closed ist. |
 
-Phase 5 bleibt `IN_PROGRESS` (Masterplan 1.9.18). „AT-Rest OPEN“ im Abschlussbericht heißt: nicht erneut auf Staging gespielt, nicht „Test rot“.
+Phase 5 bleibt `IN_PROGRESS` (Masterplan 1.9.19). „AT-Rest OPEN“ heißt: nicht erneut auf Staging gespielt, nicht „Test rot“.
 
 **Nummern:** WP-P2-07 `at-coverage.md` verwendet **andere** AT-IDs als der Katalog. Unten gilt nur der Katalog. Querbezug im Abschnitt Schwerpunkte.
 
@@ -40,7 +40,7 @@ Phase 5 bleibt `IN_PROGRESS` (Masterplan 1.9.18). „AT-Rest OPEN“ im Abschlus
 | AT-07 | 15 % AE nur auf AE-fähiger Basis, nach Rabatt | `FULLY_EVIDENCED` | `LayeredDiscountTest::test_ae_applies_after_all_discounts_with_existing_rounding` (N/N 654,08, AE 115,43) und `test_non_ae_eligible_amounts_skip_ae`. Social-Fall Staging: AE 0 | nicht als Mischfall | kein Staging-Browser mit gemischten AE-fähigen und nicht AE-fähigen Zeilen |
 | AT-08 | Targeting additiv, Mengen stimmen. V1: ohne Plattformauswahl (OA-005/006 = Future) | `FULLY_EVIDENCED` | Staging MORE-Kombi Online Audio / Pre-Stream: Basis-TKP 56 + DMP 25 → Final **81** / Media **8.100**, Entfernen → 56 / 5.600, Save/Reopen/Dispo DA-2026-00025-01. WP früher 100.000 × 56 = 5.600. CI TKP-E2E | PASS | Plattformteil bewusst Future. S7-PO-04 blockiert MDT-Activate (~35 Extra-Paare), nicht diesen Rechenfall |
 | AT-09 | Unter effektivem Mindest-TKP speicherbar; Sonderfreigabe vor Disposition. OA-003 Festpreis immer Sonderfreigabe | `NEEDS_SUPPLEMENT` | Feature `PoCalcTkp1c1UnderMinApprovalTest`, `PoCalcTkpOa0031ApprovalTest`. Katalog: OA-003 abgeschlossen 12.11.2026, NATIVE-5 15.11.2026. Staging 17.12. war **über** Mindest-TKP (Mindest 14, Final 81) | nur Normal-TKP | Unter-Mindest-TKP und OA-Festpreis-Sonderfreigabe nicht im Staging-Browser |
-| AT-10 | Story/Reel/Booster: Unterpositionen, Medien- und Boostertrennung, initial kein Rabatt/AE | `FULLY_EVIDENCED` | Staging: Post 200 + Booster 100, zweite Zeile Story, Booster bleibt 100, N/N **300**, Save/Reopen K-2026-00024, Dispo DA-2026-00024-01, AE/Rabatt 0. Engine S4 Unit 6/6. Booster-Clear nicht reproduziert (CDP, kein Produktbug) | PASS Kern | SOC-V2-T01…20 nicht komplett. Standardpreis aus Admin-Liste: `MISSING_CONFIG` (21 Social-Preislisten **draft**, nicht aktivieren) |
+| AT-10 | Story/Reel/Booster: Unterpositionen, Medien- und Boostertrennung, initial kein Rabatt/AE | `FULLY_EVIDENCED` | Staging: Post 200 + Booster 100, zweite Zeile Story, Booster bleibt 100, N/N **300**, Save/Reopen K-2026-00024, Dispo DA-2026-00024-01, AE/Rabatt 0. Engine S4 Unit 6/6. Booster-Clear nicht reproduziert (CDP, kein Produktbug). **Final Closure:** PO aktivierte Listen (44 active); Isolat Standardpreis Finn 200 / Christian 2500 + Dispo PASS | PASS Kern + Isolat Standardpreis | SOC-V2-T01…20 nicht komplett. Booster-Standardlisten weiterhin 0 |
 | AT-11 | Produktion Menge 0, regulär und Sonstiges; Preislistenpin; reguläre Überschreibung nur mit Begründung/Freigabe | `NEEDS_SUPPLEMENT` | `SpotProductionBlP502aTest`: Menge 0 speicherbar, Pin überlebt Admin-Preisänderung, Dispo-Zeile S. WP-Browser Produktion 600 in 23.448. Phase-3 lokal: 8 Produktionspreise 2027 | nicht erneut | PRO-005 (Überschreibung regulär nur mit Begründung/Sonderfreigabe, Typ Sonstiges) in den gelesenen Artefakten kein eigener Abnahmefall |
 | AT-12 | Ersteller kann eigene Freigabe nicht erteilen; andere berechtigte Person kann | `FULLY_EVIDENCED` | `DispoOrderApprovalTest::test_creator_cannot_decide_even_as_admin`, `test_other_sales_can_approve_regular_order`. WP-Rollen 5/5 lokal | nicht erneut | keine Mitarbeiter-Rollenläufe auf Staging (nur Staging-Admin-Login) |
 | AT-13 | Aktive Kundenbestätigung bei `at_disposition` archivieren → `draft`, Zyklus neu, Historie und Audit bleiben | `FULLY_EVIDENCED` | `DispoOrderCustomerConfirmationApprovalInvalidationTest::test_archive_active_cc_at_disposition_invalidates_to_draft_with_history_and_audit` | nicht erneut | kein Staging-Browser dieses Übergangs |
@@ -82,10 +82,10 @@ WP-ID in Klammern, wo die Abnahme andere Nummern benutzt.
 | Revisionen | `FULLY_EVIDENCED` | `DispoOrderRevisionTest`; E2E `dispo-order-revision.spec.ts`. Ausnahme/Upload werden nicht vererbt | Staging nicht erneut |
 | Historische Snapshots (WP-21) | `FULLY_EVIDENCED` | siehe AT-14 und AT-15. WP: Reload stabil | Staging-Admin-Änderung gegen Altbestand nicht erneut |
 | Rollen / Rechte | `NEEDS_SUPPLEMENT` | WP Harness+Browser: sales, disposition, product_management (Calc 403), management, admin PASS. Phase 2/3 ACCEPTED | Staging 17.12.: nur Admin-Login; keine Mitarbeitertests (Deploy-Bericht K) |
-| Social-Standardpreis | `MISSING_CONFIG` | Kern ohne Liste PASS (Individualpreis). 21 Listen Jahr 2027 **draft** | PO-Aktivierung nötig, bevor Standardpreis-Übernahme belegbar ist. Nicht aktiviert in diesem Lauf |
+| Social-Standardpreis | `FULLY_EVIDENCED` (Isolat) | PO aktivierte 44 Listen; Isolat Metadaten + Save/Dispo admin_list PASS (`po-go-phase5-final-closure-2026-12-17/social/`) | Booster-Standards weiterhin 0 (`MISSING_CONFIG` nur dafür) |
 | Booster-Clear | kein Bug | Nicht reproduziert bei React-Eingabe; Unit 9/9. Früher CDP ohne `onChange` | — |
 | UI-STALE-01 | kein `ACTUAL_BUG` | Debounce abgegrenzt; persistenter Stale ohne Reload nicht reproduziert. Status im Bericht weiter OPEN | Ursache nicht dauerhaft nachgewiesen, kein Fix |
-| S7-PO-04 | `MISSING_CONFIG` (MDT) | Listen 4/5 active, 41 Items; ~35 Extra-Items, Activate fail-closed. Calculator-Fall AT-08 trotzdem PASS | Extra-Items beschneiden (Empfehlung Option 1). Kein AT-01…21-Rechenfehler |
+| S7-PO-04 | `MISSING_CONFIG` (MDT Staging) | Listen 4/5 active, 41 Items; ~35 Extra-Items, Activate fail-closed. Isolat Option-1 2027 PASS; Staging unverändert. Calculator AT-08 PASS | PO-GO Option 1 für 2026+2027. Kein AT-01…21-Rechenfehler |
 
 ## Bewusst nicht bewertet
 
@@ -96,4 +96,4 @@ WP-ID in Klammern, wo die Abnahme andere Nummern benutzt.
 
 ## Nächster sinnvoller Schritt
 
-Staging-Stichprobe nur für die drei Kataloglücken AT-09 (Unter-Mindest-TKP / OA-Festpreis-Sonderfreigabe), AT-11 (PRO-005) und AT-20 (Ansicht ohne Audit), plus die Schwerpunkt-Workflows Kampagnenzeitraum, Kunde/Mediaberater und Rollen mit Mitarbeiterkonten. Social-Standardpreis und S7 erst nach PO-Entscheid, nicht als Retest.
+Staging-Stichprobe nur für die drei Kataloglücken **AT-09** (Unter-Mindest-TKP / OA-Festpreis-Sonderfreigabe), **AT-11** (PRO-005) und **AT-20** (Ansicht ohne Audit). S7 Option-1 erst nach PO-GO; Mitarbeitertests erst in Phase 6.
