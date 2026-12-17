@@ -49,7 +49,11 @@ class SenderLogoAssetTest extends TestCase
     {
         foreach ([
             'radio-hamburg.png',
+            'rock-antenne-hamburg.png',
             '80er-90er-oldie-antenne-hamburg.png',
+            'caravan-fm.png',
+            'more-hamburg-kombi.png',
+            'more-hamburg-kombi-plus.png',
         ] as $file) {
             $path = public_path("images/senders/{$file}");
             $this->assertFileExists($path);
