@@ -2,7 +2,7 @@
 
 **Datum:** 2026-12-17  
 **Staging-Release:** `e96ca6ab3e8c67a0ebf1b2975c41c7ec08fdf2fb`  
-**DB:** `spn26jz7_dispo_staging`  
+**DB:** `[STAGING_DB]`  
 **Isolatkopie:** `dispo_p5_final_closure_20261217`  
 **Frisches Backup:** `fresh-staging-20261217T130805Z-p5-final.sql` SHA256 `720ae704…`  
 **Masterplan:** `1.9.19`  
@@ -33,14 +33,14 @@ PO hat Listen auf Staging **bereits aktiviert** (44 active / 3 archived). Cursor
 
 | Check | Ergebnis |
 |-------|----------|
-| Metadaten Influencer Finn Post/Story/Reel 200/200/400 | PASS |
-| Christian Post 2500; Lilly nur auf ROCK; Melli auf CARAVAN | PASS |
+| Metadaten Influencer INF-B Post/Story/Reel 200/200/400 | PASS |
+| INF-A Post [REDACTED]; INF-H nur auf ROCK; INF-I auf CARAVAN | PASS |
 | Allgemeiner FB-Post RH 500 | PASS |
 | Booster-Standardlisten | 0 – MISSING_CONFIG |
-| Unabhängige Aktivierung Finn/Christian Rev.2 auf Isolat | PASS (Preise stabil, Vorgänger archived) |
-| Save admin_list Finn → K-2026-00028, Dispo DA-…-28-01 | PASS |
+| Unabhängige Aktivierung INF-B/INF-A Rev.2 auf Isolat | PASS (Preise stabil, Vorgänger archived) |
+| Save admin_list INF-B → K-2026-00028, Dispo DA-…-28-01 | PASS |
 | Individuelles Überschreiben 275 bei list 200 | PASS |
-| Unabhängige Christian-Liste 2500 | PASS |
+| Unabhängige INF-A-Liste [REDACTED] | PASS |
 | Hist. K-23 / K-27 nn unverändert | PASS |
 | Unit Booster-Preserve + SocialMediaHttpRoundtrip 5/5 | PASS |
 

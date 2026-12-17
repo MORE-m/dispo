@@ -29,7 +29,7 @@ Lokales `dispo_mat_core` / `dispo-main` unverändert belassen (keine mat_core-Sc
 
 | Schritt | Nachweis | Status |
 |---------|----------|--------|
-| Zielidentität | `spn26jz7_dispo_staging`, APP_ENV=staging | VERIFIED |
+| Zielidentität | `[STAGING_DB]`, APP_ENV=staging | VERIFIED |
 | Wartung | `artisan down --secret=…` vor Schreibarbeiten | VERIFIED |
 | DB-Dump | `/files/dispo-staging/backups/20261217T084114Z/` | VERIFIED |
 | SHA256 Dump | `d2875f1c2f6bf7cf6f2e4cd52a1abf1eedb692474bff32716353b279e31ed5cb` | VERIFIED |
@@ -37,7 +37,7 @@ Lokales `dispo_mat_core` / `dispo-main` unverändert belassen (keine mat_core-Sc
 | Pre-Phase5-Dump | SHA `232a72976f286c6a61bf935e14157ca36e350bba8120cac3442a888546e7dc28` | VERIFIED |
 | Rollback | Dump + Release-Tarball `6950d170` + storage/env Backups | VERIFIED |
 
-**Hinweis Betrieb:** `php artisan config:cache` über SSH-Pfad `/www/...` darf **nicht** genutzt werden (open_basedir: nur `/home/users/spn26jz7/www`). Config-Cache mit `/www`-Pfaden verursachte leere HTTP-500; nach `optimize:clear` behoben.
+**Hinweis Betrieb:** `php artisan config:cache` über SSH-Pfad `/www/...` darf **nicht** genutzt werden (open_basedir: nur `/home/users/[STAGING_USER]/www`). Config-Cache mit `/www`-Pfaden verursachte leere HTTP-500; nach `optimize:clear` behoben.
 
 ---
 

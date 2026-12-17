@@ -3,7 +3,7 @@
 **Datum:** 2026-12-17  
 **Scope:** staging_only (+ lokale Unit/Regression, schreibfreie Diffs)  
 **Release:** `e96ca6ab3e8c67a0ebf1b2975c41c7ec08fdf2fb`  
-**DB:** `spn26jz7_dispo_staging`  
+**DB:** `[STAGING_DB]`  
 **Migrationen:** **87** (Logo-Backfill Batch 5)  
 **Artefakte:** `~/dispo-local-backups/po-go-phase5-closure-20261217/`  
 **Masterplan:** `1.9.18`  
@@ -71,12 +71,12 @@ Siehe `~/dispo-local-backups/po-go-phase5-closure-20261217/diff/LOCAL-VS-STAGING
 | Szenario | Ergebnis |
 |----------|----------|
 | Inventar RH → Online Instagram (Influencer) | PASS |
-| Influencer Finn Rieken (PO-Bestand) | PASS |
-| Post + individueller Preis 200 (Listen draft → kein Admin-Standard erzwungen) | PASS |
+| Influencer INF-B (PO-Bestand) | PASS |
+| Post + individueller Preis [REDACTED] (Listen draft → kein Admin-Standard erzwungen) | PASS |
 | Booster individuell 100; zweite Zeile Story; Booster Zeile1 bleibt 100 | PASS |
-| Media-Brutto 200 / Booster 100 / N/N **300** (unabhängig nachgerechnet) | PASS |
+| Media-Brutto 200 / Booster 100 / N/N **[REDACTED]** (unabhängig nachgerechnet) | PASS |
 | Speichern → K-2026-00024; Wiederöffnen Felder erhalten | PASS |
-| Dispo DA-2026-00024-01: Influencer/Post/Booster/N/N 300 | PASS |
+| Dispo DA-2026-00024-01: Influencer/Post/Booster/N/N [REDACTED] | PASS |
 | Engine S4 Unit 6/6 (800/150/1500) | PASS (isoliert) |
 | Standardpreis-Übernahme aus Admin-Liste | BLOCKED (Listen **draft**, keine Aktivierung) |
 | Volle SOC-V2-T01…20 Matrix (alle Sonderfälle/2. Influencer-Element/Hidden-Policies) | OPEN (Kernworkflow PASS; Rest nicht alle einzeln belegt) |
@@ -89,7 +89,7 @@ Siehe `~/dispo-local-backups/po-go-phase5-closure-20261217/diff/LOCAL-VS-STAGING
 
 | Schritt | Ergebnis |
 |---------|----------|
-| Booster 100 → zweite Leistung hinzufügen | Booster bleibt 100 – PASS |
+| Booster 100 → zweite Leistung hinzufügen | Booster bleibt [REDACTED] – PASS |
 | Leistungsart Zeile2 ändern / Zeile2 entfernen | Booster Zeile1 bleibt – PASS |
 | Code `addSocialLine` spread lines | bestätigt unverändert |
 | Unit-Regression „bewahrt Line-Booster…“ | PASS (9/9 social-media-editor.test) |

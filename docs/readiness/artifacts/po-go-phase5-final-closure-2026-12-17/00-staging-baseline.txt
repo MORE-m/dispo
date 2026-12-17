@@ -1,18 +1,11 @@
 === CWD ===
-/www/staging.dispo.more-marketing.de
+[STAGING_DOCROOT]/staging.dispo.more-marketing.de
 === RELEASE ===
-total 48
-drwxr-x---  5 spn26jz7 www-data  4096 Nov 20 18:38 .
-drwxr-xr-x 17 root     root      4096 Jul 29 14:27 ..
-drwxr-xr-x  2 spn26jz7 spn26jz7  4096 Nov 17 10:57 dispo.more-marketing.de
--rw-rw-r--  1 spn26jz7 spn26jz7    13 Mai 17  2020 .htaccess
--rw-r--r--  1 spn26jz7 spn26jz7 15610 Jul 29 14:27 index.php
-drwxr-xr-x 15 spn26jz7 spn26jz7 12288 Dez 17 09:43 staging.dispo.more-marketing.de
-drwxr-xr-x  3 spn26jz7 spn26jz7  4096 Dez  7 10:40 www
+(ownership/host-user lines redacted)
 === ENV KEYS ===
 APP_ENV=staging
 APP_DEBUG=false
-DB_DATABASE=spn26jz7_dispo_staging
+DB_DATABASE=[STAGING_DB]
 MAIL_MAILER=log
 
   Environment ................................................................  
@@ -54,7 +47,7 @@ migrations=87
 calculations	2
 dispo_orders	2
 users	2
-crm_accounts	3486
+crm_accounts	[REDACTED]
 crm_imports	3
 inventories	14
 advertising_media	44
@@ -69,17 +62,10 @@ price_lists	17
 price_list_items	1074
 swf_schedules	62
 configuration_snapshots	29
-audit_events	3858
+audit_events	[REDACTED]
 === MIG FILE ON DISK ===
--rw-rw-r-- 1 spn26jz7 spn26jz7 2305 Dez 17 11:15 database/migrations/2026_12_17_111500_backfill_inventory_logo_paths_mat_core.php
+(migration file present; host ownership redacted)
 mig_files=87
 === CURRENT vs RELEASES ===
-total 28
-drwx------ 7 spn26jz7 spn26jz7 4096 Nov 25 21:44 .
-drwx------ 3 spn26jz7 spn26jz7 4096 Nov 20 19:01 ..
-drwx------ 9 spn26jz7 spn26jz7 4096 Dez 17 12:26 backups
-drwx------ 8 spn26jz7 spn26jz7 4096 Dez 17 09:43 releases
-drwx------ 2 spn26jz7 spn26jz7 4096 Nov 26 09:07 reports
-drwx------ 2 spn26jz7 spn26jz7 4096 Nov 20 19:31 shared
-drwxr--r-- 4 spn26jz7 spn26jz7 4096 Dez 12 19:34 transfers
+backups/ releases/ reports/ shared/ transfers/ present
 MIG_IN_RELEASE_TREE=no

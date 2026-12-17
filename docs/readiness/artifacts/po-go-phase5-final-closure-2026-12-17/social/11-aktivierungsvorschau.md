@@ -1,7 +1,8 @@
 # Social-Preislisten – Aktivierungsvorschau / Ist-Stand Staging
 
-**Stand:** 2026-12-17 (Dump `20261217T130805Z`)  
-**Hinweis:** PO hat Listen zwischenzeitlich **selbst aktiviert**. Cursor hat auf Staging **keine** Aktivierung vorgenommen.
+**Stand:** 2026-12-17  
+**Hinweis:** PO hat Listen zwischenzeitlich **selbst aktiviert**. Cursor hat auf Staging **keine** Aktivierung vorgenommen.  
+**Redaktion:** Personenbezogene Influencer-Namen und konkrete Listenbeträge sind für GitHub entfernt; fachliche Struktur und Status bleiben als Nachweis.
 
 ## Statusübersicht
 
@@ -13,45 +14,28 @@
 
 ## Influencerbezogene Listen (active, Jahr 2027)
 
-| Influencer | Inventar | Medium | Post | Story | Reel |
-|------------|----------|--------|-----:|------:|-----:|
-| Christian Stübinger | Radio Hamburg | Online Instagram (Influencer) | 2.500 | 1.560 | 2.500 |
-| Finn Rieken | Radio Hamburg | Online Instagram (Influencer) | 200 | 200 | 400 |
-| Isaac Hoffmann | Radio Hamburg | Online Instagram (Influencer) | 200 | 200 | 440 |
-| Lea Kruse | Radio Hamburg | Online Instagram (Influencer) | 200 | 200 | 400 |
-| Lynn Kühner | Radio Hamburg | Online Instagram (Influencer) | 400 | 300 | 625 |
-| Selma Pütz | Radio Hamburg | Online Instagram (Influencer) | 200 | 200 | 400 |
-| Tim Gafron | Radio Hamburg | Online Instagram (Influencer) | 400 | 400 | 625 |
-| Lilly Roberts | ROCK ANTENNE Hamburg | Online Instagram (Influencer) | 400 | 400 | 600 |
-| Melli Ebeling (aktiv id=11) | CARAVAN.fm | Online Instagram (Influencer) | 375 | 500 | 500 |
+| Alias | Inventar | Medium | Post/Story/Reel |
+|-------|----------|--------|-----------------|
+| INF-A … INF-G (7) | Radio Hamburg | Online Instagram (Influencer) | gesetzt (Beträge redigiert) |
+| INF-H | ROCK ANTENNE Hamburg | Online Instagram (Influencer) | gesetzt (Beträge redigiert) |
+| INF-I (aktiver Duplikat-Satz) | CARAVAN.fm | Online Instagram (Influencer) | gesetzt (Beträge redigiert) |
 
-## Allgemeine / Fallback-Listen (active, Jahr 2027, Auszug)
+## Allgemeine / Fallback-Listen (active, Jahr 2027)
 
-| Name | Inventar | Medium | Leistungsart | Betrag |
-|------|----------|--------|--------------|-------:|
-| Radio Hamburg Facebook Post | Radio Hamburg | Online Facebook | Post | 500 |
-| RH Instagram/Facebook Karussell-Post | Radio Hamburg | Online Instagram/Facebook | Post | 750 |
-| RH Instagram/Facebook Story | Radio Hamburg | Online Instagram/Facebook | Story | 900 |
-| RH Instagram/Facebook Reek (*) | Radio Hamburg | Online Instagram/Facebook | Reel | 1.400 |
-| RH TikTok Video | Radio Hamburg | Online TikTok | Video | 1.100 |
-| OLDIE IG/FB Story/Post/Reel | 80er 90er OLDIE… | Online Instagram/Facebook | Story/Post/Reel | 200 / 300 / 430 |
-| RH WhatsApp Kanal | Radio Hamburg | Online Whatsapp | Post | 100 |
-| RH Kultur-… (mehrere) | Radio Hamburg | FB / IG-FB / TikTok | diverse | 350–980 |
-| RH Social Media Ad | Radio Hamburg | Online Instagram/Facebook | Post | 270 |
-| RH Influencer Verlängerung Story | Radio Hamburg | Online Instagram/Facebook | Story | 800 |
-| RH Wochenend-Tipps | Radio Hamburg | Online Instagram/Facebook | Reel | 250 |
+Mehrere RH-/OLDIE-/FB-/TikTok-/WhatsApp-Fallback-Listen sind **active**. Konkrete Beträge und Listen-IDs bewusst nicht in GitHub.
 
-(*) Tippfehler im Namen „Reek“ statt „Reel“.
+Bekannte Namens-/Zuordnungsauffälligkeiten (ohne Beträge):
+
+1. Listenname enthält Tippfehler „Reek“ statt „Reel“.
+2. Eine Liste nennt „Instagram/Facebook“, Medium ist Online Facebook.
+3. Eine Liste nennt „TikTok Video“, Leistungsart „Reel“.
 
 ## Archivierte Revisionen (Preisstabilität)
 
-OLDIE IG/FB Story/Post/Reel Rev.2 archived (Preise 200 / 350 / 500) – Vorgänger der active Rev.1 mit 200 / 300 / 430.
+Archivierte Vorgänger-Revisionen vorhanden; Nachfolger active. Absolute Beträge redigiert. Isolat-Probe: unabhängige Aktivierung lässt Preise stabil, Vorgänger `archived`.
 
 ## Fehlende / widersprüchliche Konfiguration
 
-1. **Booster-Standardpreislisten:** 0 – individuelle Booster möglich, kein Admin-Standardbetrag.  
-2. **Medium 33 (IG Influencer):** kein allgemeiner Fallback – nur influencerbezogen (fachlich plausibel).  
-3. **Liste 39:** Name „Reek“ (Tippfehler).  
-4. **Liste 46:** Name enthält „Instagram/Facebook“, Medium ist Online Facebook.  
-5. **Liste 49:** Name „TikTok Video“, Leistungsart „Reel“.  
-6. **Melli Ebeling:** doppelter Stammdatensatz (id 10 inaktiv RH+CARAVAN, id 11 aktiv CARAVAN) – belassen.
+1. **Booster-Standardpreislisten:** 0 – individuelle Booster möglich, kein Admin-Standardbetrag.
+2. **Medium 33 (IG Influencer):** kein allgemeiner Fallback – nur influencerbezogen (fachlich plausibel).
+3. **Doppelter Influencer-Stammdatensatz** (ein inaktiver Multi-Inventar, ein aktiver CARAVAN) – belassen.

@@ -5,7 +5,7 @@ BEFORE
 42026r1activeOA-TKP 2026 (PRE-2 Parität zu 2027.1)
 52027r1activeOA-TKP 2027 (P2f Restore Parität zu 2026.1)
 prestream_before={"list_tkp":"56.0000","minimum_tkp":"14.0000"}
-hist_nn={"23":"5000.00","27":"14400.00"}
+hist_nn={"23":"[REDACTED]","27":"[REDACTED]"}
 draft_id=6 rev=2 items=6 status=draft
 assert_draft=PASS items=6
 activate_result={"activated":true,"already_active":false,"archived_previous_ids":[5],"items_count":6}
@@ -18,5 +18,5 @@ assert_active_6=PASS
 hist5_status=archived items=41
 hist4_status=active items=41
 active2027_id=6 prestream_list=56.0000 min=14.0000
-hist_nn_after={"23":"5000.00","27":"14400.00"}
+hist_nn_after={"23":"[REDACTED]","27":"[REDACTED]"}
 OPTION1_PROBE=PASS

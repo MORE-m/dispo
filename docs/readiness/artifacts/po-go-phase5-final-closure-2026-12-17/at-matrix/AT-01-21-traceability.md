@@ -2,7 +2,7 @@
 
 **Stand:** 2026-12-17  
 **Release:** `e96ca6ab3e8c67a0ebf1b2975c41c7ec08fdf2fb`  
-**DB:** `spn26jz7_dispo_staging` (Migrationen 87)  
+**DB:** `[STAGING_DB]` (Migrationen 87)  
 **Katalog:** `docs/test-und-abnahmekatalog.md` (Mindestabnahme AT-01…AT-21)  
 **Kein Code-, kein Staging-Schreibzugriff.** Keine erneute 285er-Browserabnahme.
 
@@ -25,7 +25,7 @@ Phase 5 bleibt `IN_PROGRESS` (Masterplan 1.9.19). „AT-Rest OPEN“ heißt: nic
 - Staging-Deploy: `docs/readiness/artifacts/po-go-staging-phase5-2026-12-17/00-abschlussbericht-A-O.md` (Post-Merge-CI `49897362986` SUCCESS)
 - WP-P2-07: Harness **80/80**, Browser **15/15**, SHA `bbaae887`, PO-Freigabe 06.12.2026, Phase 2/3 lokal `ACCEPTED`
 - Pre-UAT #306–#311 MERGED (`6a62e17e`); PO-09 Closure 10.12.2026
-- Social-V2 lokal 16.12.; Staging-Kern 17.12. PASS (N/N 300)
+- Social-V2 lokal 16.12.; Staging-Kern 17.12. PASS (N/N [REDACTED])
 
 ## Matrix
 
@@ -40,7 +40,7 @@ Phase 5 bleibt `IN_PROGRESS` (Masterplan 1.9.19). „AT-Rest OPEN“ heißt: nic
 | AT-07 | 15 % AE nur auf AE-fähiger Basis, nach Rabatt | `FULLY_EVIDENCED` | `LayeredDiscountTest::test_ae_applies_after_all_discounts_with_existing_rounding` (N/N 654,08, AE 115,43) und `test_non_ae_eligible_amounts_skip_ae`. Social-Fall Staging: AE 0 | nicht als Mischfall | kein Staging-Browser mit gemischten AE-fähigen und nicht AE-fähigen Zeilen |
 | AT-08 | Targeting additiv, Mengen stimmen. V1: ohne Plattformauswahl (OA-005/006 = Future) | `FULLY_EVIDENCED` | Staging MORE-Kombi Online Audio / Pre-Stream: Basis-TKP 56 + DMP 25 → Final **81** / Media **8.100**, Entfernen → 56 / 5.600, Save/Reopen/Dispo DA-2026-00025-01. WP früher 100.000 × 56 = 5.600. CI TKP-E2E | PASS | Plattformteil bewusst Future. S7-PO-04 blockiert MDT-Activate (~35 Extra-Paare), nicht diesen Rechenfall |
 | AT-09 | Unter effektivem Mindest-TKP speicherbar; Sonderfreigabe vor Disposition. OA-003 Festpreis immer Sonderfreigabe | `NEEDS_SUPPLEMENT` | Feature `PoCalcTkp1c1UnderMinApprovalTest`, `PoCalcTkpOa0031ApprovalTest`. Katalog: OA-003 abgeschlossen 12.11.2026, NATIVE-5 15.11.2026. Staging 17.12. war **über** Mindest-TKP (Mindest 14, Final 81) | nur Normal-TKP | Unter-Mindest-TKP und OA-Festpreis-Sonderfreigabe nicht im Staging-Browser |
-| AT-10 | Story/Reel/Booster: Unterpositionen, Medien- und Boostertrennung, initial kein Rabatt/AE | `FULLY_EVIDENCED` | Staging: Post 200 + Booster 100, zweite Zeile Story, Booster bleibt 100, N/N **300**, Save/Reopen K-2026-00024, Dispo DA-2026-00024-01, AE/Rabatt 0. Engine S4 Unit 6/6. Booster-Clear nicht reproduziert (CDP, kein Produktbug). **Final Closure:** PO aktivierte Listen (44 active); Isolat Standardpreis Finn 200 / Christian 2500 + Dispo PASS | PASS Kern + Isolat Standardpreis | SOC-V2-T01…20 nicht komplett. Booster-Standardlisten weiterhin 0 |
+| AT-10 | Story/Reel/Booster: Unterpositionen, Medien- und Boostertrennung, initial kein Rabatt/AE | `FULLY_EVIDENCED` | Staging: Post [REDACTED] + Booster [REDACTED], zweite Zeile Story, Booster bleibt [REDACTED], N/N **[REDACTED]**, Save/Reopen K-2026-00024, Dispo DA-2026-00024-01, AE/Rabatt 0. Engine S4 Unit 6/6. Booster-Clear nicht reproduziert (CDP, kein Produktbug). **Final Closure:** PO aktivierte Listen (44 active); Isolat Standardpreis INF-B / INF-A [REDACTED] + Dispo PASS | PASS Kern + Isolat Standardpreis | SOC-V2-T01…20 nicht komplett. Booster-Standardlisten weiterhin 0 |
 | AT-11 | Produktion Menge 0, regulär und Sonstiges; Preislistenpin; reguläre Überschreibung nur mit Begründung/Freigabe | `NEEDS_SUPPLEMENT` | `SpotProductionBlP502aTest`: Menge 0 speicherbar, Pin überlebt Admin-Preisänderung, Dispo-Zeile S. WP-Browser Produktion 600 in 23.448. Phase-3 lokal: 8 Produktionspreise 2027 | nicht erneut | PRO-005 (Überschreibung regulär nur mit Begründung/Sonderfreigabe, Typ Sonstiges) in den gelesenen Artefakten kein eigener Abnahmefall |
 | AT-12 | Ersteller kann eigene Freigabe nicht erteilen; andere berechtigte Person kann | `FULLY_EVIDENCED` | `DispoOrderApprovalTest::test_creator_cannot_decide_even_as_admin`, `test_other_sales_can_approve_regular_order`. WP-Rollen 5/5 lokal | nicht erneut | keine Mitarbeiter-Rollenläufe auf Staging (nur Staging-Admin-Login) |
 | AT-13 | Aktive Kundenbestätigung bei `at_disposition` archivieren → `draft`, Zyklus neu, Historie und Audit bleiben | `FULLY_EVIDENCED` | `DispoOrderCustomerConfirmationApprovalInvalidationTest::test_archive_active_cc_at_disposition_invalidates_to_draft_with_history_and_audit` | nicht erneut | kein Staging-Browser dieses Übergangs |

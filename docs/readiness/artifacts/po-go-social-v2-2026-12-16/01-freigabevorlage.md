@@ -23,7 +23,7 @@
 
 ## 3. Staging-Deployment (nach gesondertem PO-GO)
 
-- [ ] Staging-Identität `spn26jz7_dispo_staging` bestätigt
+- [ ] Staging-Identität `[STAGING_DB]` bestätigt
 - [ ] Vollständiges Backup + isolierter Restore-Nachweis
 - [ ] Backend/Frontend Deploy + Migration auf Staging
 - [ ] Keine produktiven Influencer/Preise/Booster inventieren
