@@ -1,4 +1,4 @@
-# DISPO-UX-02 – Abschlussbericht (Review)
+# DISPO-UX-02 – Abschlussbericht (Review-Korrektur)
 
 ## Merge-Kontext Repository
 
@@ -6,30 +6,40 @@
 |---|---|
 | #319 Logos + Migration-87 Preserve | `214c45b2` |
 | #320 Final Closure Doku + Booster | `0cb07324` |
-| UX-02 Basis | `0cb07324` |
+| PR #321 Feature-HEAD (Review) | `3caaace4` + Format-/Nachzug-Commit |
 | Worktree | `dispo-wt-dispo-ux-02-period` / `feat/dispo-ux-02-period` |
+| CI-Run Review | `50301750925` (nach Format-Fix neu pushen) |
+| Post-Merge main #320 | `50294154630` → **success** |
 
-## Architektur Zeitraum
+## REV-01…10
 
-- Positionsbezogen: Flight / Planner / Ausnahme (`period_unknown_*`)
-- Gesamt: Min/Max über beitragende Positionen (`DispoOrderCampaignPeriodDeriver`)
-- Create: operativer Kopfzeitraum aus Ableitung gesät
-- Submit: konkreter Zeitraum **oder** Ausnahme+Begründung (legacy `period_open` übergangsweise)
+Siehe `04-rev-01-10-korrekturbericht.md`.
 
-## UX
+Kernvertrag:
 
-- Kampagne / Produkt/Titel bearbeitbar
-- Zeitstempel im Kopf
-- Rechnung per Ende sichtbar; Entscheidungsvorlage ohne Auto-Regel
-- Positions-Summary + Ausnahme-UI
-- CALC-UX-01: Ausnahme nicht vorausgewählt
+- Submit: konkreter Zeitraum **oder** `period_unknown_exception` + Begründung
+- Internes `period_open` allein **keine** Ausnahme
+- Ableitung: Planer → operativer Flight → Calc-Flight
+- Header: kein unabhängiger Gesamtzeitraum
+- Positionszeitraum: alle Medienpositionen (operativ)
 
-## Offen bewusst
+## Nachweise
 
-- Browser-/Screenshot-Nachweise nach CI im Review
-- Inventarlogo am Dispo-Positions-Snapshot
-- Phase-5 Openings (S7, UI-STALE, CRM, AT-09/11/20) unangetastet
+| Nachweis | Stand |
+|---|---|
+| Unit/Feature PERIOD + REV | lokal PASS (66 verwandte Tests) |
+| DSP-DCP-001 Browser | 6/6 PASS isoliert Port 8034 |
+| Screenshots Dispo | `screenshots/dispo-*-*.png` |
+| Migration Isolate | 87 + `period_unknown_*` Ran auf E2E-SQLite |
+| PHPStan betroffene Dateien | lokal PASS |
+| `vp check` | lokal PASS nach Format-Fix |
 
-## Schutz
+## Offen bewusst / Blocker vor GO
 
-Kein Staging, kein mat_core, kein CRM-Import, keine OA-Preisliste, K-23/K-27 geschützt.
+- Vollständige CI (`ci`/`mysql`/`e2e-spt008`) auf finalem HEAD nach Format-Push bestätigen
+- Weitere Browser-Screenshots Calculator Spot/OA/Social und Workflows A–P punktuell vertiefen
+- Phase-5 Openings: S7, UI-STALE-01, CRM, AT-09/11/20
+
+## Schutz / STOP
+
+Kein Merge ohne neues GO. Kein Staging. Kein mat_core. Kein CRM-Import. Keine OA-Preisliste. Keine Mitarbeitertests.

@@ -1648,9 +1648,8 @@ export default function DispoOrderShow({
                                     />
                                     <p>
                                         Historischer Kalkulations-Capture;
-                                        maßgeblich ist der
-                                        positionsabgeleitete Zeitraum im
-                                        Header-Editor oben.
+                                        maßgeblich ist der positionsabgeleitete
+                                        Zeitraum im Header-Editor oben.
                                     </p>
                                     {derivedPeriod && derivedSummary ? (
                                         <div
@@ -1672,89 +1671,100 @@ export default function DispoOrderShow({
                                                 Status:{' '}
                                                 {derivedSummary.statusLabel}
                                             </p>
-                                    {derivedSummary.explanation ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-explanation"
-                                        >
-                                            {derivedSummary.explanation}
-                                        </p>
-                                    ) : null}
-                                    {derivedPeriod.status === 'partial' &&
-                                    derivedPeriod.contributing_count != null &&
-                                    derivedPeriod.unresolved_count != null ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-counts"
-                                        >
-                                            Beitragend:{' '}
-                                            {derivedPeriod.contributing_count} ·
-                                            Ohne konkreten Zeitraum:{' '}
-                                            {derivedPeriod.unresolved_count}
-                                        </p>
-                                    ) : null}
-                                    {derivedSummary.showUnresolved &&
-                                    derivedPeriod.unresolved_positions.length >
-                                        0 ? (
-                                        <ul
-                                            className="text-muted-foreground list-inside list-disc text-xs"
-                                            data-test="dispo-order-derived-campaign-period-unresolved"
-                                        >
-                                            {derivedPeriod.unresolved_positions.map(
-                                                (item) => (
-                                                    <li
-                                                        key={
-                                                            item.dispo_order_position_id
-                                                        }
-                                                    >
-                                                        {item.label}
-                                                        {item.unresolved_reason_label
-                                                            ? ` – ${item.unresolved_reason_label}`
-                                                            : ''}
-                                                    </li>
-                                                ),
-                                            )}
-                                        </ul>
-                                    ) : null}
-                                    {derivedPeriod.conflict_with_calculation ? (
-                                        <p
-                                            className="text-xs text-amber-800 dark:text-amber-200"
-                                            data-test="dispo-order-derived-campaign-period-conflict"
-                                        >
-                                            Hinweis: Der Zeitraum aus der
-                                            Kalkulation weicht vom abgeleiteten
-                                            Dispo-Zeitraum ab. Beide Werte
-                                            bleiben getrennt sichtbar; die
-                                            Auftragserstellung wird dadurch
-                                            nicht blockiert.
-                                        </p>
-                                    ) : null}
-                                    {!derivedPeriod.conflict_with_calculation &&
-                                    derivedPeriod.calculation_period_complete &&
-                                    !derivedPeriod.derived_period_complete ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-only-calc"
-                                        >
-                                            Es liegt nur ein
-                                            Kalkulationszeitraum vor; aus den
-                                            Positionen konnte kein vollständiger
-                                            Dispo-Zeitraum abgeleitet werden.
-                                        </p>
-                                    ) : null}
-                                    {!derivedPeriod.conflict_with_calculation &&
-                                    !derivedPeriod.calculation_period_complete &&
-                                    derivedPeriod.derived_period_complete ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-only-derived"
-                                        >
-                                            Es liegt nur ein abgeleiteter
-                                            Dispo-Zeitraum vor; in der
-                                            Kalkulation war kein vollständiger
-                                            Kampagnenzeitraum erfasst.
-                                        </p>
-                                    ) : null}
+                                            {derivedSummary.explanation ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-explanation"
+                                                >
+                                                    {derivedSummary.explanation}
+                                                </p>
+                                            ) : null}
+                                            {derivedPeriod.status ===
+                                                'partial' &&
+                                            derivedPeriod.contributing_count !=
+                                                null &&
+                                            derivedPeriod.unresolved_count !=
+                                                null ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-counts"
+                                                >
+                                                    Beitragend:{' '}
+                                                    {
+                                                        derivedPeriod.contributing_count
+                                                    }{' '}
+                                                    · Ohne konkreten Zeitraum:{' '}
+                                                    {
+                                                        derivedPeriod.unresolved_count
+                                                    }
+                                                </p>
+                                            ) : null}
+                                            {derivedSummary.showUnresolved &&
+                                            derivedPeriod.unresolved_positions
+                                                .length > 0 ? (
+                                                <ul
+                                                    className="text-muted-foreground list-inside list-disc text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-unresolved"
+                                                >
+                                                    {derivedPeriod.unresolved_positions.map(
+                                                        (item) => (
+                                                            <li
+                                                                key={
+                                                                    item.dispo_order_position_id
+                                                                }
+                                                            >
+                                                                {item.label}
+                                                                {item.unresolved_reason_label
+                                                                    ? ` – ${item.unresolved_reason_label}`
+                                                                    : ''}
+                                                            </li>
+                                                        ),
+                                                    )}
+                                                </ul>
+                                            ) : null}
+                                            {derivedPeriod.conflict_with_calculation ? (
+                                                <p
+                                                    className="text-xs text-amber-800 dark:text-amber-200"
+                                                    data-test="dispo-order-derived-campaign-period-conflict"
+                                                >
+                                                    Hinweis: Der Zeitraum aus
+                                                    der Kalkulation weicht vom
+                                                    abgeleiteten Dispo-Zeitraum
+                                                    ab. Beide Werte bleiben
+                                                    getrennt sichtbar; die
+                                                    Auftragserstellung wird
+                                                    dadurch nicht blockiert.
+                                                </p>
+                                            ) : null}
+                                            {!derivedPeriod.conflict_with_calculation &&
+                                            derivedPeriod.calculation_period_complete &&
+                                            !derivedPeriod.derived_period_complete ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-only-calc"
+                                                >
+                                                    Es liegt nur ein
+                                                    Kalkulationszeitraum vor;
+                                                    aus den Positionen konnte
+                                                    kein vollständiger
+                                                    Dispo-Zeitraum abgeleitet
+                                                    werden.
+                                                </p>
+                                            ) : null}
+                                            {!derivedPeriod.conflict_with_calculation &&
+                                            !derivedPeriod.calculation_period_complete &&
+                                            derivedPeriod.derived_period_complete ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-only-derived"
+                                                >
+                                                    Es liegt nur ein
+                                                    abgeleiteter Dispo-Zeitraum
+                                                    vor; in der Kalkulation war
+                                                    kein vollständiger
+                                                    Kampagnenzeitraum erfasst.
+                                                </p>
+                                            ) : null}
                                         </div>
                                     ) : null}
                                 </div>
@@ -2320,7 +2330,9 @@ export default function DispoOrderShow({
                                                         className="font-medium"
                                                         data-test={`dispo-order-position-inventory-${index}`}
                                                     >
-                                                        {position.inventory_name}
+                                                        {
+                                                            position.inventory_name
+                                                        }
                                                     </p>
                                                     <p
                                                         className="text-muted-foreground text-sm"

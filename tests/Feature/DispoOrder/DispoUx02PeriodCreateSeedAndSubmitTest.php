@@ -177,6 +177,58 @@ class DispoUx02PeriodCreateSeedAndSubmitTest extends TestCase
         );
     }
 
+    #[Test]
+    public function rev02_rev03_concretize_exception_via_operational_flight_updates_campaign(): void
+    {
+        ['order' => $order, 'creator' => $creator] = $this->draftOrder();
+        $order = $this->seedCustomerConfirmationException($order, $creator);
+        $position = $order->positions()->firstOrFail();
+
+        $this->actingAs($creator)
+            ->put(route('dispo-orders.positions.period-unknown', [$order, $position]), [
+                'lock_version' => $order->lock_version,
+                'period_unknown_exception' => true,
+                'period_unknown_reason' => 'Flight folgt',
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
+            'lock_version' => $order->lock_version,
+            'agency_name' => $order->agency_name,
+            'agency_account_id' => $order->agency_account_id,
+            'invoice_recipient' => 'customer',
+            'briefing' => null,
+        ])->assertRedirect();
+
+        $order->refresh();
+        $approver = User::factory()->role(Role::Sales)->create();
+        $disposition = User::factory()->role(Role::Disposition)->create();
+        $approvals = app(\App\Services\DispoOrder\DispoOrderApprovalService::class);
+        $submitted = $approvals->submit($order, $creator, $order->lock_version);
+        $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
+
+        $position = $order->positions()->firstOrFail();
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.operational-flight', [$order, $position]),
+            [
+                'lock_version' => $order->lock_version,
+                'operational_flight_start' => '2027-03-01',
+                'operational_flight_end' => '2027-03-14',
+            ],
+        )->assertOk();
+
+        $order->refresh();
+        $position->refresh();
+        $this->assertFalse((bool) $position->period_unknown_exception);
+        $this->assertSame('Flight folgt', $position->period_unknown_reason);
+        $this->assertSame('2027-03-01', $position->operational_flight_start?->toDateString());
+        $this->assertSame('2027-03-01', $order->operational_campaign_starts_on?->toDateString());
+        $this->assertSame('2027-03-14', $order->operational_campaign_ends_on?->toDateString());
+        $this->assertSame('2027-03-01', $order->derived_campaign_period_start?->toDateString());
+        $this->assertSame('2027-03-14', $order->derived_campaign_period_end?->toDateString());
+    }
+
     /**
      * @return array{order: DispoOrder, creator: User}
      */
