@@ -7,6 +7,7 @@ use App\Models\Calculation;
 use App\Models\DispoOrder;
 use App\Models\User;
 use App\Services\Calculation\CalculationWriter;
+use App\Services\DispoOrder\DispoOrderApprovalService;
 use App\Services\DispoOrder\DispoOrderCampaignPeriodDeriver;
 use App\Services\DispoOrder\DispoOrderWriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -204,7 +205,7 @@ class DispoUx02PeriodCreateSeedAndSubmitTest extends TestCase
         $order->refresh();
         $approver = User::factory()->role(Role::Sales)->create();
         $disposition = User::factory()->role(Role::Disposition)->create();
-        $approvals = app(\App\Services\DispoOrder\DispoOrderApprovalService::class);
+        $approvals = app(DispoOrderApprovalService::class);
         $submitted = $approvals->submit($order, $creator, $order->lock_version);
         $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
 
