@@ -1,9 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import { ErrorState } from '@/components/feedback/states';
+import { formTextareaClass } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Textarea } from '@/components/ui/textarea';
 import {
     DISPO_ORDERS_CACHE_TAG,
     flushDispoOrderInertiaCache,
@@ -123,11 +123,12 @@ export function DispoOrderPeriodUnknown({
                             >
                                 Begründung (Pflicht vor Einreichung)
                             </label>
-                            <Textarea
+                            <textarea
                                 id={reasonId}
                                 value={text}
                                 disabled={!canEdit || submitting}
                                 rows={2}
+                                className={formTextareaClass}
                                 data-test={`period-unknown-reason-${positionId}`}
                                 onChange={(event) =>
                                     setText(event.target.value)

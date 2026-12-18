@@ -42,6 +42,7 @@ import {
 import {
     FormField,
     formSelectClass,
+    formTextareaClass,
     formatPercent,
     money,
     moneyDeduction,
@@ -260,7 +261,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { WizardStepper } from '@/components/wizard-stepper';
 
 type PlanRow = {
@@ -4603,9 +4603,12 @@ export default function CalculationWizard({
                                                                             label="Begründung zur Ausnahme"
                                                                             htmlFor={`period-unknown-reason-${index}`}
                                                                         >
-                                                                            <Textarea
+                                                                            <textarea
                                                                                 id={`period-unknown-reason-${index}`}
                                                                                 data-test={`period-unknown-reason-${index}`}
+                                                                                className={
+                                                                                    formTextareaClass
+                                                                                }
                                                                                 value={
                                                                                     position.period_unknown_reason
                                                                                 }
