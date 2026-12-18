@@ -514,6 +514,54 @@ class DispoOrderCampaignPeriodDeriverTest extends TestCase
         );
     }
 
+    /** PERIOD-T05 / Referenzfall: 01.03.–28.03.2027 */
+    public function test_period_t05_reference_min_max_campaign_period(): void
+    {
+        $positions = collect([
+            $this->flightPosition(201, 0, SpotCalculationMethod::Average, false, '2027-03-01', '2027-03-14'),
+            $this->flightPosition(202, 1, SpotCalculationMethod::Average, false, '2027-03-08', '2027-03-21'),
+            $this->flightPosition(203, 2, SpotCalculationMethod::Average, false, '2027-03-20', '2027-03-28'),
+        ]);
+
+        $result = $this->deriver()->deriveFromPositions($positions);
+
+        $this->assertSame(DerivedCampaignPeriodStatus::Complete, $result->status);
+        $this->assertSame('2027-03-01', $result->start);
+        $this->assertSame('2027-03-28', $result->end);
+        $this->assertSame(3, $result->provenance['contributing_count']);
+    }
+
+    /** PERIOD-T24: Produktionszeilen ohne eigenen Zeitraum lösen keine Pflicht aus. */
+    public function test_period_t24_production_lines_are_skipped(): void
+    {
+        $media = $this->flightPosition(
+            301,
+            0,
+            SpotCalculationMethod::Average,
+            periodOpen: false,
+            flightStart: '2027-04-01',
+            flightEnd: '2027-04-10',
+        );
+        $production = new DispoOrderPosition([
+            'sort' => 1,
+            'inventory_name' => 'Radio Hamburg',
+            'advertising_medium_name' => 'Produktion',
+            'spot_method' => SpotCalculationMethod::Average,
+            'line_role' => DispoOrderPosition::LINE_ROLE_PRODUCTION,
+        ]);
+        $production->id = 302;
+        $production->exists = true;
+        $production->setRelation('fieldValues', collect());
+
+        $result = $this->deriver()->deriveFromPositions(collect([$media, $production]));
+
+        $this->assertSame(DerivedCampaignPeriodStatus::Complete, $result->status);
+        $this->assertSame('2027-04-01', $result->start);
+        $this->assertSame('2027-04-10', $result->end);
+        $this->assertSame(1, $result->provenance['position_count']);
+        $this->assertSame(1, $result->provenance['contributing_count']);
+    }
+
     private function deriver(): DispoOrderCampaignPeriodDeriver
     {
         return app(DispoOrderCampaignPeriodDeriver::class);

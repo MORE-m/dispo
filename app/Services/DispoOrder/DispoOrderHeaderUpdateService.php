@@ -101,6 +101,14 @@ final class DispoOrderHeaderUpdateService
             $briefingRaw = $briefingProvided ? $payload['briefing'] : $locked->briefing;
             unset($payload['briefing']);
 
+            $campaignProvided = array_key_exists('campaign', $payload);
+            $campaignRaw = $campaignProvided ? $payload['campaign'] : $locked->campaign;
+            unset($payload['campaign']);
+
+            $productTitleProvided = array_key_exists('product_title', $payload);
+            $productTitleRaw = $productTitleProvided ? $payload['product_title'] : $locked->product_title;
+            unset($payload['product_title']);
+
             $periodProvided = array_key_exists(OperationalCampaignPeriodContract::START_KEY, $payload)
                 && array_key_exists(OperationalCampaignPeriodContract::END_KEY, $payload);
             $periodStart = $periodProvided
@@ -150,6 +158,14 @@ final class DispoOrderHeaderUpdateService
 
             if ($briefingProvided) {
                 $locked->briefing = $this->normalizeBriefing($briefingRaw);
+            }
+
+            if ($campaignProvided) {
+                $locked->campaign = $this->normalizeBriefing($campaignRaw);
+            }
+
+            if ($productTitleProvided) {
+                $locked->product_title = $this->normalizeBriefing($productTitleRaw);
             }
 
             if ($periodProvided) {
@@ -340,6 +356,8 @@ final class DispoOrderHeaderUpdateService
             'agency_salesforce_account_id' => $order->agency_salesforce_account_id,
             'invoice_recipient' => $order->invoice_recipient?->value,
             'briefing' => $order->briefing,
+            'campaign' => $order->campaign,
+            'product_title' => $order->product_title,
             'operational_campaign_starts_on' => OperationalCampaignPeriodContract::dateToIso(
                 $order->operational_campaign_starts_on,
             ),

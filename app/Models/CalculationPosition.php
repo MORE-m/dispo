@@ -76,6 +76,8 @@ class CalculationPosition extends Model
     protected $fillable = [
         'calculation_id',
         'client_key',
+        'period_unknown_exception',
+        'period_unknown_reason',
         'inventory_id',
         'inventory_name',
         'inventory_code',
@@ -151,6 +153,7 @@ class CalculationPosition extends Model
             'ae_percent' => 'decimal:4',
             'is_discountable' => 'boolean',
             'is_ae_eligible' => 'boolean',
+            'period_unknown_exception' => 'boolean',
             'needs_spot_redistribution' => 'boolean',
             'impressions' => 'integer',
             'below_minimum_tkp' => 'boolean',

@@ -26,6 +26,7 @@ import {
     type CommunicationEntry,
 } from '@/components/dispo-order-communication-history';
 import { DispoOrderInvoiceEndMonths } from '@/components/dispo-order-invoice-end-months';
+import { DispoOrderPeriodUnknown } from '@/components/dispo-order-period-unknown';
 import { DispoOrderOaTkpSnapshotPanel } from '@/components/dispo-order-oa-tkp-snapshot-panel';
 import { DispoOrderOperationalFlightEditor } from '@/components/dispo-order-operational-flight-editor';
 import {
@@ -274,6 +275,8 @@ type OrderPosition = {
     invoice_end_months?: number[] | null;
     invoice_end_month_labels?: string[];
     invoice_end_period_state?: 'open' | 'concrete' | 'invalid';
+    period_unknown_exception?: boolean;
+    period_unknown_reason?: string | null;
     operational_flight_start?: string | null;
     operational_flight_end?: string | null;
     operational_flight_valid?: boolean;
@@ -372,6 +375,11 @@ type OrderDetail = {
     } | null;
     creator_name: string | null;
     created_at: string | null;
+    updated_at?: string | null;
+    latest_approval_request?: {
+        submitted_at?: string | null;
+        submitted_by_name?: string | null;
+    } | null;
     rejection_reason: string | null;
     revises_dispo_order_id: number | null;
     revises: DispoOrderRevisionLink | null;
@@ -1492,7 +1500,25 @@ export default function DispoOrderShow({
                         <CardContent className="grid gap-4 px-5 py-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
                                 <DispoOrderHeaderEditor
-                                    order={order}
+                                    order={{
+                                        ...order,
+                                        derived_campaign_period_label:
+                                            derivedSummary?.rangeText ??
+                                            (derivedPeriod?.status === 'open'
+                                                ? 'Kampagnenzeitraum noch nicht festgelegt'
+                                                : null),
+                                        derived_campaign_period_status_label:
+                                            derivedSummary
+                                                ? `${derivedSummary.statusLabel}${
+                                                      derivedPeriod?.status ===
+                                                          'partial' &&
+                                                      derivedPeriod.unresolved_count !=
+                                                          null
+                                                          ? ` · ${derivedPeriod.unresolved_count} Werbemittel ohne konkreten Zeitraum`
+                                                          : ''
+                                                  }`
+                                                : null,
+                                    }}
                                     canEdit={canUpdate}
                                     advisorOptions={advisorOptions}
                                 />
@@ -1526,11 +1552,18 @@ export default function DispoOrderShow({
                                     />
                                 </div>
                             ) : null}
-                            <Detail label="Kampagne" value={order.campaign} />
-                            <Detail
-                                label="Produkt / Titel"
-                                value={order.product_title}
-                            />
+                            {canUpdate ? null : (
+                                <>
+                                    <Detail
+                                        label="Kampagne"
+                                        value={order.campaign}
+                                    />
+                                    <Detail
+                                        label="Produkt / Titel"
+                                        value={order.product_title}
+                                    />
+                                </>
+                            )}
                             <div data-test="dispo-order-source-calculation-isolation-hint">
                                 <Detail
                                     label="Quellkalkulation"
@@ -1572,17 +1605,35 @@ export default function DispoOrderShow({
                                 value={formatDateTime(order.created_at)}
                             />
                             <Detail
+                                label="Zuletzt bearbeitet"
+                                value={formatDateTime(order.updated_at)}
+                            />
+                            {order.latest_approval_request?.submitted_at ? (
+                                <Detail
+                                    label="Eingereicht am"
+                                    value={formatDateTime(
+                                        order.latest_approval_request
+                                            .submitted_at,
+                                    )}
+                                />
+                            ) : null}
+                            <Detail
                                 label="Freigabeart"
                                 value={order.approval_kind_label}
                             />
-                            <div data-test="dispo-order-campaign-period">
+                            <div
+                                className="text-muted-foreground text-xs sm:col-span-2"
+                                data-test="dispo-order-campaign-period"
+                            >
                                 <Detail
                                     label={campaignPeriodLabel}
                                     value={campaignPeriodDisplay}
                                     helpText={campaignPeriodHelp}
                                 />
-                                <p className="text-muted-foreground mt-1 text-xs">
-                                    Aus Kalkulation übernommen
+                                <p className="mt-1">
+                                    Historischer Kalkulations-Capture (Detail);
+                                    maßgeblich ist der positionsabgeleitete
+                                    Zeitraum oben.
                                 </p>
                             </div>
                             {derivedPeriod && derivedSummary ? (
@@ -2238,10 +2289,48 @@ export default function DispoOrderShow({
                                         className="rounded-lg border p-4"
                                         data-test={`dispo-order-position-${index}`}
                                     >
-                                        <p className="font-medium">
-                                            {position.inventory_name} ·{' '}
-                                            {position.advertising_medium_name}
-                                        </p>
+                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                            <div>
+                                                <p className="font-medium">
+                                                    {position.inventory_name} ·{' '}
+                                                    {
+                                                        position.advertising_medium_name
+                                                    }
+                                                </p>
+                                                <p
+                                                    className="text-muted-foreground mt-1 text-sm"
+                                                    data-test={`dispo-order-position-period-summary-${index}`}
+                                                >
+                                                    {position.period_unknown_exception
+                                                        ? 'Zeitraum: Ausnahme (noch nicht fest)'
+                                                        : flightDisplay
+                                                          ? `Einsatzzeitraum: ${flightDisplay}`
+                                                          : periodOpen
+                                                            ? 'Zeitraum: offen'
+                                                            : 'Einsatzzeitraum: –'}
+                                                </p>
+                                            </div>
+                                            <p
+                                                className="text-sm font-semibold tabular-nums"
+                                                data-test={`dispo-order-position-nn-${index}`}
+                                            >
+                                                {money(position.nn_invest)} N/N
+                                            </p>
+                                        </div>
+                                        <DispoOrderPeriodUnknown
+                                            orderId={order.id}
+                                            positionId={position.id}
+                                            lockVersion={order.lock_version}
+                                            exception={
+                                                position.period_unknown_exception ===
+                                                true
+                                            }
+                                            reason={
+                                                position.period_unknown_reason ??
+                                                null
+                                            }
+                                            canEdit={canUpdate}
+                                        />
                                         <p
                                             className="text-muted-foreground mt-1 text-xs"
                                             data-test={`dispo-order-position-combination-${index}`}

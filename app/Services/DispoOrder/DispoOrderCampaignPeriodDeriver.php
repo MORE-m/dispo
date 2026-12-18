@@ -48,6 +48,12 @@ final class DispoOrderCampaignPeriodDeriver
         $contributingEnds = [];
 
         foreach ($sorted as $position) {
+            // PERIOD-01/T24: Produktions-/Zusatzkostenzeilen ohne eigenen Einsatzzeitraum
+            // lösen keine Zeitraum-Pflicht aus und tragen nicht zur Gesamtberechnung bei.
+            if ($position->isProductionLine()) {
+                continue;
+            }
+
             $entry = $this->resolvePosition($position);
             $entries[] = $entry;
 

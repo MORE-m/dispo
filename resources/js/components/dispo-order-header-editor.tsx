@@ -33,8 +33,13 @@ export type DispoOrderHeaderEditorOrder = {
     agency_meridian_number?: string | null;
     invoice_recipient?: string | null;
     briefing: string | null;
+    campaign?: string | null;
+    product_title?: string | null;
     operational_campaign_starts_on?: string | null;
     operational_campaign_ends_on?: string | null;
+    /** DISPO-UX-02: positionsabgeleiteter Zeitraum (Anzeige, nicht manuell überschreiben). */
+    derived_campaign_period_label?: string | null;
+    derived_campaign_period_status_label?: string | null;
 };
 
 export type DispoOrderAdvisorOption = { id: number; name: string };
@@ -126,6 +131,8 @@ export function DispoOrderHeaderEditor({
             : '',
     );
     const [briefing, setBriefing] = useState(order.briefing ?? '');
+    const [campaign, setCampaign] = useState(order.campaign ?? '');
+    const [productTitle, setProductTitle] = useState(order.product_title ?? '');
     const [periodStart, setPeriodStart] = useState(
         order.operational_campaign_starts_on ?? '',
     );
@@ -151,6 +158,8 @@ export function DispoOrderHeaderEditor({
                 : '',
         );
         setBriefing(order.briefing ?? '');
+        setCampaign(order.campaign ?? '');
+        setProductTitle(order.product_title ?? '');
         setPeriodStart(order.operational_campaign_starts_on ?? '');
         setPeriodEnd(order.operational_campaign_ends_on ?? '');
         setCustomerPicker({ mode: 'empty' });
@@ -168,6 +177,8 @@ export function DispoOrderHeaderEditor({
         order.agency_meridian_number,
         order.invoice_recipient,
         order.briefing,
+        order.campaign,
+        order.product_title,
         order.operational_campaign_starts_on,
         order.operational_campaign_ends_on,
     ]);
@@ -196,6 +207,8 @@ export function DispoOrderHeaderEditor({
             ) ||
         invoiceRecipient !== initialInvoice ||
         briefing !== (order.briefing ?? '') ||
+        campaign !== (order.campaign ?? '') ||
+        productTitle !== (order.product_title ?? '') ||
         periodStart !== initialStart ||
         periodEnd !== initialEnd ||
         (customerEditable && customerPicker.mode !== 'empty') ||
@@ -234,6 +247,8 @@ export function DispoOrderHeaderEditor({
                 invoice_recipient:
                     invoiceRecipient === '' ? null : invoiceRecipient,
                 briefing: briefing.trim() === '' ? null : briefing,
+                campaign: campaign.trim() === '' ? null : campaign,
+                product_title: productTitle.trim() === '' ? null : productTitle,
                 operational_campaign_starts_on: start === '' ? null : start,
                 operational_campaign_ends_on: end === '' ? null : end,
             },
@@ -284,6 +299,16 @@ export function DispoOrderHeaderEditor({
                     label="Rechnungsempfänger"
                     value={invoiceLabel(order.invoice_recipient)}
                     testId="dispo-order-invoice-recipient-readonly"
+                />
+                <ReadOnlyDetail
+                    label="Kampagne"
+                    value={order.campaign}
+                    testId="dispo-order-campaign-readonly"
+                />
+                <ReadOnlyDetail
+                    label="Produkt / Titel"
+                    value={order.product_title}
+                    testId="dispo-order-product-title-readonly"
                 />
                 <div
                     className="sm:col-span-2"
@@ -406,6 +431,33 @@ export function DispoOrderHeaderEditor({
                 </select>
             </FormField>
             <FormField
+                label="Kampagne"
+                htmlFor="dispo-campaign"
+                error={fieldErrors.campaign}
+                hint="Aus der Kalkulation übernommen; im Dispoauftrag ergänz- und änderbar. Keine Rückschreibung in die Kalkulation."
+            >
+                <Input
+                    id="dispo-campaign"
+                    data-test="dispo-campaign"
+                    value={campaign}
+                    onChange={(event) => setCampaign(event.target.value)}
+                    placeholder="Kampagnenname"
+                />
+            </FormField>
+            <FormField
+                label="Produkt / Titel"
+                htmlFor="dispo-product-title"
+                error={fieldErrors.product_title}
+            >
+                <Input
+                    id="dispo-product-title"
+                    data-test="dispo-product-title"
+                    value={productTitle}
+                    onChange={(event) => setProductTitle(event.target.value)}
+                    placeholder="Produkt / Titel"
+                />
+            </FormField>
+            <FormField
                 label="Briefing-Text (optional)"
                 htmlFor="dispo-briefing"
                 error={fieldErrors.briefing}
@@ -420,35 +472,48 @@ export function DispoOrderHeaderEditor({
                     placeholder="Operativer Briefing-Text – nicht die Upload-Kategorie Briefing."
                 />
             </FormField>
-            <FormField
-                label="Kampagnenzeitraum (operativ)"
-                htmlFor="dispo-operational-campaign-starts-on"
-                error={
-                    fieldErrors.operational_campaign_starts_on ??
-                    fieldErrors.operational_campaign_ends_on
-                }
-                hint="Informativer Dispo-Kopfzeitraum. Getrennt vom Kalkulations-Capture, vom abgeleiteten Zeitraum und vom Positions-Flight OA-TKP."
+            <div
+                className="space-y-1"
+                data-test="dispo-order-campaign-period-primary"
             >
-                <div
-                    className="grid grid-cols-2 gap-2"
-                    data-test="dispo-order-operational-campaign-period"
-                >
-                    <Input
-                        id="dispo-operational-campaign-starts-on"
-                        type="date"
-                        value={periodStart}
-                        onChange={(event) => setPeriodStart(event.target.value)}
-                        data-test="dispo-operational-campaign-starts-on"
-                    />
-                    <Input
-                        id="dispo-operational-campaign-ends-on"
-                        type="date"
-                        value={periodEnd}
-                        onChange={(event) => setPeriodEnd(event.target.value)}
-                        data-test="dispo-operational-campaign-ends-on"
-                    />
-                </div>
-            </FormField>
+                <ReadOnlyDetail
+                    label="Kampagnenzeitraum"
+                    value={
+                        order.derived_campaign_period_label ??
+                        formatOperationalPeriod(
+                            order.operational_campaign_starts_on,
+                            order.operational_campaign_ends_on,
+                        )
+                    }
+                    testId="dispo-order-campaign-period-value"
+                />
+                {order.derived_campaign_period_status_label ? (
+                    <p
+                        className="text-muted-foreground text-xs"
+                        data-test="dispo-order-campaign-period-status"
+                    >
+                        {order.derived_campaign_period_status_label}
+                    </p>
+                ) : null}
+                <p className="text-muted-foreground text-xs">
+                    Automatisch aus den Werbemittelpositionen. Änderungen am
+                    Gesamtzeitraum erfolgen über die Positionszeiträume – keine
+                    unabhängige manuelle Überschreibung.
+                </p>
+            </div>
+            {/* Legacy-Felder bleiben für API/Tests erhalten, aber nicht als parallele UX. */}
+            <input
+                type="hidden"
+                data-test="dispo-operational-campaign-starts-on"
+                value={periodStart}
+                readOnly
+            />
+            <input
+                type="hidden"
+                data-test="dispo-operational-campaign-ends-on"
+                value={periodEnd}
+                readOnly
+            />
             {formError ? <ErrorState message={formError} /> : null}
             <div className="flex justify-end">
                 <Button

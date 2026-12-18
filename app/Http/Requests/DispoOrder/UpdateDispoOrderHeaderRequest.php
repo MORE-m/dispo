@@ -42,6 +42,9 @@ class UpdateDispoOrderHeaderRequest extends FormRequest
             'advisor_id' => ['sometimes', 'integer', 'min:1'],
             'invoice_recipient' => ['nullable', 'string', 'in:customer,agency'],
             'briefing' => ['nullable', 'string', 'max:20000'],
+            // DISPO-UX-02: Kampagne / Produkt·Titel im Draft bearbeitbar.
+            'campaign' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'product_title' => ['sometimes', 'nullable', 'string', 'max:255'],
             OperationalCampaignPeriodContract::START_KEY => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             OperationalCampaignPeriodContract::END_KEY => ['sometimes', 'nullable', 'date_format:Y-m-d'],
         ];
