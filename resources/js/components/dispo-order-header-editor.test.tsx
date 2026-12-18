@@ -78,6 +78,8 @@ const baseOrder = {
     agency_meridian_number: 'M-1',
     invoice_recipient: 'agency' as const,
     briefing: 'Hallo',
+    campaign: 'Alt-Kampagne',
+    product_title: 'Alt-Titel',
     operational_campaign_starts_on: null as string | null,
     operational_campaign_ends_on: null as string | null,
 };
@@ -104,31 +106,27 @@ describe('DispoOrderHeaderEditor', () => {
             screen.getByTestId('dispo-order-briefing-readonly'),
         ).toHaveTextContent('Hallo');
         expect(
-            screen.getByTestId(
-                'dispo-order-operational-campaign-period-readonly',
-            ),
+            screen.getByTestId('dispo-order-campaign-readonly'),
         ).toBeInTheDocument();
         expect(
             screen.queryByTestId('dispo-order-header-save'),
         ).not.toBeInTheDocument();
     });
 
-    it('saves operational campaign period with header payload', () => {
+    it('saves campaign and product title with header payload', () => {
         render(<DispoOrderHeaderEditor order={baseOrder} canEdit />);
 
-        fireEvent.change(
-            screen.getByTestId('dispo-operational-campaign-starts-on'),
-            { target: { value: '2026-05-01' } },
-        );
-        fireEvent.change(
-            screen.getByTestId('dispo-operational-campaign-ends-on'),
-            { target: { value: '2026-05-10' } },
-        );
+        fireEvent.change(screen.getByTestId('dispo-campaign'), {
+            target: { value: 'Neue Kampagne' },
+        });
+        fireEvent.change(screen.getByTestId('dispo-product-title'), {
+            target: { value: 'Neuer Titel' },
+        });
         fireEvent.click(screen.getByTestId('dispo-order-header-save'));
 
         const payload = mockPatch.mock.calls[0][1] as Record<string, unknown>;
-        expect(payload.operational_campaign_starts_on).toBe('2026-05-01');
-        expect(payload.operational_campaign_ends_on).toBe('2026-05-10');
+        expect(payload.campaign).toBe('Neue Kampagne');
+        expect(payload.product_title).toBe('Neuer Titel');
     });
 
     it('clears invoice recipient when agency is cleared', () => {
@@ -165,8 +163,8 @@ describe('DispoOrderHeaderEditor', () => {
         expect(payload.lock_version).toBe(3);
         expect(payload.briefing).toBe('Neu');
         expect(payload.invoice_recipient).toBe('customer');
-        expect(payload.operational_campaign_starts_on).toBeNull();
-        expect(payload.operational_campaign_ends_on).toBeNull();
+        expect(payload).not.toHaveProperty('operational_campaign_starts_on');
+        expect(payload).not.toHaveProperty('operational_campaign_ends_on');
     });
 
     it('disables agency invoice option without agency and keeps customer read-only', () => {

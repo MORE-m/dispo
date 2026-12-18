@@ -959,6 +959,8 @@ class CalculationController extends Controller
                         'dynamic_field_values' => $snapshot === null
                             ? ['period_open' => true]
                             : $this->dynamicFields->positionValuesForPayload($position, $snapshot),
+                        'period_unknown_exception' => (bool) $position->period_unknown_exception,
+                        'period_unknown_reason' => $position->period_unknown_reason,
                     ];
 
                     if (FreePositionWriterPositionResolver::isStored($position)) {

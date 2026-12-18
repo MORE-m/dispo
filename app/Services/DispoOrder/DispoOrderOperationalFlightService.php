@@ -13,12 +13,16 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Pflege „Verbindlicher Kampagnenzeitraum (operativ)“ je OA-TKP-Dispo-Position (PO-CALC-TKP-1D3d-2b-1).
+ * Pflege des operativen Positionszeitraums (DISPO-UX-02 / REV-02).
+ *
+ * Gilt für alle Medienpositionen; eingefrorene Calc-Snapshots bleiben unangetastet.
+ * Nach Speichern: Ableitung + Kopfzeitraum synchronisieren; offene Ausnahme schließen.
  */
 final class DispoOrderOperationalFlightService
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly DispoOrderCampaignPeriodDeriver $campaignPeriodDeriver,
     ) {}
 
     public function update(
@@ -63,25 +67,32 @@ final class DispoOrderOperationalFlightService
                 ]);
             }
 
-            if ($lockedPosition->isProductionLine()) {
+            if (! OperationalFlightContract::isEditableMediaPosition($lockedPosition)) {
                 throw ValidationException::withMessages([
-                    'position' => 'Operativer Flight ist nur für Medienpositionen vorgesehen.',
-                ]);
-            }
-
-            if (! OperationalFlightContract::isOaTkpMediaPosition($lockedPosition)) {
-                throw ValidationException::withMessages([
-                    'position' => OperationalFlightContract::LABEL.' ist nur für Online-Audio-TKP-Positionen zulässig.',
+                    'position' => OperationalFlightContract::LABEL.' ist nur für Medienpositionen vorgesehen.',
                 ]);
             }
 
             $canonical = OperationalFlightContract::canonicalizeForPersist($startRaw, $endRaw);
             $beforeStart = OperationalFlightContract::dateToIso($lockedPosition->operational_flight_start);
             $beforeEnd = OperationalFlightContract::dateToIso($lockedPosition->operational_flight_end);
+            $beforeException = (bool) $lockedPosition->period_unknown_exception;
+            $beforeReason = $lockedPosition->period_unknown_reason;
 
             $lockedPosition->operational_flight_start = $canonical['start'];
             $lockedPosition->operational_flight_end = $canonical['end'];
+
+            // Konkretisierung: Ausnahme nicht länger als offen darstellen; Begründung bleibt
+            // für Historie/Audit erhalten, solange sie gesetzt war.
+            if (OperationalFlightContract::isValidPair($canonical['start'], $canonical['end'])) {
+                $lockedPosition->period_unknown_exception = false;
+            }
+
             $lockedPosition->save();
+
+            $derived = $this->campaignPeriodDeriver->deriveAndPersist($locked);
+            $locked->operational_campaign_starts_on = $derived->start;
+            $locked->operational_campaign_ends_on = $derived->end;
 
             $locked->lock_version = $locked->lock_version + 1;
             $locked->save();
@@ -96,12 +107,16 @@ final class DispoOrderOperationalFlightService
                     'position_id' => $lockedPosition->id,
                     'operational_flight_start' => $beforeStart,
                     'operational_flight_end' => $beforeEnd,
+                    'period_unknown_exception' => $beforeException,
+                    'period_unknown_reason' => $beforeReason,
                     'lock_version' => $expectedLockVersion,
                 ],
                 [
                     'position_id' => $lockedPosition->id,
                     'operational_flight_start' => $canonical['start'],
                     'operational_flight_end' => $canonical['end'],
+                    'period_unknown_exception' => (bool) $lockedPosition->period_unknown_exception,
+                    'period_unknown_reason' => $lockedPosition->period_unknown_reason,
                     'lock_version' => $fresh->lock_version,
                 ],
             );
@@ -132,6 +147,7 @@ final class DispoOrderOperationalFlightService
         $order->refresh();
         $order->load([
             'positions',
+            'positions.fieldValues.snapshotFieldDefinition',
             'creator',
             'approvalRequests',
             'pendingApprovalRequest',

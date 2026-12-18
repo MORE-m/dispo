@@ -18,8 +18,7 @@ import {
 import { JsonPostError, jsonPut } from '@/lib/json-post';
 import { firstValidationMessage } from '@/lib/validation-errors';
 
-export const OPERATIONAL_FLIGHT_LABEL =
-    'Verbindlicher Positions-Flight (OA-TKP)';
+export const OPERATIONAL_FLIGHT_LABEL = 'Operativer Positionszeitraum';
 
 type ActionResponse = {
     message: string;

@@ -101,18 +101,29 @@ final class DispoOrderHeaderUpdateService
             $briefingRaw = $briefingProvided ? $payload['briefing'] : $locked->briefing;
             unset($payload['briefing']);
 
-            $periodProvided = array_key_exists(OperationalCampaignPeriodContract::START_KEY, $payload)
-                && array_key_exists(OperationalCampaignPeriodContract::END_KEY, $payload);
-            $periodStart = $periodProvided
-                ? $payload[OperationalCampaignPeriodContract::START_KEY]
-                : null;
-            $periodEnd = $periodProvided
-                ? $payload[OperationalCampaignPeriodContract::END_KEY]
-                : null;
-            unset(
-                $payload[OperationalCampaignPeriodContract::START_KEY],
-                $payload[OperationalCampaignPeriodContract::END_KEY],
-            );
+            $campaignProvided = array_key_exists('campaign', $payload);
+            $campaignRaw = $campaignProvided ? $payload['campaign'] : $locked->campaign;
+            unset($payload['campaign']);
+
+            $productTitleProvided = array_key_exists('product_title', $payload);
+            $productTitleRaw = $productTitleProvided ? $payload['product_title'] : $locked->product_title;
+            unset($payload['product_title']);
+
+            // DISPO-UX-02 / REV-04: Gesamtkampagnenzeitraum nur aus Positionszeiträumen.
+            // Unabhängige Header-Setzung wird abgelehnt; fehlende Keys = Preserve (Historie).
+            $periodStartProvided = array_key_exists(OperationalCampaignPeriodContract::START_KEY, $payload);
+            $periodEndProvided = array_key_exists(OperationalCampaignPeriodContract::END_KEY, $payload);
+            if ($periodStartProvided || $periodEndProvided) {
+                unset(
+                    $payload[OperationalCampaignPeriodContract::START_KEY],
+                    $payload[OperationalCampaignPeriodContract::END_KEY],
+                );
+
+                throw ValidationException::withMessages([
+                    OperationalCampaignPeriodContract::START_KEY => 'Der Kampagnenzeitraum wird ausschließlich aus den Positionszeiträumen abgeleitet und kann nicht unabhängig gesetzt werden.',
+                    OperationalCampaignPeriodContract::END_KEY => 'Der Kampagnenzeitraum wird ausschließlich aus den Positionszeiträumen abgeleitet und kann nicht unabhängig gesetzt werden.',
+                ]);
+            }
 
             // Agentur immer als „touched“ behandeln, wenn Agency-Keys fehlen:
             // Frontend sendet stets den vollständigen Agentur-Zustand.
@@ -152,13 +163,12 @@ final class DispoOrderHeaderUpdateService
                 $locked->briefing = $this->normalizeBriefing($briefingRaw);
             }
 
-            if ($periodProvided) {
-                $pair = OperationalCampaignPeriodContract::canonicalizeForPersist(
-                    $periodStart,
-                    $periodEnd,
-                );
-                $locked->operational_campaign_starts_on = $pair['start'];
-                $locked->operational_campaign_ends_on = $pair['end'];
+            if ($campaignProvided) {
+                $locked->campaign = $this->normalizeBriefing($campaignRaw);
+            }
+
+            if ($productTitleProvided) {
+                $locked->product_title = $this->normalizeBriefing($productTitleRaw);
             }
 
             if (! $locked->isDirty()) {
@@ -340,6 +350,8 @@ final class DispoOrderHeaderUpdateService
             'agency_salesforce_account_id' => $order->agency_salesforce_account_id,
             'invoice_recipient' => $order->invoice_recipient?->value,
             'briefing' => $order->briefing,
+            'campaign' => $order->campaign,
+            'product_title' => $order->product_title,
             'operational_campaign_starts_on' => OperationalCampaignPeriodContract::dateToIso(
                 $order->operational_campaign_starts_on,
             ),

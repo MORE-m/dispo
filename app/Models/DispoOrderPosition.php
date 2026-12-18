@@ -144,6 +144,8 @@ class DispoOrderPosition extends Model
         'oa_platform_allocations_snapshot',
         'oa_targeting_selections_snapshot',
         'line_role',
+        'period_unknown_exception',
+        'period_unknown_reason',
         'production_type',
         'production_label',
         'production_quantity',
@@ -199,6 +201,7 @@ class DispoOrderPosition extends Model
             // PO-CALC-TKP-1D3d-2b-1: nicht fillable – nur OperationalFlightService.
             'operational_flight_start' => 'date:Y-m-d',
             'operational_flight_end' => 'date:Y-m-d',
+            'period_unknown_exception' => 'boolean',
             'production_quantity' => 'decimal:4',
             'production_unit_price' => 'decimal:2',
             'production_line_gross' => 'decimal:2',

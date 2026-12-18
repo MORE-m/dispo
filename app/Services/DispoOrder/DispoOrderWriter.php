@@ -238,7 +238,7 @@ final class DispoOrderWriter
             $order->advisor_id = $user->id;
             $order->advisor_name = $user->name;
             $this->dynamicFields->assignComposedSnapshot($order, $calculation, $uniqueIds);
-            // PO-PR5-02 (aktualisiert): kein Prefill – operativer Zeitraum startet null/null.
+            // DISPO-UX-02: operativer Zeitraum wird nach Positions-Freeze aus Ableitung gesetzt.
         }
         $order->save();
 
@@ -279,8 +279,13 @@ final class DispoOrderWriter
             $revises,
         );
 
-        // DSP-DCP-001: Ableitung erst nach Frozen Positions + kopierten Calc-Origin-Feldern.
-        $this->campaignPeriodDeriver->deriveAndPersist($order);
+        // DSP-DCP-001 + DISPO-UX-02 PERIOD-02/05: Ableitung nach Freeze; operativen Kopfzeitraum spiegeln.
+        $derived = $this->campaignPeriodDeriver->deriveAndPersist($order);
+        if ($derived->start !== null && $derived->end !== null) {
+            $order->operational_campaign_starts_on = $derived->start;
+            $order->operational_campaign_ends_on = $derived->end;
+            $order->save();
+        }
 
         $fresh = $this->reloadOrder($order);
         $result = new DispoOrderWriterResult($fresh, $uniqueIds);

@@ -75,6 +75,8 @@ export type ManualPositionDraftSeed = {
     >['planner_entries'];
     position_discounts: never[];
     period_open: boolean;
+    period_unknown_exception: boolean;
+    period_unknown_reason: string;
     flight_period_start: string;
     flight_period_end: string;
     custom_fields: Record<string, never>;
@@ -160,6 +162,8 @@ export function createEmptyManualPositionDraft(
         planner_entries: [],
         position_discounts: [] as [],
         period_open: true,
+        period_unknown_exception: false,
+        period_unknown_reason: '',
         flight_period_start: '',
         flight_period_end: '',
         custom_fields: {},
@@ -281,6 +285,8 @@ function buildSeedForInventoryMedium(
         ...initialTimingFieldsForMethod(methodState.calculation_method_key),
         position_discounts: [] as [],
         period_open: true,
+        period_unknown_exception: false,
+        period_unknown_reason: '',
         flight_period_start: '',
         flight_period_end: '',
         custom_fields: {},
