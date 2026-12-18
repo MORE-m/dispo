@@ -1,0 +1,17 @@
+DB=[ISOLATE_DB] (local isolate only; not staging write)
+influencers=[REDACTED_COUNT=7 active PO influencers]
+general_prices=[]
+# Unit prices and influencer PII redacted for GitHub. Evidence kept as PASS/FAIL only.
+PASS INF-A Post admin_list bind
+PASS INF-A Story admin_list bind
+PASS INF-A Reel admin_list bind
+PASS INF-B Post admin_list bind (independent price band)
+PASS INF-C not on RH inventory
+PASS INF-C Rock Post admin_list bind
+PASS FB Post general list bind
+# Revision probe (isolate): predecessor archived, rev.2 active, prices stable
+PASS INF-A Post RevProbe active after independent activate
+PASS INF-B Post RevProbe active after independent activate
+pred_INF-A=archived
+pred_INF-B=archived
+SUITE=PASS (prices/names omitted intentionally)

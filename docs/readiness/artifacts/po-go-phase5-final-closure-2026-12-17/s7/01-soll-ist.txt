@@ -1,0 +1,105 @@
+DB=dispo_p5_final_closure_20261217
+required_count=6
+REQpre_stream|inv_more_kombi_online_audio
+REQin_stream|inv_more_kombi_online_audio
+REQin_stream|inv_more_kombi_podcast
+REQpre_stream_influencer|inv_more_kombi_online_audio
+REQin_stream_influencer|inv_more_kombi_online_audio
+REQmidroll_music_environment|inv_more_kombi_online_audio
+=== LIST 4 year=2026 rev=1 status=active items=41 ===
+required_present=6 extra=35 missing=0
+OKMORE-Kombi Online AudioPre-Streamlist=56.0000min=14.0000
+OKMORE-Kombi Online AudioIn-Streamlist=44.0000min=8.0000
+OKMORE-Kombi PodcastIn-Streamlist=44.0000min=8.0000
+OKMORE-Kombi Online AudioPre-Stream Influencerlist=56.0000min=14.0000
+OKMORE-Kombi Online AudioIn-Stream Influencerlist=44.0000min=8.0000
+OKMORE-Kombi Online AudioMid-Roll Spotify / Deezer / Youtube Musikumfeldlist=80.0000min=20.0000
+EXTRAMORE Hamburg-KombiPre-Streamlist=56.0000min=14.0000
+EXTRAMORE Hamburg-Kombi+Pre-Streamlist=56.0000min=14.0000
+EXTRARadio HamburgPre-Streamlist=56.0000min=14.0000
+EXTRAROCK ANTENNE HamburgPre-Streamlist=56.0000min=14.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgPre-Streamlist=56.0000min=14.0000
+EXTRACARAVAN.fmPre-Streamlist=56.0000min=14.0000
+EXTRAMORE-Kombi PodcastPre-Streamlist=56.0000min=14.0000
+EXTRAffn Hamburg PlusPre-Streamlist=56.0000min=14.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgPre-Streamlist=56.0000min=14.0000
+EXTRAMORE Hamburg-KombiIn-Streamlist=44.0000min=8.0000
+EXTRAMORE Hamburg-Kombi+In-Streamlist=44.0000min=8.0000
+EXTRARadio HamburgIn-Streamlist=44.0000min=8.0000
+EXTRAROCK ANTENNE HamburgIn-Streamlist=44.0000min=8.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgIn-Streamlist=44.0000min=8.0000
+EXTRACARAVAN.fmIn-Streamlist=44.0000min=8.0000
+EXTRAffn Hamburg PlusIn-Streamlist=44.0000min=8.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgIn-Streamlist=44.0000min=8.0000
+EXTRAMORE Hamburg-KombiPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAMORE Hamburg-Kombi+Pre-Stream Influencerlist=56.0000min=14.0000
+EXTRARadio HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAROCK ANTENNE HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRACARAVAN.fmPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAMORE-Kombi PodcastPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAffn Hamburg PlusPre-Stream Influencerlist=56.0000min=14.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAMORE Hamburg-KombiIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAMORE Hamburg-Kombi+In-Stream Influencerlist=44.0000min=8.0000
+EXTRARadio HamburgIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAROCK ANTENNE HamburgIn-Stream Influencerlist=44.0000min=8.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgIn-Stream Influencerlist=44.0000min=8.0000
+EXTRACARAVAN.fmIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAMORE-Kombi PodcastIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAffn Hamburg PlusIn-Stream Influencerlist=44.0000min=8.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgIn-Stream Influencerlist=44.0000min=8.0000
+calc_position_refs=0
+=== LIST 5 year=2027 rev=1 status=active items=41 ===
+required_present=6 extra=35 missing=0
+OKMORE-Kombi Online AudioPre-Streamlist=56.0000min=14.0000
+OKMORE-Kombi Online AudioIn-Streamlist=44.0000min=8.0000
+OKMORE-Kombi PodcastIn-Streamlist=44.0000min=8.0000
+OKMORE-Kombi Online AudioPre-Stream Influencerlist=56.0000min=14.0000
+OKMORE-Kombi Online AudioIn-Stream Influencerlist=44.0000min=8.0000
+OKMORE-Kombi Online AudioMid-Roll Spotify / Deezer / Youtube Musikumfeldlist=80.0000min=20.0000
+EXTRAMORE Hamburg-KombiPre-Streamlist=56.0000min=14.0000
+EXTRAMORE Hamburg-Kombi+Pre-Streamlist=56.0000min=14.0000
+EXTRARadio HamburgPre-Streamlist=56.0000min=14.0000
+EXTRAROCK ANTENNE HamburgPre-Streamlist=56.0000min=14.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgPre-Streamlist=56.0000min=14.0000
+EXTRACARAVAN.fmPre-Streamlist=56.0000min=14.0000
+EXTRAMORE-Kombi PodcastPre-Streamlist=56.0000min=14.0000
+EXTRAffn Hamburg PlusPre-Streamlist=56.0000min=14.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgPre-Streamlist=56.0000min=14.0000
+EXTRAMORE Hamburg-KombiIn-Streamlist=44.0000min=8.0000
+EXTRAMORE Hamburg-Kombi+In-Streamlist=44.0000min=8.0000
+EXTRARadio HamburgIn-Streamlist=44.0000min=8.0000
+EXTRAROCK ANTENNE HamburgIn-Streamlist=44.0000min=8.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgIn-Streamlist=44.0000min=8.0000
+EXTRACARAVAN.fmIn-Streamlist=44.0000min=8.0000
+EXTRAffn Hamburg PlusIn-Streamlist=44.0000min=8.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgIn-Streamlist=44.0000min=8.0000
+EXTRAMORE Hamburg-KombiPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAMORE Hamburg-Kombi+Pre-Stream Influencerlist=56.0000min=14.0000
+EXTRARadio HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAROCK ANTENNE HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRACARAVAN.fmPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAMORE-Kombi PodcastPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAffn Hamburg PlusPre-Stream Influencerlist=56.0000min=14.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgPre-Stream Influencerlist=56.0000min=14.0000
+EXTRAMORE Hamburg-KombiIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAMORE Hamburg-Kombi+In-Stream Influencerlist=44.0000min=8.0000
+EXTRARadio HamburgIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAROCK ANTENNE HamburgIn-Stream Influencerlist=44.0000min=8.0000
+EXTRA80er 90er OLDIE ANTENNE HamburgIn-Stream Influencerlist=44.0000min=8.0000
+EXTRACARAVAN.fmIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAMORE-Kombi PodcastIn-Stream Influencerlist=44.0000min=8.0000
+EXTRAffn Hamburg PlusIn-Stream Influencerlist=44.0000min=8.0000
+EXTRARADIO BOLLERWAGEN DAB+ HamburgIn-Stream Influencerlist=44.0000min=8.0000
+calc_position_refs=0
+=== ACTIVE OA RULES ===
+BOOKABLEMORE-Kombi Online AudioIn-Streamin_stream|inv_more_kombi_online_audio
+BOOKABLEMORE-Kombi Online AudioIn-Stream Influencerin_stream_influencer|inv_more_kombi_online_audio
+BOOKABLEMORE-Kombi Online AudioMid-Roll Spotify / Deezer / Youtube Musikumfeldmidroll_music_environment|inv_more_kombi_online_audio
+BOOKABLEMORE-Kombi Online AudioPre-Streampre_stream|inv_more_kombi_online_audio
+BOOKABLEMORE-Kombi Online AudioPre-Stream Influencerpre_stream_influencer|inv_more_kombi_online_audio
+BOOKABLEMORE-Kombi PodcastIn-Streamin_stream|inv_more_kombi_podcast
+assert_4=FAIL_as_expected errors=35 sample=["Item 1: Medium×Inventar „pre_stream|inv_more_hamburg_kombi“ ist keine aktive OA-Zuordnung.","Item 2: Medium×Inventar „pre_stream|inv_more_hamburg_kombi_plus“ ist keine aktive OA-Zuordnung.","Item 3: Medium×Inventar „pre_stream|inv_radio_hamburg“ ist keine aktive OA-Zuordnung."]
+assert_5=FAIL_as_expected errors=35 sample=["Item 1: Medium×Inventar „pre_stream|inv_more_hamburg_kombi“ ist keine aktive OA-Zuordnung.","Item 2: Medium×Inventar „pre_stream|inv_more_hamburg_kombi_plus“ ist keine aktive OA-Zuordnung.","Item 3: Medium×Inventar „pre_stream|inv_radio_hamburg“ ist keine aktive OA-Zuordnung."]

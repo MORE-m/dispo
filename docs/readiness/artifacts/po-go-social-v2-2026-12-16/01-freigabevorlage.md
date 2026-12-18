@@ -7,23 +7,23 @@
 ## 1. Merge
 
 - [x] PO-GO für Merge von #318 erteilt (Review-Korrekturen REV-01…10, 2026-12-16)
-- [ ] CI auf Feature-HEAD grün (`ci`, `mysql`, `e2e-spt008`)
-- [ ] Draft → Ready; Merge ohne erneute Zwischenfreigabe bei erfüllten Gates
+- [x] CI auf Feature-HEAD grün (`ci`, `mysql`, `e2e-spt008`) – Run `49882820550`
+- [x] Draft → Ready; Merge `e96ca6ab` ohne erneute Zwischenfreigabe
 - [x] Keine Staging-Migration vor Merge nötig; Merge allein deployed nichts
 
 ## 2. Abgesicherte lokale Release-Aktivierung (nach Merge)
 
-- [ ] `dispo-main` synchronisieren
-- [ ] Frisches vollständiges Backup von `dispo_mat_core`
-- [ ] Isolierter Restore + Migration-Probe (inkl. `140000` + `180000` Booster-Model)
-- [ ] Migration auf `dispo_mat_core` anwenden
-- [ ] Frontend neu bauen
-- [ ] Bestandsschutz: keine Löschung von Kalkulationen/Dispoaufträgen; keine D-06-Bereinigung
-- [ ] Smoke: Admin Influencer + Calculator Line-Booster (keine erfundenen Produktivpreise)
+- [x] `dispo-main` synchronisieren (`e96ca6ab`)
+- [x] Frisches Backup `local-backups/social-v2-release-20261216-213420/`
+- [x] Isolierter Restore + Migration-Probe PASS
+- [x] Migration auf `dispo_mat_core` (86 Migrationen)
+- [x] Frontend neu gebaut
+- [x] Bestandsschutz: Calcs 14 / Dispo 15 / Users 8 / CRM 3460 unverändert
+- [ ] Optionaler Smoke: Admin Influencer + Calculator (keine erfundenen Produktivpreise)
 
 ## 3. Staging-Deployment (nach gesondertem PO-GO)
 
-- [ ] Staging-Identität `spn26jz7_dispo_staging` bestätigt
+- [ ] Staging-Identität `[STAGING_DB]` bestätigt
 - [ ] Vollständiges Backup + isolierter Restore-Nachweis
 - [ ] Backend/Frontend Deploy + Migration auf Staging
 - [ ] Keine produktiven Influencer/Preise/Booster inventieren

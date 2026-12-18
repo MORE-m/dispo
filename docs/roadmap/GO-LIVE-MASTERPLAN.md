@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.16` (2026-12-12)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 12.12.2026)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; **PO-GO Phase-4 operativer Staging-Cutover (12.12.2026)**  
-**Basis-SHA (Dokumentationsstand):** Docs `cfe414d1` (#315) + Cutover-Bericht; Staging-Funktionsrelease `6950d170`; Phase 2/3 lokal `ACCEPTED`; Phase 4 `IN_PROGRESS` (Tabellenersatz `VERIFIED`, CRM offen)  
+**Version:** `1.9.19` (2026-12-17)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 17.12.2026 Final Closure)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); **PO-GO Phase-5 Final Closure (17.12.2026)**  
+**Basis-SHA (Dokumentationsstand):** Staging-Release `e96ca6ab` (Merge #316–#318); Migrationen Staging **87** (Logo-Backfill Drift vs. 86 im Release-Tarball); Phase 2/3 lokal `ACCEPTED`; Phase 4 `IN_PROGRESS` (CRM-Import PO-manuell offen); Phase 5 `IN_PROGRESS` (Social-Standardpreis Isolat PASS; S7 Option-1 Isolat PASS; AT-Traceability; kein ACCEPTED)  
 
 
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
@@ -242,9 +242,9 @@ Historische Dokumente bleiben bestehen. Widersprechende Go-live-Abgrenzungen sin
 | **1** | Transfermechanismus vervollständigen | `VERIFIED` (technisch) | Phase 0 |
 | **2** | Fachliche Vollständigkeit lokal | `ACCEPTED` (lokal 06.12.2026) | Phase 0; Abschluss vor Phase 4/5 |
 | **3** | Stammdaten vervollständigen | `ACCEPTED` (lokal 06.12.2026) | fachliche Entscheidungen aus Phase 2 |
-| **4** | Vollständige Staging-Synchronisation | `IN_PROGRESS` (operativer Cutover/Tabellenersatz `VERIFIED` 12.12.2026; CRM-Import offen) | Phase 1 technisch + CRM via regulärem Import; Phase 3 lokal ACCEPTED |
-| **Pre-UAT** | WP-PRE-UAT-01…04 (neu 08.12.2026, PO-08) | `IN_PROGRESS` | Phase 3 lokal ACCEPTED; Feature-Branches; Merge nur mit PO-GO; **vor** Staging-Funktionsabnahme |
-| **5** | Technische und fachliche Staging-Abnahme | `OPEN` | Phase 4 (+ Pre-UAT-01) |
+| **4** | Vollständige Staging-Synchronisation | `IN_PROGRESS` (Tabellenersatz `VERIFIED` 12.12.2026; Social-V2-Code+Schema auf Staging `VERIFIED` 17.12.2026; CRM-Import PO-manuell offen) | Phase 1 technisch + CRM via regulärem Import; Phase 3 lokal ACCEPTED |
+| **Pre-UAT** | WP-PRE-UAT-01…04 (neu 08.12.2026, PO-08) | `VERIFIED` lokal (#306–#311); Staging-Nachweis in Phase 5 | Phase 3 lokal ACCEPTED; Feature-Branches; Merge nur mit PO-GO; **vor** Staging-Funktionsabnahme |
+| **5** | Technische und fachliche Staging-Abnahme | `IN_PROGRESS` (Deploy `e96ca6ab` / 87 Migrationen Drift erklärt; Social-Standardpreis+AT-Traceability `VERIFIED`; S7/CRM/UI-STALE `OPEN`; kein ACCEPTED) | Phase 4 (+ Pre-UAT); Social-V2 #318; Rabatt-UX #317 |
 | **6** | Mitarbeiter-UAT vorbereiten | `OPEN` | Phase 5; **Pre-UAT-01…04**; PO-02 Bereinigungs-GO; PO-04 Preise |
 | **7** | Mitarbeiter-UAT und Fehlerbehebung | `OPEN` | Phase 6 |
 | **8** | Produktionsvorbereitung | `OPEN` | Phase 7 ACCEPTED |
@@ -294,7 +294,7 @@ Acceptance-Gate Phase 1 (technisch):
 | P2-PO-01 Spot-Festpreis = Settlement | `ACCEPTED` lokal (BL-P4-02d; Method-Key bleibt planned) |
 | P2-PO-03 Events/Off-Air Free Position | `ACCEPTED` lokal |
 | P2-PO-04 / BAR-01…07 Barter | `ACCEPTED` lokal (BAR-04-A; REP weiter aus) |
-| P2-PO-02 Social (WP-P2-03) | `ACCEPTED` lokal – **17 Leistungsarten**; keine Standardpreise; **S4 ACCEPTED** |
+| P2-PO-02 Social (WP-P2-03) + Social-V2 (#318) | `ACCEPTED` lokal – **17 Leistungsarten**; Influencer/Line-Booster/V2-Vertrag; **S4 ACCEPTED** lokal; Staging-Deploy `VERIFIED`, Browser-Suite `OPEN` |
 | P2-PO-05 SWF Einzelzuordnung | `ACCEPTED` lokal inkl. `special_broadcast` Variante C |
 
 | Vorgesehene Berechnungsmethoden vollständig | `ACCEPTED` lokal |
@@ -379,13 +379,30 @@ Acceptance-Gate Pre-UAT:
 
 ### Phase 5 – Technische und fachliche Staging-Abnahme
 
-**Status:** `OPEN`
+**Status:** `IN_PROGRESS` (17.12.2026 Final Closure; **kein** ACCEPTED; Artefakte `po-go-phase5-acceptance-closure-2026-12-17` + `po-go-phase5-final-closure-2026-12-17`)
+
+| Arbeitspaket | Status | Hinweise |
+|---|---|---|
+| Finales Staging-Deploy `e96ca6ab` | `VERIFIED` | Migrationen **87** (86 im Release + Logo-Backfill Drift); Backup `20261217T130805Z` |
+| PO-Stammdaten Schutz (Logos/Influencer/Social/Policies) | `VERIFIED` | 10 Inf; 44 active + 3 archived Social-Preise (PO-aktiviert); 23 Policies |
+| Social-V2 Engine S4 / Booster-Zero / Legacy | `VERIFIED` | Unit 6/6 |
+| Social-V2 Calculator/Dispo Kernworkflow | `VERIFIED` | Browser Kern + Isolat Standardpreis/Dispo PASS |
+| Social-Standardpreise (Admin-Listen) | `VERIFIED` | Isolatkopie; unabhängige Influencer-Revisionen; Override |
+| Booster-Clear bei 2. Leistungszeile | `VERIFIED` | Nicht reproduziert (CDP-Artefakt); Unit-Regression im Review-PR |
+| Positionsrabatte 10k×0,8×0,9 | `VERIFIED` | Browser Save/Dispo 7.200 |
+| OA-Targeting Browser-Referenz 56+25→81 | `VERIFIED` | Final 81 / Media 8.100; Save/Reopen/Dispo |
+| UI-STALE-01 | `OPEN` | Debounce abgegrenzt; kein persistenter Stale ohne Reload |
+| S7-PO-04 | `OPEN` | Soll/Ist + Option-1 Isolat PASS; Staging unverändert; PO-Entscheidung |
+| AT-01…21 Traceability | `VERIFIED` | Matrix Final Closure; keine neuen Produktbugs |
+| CRM-Import | `OPEN` | Nur PO-manuell; 3486 / imports=3; Phase 4 nicht ACCEPTED |
+| Testdatenbereinigung Closure | `VERIFIED` | K-23 geschützt; K-27 (`aaaa`) belassen bis PO-Klärung |
 
 Acceptance-Gate:
 
-- [ ] Technische Checks (HTTPS, `APP_DEBUG`, Session, AuthZ, Indexierungsschutz, Mail-Kontrolle) laut PO-03
-- [ ] Fachliche Abnahme der Go-live-Scope-Bereiche auf Staging
-- [ ] Bekannte Blocker dokumentiert oder behoben
+- [x] Technische Checks (HTTPS, `APP_DEBUG=false`, `MAIL_MAILER=log`, robots Disallow, X-Robots-Tag, kein Basic Auth) – Staging 17.12.2026
+- [ ] Fachliche Gesamt-Abnahme Phase 5 (S7-Entscheidung, CRM, formale PO-Abnahme) – `OPEN`
+- [x] Bekannte Blocker/Openings dokumentiert (kein Soft-PASS)
+- [ ] Phase-6-Freigabe – **nicht erteilt**
 
 ### Phase 6 – Mitarbeiter-UAT vorbereiten
 
@@ -573,7 +590,8 @@ Noch offen bzw. nachzureichen:
 - **PO-09 (09.12.2026):** PRs #306–#311 MERGED auf `6a62e17e`; Docs #312 MERGED (`1c3ca832`); Post-Merge-CI `48346459240` SUCCESS; Abschlussbericht A–O: [`po-go-pre-uat-completion-2026-12-09`](../readiness/artifacts/po-go-pre-uat-completion-2026-12-09/00-abschlussbericht-A-O.md)
 - **PO-09 Acceptance Closure (10./12.12.2026):** C1–C6 + Preserve/Drift-Gates; #313 MERGED (`6950d170`); Post-Merge-CI `48998260756` SUCCESS; lokales Release `dispo_mat_core` aktiviert; Docs #315 MERGED (`cfe414d1`); Bericht: [`po-go-po-09-acceptance-closure-2026-12-10`](../readiness/artifacts/po-go-po-09-acceptance-closure-2026-12-10/00-abschlussbericht-A-L.md)
 - **Nicht behoben:** OA-TKP-Aktivierung (S7-PO-04) – D-03 1:1; UI-STALE-01 nicht reproduziert (OPEN)
-- **Empfohlener nächster PO-Arbeitsschritt:** **regulärer CRM-Import auf Staging** (PO-CRM-IMPORT-PATH-1) inkl. Qualitätsgates, danach Sync-Verifikation als Voraussetzung für Phase-5-Abnahme
+- **Social-V2 (16.12.2026):** #318 MERGED `e96ca6ab`; lokal `dispo_mat_core` 86 Migrationen; Artefakte `artifacts/po-go-social-v2-2026-12-16/`; Staging weiter `6950d170`
+- **Empfohlener nächster PO-Arbeitsschritt:** **regulärer CRM-Import auf Staging** (PO-CRM-IMPORT-PATH-1), danach Staging-Deployment + Phase-5 laut Freigabevorlage Social-V2
 
 ---
 
@@ -581,6 +599,9 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.19` | 2026-12-17 | **Phase-5 Final Closure:** 86/87 Mig erklärt; Social-Standardpreis Isolat PASS; S7 Option-1 Isolat PASS + Entscheidungsvorlage; AT-01…21 Traceability; Review-PR Docs+Booster-Test; Phase 5 weiter IN_PROGRESS; kein Deploy/Merge/Phase-6; STOP |
+| `1.9.18` | 2026-12-17 | **Phase-5 Acceptance Closure:** PO-Stammdaten-Schutz; Diff; Backup; Social/OA/Rabatt Browser PASS; Booster-Clear nicht reproduziert; S7 konkretisiert; Cleanup PHASE5-CLOSURE-*; Phase 5 weiter IN_PROGRESS; kein Deploy/Merge/Phase-6; STOP |
+| `1.9.17` | 2026-12-16 | **PO-GO Social-V2:** #318 MERGED `e96ca6ab`; REV-01…10; lokales Release mat_core (Backup+Probe+Migrate+Build); Staging unverändert; CRM/UI-STALE/S7-PO-04 OPEN; STOP |
 | `1.9.16` | 2026-12-12 | **PO-GO Staging-Cutover:** Gates A–J PASS; Release `6950d170` auf Staging; 80→84 Migrationen; C3 Legacy-Snapshot; fachlicher Tabellenersatz VERIFIED; LiveBookability 285; D-08 robots/noindex; #315 MERGED; Phase 4 IN_PROGRESS (CRM offen); STOP |
 | `1.9.15` | 2026-12-12 | **PO-GO #313:** Clone-Review 3.1–3.4; Merge `6950d170`; Post-Merge-CI grün; lokales finales Release aktiviert; Transferpaket+Runbook; Phase 4 weiter IN_PROGRESS; kein Staging-Cutover |
 | `1.9.14` | 2026-12-10 | **PO-09 Acceptance Closure:** C1–C6 Apply-Gates; 10 Negativtests realer Apply-Pfad; UAT Soft-PASS/S4/UAT-17 korrigiert; frisches Staging-Backup + Generalprobe `preuat10a`; Closure-PR ohne Merge; UI-STALE OPEN; kein Live-Cutover |

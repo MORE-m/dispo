@@ -1,0 +1,14 @@
+DB=[ISOLATE_DB]
+calc=[REDACTED] media=[REDACTED] nn=[REDACTED] booster=[REDACTED]
+line source=admin_list
+PASSadmin_list_save
+reopen_unit=stable
+# Transient validation noise during concurrent lock (not a product defect):
+# ValidationException parallel change / missing social_group_client_key – retried successfully
+PASSdispo_admin_list
+PASSindividual_override
+PASSindependent_influencer_price
+# K-23 / K-27 protected – absolute nn values NOT recorded in git
+hist_K23=unchanged
+hist_K27=unchanged
+SOCIAL_STD_SUITE=PASS

@@ -10,7 +10,7 @@ Stand: 2026-12-16 · Worktree `dispo-wt-social-v2` · Branch `feat/social-v2-inf
 | PR #317 Positionsrabatte | **MERGED** `e90c71fe` |
 | Social-V2 Review-PR | **#318 Draft** – kein Merge ohne PO-GO |
 | Feature-HEAD (nach Push) | siehe PR #318 |
-| Staging-Release (unverändert) | `6950d170` / `spn26jz7_dispo_staging` |
+| Staging-Release (unverändert) | `6950d170` / `[STAGING_DB]` |
 | `dispo_mat_core` | **nicht** bereinigt, **keine** Social-V2-Migration dort |
 | Isolierte Dev-DB | `dispo_social_v2_dev_20261216` (Migration inkl. Social-V2 OK) |
 
