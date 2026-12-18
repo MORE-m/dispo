@@ -1518,8 +1518,7 @@ export default function CalculationWizard({
                         position.dynamic_field_values?.period_open ?? true,
                     period_unknown_exception:
                         position.period_unknown_exception === true,
-                    period_unknown_reason:
-                        position.period_unknown_reason ?? '',
+                    period_unknown_reason: position.period_unknown_reason ?? '',
                     flight_period_start:
                         position.dynamic_field_values?.position_flight_period
                             ?.start ?? '',

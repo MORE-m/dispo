@@ -40,7 +40,8 @@ export function DispoOrderPeriodUnknown({
 
     const dirty =
         checked !== exception ||
-        (checked ? text.trim() : '') !== (exception ? (reason ?? '').trim() : '');
+        (checked ? text.trim() : '') !==
+            (exception ? (reason ?? '').trim() : '');
 
     async function save() {
         if (submitting || !canEdit) {
@@ -87,7 +88,7 @@ export function DispoOrderPeriodUnknown({
 
             {!canEdit && exception ? (
                 <p
-                    className="text-amber-800 dark:text-amber-200 text-xs"
+                    className="text-xs text-amber-800 dark:text-amber-200"
                     data-test="dispo-order-period-unknown-readonly"
                 >
                     Ausnahme: Zeitraum steht noch nicht fest
