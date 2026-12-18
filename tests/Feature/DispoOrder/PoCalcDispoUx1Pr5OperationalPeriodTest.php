@@ -113,9 +113,14 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
     }
 
     #[Test]
-    public function header_update_sets_clears_and_preserves_period(): void
+    public function header_update_rejects_independent_period_and_preserves_without_keys(): void
     {
         ['order' => $order, 'creator' => $creator] = $this->draftOrder();
+
+        // Historischer technischer Stand (nicht über Header-API gesetzt).
+        $order->operational_campaign_starts_on = '2026-05-01';
+        $order->operational_campaign_ends_on = '2026-05-10';
+        $order->save();
 
         $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
             'lock_version' => $order->lock_version,
@@ -123,47 +128,33 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             'agency_account_id' => $order->agency_account_id,
             'invoice_recipient' => 'customer',
             'briefing' => $order->briefing,
-            'operational_campaign_starts_on' => '2026-05-01',
-            'operational_campaign_ends_on' => '2026-05-10',
-        ])->assertRedirect();
+            'operational_campaign_starts_on' => '2026-06-01',
+            'operational_campaign_ends_on' => '2026-06-10',
+        ])->assertSessionHasErrors(['operational_campaign_starts_on', 'operational_campaign_ends_on']);
 
         $order->refresh();
         $this->assertSame('2026-05-01', $order->operational_campaign_starts_on?->toDateString());
         $this->assertSame('2026-05-10', $order->operational_campaign_ends_on?->toDateString());
-        $lock = $order->lock_version;
 
-        // Fehlende Keys → Preserve
+        // Fehlende Keys → Preserve; Kampagne/Titel/Briefing bleiben unabhängig bearbeitbar.
         $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
-            'lock_version' => $lock,
+            'lock_version' => $order->lock_version,
             'agency_name' => $order->agency_name,
             'agency_account_id' => $order->agency_account_id,
             'invoice_recipient' => 'customer',
             'briefing' => 'Nur Briefing',
+            'campaign' => 'Neue Kampagne',
         ])->assertRedirect();
 
         $order->refresh();
         $this->assertSame('2026-05-01', $order->operational_campaign_starts_on?->toDateString());
         $this->assertSame('2026-05-10', $order->operational_campaign_ends_on?->toDateString());
         $this->assertSame('Nur Briefing', $order->briefing);
-
-        // Explizit null/null → Clear
-        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
-            'lock_version' => $order->lock_version,
-            'agency_name' => $order->agency_name,
-            'agency_account_id' => $order->agency_account_id,
-            'invoice_recipient' => 'customer',
-            'briefing' => $order->briefing,
-            'operational_campaign_starts_on' => null,
-            'operational_campaign_ends_on' => null,
-        ])->assertRedirect();
-
-        $order->refresh();
-        $this->assertNull($order->operational_campaign_starts_on);
-        $this->assertNull($order->operational_campaign_ends_on);
+        $this->assertSame('Neue Kampagne', $order->campaign);
     }
 
     #[Test]
-    public function header_update_rejects_partial_inverted_and_invalid_dates(): void
+    public function header_update_rejects_any_independent_period_payload(): void
     {
         ['order' => $order, 'creator' => $creator] = $this->draftOrder();
         $base = [
@@ -183,14 +174,14 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
         ]))->assertSessionHasErrors(['operational_campaign_starts_on', 'operational_campaign_ends_on']);
 
         $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), array_merge($base, [
-            'operational_campaign_starts_on' => '2026-06-10',
-            'operational_campaign_ends_on' => '2026-06-01',
-        ]))->assertSessionHasErrors('operational_campaign_ends_on');
+            'operational_campaign_starts_on' => '2026-07-15',
+            'operational_campaign_ends_on' => '2026-07-15',
+        ]))->assertSessionHasErrors(['operational_campaign_starts_on', 'operational_campaign_ends_on']);
 
         $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), array_merge($base, [
-            'operational_campaign_starts_on' => 'not-a-date',
-            'operational_campaign_ends_on' => '2026-06-01',
-        ]))->assertSessionHasErrors('operational_campaign_starts_on');
+            'operational_campaign_starts_on' => null,
+            'operational_campaign_ends_on' => null,
+        ]))->assertSessionHasErrors(['operational_campaign_starts_on', 'operational_campaign_ends_on']);
 
         $order->refresh();
         $this->assertNull($order->operational_campaign_starts_on);
@@ -198,27 +189,7 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
     }
 
     #[Test]
-    public function same_day_period_is_allowed(): void
-    {
-        ['order' => $order, 'creator' => $creator] = $this->draftOrder();
-
-        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
-            'lock_version' => $order->lock_version,
-            'agency_name' => $order->agency_name,
-            'agency_account_id' => $order->agency_account_id,
-            'invoice_recipient' => 'customer',
-            'briefing' => null,
-            'operational_campaign_starts_on' => '2026-07-15',
-            'operational_campaign_ends_on' => '2026-07-15',
-        ])->assertRedirect();
-
-        $order->refresh();
-        $this->assertSame('2026-07-15', $order->operational_campaign_starts_on?->toDateString());
-        $this->assertSame('2026-07-15', $order->operational_campaign_ends_on?->toDateString());
-    }
-
-    #[Test]
-    public function submit_without_operational_period_is_allowed_when_invoice_recipient_set(): void
+    public function submit_without_period_requires_exception_even_with_invoice_recipient(): void
     {
         ['order' => $order, 'creator' => $creator] = $this->draftOrder();
         $order = $this->seedCustomerConfirmationException($order, $creator);
@@ -234,6 +205,22 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
         $order->refresh();
         $this->assertNull($order->operational_campaign_starts_on);
 
+        // REV-01: period_open allein reicht nicht – Submit ohne Ausnahme/konkreten Zeitraum FAIL.
+        $this->actingAs($creator)->postJson(route('dispo-orders.submit', $order), [
+            'lock_version' => $order->lock_version,
+        ])->assertUnprocessable();
+
+        $order->refresh();
+        $this->assertSame(DispoOrderStatus::Draft, $order->status);
+
+        $position = $order->positions()->firstOrFail();
+        $this->actingAs($creator)->put(route('dispo-orders.positions.period-unknown', [$order, $position]), [
+            'lock_version' => $order->lock_version,
+            'period_unknown_exception' => true,
+            'period_unknown_reason' => 'Flight folgt vom Kunden',
+        ])->assertRedirect();
+
+        $order->refresh();
         $this->actingAs($creator)->postJson(route('dispo-orders.submit', $order), [
             'lock_version' => $order->lock_version,
         ])->assertOk();
@@ -253,11 +240,10 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             'agency_account_id' => $order->agency_account_id,
             'invoice_recipient' => 'customer',
             'briefing' => 'Rev Briefing',
-            'operational_campaign_starts_on' => '2026-08-01',
-            'operational_campaign_ends_on' => '2026-08-31',
         ])->assertRedirect();
         $order->refresh();
-
+        $order->operational_campaign_starts_on = '2026-08-01';
+        $order->operational_campaign_ends_on = '2026-08-31';
         $order->status = DispoOrderStatus::ApprovalRejected;
         $order->save();
 
@@ -272,16 +258,8 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
         $this->assertSame('2026-08-31', $revisionA->operational_campaign_ends_on?->toDateString());
         $this->assertSame('Rev Briefing', $revisionA->briefing);
 
-        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $revisionA), [
-            'lock_version' => $revisionA->lock_version,
-            'agency_name' => $revisionA->agency_name,
-            'agency_account_id' => $revisionA->agency_account_id,
-            'invoice_recipient' => 'customer',
-            'briefing' => $revisionA->briefing,
-            'operational_campaign_starts_on' => '2026-09-01',
-            'operational_campaign_ends_on' => '2026-09-15',
-        ])->assertRedirect();
-        $revisionA->refresh();
+        $revisionA->operational_campaign_starts_on = '2026-09-01';
+        $revisionA->operational_campaign_ends_on = '2026-09-15';
         $revisionA->status = DispoOrderStatus::ApprovalRejected;
         $revisionA->save();
 
@@ -323,15 +301,9 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
     {
         ['order' => $order, 'creator' => $creator] = $this->draftOrder();
 
-        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
-            'lock_version' => $order->lock_version,
-            'agency_name' => $order->agency_name,
-            'agency_account_id' => $order->agency_account_id,
-            'invoice_recipient' => 'customer',
-            'briefing' => null,
-            'operational_campaign_starts_on' => '2026-10-01',
-            'operational_campaign_ends_on' => '2026-10-31',
-        ])->assertRedirect();
+        $order->operational_campaign_starts_on = '2026-10-01';
+        $order->operational_campaign_ends_on = '2026-10-31';
+        $order->save();
 
         $this->actingAs($creator)
             ->get(route('dispo-orders.show', $order->fresh()))
@@ -396,15 +368,10 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
 
         $this->assertNull($order->operational_campaign_starts_on);
 
-        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
-            'lock_version' => $order->lock_version,
-            'agency_name' => $order->agency_name,
-            'agency_account_id' => $order->agency_account_id,
-            'invoice_recipient' => 'customer',
-            'briefing' => null,
-            'operational_campaign_starts_on' => '2026-04-01',
-            'operational_campaign_ends_on' => '2026-04-15',
-        ])->assertRedirect();
+        // Technischer Historienstand (nicht über Header-API).
+        $order->operational_campaign_starts_on = '2026-04-01';
+        $order->operational_campaign_ends_on = '2026-04-15';
+        $order->save();
 
         // Calc-Origin erneut ändern – operativer Dispo-Zeitraum bleibt unberührt.
         $calculation = $this->withCalcOriginPeriod($calculation->fresh(['positions']), [

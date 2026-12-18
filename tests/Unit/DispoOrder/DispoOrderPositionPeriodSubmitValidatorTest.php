@@ -90,6 +90,77 @@ class DispoOrderPositionPeriodSubmitValidatorTest extends TestCase
         $this->assertTrue(true);
     }
 
+    #[Test]
+    public function submit_rejects_legacy_period_open_without_explicit_exception(): void
+    {
+        $openDef = new SnapshotFieldDefinition;
+        $openDef->key = 'period_open';
+        $open = new DispoOrderPositionFieldValue;
+        $open->value_boolean = true;
+        $open->setRelation('snapshotFieldDefinition', $openDef);
+
+        $position = new DispoOrderPosition([
+            'sort' => 0,
+            'line_role' => DispoOrderPosition::LINE_ROLE_MEDIA,
+            'inventory_name' => 'Radio Hamburg',
+            'advertising_medium_name' => 'Spot Classic',
+            'spot_method' => SpotCalculationMethod::Average,
+            'period_unknown_exception' => false,
+            'period_unknown_reason' => null,
+        ]);
+        $position->id = 6;
+        $position->exists = true;
+        $position->setRelation('fieldValues', collect([$open]));
+
+        $order = $this->orderWithPositions([$position]);
+
+        try {
+            app(DispoOrderPositionPeriodSubmitValidator::class)->assertReadyForSubmit($order);
+            $this->fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('positions.6.period', $exception->errors());
+        }
+    }
+
+    #[Test]
+    public function submit_rejects_invalid_flight_even_with_exception(): void
+    {
+        $openDef = new SnapshotFieldDefinition;
+        $openDef->key = 'period_open';
+        $open = new DispoOrderPositionFieldValue;
+        $open->value_boolean = false;
+        $open->setRelation('snapshotFieldDefinition', $openDef);
+
+        $flightDef = new SnapshotFieldDefinition;
+        $flightDef->key = 'position_flight_period';
+        $flight = new DispoOrderPositionFieldValue;
+        $flight->value_period_start = '2027-03-14';
+        $flight->value_period_end = '2027-03-01';
+        $flight->setRelation('snapshotFieldDefinition', $flightDef);
+
+        $position = new DispoOrderPosition([
+            'sort' => 0,
+            'line_role' => DispoOrderPosition::LINE_ROLE_MEDIA,
+            'inventory_name' => 'Radio Hamburg',
+            'advertising_medium_name' => 'Spot Classic',
+            'spot_method' => SpotCalculationMethod::Average,
+            'period_unknown_exception' => true,
+            'period_unknown_reason' => 'Begründung vorhanden',
+        ]);
+        $position->id = 7;
+        $position->exists = true;
+        $position->setRelation('fieldValues', collect([$open, $flight]));
+
+        $order = $this->orderWithPositions([$position]);
+
+        try {
+            app(DispoOrderPositionPeriodSubmitValidator::class)->assertReadyForSubmit($order);
+            $this->fail('Expected ValidationException');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('positions.7.period', $exception->errors());
+        }
+    }
+
     /**
      * @param  list<DispoOrderPosition>  $positions
      */

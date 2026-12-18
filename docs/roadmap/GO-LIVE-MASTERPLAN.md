@@ -386,7 +386,7 @@ Acceptance-Gate Pre-UAT:
 | Finales Staging-Deploy `e96ca6ab` | `VERIFIED` | Migrationen **87** (86 im Release + Logo-Backfill; `down()` Preserve) |
 | Merge #319 Logos + Migration-87-Vertrag | `VERIFIED` | main `214c45b2`; kein Staging-Redeploy in diesem Auftrag |
 | Merge #320 Final Closure Doku + Booster-Regression | `VERIFIED` | main `0cb07324`; Phase-5-Arbeitspaket Closure erledigt, nicht ACCEPTED |
-| DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `IN_REVIEW` | Branch `feat/dispo-ux-02-period`; Review-PR; kein Merge ohne GO |
+| DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `IN_REVIEW` | PR #321; REV-01…10 Korrekturen; Browserabnahme/CI vor GO; kein Merge ohne GO |
 | PO-Stammdaten Schutz (Logos/Influencer/Social/Policies) | `VERIFIED` | unverändert geschützt |
 | Social-V2 Engine S4 / Booster-Zero / Legacy | `VERIFIED` | Unit 6/6 |
 | Social-V2 Calculator/Dispo Kernworkflow | `VERIFIED` | Browser Kern + Isolat Standardpreis/Dispo PASS |

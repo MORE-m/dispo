@@ -15,6 +15,9 @@ final class DerivedCampaignPeriodContract
 
     public const string SOURCE_FLIGHT = 'position_flight_period';
 
+    /** Nachträglich erfasster operativer Positionszeitraum (alle Medienpositionen). */
+    public const string SOURCE_OPERATIONAL_FLIGHT = 'operational_flight';
+
     public const string RESULT_CONTRIBUTING = 'contributing';
 
     public const string RESULT_UNRESOLVED = 'unresolved';

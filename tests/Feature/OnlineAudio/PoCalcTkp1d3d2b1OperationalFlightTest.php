@@ -183,7 +183,7 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
     }
 
     #[Test]
-    public function spot_position_cannot_receive_operational_flight(): void
+    public function spot_position_can_receive_operational_flight_rev02(): void
     {
         $ctx = $this->seedContext();
         $spot = $this->createSpotFixture();
@@ -207,7 +207,11 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
                 'operational_flight_start' => '2026-05-01',
                 'operational_flight_end' => '2026-05-31',
             ],
-        )->assertUnprocessable();
+        )->assertOk();
+
+        $spotPos->refresh();
+        $this->assertSame('2026-05-01', $spotPos->operational_flight_start?->toDateString());
+        $this->assertSame('2026-05-31', $spotPos->operational_flight_end?->toDateString());
     }
 
     #[Test]
@@ -251,10 +255,10 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
 
         $order->refresh();
         $position->refresh();
-        $this->assertSame($before['derived_start'], $order->derived_campaign_period_start?->toDateString());
-        $this->assertSame($before['derived_end'], $order->derived_campaign_period_end?->toDateString());
-        $this->assertSame($before['derived_status'], $order->derived_campaign_period_status?->value);
-        $this->assertSame($before['derived_snapshot'], $order->derived_campaign_period_snapshot);
+        // REV-03: Ableitung/Kopf folgt dem operativen Flight; Calc-Origin-Snapshots bleiben unverändert.
+        $this->assertSame('2026-07-01', $order->derived_campaign_period_start?->toDateString());
+        $this->assertSame('2026-07-31', $order->derived_campaign_period_end?->toDateString());
+        $this->assertNotSame($before['derived_snapshot'], $order->derived_campaign_period_snapshot);
         $this->assertFalse((bool) $position->fieldValues()
             ->whereHas('snapshotFieldDefinition', fn ($q) => $q->where('key', 'period_open'))
             ->first()?->value_boolean);
@@ -265,6 +269,8 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
         $this->assertSame($before['final_tkp'], (string) $position->final_tkp);
         $this->assertSame($before['platforms'], $position->oa_platform_allocations_snapshot);
         $this->assertSame('2026-07-01', $position->operational_flight_start?->toDateString());
+        $this->assertSame('2026-07-01', $order->operational_campaign_starts_on?->toDateString());
+        $this->assertSame('2026-07-31', $order->operational_campaign_ends_on?->toDateString());
     }
 
     #[Test]
@@ -499,6 +505,21 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
         $approver = User::factory()->role(Role::Sales)->create();
         $disposition = User::factory()->role(Role::Disposition)->create();
         $order = $this->seedCustomerConfirmationException($order, $creator);
+
+        // REV-01: Submit braucht konkreten Zeitraum oder ausdrückliche Ausnahme.
+        foreach ($order->positions()->get() as $position) {
+            if ($position->isProductionLine()) {
+                continue;
+            }
+            if ((bool) $position->period_unknown_exception) {
+                continue;
+            }
+            $position->period_unknown_exception = true;
+            $position->period_unknown_reason = 'Test-Ausnahme vor operativem Flight';
+            $position->save();
+        }
+        $order->refresh();
+
         $approvals = app(DispoOrderApprovalService::class);
         $submitted = $approvals->submit($order, $creator, $order->lock_version);
         $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);

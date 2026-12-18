@@ -8,13 +8,17 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
- * PO-CALC-TKP-1D3d-2b-1 / FD-D3d-2-01: operativer verbindlicher Kampagnenzeitraum.
+ * Operativer Positionszeitraum am Dispoauftrag.
  *
+ * Ursprünglich OA-TKP (PO-CALC-TKP-1D3d-2b-1); DISPO-UX-02 / REV-02 erweitert die
+ * manuelle Erfassung auf alle Medienpositionen ohne automatischen Planerzeitraum.
  * Getrennt von Calc-Origin `period_open`/`position_flight_period` und Derived.
+ *
+ * Abschluss-Gate {@see assertAllOaPositionsHaveValidFlight} bleibt OA-TKP-spezifisch.
  */
 final class OperationalFlightContract
 {
-    public const string LABEL = 'Verbindlicher Positions-Flight (OA-TKP)';
+    public const string LABEL = 'Operativer Positionszeitraum';
 
     public const string CHECK_KEY = 'oa_operational_flight';
 
@@ -114,6 +118,15 @@ final class OperationalFlightContract
     {
         return DispoPositionMethodClassifier::classifyPosition($position)
             === DispoPositionMethodClassifier::KIND_OA_TKP;
+    }
+
+    /**
+     * Medienpositionen dürfen einen operativen Positionszeitraum erhalten
+     * (nachträgliche Konkretisierung / fehlender Planer-Fallback).
+     */
+    public static function isEditableMediaPosition(DispoOrderPosition $position): bool
+    {
+        return ! $position->isProductionLine();
     }
 
     /**

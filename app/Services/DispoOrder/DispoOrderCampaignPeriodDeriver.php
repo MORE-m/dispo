@@ -7,12 +7,18 @@ use App\Enums\SpotCalculationMethod;
 use App\Models\DispoOrder;
 use App\Models\DispoOrderPosition;
 use App\Support\DispoOrder\DerivedCampaignPeriodContract;
+use App\Support\DispoOrder\OperationalFlightContract;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
 /**
  * Leitet den globalen Kampagnenzeitraum ausschließlich aus Frozen Dispo-Positionen ab.
+ *
+ * Priorität je Position (REV-03):
+ * 1. Konkrete Planerdaten (Calendar / SWF-Calendar-Snapshots)
+ * 2. Nachträglich erfasster operativer Positionszeitraum
+ * 3. Geschlossener Calc-Origin-Flight (`position_flight_period`)
  *
  * Keine Live-Calc-/Katalog-/Preislisten-Daten. Keine Umdeutung von {@see campaign_period}.
  */
@@ -142,7 +148,24 @@ final class DispoOrderCampaignPeriodDeriver
         ];
 
         if ($position->spot_method === SpotCalculationMethod::Calendar) {
-            return array_merge($base, $this->resolveCalendar($position));
+            $calendar = $this->resolveCalendar($position);
+            if ($calendar['result'] === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING) {
+                return array_merge($base, $calendar);
+            }
+
+            // Keine verwendbaren Planerdaten → Fallback auf operativen/Flight-Zeitraum.
+            // Corrupt Snapshot bleibt hart unresolved (kein widersprüchlicher Ersatz).
+            if (
+                ($calendar['unresolved_reason'] ?? null)
+                === DerivedCampaignPeriodContract::REASON_CORRUPT_SNAPSHOT
+            ) {
+                return array_merge($base, $calendar);
+            }
+        }
+
+        $operational = $this->resolveOperationalFlight($position);
+        if ($operational !== null) {
+            return array_merge($base, $operational);
         }
 
         return array_merge($base, $this->resolveFlightPeriod($position));
@@ -207,7 +230,35 @@ final class DispoOrderCampaignPeriodDeriver
     }
 
     /**
-     * Average und sonstige Nicht-Calendar-Methoden: nur geschlossener Flight-Period.
+     * @return array{
+     *     result: string,
+     *     source: string,
+     *     start: string,
+     *     end: string,
+     *     unresolved_reason: null
+     * }|null
+     */
+    private function resolveOperationalFlight(DispoOrderPosition $position): ?array
+    {
+        $start = OperationalFlightContract::dateToIso($position->operational_flight_start);
+        $end = OperationalFlightContract::dateToIso($position->operational_flight_end);
+
+        if (! OperationalFlightContract::isValidPair($start, $end)) {
+            return null;
+        }
+
+        return [
+            'result' => DerivedCampaignPeriodContract::RESULT_CONTRIBUTING,
+            'source' => DerivedCampaignPeriodContract::SOURCE_OPERATIONAL_FLIGHT,
+            'start' => $start,
+            'end' => $end,
+            'unresolved_reason' => null,
+        ];
+    }
+
+    /**
+     * Average und sonstige Nicht-Calendar-Methoden: geschlossener Flight-Period.
+     * Konkrete gültige Daten zählen auch ohne erfasstes `period_open=false` (REV-03).
      *
      * @return array{
      *     result: string,
@@ -240,11 +291,6 @@ final class DispoOrderCampaignPeriodDeriver
 
         if ($periodOpen === true) {
             return $this->unresolved(DerivedCampaignPeriodContract::REASON_PERIOD_OPEN);
-        }
-
-        if ($periodOpen !== false) {
-            // Capture fehlt oder kein bool → fail-closed.
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
         }
 
         if (! $hasFlightRow) {

@@ -163,8 +163,8 @@ describe('DispoOrderHeaderEditor', () => {
         expect(payload.lock_version).toBe(3);
         expect(payload.briefing).toBe('Neu');
         expect(payload.invoice_recipient).toBe('customer');
-        expect(payload.operational_campaign_starts_on).toBeNull();
-        expect(payload.operational_campaign_ends_on).toBeNull();
+        expect(payload).not.toHaveProperty('operational_campaign_starts_on');
+        expect(payload).not.toHaveProperty('operational_campaign_ends_on');
     });
 
     it('disables agency invoice option without agency and keeps customer read-only', () => {

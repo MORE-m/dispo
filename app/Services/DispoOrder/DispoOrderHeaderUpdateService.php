@@ -109,18 +109,21 @@ final class DispoOrderHeaderUpdateService
             $productTitleRaw = $productTitleProvided ? $payload['product_title'] : $locked->product_title;
             unset($payload['product_title']);
 
-            $periodProvided = array_key_exists(OperationalCampaignPeriodContract::START_KEY, $payload)
-                && array_key_exists(OperationalCampaignPeriodContract::END_KEY, $payload);
-            $periodStart = $periodProvided
-                ? $payload[OperationalCampaignPeriodContract::START_KEY]
-                : null;
-            $periodEnd = $periodProvided
-                ? $payload[OperationalCampaignPeriodContract::END_KEY]
-                : null;
-            unset(
-                $payload[OperationalCampaignPeriodContract::START_KEY],
-                $payload[OperationalCampaignPeriodContract::END_KEY],
-            );
+            // DISPO-UX-02 / REV-04: Gesamtkampagnenzeitraum nur aus Positionszeiträumen.
+            // Unabhängige Header-Setzung wird abgelehnt; fehlende Keys = Preserve (Historie).
+            $periodStartProvided = array_key_exists(OperationalCampaignPeriodContract::START_KEY, $payload);
+            $periodEndProvided = array_key_exists(OperationalCampaignPeriodContract::END_KEY, $payload);
+            if ($periodStartProvided || $periodEndProvided) {
+                unset(
+                    $payload[OperationalCampaignPeriodContract::START_KEY],
+                    $payload[OperationalCampaignPeriodContract::END_KEY],
+                );
+
+                throw ValidationException::withMessages([
+                    OperationalCampaignPeriodContract::START_KEY => 'Der Kampagnenzeitraum wird ausschließlich aus den Positionszeiträumen abgeleitet und kann nicht unabhängig gesetzt werden.',
+                    OperationalCampaignPeriodContract::END_KEY => 'Der Kampagnenzeitraum wird ausschließlich aus den Positionszeiträumen abgeleitet und kann nicht unabhängig gesetzt werden.',
+                ]);
+            }
 
             // Agentur immer als „touched“ behandeln, wenn Agency-Keys fehlen:
             // Frontend sendet stets den vollständigen Agentur-Zustand.
@@ -166,15 +169,6 @@ final class DispoOrderHeaderUpdateService
 
             if ($productTitleProvided) {
                 $locked->product_title = $this->normalizeBriefing($productTitleRaw);
-            }
-
-            if ($periodProvided) {
-                $pair = OperationalCampaignPeriodContract::canonicalizeForPersist(
-                    $periodStart,
-                    $periodEnd,
-                );
-                $locked->operational_campaign_starts_on = $pair['start'];
-                $locked->operational_campaign_ends_on = $pair['end'];
             }
 
             if (! $locked->isDirty()) {

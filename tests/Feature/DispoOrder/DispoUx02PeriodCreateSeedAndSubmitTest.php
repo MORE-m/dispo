@@ -113,6 +113,35 @@ class DispoUx02PeriodCreateSeedAndSubmitTest extends TestCase
     }
 
     #[Test]
+    public function rev01_legacy_period_open_alone_does_not_allow_submit(): void
+    {
+        ['order' => $order, 'creator' => $creator] = $this->draftOrder();
+        $order = $this->seedCustomerConfirmationException($order, $creator);
+
+        $this->actingAs($creator)->patch(route('dispo-orders.update-header', $order), [
+            'lock_version' => $order->lock_version,
+            'agency_name' => $order->agency_name,
+            'agency_account_id' => $order->agency_account_id,
+            'invoice_recipient' => 'customer',
+            'briefing' => null,
+        ])->assertRedirect();
+
+        $order->refresh();
+        $position = $order->positions()->firstOrFail();
+        $this->assertFalse((bool) $position->period_unknown_exception);
+
+        $this->actingAs($creator)
+            ->postJson(route('dispo-orders.submit', $order), [
+                'lock_version' => $order->lock_version,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(["positions.{$position->id}.period"]);
+
+        $order->refresh();
+        $this->assertSame('draft', $order->status->value);
+    }
+
+    #[Test]
     public function period_t13_t14_exception_requires_reason(): void
     {
         ['order' => $order, 'creator' => $creator] = $this->draftOrder();

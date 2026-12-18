@@ -33,9 +33,11 @@ use App\Models\DispoOrderComment;
 use App\Models\DispoOrderPosition;
 use App\Models\DispoOrderStatusEvent;
 use App\Models\DispoOrderUpload;
+use App\Models\Inventory;
 use App\Models\User;
 use App\Services\Calculation\Decimal;
 use App\Services\DispoOrder\DispoOrderApprovalService;
+use App\Services\DispoOrder\DispoOrderCampaignPeriodDeriver;
 use App\Services\DispoOrder\DispoOrderCancellationService;
 use App\Services\DispoOrder\DispoOrderCompletedReopenService;
 use App\Services\DispoOrder\DispoOrderCompletionReadiness;
@@ -92,6 +94,7 @@ class DispoOrderController extends Controller
         private readonly DispoOrderRevisionContext $revisionContext,
         private readonly DispoOrderDynamicFieldWriter $dynamicFields,
         private readonly DispoOrderHeaderUpdateService $headerUpdate,
+        private readonly DispoOrderCampaignPeriodDeriver $campaignPeriodDeriver,
         private readonly SpotDistributionExportService $spotDistributionExport,
         private readonly TradeTypeOverviewService $tradeTypeOverview = new TradeTypeOverviewService,
     ) {}
@@ -948,6 +951,34 @@ class DispoOrderController extends Controller
     {
         $dynamicValues ??= $this->dynamicFields->valuesProp($order);
 
+        // DISPO-UX-02 / REV-06: Inventarlogos aus bestehendem Asset-Vertrag (live lookup, keine Pfadänderung).
+        $inventoryLogoPaths = Inventory::query()
+            ->whereIn(
+                'id',
+                $order->positions
+                    ->pluck('inventory_id')
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all(),
+            )
+            ->pluck('logo_path', 'id');
+
+        // Effektive Positionszeiträume aus der letzten Ableitung (oder frisch berechnen).
+        $derivedSnapshot = is_array($order->derived_campaign_period_snapshot)
+            ? $order->derived_campaign_period_snapshot
+            : null;
+        if ($derivedSnapshot === null) {
+            $derivedSnapshot = $this->campaignPeriodDeriver->deriveFromPositions($order->positions)->provenance;
+        }
+        $effectiveByPositionId = [];
+        foreach (($derivedSnapshot['positions'] ?? []) as $entry) {
+            if (! is_array($entry) || ! isset($entry['dispo_order_position_id'])) {
+                continue;
+            }
+            $effectiveByPositionId[(int) $entry['dispo_order_position_id']] = $entry;
+        }
+
         return [
             'id' => $order->id,
             'number' => $order->number,
@@ -1000,7 +1031,7 @@ class DispoOrderController extends Controller
             'updated_at' => $order->updated_at?->toIso8601String(),
             'latest_approval_request' => $order->latestApprovalRequest
                 ? [
-                    'submitted_at' => $order->latestApprovalRequest->submitted_at?->toIso8601String(),
+                    'submitted_at' => $order->latestApprovalRequest->submitted_at->toIso8601String(),
                     'submitted_by_name' => $order->latestApprovalRequest->submitted_by_name,
                 ]
                 : null,
@@ -1050,15 +1081,23 @@ class DispoOrderController extends Controller
                 'ae_amount' => (string) $line->ae_amount,
                 'nn_invest' => (string) $line->nn_invest,
             ])->values()->all(),
-            'positions' => $order->positions->map(function (DispoOrderPosition $position) use ($order, $dynamicValues): array {
+            'positions' => $order->positions->map(function (DispoOrderPosition $position) use ($order, $dynamicValues, $inventoryLogoPaths, $effectiveByPositionId): array {
                 $months = InvoiceEndMonthsContract::canonicalize(
                     is_array($position->invoice_end_months) ? $position->invoice_end_months : [],
                 );
                 $periodState = $this->completionReadiness->periodStateForPosition($order, $position);
+                $effective = $effectiveByPositionId[(int) $position->id] ?? null;
+                $inventoryId = $position->inventory_id === null ? null : (int) $position->inventory_id;
+                $logoPath = $inventoryId !== null
+                    ? ($inventoryLogoPaths[$inventoryId] ?? null)
+                    : null;
 
                 return [
                     'id' => $position->id,
+                    'line_role' => $position->line_role ?? DispoOrderPosition::LINE_ROLE_MEDIA,
+                    'inventory_id' => $inventoryId,
                     'inventory_name' => $position->inventory_name,
+                    'inventory_logo_path' => is_string($logoPath) && $logoPath !== '' ? $logoPath : null,
                     'advertising_medium_name' => $position->advertising_medium_name,
                     'booking_code' => $position->booking_code,
                     'planning_responsibility_key' => $position->planning_responsibility_key,
@@ -1145,6 +1184,11 @@ class DispoOrderController extends Controller
                         $position->operational_flight_end,
                     ),
                     'operational_flight_valid' => OperationalFlightContract::positionHasValidFlight($position),
+                    'effective_period_result' => is_array($effective) ? ($effective['result'] ?? null) : null,
+                    'effective_period_source' => is_array($effective) ? ($effective['source'] ?? null) : null,
+                    'effective_period_start' => is_array($effective) ? ($effective['start'] ?? null) : null,
+                    'effective_period_end' => is_array($effective) ? ($effective['end'] ?? null) : null,
+                    'can_edit_operational_flight' => OperationalFlightContract::isEditableMediaPosition($position),
                     'dynamic_field_values' => $dynamicValues['positions'][(int) $position->id] ?? [],
                     'dynamic_field_captured' => $dynamicValues['positions_captured'][(int) $position->id] ?? [],
                     'social_booster_model' => (string) ($position->social_booster_model ?? 'legacy'),

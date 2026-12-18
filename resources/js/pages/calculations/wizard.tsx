@@ -2017,8 +2017,9 @@ export default function CalculationWizard({
                           Boolean(position.flight_period_end);
                       const periodUnknown =
                           position.period_unknown_exception === true;
-                      // CALC-UX-01: Ausnahme-Checkbox default false. period_open bleibt
-                      // intern true bei unvollständigem Draft (Rule-A-Kompatibilität).
+                      // CALC-UX-01 / REV-01: Ausnahme nie automatisch. period_open bleibt
+                      // intern true bei unvollständigem Draft (Rule-A), zählt aber nicht
+                      // als Submit-Ausnahme – dafür braucht es period_unknown_exception.
                       const periodOpenForPayload = periodUnknown
                           ? true
                           : hasConcreteFlight
@@ -4581,6 +4582,7 @@ export default function CalculationWizard({
                                                                                 updatePosition(
                                                                                     index,
                                                                                     {
+                                                                                        // REV-01/05: Ausnahme bewusst; period_open steuert der Payload-Builder.
                                                                                         period_unknown_exception:
                                                                                             checked ===
                                                                                             true,
@@ -4589,9 +4591,6 @@ export default function CalculationWizard({
                                                                                             true
                                                                                                 ? position.period_unknown_reason
                                                                                                 : '',
-                                                                                        period_open:
-                                                                                            checked ===
-                                                                                            true,
                                                                                     },
                                                                                 )
                                                                             }

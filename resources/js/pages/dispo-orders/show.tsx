@@ -65,6 +65,7 @@ import {
     money,
 } from '@/components/form-field';
 import PageHeader from '@/components/heading-page';
+import { LogoSlot } from '@/components/logo-slot';
 import { SpecialApprovalReasonsList } from '@/components/special-approval-reasons-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -167,7 +168,10 @@ type FieldSchema = {
 
 type OrderPosition = {
     id: number;
+    line_role?: string | null;
+    inventory_id?: number | null;
     inventory_name: string;
+    inventory_logo_path?: string | null;
     advertising_medium_name: string;
     booking_code?: string | null;
     planning_responsibility_key?: string | null;
@@ -280,6 +284,11 @@ type OrderPosition = {
     operational_flight_start?: string | null;
     operational_flight_end?: string | null;
     operational_flight_valid?: boolean;
+    effective_period_result?: string | null;
+    effective_period_source?: string | null;
+    effective_period_start?: string | null;
+    effective_period_end?: string | null;
+    can_edit_operational_flight?: boolean;
     dynamic_field_values?: Record<string, unknown> & {
         period_open?: boolean | null;
         position_flight_period?: PeriodValue;
@@ -1621,43 +1630,48 @@ export default function DispoOrderShow({
                                 label="Freigabeart"
                                 value={order.approval_kind_label}
                             />
-                            <div
+                            <details
                                 className="text-muted-foreground text-xs sm:col-span-2"
-                                data-test="dispo-order-campaign-period"
+                                data-test="dispo-order-campaign-period-history"
                             >
-                                <Detail
-                                    label={campaignPeriodLabel}
-                                    value={campaignPeriodDisplay}
-                                    helpText={campaignPeriodHelp}
-                                />
-                                <p className="mt-1">
-                                    Historischer Kalkulations-Capture (Detail);
-                                    maßgeblich ist der positionsabgeleitete
-                                    Zeitraum oben.
-                                </p>
-                            </div>
-                            {derivedPeriod && derivedSummary ? (
-                                <div
-                                    className="space-y-2 sm:col-span-2"
-                                    data-test="dispo-order-derived-campaign-period"
+                                <summary
+                                    className="text-foreground cursor-pointer text-sm font-medium"
+                                    data-test="dispo-order-campaign-period"
                                 >
+                                    Historische Kalkulations-/Ableitungsdetails
+                                </summary>
+                                <div className="mt-2 space-y-3">
                                     <Detail
-                                        label="Abgeleiteter Kampagnenzeitraum (Dispo)"
-                                        value={
-                                            derivedSummary.rangeText ??
-                                            (derivedPeriod.status === 'open' ||
-                                            derivedPeriod.status === 'legacy'
-                                                ? '–'
-                                                : '–')
-                                        }
-                                        helpText="Automatisch aus den eingefrorenen Positionen dieses Auftrags berechnet. Read-only."
+                                        label={campaignPeriodLabel}
+                                        value={campaignPeriodDisplay}
+                                        helpText={campaignPeriodHelp}
                                     />
-                                    <p
-                                        className="text-sm"
-                                        data-test="dispo-order-derived-campaign-period-status"
-                                    >
-                                        Status: {derivedSummary.statusLabel}
+                                    <p>
+                                        Historischer Kalkulations-Capture;
+                                        maßgeblich ist der
+                                        positionsabgeleitete Zeitraum im
+                                        Header-Editor oben.
                                     </p>
+                                    {derivedPeriod && derivedSummary ? (
+                                        <div
+                                            className="space-y-2"
+                                            data-test="dispo-order-derived-campaign-period"
+                                        >
+                                            <Detail
+                                                label="Abgeleiteter Kampagnenzeitraum (Dispo)"
+                                                value={
+                                                    derivedSummary.rangeText ??
+                                                    '–'
+                                                }
+                                                helpText="Automatisch aus den eingefrorenen Positionen dieses Auftrags berechnet. Read-only."
+                                            />
+                                            <p
+                                                className="text-sm"
+                                                data-test="dispo-order-derived-campaign-period-status"
+                                            >
+                                                Status:{' '}
+                                                {derivedSummary.statusLabel}
+                                            </p>
                                     {derivedSummary.explanation ? (
                                         <p
                                             className="text-muted-foreground text-xs"
@@ -1741,8 +1755,10 @@ export default function DispoOrderShow({
                                             Kampagnenzeitraum erfasst.
                                         </p>
                                     ) : null}
+                                        </div>
+                                    ) : null}
                                 </div>
-                            ) : null}
+                            </details>
                             {showHeaderCalcOrigin ? (
                                 <div
                                     className="space-y-3 border-t pt-3 sm:col-span-2"
@@ -2290,25 +2306,64 @@ export default function DispoOrderShow({
                                         data-test={`dispo-order-position-${index}`}
                                     >
                                         <div className="flex flex-wrap items-start justify-between gap-3">
-                                            <div>
-                                                <p className="font-medium">
-                                                    {position.inventory_name} ·{' '}
-                                                    {
-                                                        position.advertising_medium_name
+                                            <div className="flex min-w-0 items-start gap-3">
+                                                <LogoSlot
+                                                    name={
+                                                        position.inventory_name
                                                     }
-                                                </p>
-                                                <p
-                                                    className="text-muted-foreground mt-1 text-sm"
-                                                    data-test={`dispo-order-position-period-summary-${index}`}
-                                                >
-                                                    {position.period_unknown_exception
-                                                        ? 'Zeitraum: Ausnahme (noch nicht fest)'
-                                                        : flightDisplay
-                                                          ? `Einsatzzeitraum: ${flightDisplay}`
-                                                          : periodOpen
-                                                            ? 'Zeitraum: offen'
-                                                            : 'Einsatzzeitraum: –'}
-                                                </p>
+                                                    logoPath={
+                                                        position.inventory_logo_path
+                                                    }
+                                                />
+                                                <div className="min-w-0">
+                                                    <p
+                                                        className="font-medium"
+                                                        data-test={`dispo-order-position-inventory-${index}`}
+                                                    >
+                                                        {position.inventory_name}
+                                                    </p>
+                                                    <p
+                                                        className="text-muted-foreground text-sm"
+                                                        data-test={`dispo-order-position-medium-${index}`}
+                                                    >
+                                                        {
+                                                            position.advertising_medium_name
+                                                        }
+                                                    </p>
+                                                    {position.social_groups?.some(
+                                                        (group) =>
+                                                            group.influencer_display_name,
+                                                    ) ? (
+                                                        <p
+                                                            className="text-muted-foreground mt-1 text-xs"
+                                                            data-test={`dispo-order-position-influencer-${index}`}
+                                                        >
+                                                            Influencer:{' '}
+                                                            {position.social_groups
+                                                                .map(
+                                                                    (group) =>
+                                                                        group.influencer_display_name,
+                                                                )
+                                                                .filter(Boolean)
+                                                                .join(', ')}
+                                                        </p>
+                                                    ) : null}
+                                                    <p
+                                                        className="text-muted-foreground mt-1 text-sm"
+                                                        data-test={`dispo-order-position-period-summary-${index}`}
+                                                    >
+                                                        {position.period_unknown_exception
+                                                            ? 'Zeitraum: Ausnahme (noch nicht fest)'
+                                                            : position.effective_period_start &&
+                                                                position.effective_period_end
+                                                              ? `Einsatzzeitraum: ${formatDateOnly(position.effective_period_start)} – ${formatDateOnly(position.effective_period_end)}`
+                                                              : flightDisplay
+                                                                ? `Einsatzzeitraum: ${flightDisplay}`
+                                                                : periodOpen
+                                                                  ? 'Zeitraum: offen'
+                                                                  : 'Einsatzzeitraum: –'}
+                                                    </p>
+                                                </div>
                                             </div>
                                             <p
                                                 className="text-sm font-semibold tabular-nums"
@@ -2474,58 +2529,57 @@ export default function DispoOrderShow({
                                                 </ul>
                                             </div>
                                         ) : null}
-                                        <div
+                                        <details
                                             className="text-muted-foreground mt-2 space-y-1 text-xs"
                                             data-test={
                                                 isOaTkpDispoShowPosition(
                                                     position,
                                                 )
                                                     ? `dispo-order-calc-origin-flight-${position.id}`
-                                                    : undefined
+                                                    : `dispo-order-calc-origin-period-${position.id}`
                                             }
                                         >
-                                            {isOaTkpDispoShowPosition(
-                                                position,
-                                            ) ? (
-                                                <p className="text-foreground text-sm font-medium">
-                                                    Kalkulationszeitraum
-                                                    (ursprünglicher Snapshot)
+                                            <summary className="text-foreground cursor-pointer text-sm font-medium">
+                                                Kalkulationszeitraum
+                                                (ursprünglicher Snapshot)
+                                            </summary>
+                                            <div className="mt-2 space-y-1">
+                                                <p>
+                                                    {periodOpenLabel}:{' '}
+                                                    {!periodOpenCaptured
+                                                        ? 'Nicht erfasst'
+                                                        : periodOpen
+                                                          ? 'Ja'
+                                                          : 'Nein'}
                                                 </p>
-                                            ) : null}
-                                            <p>
-                                                {periodOpenLabel}:{' '}
-                                                {!periodOpenCaptured
-                                                    ? 'Nicht erfasst'
-                                                    : periodOpen
-                                                      ? 'Ja'
-                                                      : 'Nein'}
-                                            </p>
-                                            {periodOpenHelp ? (
-                                                <p className="text-muted-foreground/80">
-                                                    {periodOpenHelp}
+                                                {periodOpenHelp ? (
+                                                    <p className="text-muted-foreground/80">
+                                                        {periodOpenHelp}
+                                                    </p>
+                                                ) : null}
+                                                <p>
+                                                    {flightPeriodLabel}:{' '}
+                                                    {flightDisplay}
                                                 </p>
-                                            ) : null}
-                                            <p>
-                                                {flightPeriodLabel}:{' '}
-                                                {flightDisplay}
-                                            </p>
-                                            {flightPeriodHelp ? (
-                                                <p className="text-muted-foreground/80">
-                                                    {flightPeriodHelp}
-                                                </p>
-                                            ) : null}
-                                            {isOaTkpDispoShowPosition(
-                                                position,
-                                            ) ? (
+                                                {flightPeriodHelp ? (
+                                                    <p className="text-muted-foreground/80">
+                                                        {flightPeriodHelp}
+                                                    </p>
+                                                ) : null}
                                                 <p className="text-muted-foreground/80">
                                                     Read-only aus der
                                                     Kalkulation; wird durch den
                                                     operativen Zeitraum nicht
                                                     verändert.
                                                 </p>
-                                            ) : null}
-                                        </div>
-                                        {isOaTkpDispoShowPosition(position) ? (
+                                            </div>
+                                        </details>
+                                        {position.can_edit_operational_flight !==
+                                            false &&
+                                        position.line_role !== 'production' &&
+                                        // Keine redundante Eingabe bei bereits konkretem Planerzeitraum.
+                                        position.effective_period_source !==
+                                            'planner_entries_snapshot' ? (
                                             <DispoOrderOperationalFlightEditor
                                                 orderId={order.id}
                                                 positionId={position.id}

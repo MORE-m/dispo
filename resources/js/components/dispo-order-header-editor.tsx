@@ -133,12 +133,6 @@ export function DispoOrderHeaderEditor({
     const [briefing, setBriefing] = useState(order.briefing ?? '');
     const [campaign, setCampaign] = useState(order.campaign ?? '');
     const [productTitle, setProductTitle] = useState(order.product_title ?? '');
-    const [periodStart, setPeriodStart] = useState(
-        order.operational_campaign_starts_on ?? '',
-    );
-    const [periodEnd, setPeriodEnd] = useState(
-        order.operational_campaign_ends_on ?? '',
-    );
     const [saving, setSaving] = useState(false);
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [formError, setFormError] = useState<string | null>(null);
@@ -160,8 +154,6 @@ export function DispoOrderHeaderEditor({
         setBriefing(order.briefing ?? '');
         setCampaign(order.campaign ?? '');
         setProductTitle(order.product_title ?? '');
-        setPeriodStart(order.operational_campaign_starts_on ?? '');
-        setPeriodEnd(order.operational_campaign_ends_on ?? '');
         setCustomerPicker({ mode: 'empty' });
         setAdvisorId(order.advisor_id != null ? String(order.advisor_id) : '');
         setFieldErrors({});
@@ -179,8 +171,6 @@ export function DispoOrderHeaderEditor({
         order.briefing,
         order.campaign,
         order.product_title,
-        order.operational_campaign_starts_on,
-        order.operational_campaign_ends_on,
     ]);
 
     const agencySet = agencyIsSet(agencyPicker);
@@ -191,8 +181,6 @@ export function DispoOrderHeaderEditor({
             : '';
     const initialAdvisorId =
         order.advisor_id != null ? String(order.advisor_id) : '';
-    const initialStart = order.operational_campaign_starts_on ?? '';
-    const initialEnd = order.operational_campaign_ends_on ?? '';
     const dirty =
         JSON.stringify(crmPickerToPayload('agency', agencyPicker)) !==
             JSON.stringify(
@@ -209,8 +197,6 @@ export function DispoOrderHeaderEditor({
         briefing !== (order.briefing ?? '') ||
         campaign !== (order.campaign ?? '') ||
         productTitle !== (order.product_title ?? '') ||
-        periodStart !== initialStart ||
-        periodEnd !== initialEnd ||
         (customerEditable && customerPicker.mode !== 'empty') ||
         advisorId !== initialAdvisorId;
 
@@ -230,9 +216,7 @@ export function DispoOrderHeaderEditor({
         setFieldErrors({});
         setFormError(null);
 
-        const start = periodStart.trim();
-        const end = periodEnd.trim();
-
+        // REV-04: keinen unabhängigen Gesamtzeitraum mitsenden – Ableitung nur aus Positionen.
         router.patch(
             `/dispoauftraege/${order.id}/kopfdaten`,
             {
@@ -249,8 +233,6 @@ export function DispoOrderHeaderEditor({
                 briefing: briefing.trim() === '' ? null : briefing,
                 campaign: campaign.trim() === '' ? null : campaign,
                 product_title: productTitle.trim() === '' ? null : productTitle,
-                operational_campaign_starts_on: start === '' ? null : start,
-                operational_campaign_ends_on: end === '' ? null : end,
             },
             {
                 preserveScroll: true,
@@ -501,19 +483,6 @@ export function DispoOrderHeaderEditor({
                     unabhängige manuelle Überschreibung.
                 </p>
             </div>
-            {/* Legacy-Felder bleiben für API/Tests erhalten, aber nicht als parallele UX. */}
-            <input
-                type="hidden"
-                data-test="dispo-operational-campaign-starts-on"
-                value={periodStart}
-                readOnly
-            />
-            <input
-                type="hidden"
-                data-test="dispo-operational-campaign-ends-on"
-                value={periodEnd}
-                readOnly
-            />
             {formError ? <ErrorState message={formError} /> : null}
             <div className="flex justify-end">
                 <Button

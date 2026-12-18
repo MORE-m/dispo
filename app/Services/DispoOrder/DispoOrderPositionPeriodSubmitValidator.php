@@ -8,10 +8,25 @@ use App\Support\DispoOrder\DerivedCampaignPeriodContract;
 use Illuminate\Validation\ValidationException;
 
 /**
- * DISPO-UX-02 / PERIOD-04: Einreichung nur mit konkretem Positionszeitraum oder dokumentierter Ausnahme.
+ * DISPO-UX-02 / PERIOD-04 / REV-01: Einreichung nur mit konkretem Positionszeitraum
+ * oder ausdrücklich gewählter Ausnahme inkl. Begründung.
+ *
+ * Internes {@see period_open} allein ist keine Ausnahme.
+ * Ungültige/unvollständige Datumsangaben werden nicht durch Ausnahme legitimiert.
  */
 final class DispoOrderPositionPeriodSubmitValidator
 {
+    /**
+     * Unresolved-Gründe, die eine Ausnahme nicht heilen darf.
+     *
+     * @var list<string>
+     */
+    private const NON_WAIVABLE_REASONS = [
+        DerivedCampaignPeriodContract::REASON_FLIGHT_INVALID,
+        DerivedCampaignPeriodContract::REASON_FLIGHT_INCOMPLETE,
+        DerivedCampaignPeriodContract::REASON_CORRUPT_SNAPSHOT,
+    ];
+
     public function __construct(
         private readonly DispoOrderCampaignPeriodDeriver $deriver,
     ) {}
@@ -44,21 +59,30 @@ final class DispoOrderPositionPeriodSubmitValidator
                 continue;
             }
 
-            $explicitException = (bool) $position->period_unknown_exception;
-            $legacyPeriodOpen = $this->isLegacyPeriodOpen($position);
-            $exception = $explicitException || $legacyPeriodOpen;
-            $reason = trim((string) ($position->period_unknown_reason ?? ''));
             $label = $this->label($position);
+            $unresolvedReason = $resolved['unresolved_reason'];
 
-            if (! $exception) {
+            if (
+                $unresolvedReason !== null
+                && in_array($unresolvedReason, self::NON_WAIVABLE_REASONS, true)
+            ) {
+                $errors["positions.{$position->id}.period"] =
+                    "Für „{$label}“ ist der Positionszeitraum ungültig oder unvollständig und kann nicht per Ausnahme übergangen werden.";
+
+                continue;
+            }
+
+            $explicitException = (bool) $position->period_unknown_exception;
+            $reason = trim((string) ($position->period_unknown_reason ?? ''));
+
+            if (! $explicitException) {
                 $errors["positions.{$position->id}.period"] =
                     "Für „{$label}“ fehlt ein konkreter Zeitraum. Bitte Zeitraum setzen oder eine begründete Ausnahme wählen.";
 
                 continue;
             }
 
-            // Neue Ausnahme-Checkbox erfordert Begründung; legacy period_open bleibt übergangsweise zulässig.
-            if ($explicitException && $reason === '') {
+            if ($reason === '') {
                 $errors["positions.{$position->id}.period_unknown_reason"] =
                     "Für „{$label}“ ist die Ausnahme „Zeitraum noch nicht fest“ gewählt, aber die Begründung fehlt.";
             }
@@ -70,31 +94,26 @@ final class DispoOrderPositionPeriodSubmitValidator
     }
 
     /**
-     * @return array{result: string}
+     * @return array{result: string, unresolved_reason: string|null}
      */
     private function resolveEntry(DispoOrderPosition $position): array
     {
         $result = $this->deriver->deriveFromPositions(collect([$position]));
         $entry = $result->provenance['positions'][0] ?? null;
 
-        return [
-            'result' => is_array($entry)
-                ? (string) ($entry['result'] ?? DerivedCampaignPeriodContract::RESULT_UNRESOLVED)
-                : DerivedCampaignPeriodContract::RESULT_UNRESOLVED,
-        ];
-    }
-
-    private function isLegacyPeriodOpen(DispoOrderPosition $position): bool
-    {
-        $position->loadMissing(['fieldValues.snapshotFieldDefinition']);
-
-        foreach ($position->fieldValues as $value) {
-            if ($value->snapshotFieldDefinition?->key === 'period_open') {
-                return $value->value_boolean === true;
-            }
+        if (! is_array($entry)) {
+            return [
+                'result' => DerivedCampaignPeriodContract::RESULT_UNRESOLVED,
+                'unresolved_reason' => DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING,
+            ];
         }
 
-        return false;
+        $unresolvedReason = $entry['unresolved_reason'];
+
+        return [
+            'result' => (string) $entry['result'],
+            'unresolved_reason' => $unresolvedReason,
+        ];
     }
 
     private function label(DispoOrderPosition $position): string

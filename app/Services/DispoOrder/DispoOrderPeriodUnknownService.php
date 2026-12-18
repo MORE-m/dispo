@@ -91,10 +91,9 @@ final class DispoOrderPeriodUnknownService
             $lockedPosition->save();
 
             $derived = $this->campaignPeriodDeriver->deriveAndPersist($locked);
-            if ($derived->start !== null && $derived->end !== null) {
-                $locked->operational_campaign_starts_on = $derived->start;
-                $locked->operational_campaign_ends_on = $derived->end;
-            }
+            // REV-03: Kopfzeitraum immer an Ableitung angleichen (auch leeren/verkürzen).
+            $locked->operational_campaign_starts_on = $derived->start;
+            $locked->operational_campaign_ends_on = $derived->end;
 
             $locked->lock_version = $locked->lock_version + 1;
             $locked->save();

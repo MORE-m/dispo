@@ -65,9 +65,12 @@ test('Vertrieb legt Dispoauftrag aus Kalkulation an', async ({ page }) => {
     await expect(page.locator('[data-test="dispo-order-net-total"]')).toContainText(
         /€/,
     );
-    await expect(page.locator('[data-test="dispo-order-campaign-period"]')).not.toContainText(
-        'Nicht erfasst',
-    );
+    await expect(
+        page.locator('[data-test="dispo-order-campaign-period-primary"]'),
+    ).toBeVisible();
+    await expect(
+        page.locator('[data-test="dispo-order-campaign-period-history"]'),
+    ).toBeVisible();
     await expect(page.locator('[data-test="dispo-order-sync-calc-dynamic-fields"]')).toHaveCount(0);
     await expect(page.locator('#dispo-order-billing-special-features-help')).toBeVisible();
 
