@@ -6,7 +6,9 @@
 |---|---|
 | #319 Logos + Migration-87 Preserve | `214c45b2` |
 | #320 Final Closure Doku + Booster | `0cb07324` |
-| PR #321 vorheriger HEAD | `cf61f426` (CI `50305215821` ci/mysql FAIL wegen Submit-Fixtures) |
+| PR #321 Feature-HEAD | `79aa2f1a68adb9bb3afb206e4d3ca568870fcf2b` |
+| GitHub-CI Feature-HEAD | `50665212832` → **success** (`ci`, `mysql`, `e2e-spt008`) |
+| e2e-spt008 Erstlauf | FAIL nur bei Playwright-Install (`packages.microsoft.com` 403); Rerun desselben Jobs **success** |
 | Worktree | `dispo-wt-dispo-ux-02-period` / `feat/dispo-ux-02-period` |
 | Post-Merge main #320 | `50294154630` → **success** |
 | Post-Merge main Dependabot 19.12. | `50438044377` / `50438044051` → **success** |
@@ -35,11 +37,11 @@ Kernvertrag:
 | SQLite Pest | 2978 Tests, Exit 0 |
 | PHPStan / Pint / vp check / Vitest | PASS |
 | Migration Isolate | Restore-Kopie 87→88; Quelle und mat_core unverändert |
-| Lokale MariaDB-Pest | 2974 passed; 2 vorbestehende MariaDB-Abweichungen (`DROP CHECK`, Default-Literal `NULL`), nicht UX-02; GitHub-mysql nutzt MySQL 8.0 |
+| Lokale MariaDB-Pest | 2974 passed; 2 vorbestehende MariaDB-Abweichungen (`DROP CHECK`, Default-Literal `NULL`), nicht UX-02; GitHub-mysql `50665212832` **success** |
+| GitHub CI Feature-HEAD | `ci` / `mysql` / `e2e-spt008` **success** |
 
 ## Offen bewusst / Blocker vor GO
 
-- GitHub-CI (`ci`/`mysql`/`e2e-spt008`) auf finalem HEAD nach Push bestätigen
 - Kein Merge ohne neues GO
 - Phase-5 Openings: S7, UI-STALE-01, CRM, AT-09/11/20
 

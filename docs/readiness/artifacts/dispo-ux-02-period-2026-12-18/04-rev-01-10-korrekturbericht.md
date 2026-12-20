@@ -67,7 +67,7 @@ Siehe `01-period-testmatrix.md`. T01–T24 und A–P ohne DEFERRED/COVERED.
 
 - PHPStan 0 Errors, keine Ignores.
 - Lokale SQLite-Pest, relevante Playwright-Suiten und SPT-008 PASS.
-- GitHub-CI auf dem finalen HEAD nach Push bestätigen.
+- GitHub-CI `50665212832` auf `79aa2f1a`: `ci`, `mysql`, `e2e-spt008` PASS. Erstlauf `e2e-spt008` scheiterte nur an Microsoft-Apt-403 beim Browser-Install; Rerun desselben Jobs grün.
 
 ## Migration
 

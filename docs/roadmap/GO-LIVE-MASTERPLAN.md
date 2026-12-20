@@ -386,7 +386,7 @@ Acceptance-Gate Pre-UAT:
 | Finales Staging-Deploy `e96ca6ab` | `VERIFIED` | Migrationen **87** (86 im Release + Logo-Backfill; `down()` Preserve) |
 | Merge #319 Logos + Migration-87-Vertrag | `VERIFIED` | main `214c45b2`; kein Staging-Redeploy in diesem Auftrag |
 | Merge #320 Final Closure Doku + Booster-Regression | `VERIFIED` | main `0cb07324`; Phase-5-Arbeitspaket Closure erledigt, nicht ACCEPTED |
-| DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `IN_REVIEW` | PR #321; REV-01…10 korrigiert; PERIOD T01–T24 und Browser A–P lokal PASS; CI auf finalem HEAD vor GO; kein Merge ohne GO |
+| DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `IN_REVIEW` | PR #321 HEAD `79aa2f1a`; REV-01…10 korrigiert; PERIOD T01–T24 und Browser A–P lokal PASS; GitHub-CI `50665212832` grün; kein Merge ohne GO |
 | PO-Stammdaten Schutz (Logos/Influencer/Social/Policies) | `VERIFIED` | unverändert geschützt |
 | Social-V2 Engine S4 / Booster-Zero / Legacy | `VERIFIED` | Unit 6/6 |
 | Social-V2 Calculator/Dispo Kernworkflow | `VERIFIED` | Browser Kern + Isolat Standardpreis/Dispo PASS |
@@ -602,7 +602,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
-| `1.9.21` | 2026-12-18 | **DISPO-UX-02 Review-Korrektur:** REV-01…10; PERIOD T01–T24 und Browser A–P lokal PASS; PR #321 weiter IN_REVIEW; kein Merge ohne GO; Phase-5 Openings S7/UI-STALE-01/CRM/AT-09/11/20 erhalten; STOP |
+| `1.9.21` | 2026-12-20 | **DISPO-UX-02 Review-Korrektur:** REV-01…10; PERIOD T01–T24 und Browser A–P lokal PASS; GitHub-CI `50665212832` auf `79aa2f1a` grün; PR #321 weiter IN_REVIEW; kein Merge ohne GO; Phase-5 Openings S7/UI-STALE-01/CRM/AT-09/11/20 erhalten; STOP |
 | `1.9.19` | 2026-12-17 | **Phase-5 Final Closure:** 86/87 Mig erklärt; Social-Standardpreis Isolat PASS; S7 Option-1 Isolat PASS + Entscheidungsvorlage; AT-01…21 Traceability; Review-PR Docs+Booster-Test; Phase 5 weiter IN_PROGRESS; kein Deploy/Merge/Phase-6; STOP |
 | `1.9.18` | 2026-12-17 | **Phase-5 Acceptance Closure:** PO-Stammdaten-Schutz; Diff; Backup; Social/OA/Rabatt Browser PASS; Booster-Clear nicht reproduziert; S7 konkretisiert; Cleanup PHASE5-CLOSURE-*; Phase 5 weiter IN_PROGRESS; kein Deploy/Merge/Phase-6; STOP |
 | `1.9.17` | 2026-12-16 | **PO-GO Social-V2:** #318 MERGED `e96ca6ab`; REV-01…10; lokales Release mat_core (Backup+Probe+Migrate+Build); Staging unverändert; CRM/UI-STALE/S7-PO-04 OPEN; STOP |

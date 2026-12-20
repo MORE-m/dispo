@@ -28,6 +28,7 @@
 - SPT-008: 7/7
 - DSP-DCP-001, d3d4, DF-3.2a/b, REST-C, Native-4/5, Spot-Komponenten, Social WP-P2-03: PASS
 - PHPStan / Pint / `vp check` / Vitest: PASS
+- GitHub-CI `50665212832` auf `79aa2f1a`: `ci` / `mysql` / `e2e-spt008` PASS
 
 ## C. Migration 87 (Logo) – Vertrag (aus #319)
 
