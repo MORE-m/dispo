@@ -370,7 +370,13 @@ class E2EOaTkpDispoSeeder extends Seeder
             'position_discount_percent' => '0',
             'ae_percent' => '15',
             'plan_rows' => [['hour' => 8, 'day_group' => 'mo_fr']],
-            'dynamic_field_values' => ['period_open' => true],
+            'dynamic_field_values' => [
+                'period_open' => false,
+                'position_flight_period' => [
+                    'start' => self::CALC_FLIGHT_START,
+                    'end' => self::CALC_FLIGHT_END,
+                ],
+            ],
         ];
     }
 }

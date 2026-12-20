@@ -83,13 +83,10 @@ export function derivePositionCampaignPeriod(
         return { start: startOn, end: endOn };
     }
 
-    if (position.period_open === true) {
-        return null;
-    }
-
     const flightStart = normalizeDate(position.flight_period_start);
     const flightEnd = normalizeDate(position.flight_period_end);
     if (flightStart && flightEnd && flightEnd >= flightStart) {
+        // REV-03: konkreter Flight zählt auch bei internem period_open=true.
         return { start: flightStart, end: flightEnd };
     }
 

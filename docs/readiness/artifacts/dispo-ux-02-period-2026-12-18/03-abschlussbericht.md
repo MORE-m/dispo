@@ -1,4 +1,4 @@
-# DISPO-UX-02 – Abschlussbericht (Review-Korrektur)
+# DISPO-UX-02 – Abschlussbericht (Review-Korrektur und Browserabnahme)
 
 ## Merge-Kontext Repository
 
@@ -6,10 +6,10 @@
 |---|---|
 | #319 Logos + Migration-87 Preserve | `214c45b2` |
 | #320 Final Closure Doku + Booster | `0cb07324` |
-| PR #321 Feature-HEAD (Review) | `3caaace4` + Format-/Nachzug-Commit |
+| PR #321 vorheriger HEAD | `cf61f426` (CI `50305215821` ci/mysql FAIL wegen Submit-Fixtures) |
 | Worktree | `dispo-wt-dispo-ux-02-period` / `feat/dispo-ux-02-period` |
-| CI-Run Review | `50301750925` (nach Format-Fix neu pushen) |
 | Post-Merge main #320 | `50294154630` → **success** |
+| Post-Merge main Dependabot 19.12. | `50438044377` / `50438044051` → **success** |
 
 ## REV-01…10
 
@@ -27,17 +27,20 @@ Kernvertrag:
 
 | Nachweis | Stand |
 |---|---|
-| Unit/Feature PERIOD + REV | lokal PASS (66 verwandte Tests) |
-| DSP-DCP-001 Browser | 6/6 PASS isoliert Port 8034 |
-| Screenshots Dispo | `screenshots/dispo-*-*.png` |
-| Migration Isolate | 87 + `period_unknown_*` Ran auf E2E-SQLite |
-| PHPStan betroffene Dateien | lokal PASS |
-| `vp check` | lokal PASS nach Format-Fix |
+| PERIOD T01–T24 | `01-period-testmatrix.md` |
+| Browser A–P | UX-02 Period 10/10, OA 1/1, Social 1/1 |
+| Screenshots Calc/Dispo | `screenshots/calc-*.png`, `screenshots/dispo-*-*.png` |
+| Default Playwright | 35/35 |
+| SPT-008 | 7/7 |
+| SQLite Pest | 2978 Tests, Exit 0 |
+| PHPStan / Pint / vp check / Vitest | PASS |
+| Migration Isolate | Restore-Kopie 87→88; Quelle und mat_core unverändert |
+| Lokale MariaDB-Pest | 2974 passed; 2 vorbestehende MariaDB-Abweichungen (`DROP CHECK`, Default-Literal `NULL`), nicht UX-02; GitHub-mysql nutzt MySQL 8.0 |
 
 ## Offen bewusst / Blocker vor GO
 
-- Vollständige CI (`ci`/`mysql`/`e2e-spt008`) auf finalem HEAD nach Format-Push bestätigen
-- Weitere Browser-Screenshots Calculator Spot/OA/Social und Workflows A–P punktuell vertiefen
+- GitHub-CI (`ci`/`mysql`/`e2e-spt008`) auf finalem HEAD nach Push bestätigen
+- Kein Merge ohne neues GO
 - Phase-5 Openings: S7, UI-STALE-01, CRM, AT-09/11/20
 
 ## Schutz / STOP

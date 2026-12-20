@@ -42,6 +42,7 @@ export function DispoOrderOperationalFlightEditor({
     flightValid = false,
     canEdit,
     handoffFlightSource = null,
+    completionRequired = true,
 }: {
     orderId: number;
     positionId: number;
@@ -51,6 +52,8 @@ export function DispoOrderOperationalFlightEditor({
     flightValid?: boolean;
     canEdit: boolean;
     handoffFlightSource?: HandoffFlightSourceInput | null;
+    /** OA-Abschluss-Gate; Spot/Social brauchen den Hinweis nicht. */
+    completionRequired?: boolean;
 }) {
     const [start, setStart] = useState(flightStart ?? '');
     const [end, setEnd] = useState(flightEnd ?? '');
@@ -202,7 +205,7 @@ export function DispoOrderOperationalFlightEditor({
                             Verbindlich festgelegt
                         </p>
                     ) : null}
-                    {isUnsetPersisted ? (
+                    {isUnsetPersisted && completionRequired ? (
                         <p
                             className="text-muted-foreground text-xs"
                             data-test="dispo-order-operational-flight-hint-required"
@@ -217,11 +220,15 @@ export function DispoOrderOperationalFlightEditor({
                     {isUnsetPersisted ? (
                         <p
                             className="text-muted-foreground text-xs"
-                            data-test="dispo-order-operational-flight-hint-required"
+                            data-test={
+                                completionRequired
+                                    ? 'dispo-order-operational-flight-hint-required'
+                                    : 'dispo-order-operational-flight-hint-optional'
+                            }
                         >
-                            Noch nicht festgelegt. Für den Abschluss der
-                            Disposition müssen Start- und Enddatum verbindlich
-                            festgelegt werden.
+                            {completionRequired
+                                ? 'Noch nicht festgelegt. Für den Abschluss der Disposition müssen Start- und Enddatum verbindlich festgelegt werden.'
+                                : 'Noch nicht festgelegt. Kann nachträglich konkretisiert werden; der Kalkulationszeitraum bleibt maßgeblich, solange er gültig ist.'}
                         </p>
                     ) : (
                         <p

@@ -241,6 +241,7 @@ class DispoUx02PeriodCreateSeedAndSubmitTest extends TestCase
             $catalog,
             [['inventory_id' => $catalog['hamburg']->id]],
             $creator,
+            ['period_open' => true],
         );
 
         $this->actingAs($creator)->post(route('dispo-orders.store', $calculation), [

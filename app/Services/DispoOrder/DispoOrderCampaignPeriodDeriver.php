@@ -289,36 +289,36 @@ final class DispoOrderCampaignPeriodDeriver
             }
         }
 
+        $start = $this->normalizeDateIso($startRaw);
+        $end = $this->normalizeDateIso($endRaw);
+
+        if ($start !== null && $end !== null && $end >= $start) {
+            return [
+                'result' => DerivedCampaignPeriodContract::RESULT_CONTRIBUTING,
+                'source' => DerivedCampaignPeriodContract::SOURCE_FLIGHT,
+                'start' => $start,
+                'end' => $end,
+                'unresolved_reason' => null,
+            ];
+        }
+
+        if ($start !== null && $end !== null && $end < $start) {
+            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INVALID);
+        }
+
+        if (($start === null) !== ($end === null)) {
+            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INCOMPLETE);
+        }
+
         if ($periodOpen === true) {
             return $this->unresolved(DerivedCampaignPeriodContract::REASON_PERIOD_OPEN);
         }
 
-        if (! $hasFlightRow) {
+        if (! $hasFlightRow || ($start === null && $end === null)) {
             return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
         }
 
-        $start = $this->normalizeDateIso($startRaw);
-        $end = $this->normalizeDateIso($endRaw);
-
-        if ($start === null && $end === null) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
-        }
-
-        if ($start === null || $end === null) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INCOMPLETE);
-        }
-
-        if ($end < $start) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INVALID);
-        }
-
-        return [
-            'result' => DerivedCampaignPeriodContract::RESULT_CONTRIBUTING,
-            'source' => DerivedCampaignPeriodContract::SOURCE_FLIGHT,
-            'start' => $start,
-            'end' => $end,
-            'unresolved_reason' => null,
-        ];
+        return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
     }
 
     /**

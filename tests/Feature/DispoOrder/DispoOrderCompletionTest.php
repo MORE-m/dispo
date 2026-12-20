@@ -20,12 +20,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CreatesSpotClassicCatalog;
 use Tests\Concerns\EnsuresCustomerConfirmationException;
+use Tests\Concerns\EnsuresPeriodSubmitReady;
 use Tests\TestCase;
 
 class DispoOrderCompletionTest extends TestCase
 {
     use CreatesSpotClassicCatalog;
     use EnsuresCustomerConfirmationException;
+    use EnsuresPeriodSubmitReady;
     use RefreshDatabase;
 
     /**
@@ -90,6 +92,7 @@ class DispoOrderCompletionTest extends TestCase
 
         $order = DispoOrder::query()->latest('id')->firstOrFail();
         $order = $this->seedCustomerConfirmationException($order, $creator);
+        $order = $this->seedPeriodSubmitReady($order);
         $approvals = app(DispoOrderApprovalService::class);
         $submitted = $approvals->submit($order, $creator, $order->lock_version);
         $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);

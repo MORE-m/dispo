@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expandDispoDetails } from './helpers/dispo-details';
 import { ensureWizardInventorySelected } from './helpers/wizard-inventory';
 
 /**
@@ -243,9 +244,7 @@ test('DF-3.2a Custom-Header: Admin → Calc Pflicht → Dispo Capture read-only'
     await page.locator('[data-test="dispo-order-submit"]').click();
     await expect(page).toHaveURL(/dispoauftraege\/\d+/, { timeout: 15_000 });
 
-    await expect(
-        page.locator('[data-test="dispo-order-calc-origin-custom-fields"]'),
-    ).toBeVisible();
+    await expandDispoDetails(page, 'dispo-order-calc-origin-custom-fields');
     await expect(
         page.locator('[data-test="dispo-order-calc-origin-custom-fields"]'),
     ).toContainText(bothValue);
@@ -265,6 +264,7 @@ test('DF-3.2a Custom-Header: Admin → Calc Pflicht → Dispo Capture read-only'
     await expect(
         page.locator(`[data-test="dispo-custom-${dispoOnlyKey}"]`),
     ).toHaveValue(dispoOnlyValue);
+    await expandDispoDetails(page, 'dispo-order-calc-origin-custom-fields');
     await expect(
         page.locator('[data-test="dispo-order-calc-origin-custom-fields"]'),
     ).toContainText(bothValue);

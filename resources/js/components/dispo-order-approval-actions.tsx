@@ -42,6 +42,7 @@ export function DispoOrderApprovalActions({
     customerConfirmationMode = null,
     customerConfirmationUpload = null,
     mode = 'all',
+    onSubmitValidationErrors,
 }: {
     orderId: number;
     lockVersion: number;
@@ -55,6 +56,7 @@ export function DispoOrderApprovalActions({
     customerConfirmationUpload?: CustomerConfirmationUploadSnapshot | null;
     /** Rein darstellungsbezogen: Einreichen und Entscheidungen trennen. */
     mode?: DispoOrderApprovalActionsMode;
+    onSubmitValidationErrors?: (fieldErrors: Record<string, string[]>) => void;
 }) {
     const [submitOpen, setSubmitOpen] = useState(false);
     const [approveOpen, setApproveOpen] = useState(false);
@@ -112,12 +114,14 @@ export function DispoOrderApprovalActions({
                 ...body,
             });
             onSuccessClose();
+            onSubmitValidationErrors?.({});
             flushDispoOrderInertiaCache(orderId);
             router.visit(result.redirect, {
                 invalidateCacheTags: DISPO_ORDERS_CACHE_TAG,
             });
         } catch (caught) {
             if (caught instanceof JsonPostError) {
+                onSubmitValidationErrors?.(caught.fieldErrors);
                 setError(
                     caught.isConflict
                         ? caught.message

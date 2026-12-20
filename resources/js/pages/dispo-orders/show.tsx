@@ -984,6 +984,8 @@ export default function DispoOrderShow({
         headerRuntime.isFieldRequired('disposition_notes');
 
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+    const [submitInvoiceRecipientError, setSubmitInvoiceRecipientError] =
+        useState<string | null>(null);
     const [savingNotes, setSavingNotes] = useState(false);
     const [savingPositionCustoms, setSavingPositionCustoms] = useState(false);
     const [syncingCalcFields, setSyncingCalcFields] = useState(false);
@@ -1295,6 +1297,10 @@ export default function DispoOrderShow({
         customerConfirmationMode: current?.customer_confirmation_mode ?? null,
         customerConfirmationUpload:
             current?.customer_confirmation_upload ?? null,
+        onSubmitValidationErrors: (errors: Record<string, string[]>) => {
+            const recipient = errors.invoice_recipient?.[0] ?? null;
+            setSubmitInvoiceRecipientError(recipient);
+        },
     } as const;
 
     return (
@@ -1530,6 +1536,9 @@ export default function DispoOrderShow({
                                     }}
                                     canEdit={canUpdate}
                                     advisorOptions={advisorOptions}
+                                    submitInvoiceRecipientError={
+                                        submitInvoiceRecipientError
+                                    }
                                 />
                             </div>
                             {order.customer_meridian_number != null ||
@@ -1770,13 +1779,13 @@ export default function DispoOrderShow({
                                 </div>
                             </details>
                             {showHeaderCalcOrigin ? (
-                                <div
+                                <details
                                     className="space-y-3 border-t pt-3 sm:col-span-2"
                                     data-test="dispo-order-calc-origin-custom-fields"
                                 >
-                                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                                    <summary className="text-muted-foreground cursor-pointer text-xs font-medium tracking-wide uppercase">
                                         Aus Kalkulation übernommen
-                                    </p>
+                                    </summary>
                                     {visibleCalcOriginHeaderTextFields.length >
                                     0 ? (
                                         <SchemaTextFields
@@ -1825,7 +1834,7 @@ export default function DispoOrderShow({
                                             canUpload={false}
                                         />
                                     ) : null}
-                                </div>
+                                </details>
                             ) : null}
                         </CardContent>
                     </Card>
@@ -2398,47 +2407,220 @@ export default function DispoOrderShow({
                                             }
                                             canEdit={canUpdate}
                                         />
-                                        <p
-                                            className="text-muted-foreground mt-1 text-xs"
-                                            data-test={`dispo-order-position-combination-${index}`}
-                                        >
-                                            Buchungskennzeichen:{' '}
-                                            {position.booking_code?.trim()
-                                                ? position.booking_code
-                                                : '— (Legacy)'}
-                                            {' · '}
-                                            Einplanung durch:{' '}
-                                            {position.planning_responsibility_label?.trim()
-                                                ? position.planning_responsibility_label
-                                                : '— (Legacy)'}
-                                            {position.combination_hint_text?.trim()
-                                                ? ` · Hinweis: ${position.combination_hint_text}`
-                                                : ''}
-                                        </p>
-                                        <p
-                                            className={
-                                                isInconsistentDispoShowPosition(
+                                        {isInconsistentDispoShowPosition(
+                                            position,
+                                        ) ? (
+                                            <p
+                                                className="text-destructive mt-1 text-xs"
+                                                data-test={`dispo-order-position-meta-${index}`}
+                                                data-method-classification={
+                                                    position.method_classification ??
+                                                    undefined
+                                                }
+                                            >
+                                                {formatDispoShowPositionMeta(
                                                     position,
-                                                )
-                                                    ? 'text-destructive mt-1 text-xs'
-                                                    : 'text-muted-foreground mt-1 text-xs'
-                                            }
-                                            data-test={`dispo-order-position-meta-${index}`}
-                                            data-method-classification={
-                                                position.method_classification ??
-                                                undefined
-                                            }
-                                        >
-                                            {formatDispoShowPositionMeta(
-                                                position,
-                                            )}
-                                        </p>
-                                        {isOaTkpDispoShowPosition(position) ? (
-                                            <DispoOrderOaTkpSnapshotPanel
-                                                position={position}
-                                                index={index}
-                                            />
+                                                )}
+                                            </p>
                                         ) : null}
+                                        <details
+                                            className="mt-2"
+                                            data-test={`dispo-order-position-advanced-${index}`}
+                                        >
+                                            <summary className="text-foreground cursor-pointer text-sm font-medium">
+                                                Weitere Positionsdetails
+                                            </summary>
+                                            <div className="mt-2 space-y-2">
+                                                <p
+                                                    className="text-muted-foreground mt-1 text-xs"
+                                                    data-test={`dispo-order-position-combination-${index}`}
+                                                >
+                                                    Buchungskennzeichen:{' '}
+                                                    {position.booking_code?.trim()
+                                                        ? position.booking_code
+                                                        : '— (Legacy)'}
+                                                    {' · '}
+                                                    Einplanung durch:{' '}
+                                                    {position.planning_responsibility_label?.trim()
+                                                        ? position.planning_responsibility_label
+                                                        : '— (Legacy)'}
+                                                    {position.combination_hint_text?.trim()
+                                                        ? ` · Hinweis: ${position.combination_hint_text}`
+                                                        : ''}
+                                                </p>
+                                                {!isInconsistentDispoShowPosition(
+                                                    position,
+                                                ) ? (
+                                                    <p
+                                                        className="text-muted-foreground mt-1 text-xs"
+                                                        data-test={`dispo-order-position-meta-${index}`}
+                                                        data-method-classification={
+                                                            position.method_classification ??
+                                                            undefined
+                                                        }
+                                                    >
+                                                        {formatDispoShowPositionMeta(
+                                                            position,
+                                                        )}
+                                                    </p>
+                                                ) : null}
+                                                {isOaTkpDispoShowPosition(
+                                                    position,
+                                                ) ? (
+                                                    <DispoOrderOaTkpSnapshotPanel
+                                                        position={position}
+                                                        index={index}
+                                                    />
+                                                ) : null}
+                                                {!isOaTkpDispoShowPosition(
+                                                    position,
+                                                ) &&
+                                                !isInconsistentDispoShowPosition(
+                                                    position,
+                                                ) &&
+                                                position.components &&
+                                                position.components.length >
+                                                    0 ? (
+                                                    <div
+                                                        className="text-muted-foreground mt-2 space-y-1 text-xs"
+                                                        data-test={`dispo-order-position-components-${index}`}
+                                                    >
+                                                        {position.component_profile &&
+                                                        COMPONENT_PROFILE_UI[
+                                                            position
+                                                                .component_profile
+                                                        ] ? (
+                                                            <p
+                                                                data-test={`dispo-order-position-profile-${index}`}
+                                                            >
+                                                                Komponentenprofil:{' '}
+                                                                {
+                                                                    COMPONENT_PROFILE_UI[
+                                                                        position
+                                                                            .component_profile
+                                                                    ].label
+                                                                }
+                                                                {' · '}
+                                                                {
+                                                                    COMPONENT_PROFILE_UI[
+                                                                        position
+                                                                            .component_profile
+                                                                    ].unit_label
+                                                                }
+                                                                :{' '}
+                                                                {
+                                                                    position.total_spot_count
+                                                                }
+                                                                {position.derived_component_airings !=
+                                                                null ? (
+                                                                    <>
+                                                                        {' '}
+                                                                        ·
+                                                                        abgeleitete
+                                                                        Sendungen:{' '}
+                                                                        {
+                                                                            position.derived_component_airings
+                                                                        }
+                                                                    </>
+                                                                ) : null}
+                                                            </p>
+                                                        ) : null}
+                                                        <p>
+                                                            Spot-Komponenten ·{' '}
+                                                            {position.component_calculation_strategy ===
+                                                            'individual'
+                                                                ? 'Komponenten einzeln berechnen'
+                                                                : 'Gemeinsame Gesamtlänge'}
+                                                        </p>
+                                                        <ul className="list-inside list-disc">
+                                                            {[
+                                                                ...position.components,
+                                                            ]
+                                                                .sort(
+                                                                    (a, b) =>
+                                                                        (a.sort ??
+                                                                            0) -
+                                                                        (b.sort ??
+                                                                            0),
+                                                                )
+                                                                .map(
+                                                                    (
+                                                                        component,
+                                                                    ) => (
+                                                                        <li
+                                                                            key={`${component.role}-${component.sort ?? 0}`}
+                                                                        >
+                                                                            {componentDisplayLabel(
+                                                                                position,
+                                                                                component,
+                                                                            )}
+                                                                            :{' '}
+                                                                            {
+                                                                                component.length_seconds
+                                                                            }
+                                                                            s
+                                                                            {position.component_calculation_strategy ===
+                                                                                'individual' &&
+                                                                            component.media_gross
+                                                                                ? ` · ${component.media_gross}`
+                                                                                : ''}
+                                                                        </li>
+                                                                    ),
+                                                                )}
+                                                        </ul>
+                                                    </div>
+                                                ) : null}
+                                                <details
+                                                    className="text-muted-foreground mt-2 space-y-1 text-xs"
+                                                    data-test={
+                                                        isOaTkpDispoShowPosition(
+                                                            position,
+                                                        )
+                                                            ? `dispo-order-calc-origin-flight-${position.id}`
+                                                            : `dispo-order-calc-origin-period-${position.id}`
+                                                    }
+                                                >
+                                                    <summary className="text-foreground cursor-pointer text-sm font-medium">
+                                                        Kalkulationszeitraum
+                                                        (ursprünglicher
+                                                        Snapshot)
+                                                    </summary>
+                                                    <div className="mt-2 space-y-1">
+                                                        <p>
+                                                            {periodOpenLabel}:{' '}
+                                                            {!periodOpenCaptured
+                                                                ? 'Nicht erfasst'
+                                                                : periodOpen
+                                                                  ? 'Ja'
+                                                                  : 'Nein'}
+                                                        </p>
+                                                        {periodOpenHelp ? (
+                                                            <p className="text-muted-foreground/80">
+                                                                {periodOpenHelp}
+                                                            </p>
+                                                        ) : null}
+                                                        <p>
+                                                            {flightPeriodLabel}:{' '}
+                                                            {flightDisplay}
+                                                        </p>
+                                                        {flightPeriodHelp ? (
+                                                            <p className="text-muted-foreground/80">
+                                                                {
+                                                                    flightPeriodHelp
+                                                                }
+                                                            </p>
+                                                        ) : null}
+                                                        <p className="text-muted-foreground/80">
+                                                            Read-only aus der
+                                                            Kalkulation; wird
+                                                            durch den operativen
+                                                            Zeitraum nicht
+                                                            verändert.
+                                                        </p>
+                                                    </div>
+                                                </details>
+                                            </div>
+                                        </details>
                                         <DispoOrderInvoiceEndMonths
                                             orderId={order.id}
                                             positionId={position.id}
@@ -2456,136 +2638,6 @@ export default function DispoOrderShow({
                                             }
                                             canEdit={canUpdateInvoiceEndMonths}
                                         />
-                                        {!isOaTkpDispoShowPosition(position) &&
-                                        !isInconsistentDispoShowPosition(
-                                            position,
-                                        ) &&
-                                        position.components &&
-                                        position.components.length > 0 ? (
-                                            <div
-                                                className="text-muted-foreground mt-2 space-y-1 text-xs"
-                                                data-test={`dispo-order-position-components-${index}`}
-                                            >
-                                                {position.component_profile &&
-                                                COMPONENT_PROFILE_UI[
-                                                    position.component_profile
-                                                ] ? (
-                                                    <p
-                                                        data-test={`dispo-order-position-profile-${index}`}
-                                                    >
-                                                        Komponentenprofil:{' '}
-                                                        {
-                                                            COMPONENT_PROFILE_UI[
-                                                                position
-                                                                    .component_profile
-                                                            ].label
-                                                        }
-                                                        {' · '}
-                                                        {
-                                                            COMPONENT_PROFILE_UI[
-                                                                position
-                                                                    .component_profile
-                                                            ].unit_label
-                                                        }
-                                                        :{' '}
-                                                        {
-                                                            position.total_spot_count
-                                                        }
-                                                        {position.derived_component_airings !=
-                                                        null ? (
-                                                            <>
-                                                                {' '}
-                                                                · abgeleitete
-                                                                Sendungen:{' '}
-                                                                {
-                                                                    position.derived_component_airings
-                                                                }
-                                                            </>
-                                                        ) : null}
-                                                    </p>
-                                                ) : null}
-                                                <p>
-                                                    Spot-Komponenten ·{' '}
-                                                    {position.component_calculation_strategy ===
-                                                    'individual'
-                                                        ? 'Komponenten einzeln berechnen'
-                                                        : 'Gemeinsame Gesamtlänge'}
-                                                </p>
-                                                <ul className="list-inside list-disc">
-                                                    {[...position.components]
-                                                        .sort(
-                                                            (a, b) =>
-                                                                (a.sort ?? 0) -
-                                                                (b.sort ?? 0),
-                                                        )
-                                                        .map((component) => (
-                                                            <li
-                                                                key={`${component.role}-${component.sort ?? 0}`}
-                                                            >
-                                                                {componentDisplayLabel(
-                                                                    position,
-                                                                    component,
-                                                                )}
-                                                                :{' '}
-                                                                {
-                                                                    component.length_seconds
-                                                                }
-                                                                s
-                                                                {position.component_calculation_strategy ===
-                                                                    'individual' &&
-                                                                component.media_gross
-                                                                    ? ` · ${component.media_gross}`
-                                                                    : ''}
-                                                            </li>
-                                                        ))}
-                                                </ul>
-                                            </div>
-                                        ) : null}
-                                        <details
-                                            className="text-muted-foreground mt-2 space-y-1 text-xs"
-                                            data-test={
-                                                isOaTkpDispoShowPosition(
-                                                    position,
-                                                )
-                                                    ? `dispo-order-calc-origin-flight-${position.id}`
-                                                    : `dispo-order-calc-origin-period-${position.id}`
-                                            }
-                                        >
-                                            <summary className="text-foreground cursor-pointer text-sm font-medium">
-                                                Kalkulationszeitraum
-                                                (ursprünglicher Snapshot)
-                                            </summary>
-                                            <div className="mt-2 space-y-1">
-                                                <p>
-                                                    {periodOpenLabel}:{' '}
-                                                    {!periodOpenCaptured
-                                                        ? 'Nicht erfasst'
-                                                        : periodOpen
-                                                          ? 'Ja'
-                                                          : 'Nein'}
-                                                </p>
-                                                {periodOpenHelp ? (
-                                                    <p className="text-muted-foreground/80">
-                                                        {periodOpenHelp}
-                                                    </p>
-                                                ) : null}
-                                                <p>
-                                                    {flightPeriodLabel}:{' '}
-                                                    {flightDisplay}
-                                                </p>
-                                                {flightPeriodHelp ? (
-                                                    <p className="text-muted-foreground/80">
-                                                        {flightPeriodHelp}
-                                                    </p>
-                                                ) : null}
-                                                <p className="text-muted-foreground/80">
-                                                    Read-only aus der
-                                                    Kalkulation; wird durch den
-                                                    operativen Zeitraum nicht
-                                                    verändert.
-                                                </p>
-                                            </div>
-                                        </details>
                                         {position.can_edit_operational_flight !==
                                             false &&
                                         position.line_role !== 'production' &&
@@ -2611,6 +2663,9 @@ export default function DispoOrderShow({
                                                 canEdit={
                                                     canUpdateOperationalFlight
                                                 }
+                                                completionRequired={isOaTkpDispoShowPosition(
+                                                    position,
+                                                )}
                                                 handoffFlightSource={{
                                                     periodOpen:
                                                         typeof periodOpen ===
@@ -2626,13 +2681,13 @@ export default function DispoOrderShow({
                                             />
                                         ) : null}
                                         {showCalcOrigin ? (
-                                            <div
+                                            <details
                                                 className="mt-4 space-y-3"
                                                 data-test={`dispo-order-calc-origin-position-fields-${position.id}`}
                                             >
-                                                <p className="text-sm font-medium">
+                                                <summary className="text-sm font-medium">
                                                     Aus Kalkulation übernommen
-                                                </p>
+                                                </summary>
                                                 {view.calcOriginText.length >
                                                 0 ? (
                                                     <SchemaTextFields
@@ -2691,7 +2746,7 @@ export default function DispoOrderShow({
                                                         canUpload={false}
                                                     />
                                                 ) : null}
-                                            </div>
+                                            </details>
                                         ) : null}
                                         {showNative ? (
                                             <div

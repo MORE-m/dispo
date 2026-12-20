@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { setCustomerConfirmationException } from './helpers/customer-confirmation';
 import { ensureWizardCustomerFreitext } from './helpers/wizard-customer';
+import { ensureWizardFlightPeriod } from './helpers/wizard-flight-period';
 import { ensureWizardInventorySelected } from './helpers/wizard-inventory';
 
 async function login(page: Page, email: string) {
@@ -14,37 +16,10 @@ async function login(page: Page, email: string) {
     );
 }
 
-async function waitHeaderIdle(page: Page) {
-    const save = page.locator('[data-test="dispo-order-header-save"]');
-    await expect(save).toBeVisible({ timeout: 15_000 });
-    await expect(save).toHaveText('Kopfdaten speichern', { timeout: 30_000 });
-}
-
-async function saveHeader(page: Page) {
-    const save = page.locator('[data-test="dispo-order-header-save"]');
-    await waitHeaderIdle(page);
-    await expect(save).toBeEnabled({ timeout: 15_000 });
-    await Promise.all([
-        page.waitForResponse(
-            (response) =>
-                response.request().method() === 'PATCH' &&
-                response.url().includes('/kopfdaten') &&
-                (response.status() === 200 ||
-                    response.status() === 302 ||
-                    response.status() === 303 ||
-                    response.status() === 409 ||
-                    response.status() === 422),
-            { timeout: 30_000 },
-        ),
-        save.click(),
-    ]);
-    await expect(page.getByText('Kopfdaten gespeichert')).toBeVisible({
-        timeout: 20_000,
-    });
-    await waitHeaderIdle(page);
-}
-
-async function createDraftDispoOrder(page: Page) {
+async function createDraftDispoOrder(
+    page: Page,
+    options: { withFlight?: boolean } = {},
+) {
     await page.goto('/kalkulationen/neu');
     await expect(
         page.locator('[data-test="campaign-period-start"]'),
@@ -52,6 +27,9 @@ async function createDraftDispoOrder(page: Page) {
     await ensureWizardCustomerFreitext(page);
     await page.getByRole('button', { name: '2. Werbeelemente' }).click();
     await ensureWizardInventorySelected(page);
+    if (options.withFlight) {
+        await ensureWizardFlightPeriod(page);
+    }
     await page.locator('[data-test="range-spots-0-0"]').fill('10');
     await page.getByRole('button', { name: '3. Konditionen' }).click();
     await page.getByRole('button', { name: 'Speichern', exact: true }).click();
@@ -65,8 +43,8 @@ async function createDraftDispoOrder(page: Page) {
     await expect(page).toHaveURL(/dispoauftraege\/\d+/, { timeout: 15_000 });
 }
 
-test.describe('PO-CALC-DISPO-UX-1 PR5 operativer Zeitraum', () => {
-    test('Wizard ohne Zeitraum; Dispo-Header setzen/löschen; Submit ohne Zeitraum', async ({
+test.describe('PO-CALC-DISPO-UX-1 PR5 / DISPO-UX-02 Zeitraum', () => {
+    test('Kein unabhängiger Header-Zeitraum; Submit ohne Zeitraum scheitert; Ausnahme erlaubt Einreichung', async ({
         page,
     }) => {
         test.setTimeout(180_000);
@@ -78,77 +56,79 @@ test.describe('PO-CALC-DISPO-UX-1 PR5 operativer Zeitraum', () => {
         ).toBeVisible();
         await expect(
             page.locator('[data-test="dispo-operational-campaign-starts-on"]'),
-        ).toHaveValue('');
+        ).toHaveCount(0);
+        await expect(
+            page.locator('[data-test="dispo-order-campaign-period-primary"]'),
+        ).toBeVisible();
 
         await page.locator('[data-test="dispo-invoice-recipient"]').selectOption(
             'customer',
         );
         await page.locator('[data-test="dispo-briefing"]').fill('PR5 Briefing');
+        await page.locator('[data-test="dispo-campaign"]').fill('PR5 Kampagne');
         await page
-            .locator('[data-test="dispo-operational-campaign-starts-on"]')
-            .fill('2026-11-01');
-        await page
-            .locator('[data-test="dispo-operational-campaign-ends-on"]')
-            .fill('2026-11-30');
-        await saveHeader(page);
-        await expect(
-            page.locator('[data-test="dispo-operational-campaign-starts-on"]'),
-        ).toHaveValue('2026-11-01');
-        await expect(
-            page.locator('[data-test="dispo-operational-campaign-ends-on"]'),
-        ).toHaveValue('2026-11-30');
-
-        // Halbes Paar → Validierungsfehler
-        await page
-            .locator('[data-test="dispo-operational-campaign-ends-on"]')
-            .fill('');
-        const save = page.locator('[data-test="dispo-order-header-save"]');
-        await expect(save).toBeEnabled({ timeout: 15_000 });
-        await save.click();
-        await expect(page.getByRole('alert').first()).toBeVisible({
+            .locator('[data-test="dispo-product-title"]')
+            .fill('PR5 Produkt');
+        await page.locator('[data-test="dispo-order-header-save"]').click();
+        await expect(page.getByText('Kopfdaten gespeichert')).toBeVisible({
             timeout: 15_000,
         });
-        await waitHeaderIdle(page);
-
-        // Zeitraum löschen (Start ebenfalls leeren)
-        await page
-            .locator('[data-test="dispo-operational-campaign-starts-on"]')
-            .fill('');
-        await page
-            .locator('[data-test="dispo-operational-campaign-ends-on"]')
-            .fill('');
-        // Briefing leicht ändern, falls Date-Clear dirty nicht setzt
-        await page
-            .locator('[data-test="dispo-briefing"]')
-            .fill('PR5 Briefing cleared');
-        await saveHeader(page);
-        await expect(
-            page.locator('[data-test="dispo-operational-campaign-starts-on"]'),
-        ).toHaveValue('');
-
-        const withoutUpload = page.locator(
-            '[data-test="dispo-order-customer-confirmation-without-upload"]',
+        await expect(page.locator('[data-test="dispo-campaign"]')).toHaveValue(
+            'PR5 Kampagne',
         );
-        if (await withoutUpload.count()) {
-            await withoutUpload.check();
-            const reason = page.locator(
-                '[data-test="dispo-order-customer-confirmation-exception-reason"]',
-            );
-            if (await reason.count()) {
-                await reason.fill('E2E Ausnahme PR5');
-            }
-            const saveCc = page.locator(
-                '[data-test="dispo-order-customer-confirmation-save"]',
-            );
-            if (await saveCc.count()) {
-                await saveCc.click();
-            }
-        }
+        await expect(
+            page.locator('[data-test="dispo-product-title"]'),
+        ).toHaveValue('PR5 Produkt');
+
+        await setCustomerConfirmationException(page);
 
         await page.locator('[data-test="dispo-order-submit-open"]').click();
         await page.locator('[data-test="dispo-order-submit-confirm"]').click();
         await expect(
-            page.getByText(/eingereicht|Freigabe/i).first(),
-        ).toBeVisible({ timeout: 20_000 });
+            page.locator('[data-test="dispo-order-submit-error"]'),
+        ).toContainText(/Zeitraum/i, { timeout: 15_000 });
+        await page
+            .locator('[data-test="dispo-order-submit-dialog"]')
+            .getByRole('button', { name: 'Abbrechen' })
+            .click();
+        await expect(
+            page.locator('[data-test="dispo-order-status-badge"]'),
+        ).toHaveText('Entwurf');
+
+        const exception = page.locator(
+            '[data-test^="period-unknown-exception-"]',
+        );
+        await expect(exception.first()).toBeVisible({ timeout: 15_000 });
+        await exception.first().click();
+        await page
+            .locator('[data-test^="period-unknown-reason-"]')
+            .first()
+            .fill('Flight folgt vom Kunden');
+        await page
+            .locator('[data-test^="period-unknown-save-"]')
+            .first()
+            .click();
+        await expect(
+            page.locator('[data-test="dispo-order-position-period-summary-0"]'),
+        ).toContainText('Ausnahme', { timeout: 15_000 });
+
+        await page.locator('[data-test="dispo-order-submit-open"]').click();
+        await page.locator('[data-test="dispo-order-submit-confirm"]').click();
+        await expect(
+            page.locator('[data-test="dispo-order-status-badge"]'),
+        ).toHaveText('Wartet auf Vertriebsfreigabe', { timeout: 20_000 });
+    });
+
+    test('Konkreter Flight seedet den Kampagnenzeitraum', async ({ page }) => {
+        test.setTimeout(180_000);
+        await login(page, 'sales@example.com');
+        await createDraftDispoOrder(page, { withFlight: true });
+
+        await expect(
+            page.locator('[data-test="dispo-order-campaign-period-value"]'),
+        ).toContainText('01.03.2027');
+        await expect(
+            page.locator('[data-test="dispo-order-campaign-period-value"]'),
+        ).toContainText('14.03.2027');
     });
 });

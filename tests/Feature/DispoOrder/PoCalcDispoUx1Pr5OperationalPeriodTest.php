@@ -39,6 +39,7 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             $catalog,
             [['inventory_id' => $catalog['hamburg']->id]],
             $creator,
+            ['period_open' => true],
         );
 
         $this->actingAs($creator)->post(route('dispo-orders.store', $calculation), [
@@ -87,6 +88,7 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             $catalog,
             [['inventory_id' => $catalog['hamburg']->id]],
             $creator,
+            ['period_open' => true],
         );
         $calculation = $this->withCalcOriginPeriod($calculation, [
             'start' => '2026-02-01',
@@ -323,6 +325,7 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             $catalog,
             [['inventory_id' => $catalog['hamburg']->id]],
             $creator,
+            ['period_open' => true],
         );
         $calculation = $this->withCalcOriginPeriod($calculation, [
             'start' => '2026-01-05',
@@ -351,6 +354,7 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             $catalog,
             [['inventory_id' => $catalog['hamburg']->id]],
             $creator,
+            ['period_open' => true],
         );
         $calculation = $this->withCalcOriginPeriod($calculation, [
             'start' => '2026-03-01',

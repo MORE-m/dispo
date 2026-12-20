@@ -5048,6 +5048,13 @@ export default function CalculationWizard({
                                                                                                             event
                                                                                                                 .target
                                                                                                                 .value,
+                                                                                                        period_open:
+                                                                                                            !(
+                                                                                                                event
+                                                                                                                    .target
+                                                                                                                    .value &&
+                                                                                                                position.flight_period_end
+                                                                                                            ),
                                                                                                     },
                                                                                                 )
                                                                                             }
@@ -5074,6 +5081,13 @@ export default function CalculationWizard({
                                                                                                             event
                                                                                                                 .target
                                                                                                                 .value,
+                                                                                                        period_open:
+                                                                                                            !(
+                                                                                                                position.flight_period_start &&
+                                                                                                                event
+                                                                                                                    .target
+                                                                                                                    .value
+                                                                                                            ),
                                                                                                     },
                                                                                                 )
                                                                                             }

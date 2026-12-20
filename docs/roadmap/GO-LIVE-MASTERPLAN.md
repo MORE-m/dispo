@@ -1,8 +1,8 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.20` (2026-12-18)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 18.12.2026 DISPO-UX-02 Review)  
+**Version:** `1.9.21` (2026-12-18)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 18.12.2026 DISPO-UX-02 Review-Korrektur)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); **PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026, Review-PR, kein Merge ohne GO)**  
 **Basis-SHA (Dokumentationsstand):** main nach Merge #319+#320; Migrationen Staging **87** (Logo-Backfill Preserve-`down()`); Phase 2/3 lokal `ACCEPTED`; Phase 4 `IN_PROGRESS` (CRM-Import PO-manuell offen); Phase 5 `IN_PROGRESS` (Final-Closure-Arbeitspaket nach #320; DISPO-UX-02 in Review; kein ACCEPTED)  
 
@@ -386,7 +386,7 @@ Acceptance-Gate Pre-UAT:
 | Finales Staging-Deploy `e96ca6ab` | `VERIFIED` | Migrationen **87** (86 im Release + Logo-Backfill; `down()` Preserve) |
 | Merge #319 Logos + Migration-87-Vertrag | `VERIFIED` | main `214c45b2`; kein Staging-Redeploy in diesem Auftrag |
 | Merge #320 Final Closure Doku + Booster-Regression | `VERIFIED` | main `0cb07324`; Phase-5-Arbeitspaket Closure erledigt, nicht ACCEPTED |
-| DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `IN_REVIEW` | PR #321; REV-01…10 Korrekturen; Browserabnahme/CI vor GO; kein Merge ohne GO |
+| DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `IN_REVIEW` | PR #321; REV-01…10 korrigiert; PERIOD T01–T24 und Browser A–P lokal PASS; CI auf finalem HEAD vor GO; kein Merge ohne GO |
 | PO-Stammdaten Schutz (Logos/Influencer/Social/Policies) | `VERIFIED` | unverändert geschützt |
 | Social-V2 Engine S4 / Booster-Zero / Legacy | `VERIFIED` | Unit 6/6 |
 | Social-V2 Calculator/Dispo Kernworkflow | `VERIFIED` | Browser Kern + Isolat Standardpreis/Dispo PASS |
@@ -602,6 +602,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.21` | 2026-12-18 | **DISPO-UX-02 Review-Korrektur:** REV-01…10; PERIOD T01–T24 und Browser A–P lokal PASS; PR #321 weiter IN_REVIEW; kein Merge ohne GO; Phase-5 Openings S7/UI-STALE-01/CRM/AT-09/11/20 erhalten; STOP |
 | `1.9.19` | 2026-12-17 | **Phase-5 Final Closure:** 86/87 Mig erklärt; Social-Standardpreis Isolat PASS; S7 Option-1 Isolat PASS + Entscheidungsvorlage; AT-01…21 Traceability; Review-PR Docs+Booster-Test; Phase 5 weiter IN_PROGRESS; kein Deploy/Merge/Phase-6; STOP |
 | `1.9.18` | 2026-12-17 | **Phase-5 Acceptance Closure:** PO-Stammdaten-Schutz; Diff; Backup; Social/OA/Rabatt Browser PASS; Booster-Clear nicht reproduziert; S7 konkretisiert; Cleanup PHASE5-CLOSURE-*; Phase 5 weiter IN_PROGRESS; kein Deploy/Merge/Phase-6; STOP |
 | `1.9.17` | 2026-12-16 | **PO-GO Social-V2:** #318 MERGED `e96ca6ab`; REV-01…10; lokales Release mat_core (Backup+Probe+Migrate+Build); Staging unverändert; CRM/UI-STALE/S7-PO-04 OPEN; STOP |

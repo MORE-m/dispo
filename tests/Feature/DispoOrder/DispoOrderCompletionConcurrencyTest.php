@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 use Tests\Concerns\CreatesSpotClassicCatalog;
 use Tests\Concerns\EnsuresCustomerConfirmationException;
+use Tests\Concerns\EnsuresPeriodSubmitReady;
 use Tests\TestCase;
 
 class DispoOrderCompletionConcurrencyTest extends TestCase
@@ -26,6 +27,7 @@ class DispoOrderCompletionConcurrencyTest extends TestCase
     use CreatesSpotClassicCatalog;
     use DatabaseMigrations;
     use EnsuresCustomerConfirmationException;
+    use EnsuresPeriodSubmitReady;
 
     public function test_mysql_parallel_completion_yields_exactly_one_winner(): void
     {
@@ -80,6 +82,7 @@ class DispoOrderCompletionConcurrencyTest extends TestCase
 
         $order = DispoOrder::query()->latest('id')->firstOrFail();
         $order = $this->seedCustomerConfirmationException($order, $creator);
+        $order = $this->seedPeriodSubmitReady($order);
         $approvals = app(DispoOrderApprovalService::class);
         $submitted = $approvals->submit($order, $creator, $order->lock_version);
         $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);

@@ -92,10 +92,12 @@ export function DispoOrderHeaderEditor({
     order,
     canEdit,
     advisorOptions = [],
+    submitInvoiceRecipientError = null,
 }: {
     order: DispoOrderHeaderEditorOrder;
     canEdit: boolean;
     advisorOptions?: DispoOrderAdvisorOption[];
+    submitInvoiceRecipientError?: string | null;
 }) {
     // DISPO-CUSTOMER-01: fehlenden Kunden nachtragen oder Freitext→CRM zuordnen;
     // CRM-gebundener Kunde bleibt unveränderlich.
@@ -303,16 +305,28 @@ export function DispoOrderHeaderEditor({
                     />
                 </div>
                 <div
-                    className="sm:col-span-2"
-                    data-test="dispo-order-operational-campaign-period-readonly"
+                    className="space-y-1 sm:col-span-2"
+                    data-test="dispo-order-campaign-period-primary"
                 >
                     <ReadOnlyDetail
-                        label="Kampagnenzeitraum (operativ)"
-                        value={formatOperationalPeriod(
-                            order.operational_campaign_starts_on,
-                            order.operational_campaign_ends_on,
-                        )}
+                        label="Kampagnenzeitraum"
+                        value={
+                            order.derived_campaign_period_label ??
+                            formatOperationalPeriod(
+                                order.operational_campaign_starts_on,
+                                order.operational_campaign_ends_on,
+                            )
+                        }
+                        testId="dispo-order-campaign-period-value"
                     />
+                    {order.derived_campaign_period_status_label ? (
+                        <p
+                            className="text-muted-foreground text-xs"
+                            data-test="dispo-order-campaign-period-status"
+                        >
+                            {order.derived_campaign_period_status_label}
+                        </p>
+                    ) : null}
                 </div>
             </div>
         );
@@ -392,7 +406,11 @@ export function DispoOrderHeaderEditor({
             <FormField
                 label="Rechnungsempfänger"
                 htmlFor="dispo-invoice-recipient"
-                error={fieldErrors.invoice_recipient}
+                error={
+                    fieldErrors.invoice_recipient ??
+                    submitInvoiceRecipientError ??
+                    undefined
+                }
             >
                 <select
                     id="dispo-invoice-recipient"

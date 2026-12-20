@@ -16,6 +16,7 @@ import {
     openOrCreateDraft,
     saveCalculationDraft,
 } from './df3restc-helpers';
+import { expandDispoDetails } from './helpers/dispo-details';
 
 /**
  * DF-3-REST-C3 isolierte Dispo-Choice-UI-Suite.
@@ -285,9 +286,7 @@ test.describe('DF-3-REST-C3 dispo choice UI', () => {
         test.setTimeout(90_000);
         await login(page, 'sales@example.com');
         await page.goto(dispoUrl);
-        await expect(
-            page.locator('[data-test="dispo-order-calc-origin-custom-fields"]'),
-        ).toBeVisible({ timeout: 20_000 });
+        await expandDispoDetails(page, 'dispo-order-calc-origin-custom-fields');
         await expect(
             page.locator('[data-test="dispo-order-calc-origin-custom-fields"]'),
         ).toContainText('Aus Kalkulation übernommen');

@@ -110,10 +110,30 @@ class DispoOrderCampaignPeriodDeriverTest extends TestCase
         $this->assertSame(DerivedCampaignPeriodContract::SOURCE_FLIGHT, $result->provenance['positions'][0]['source']);
     }
 
-    public function test_average_period_open_is_unresolved(): void
+    public function test_average_period_open_without_flight_is_unresolved(): void
     {
         $position = $this->flightPosition(
             11,
+            0,
+            SpotCalculationMethod::Average,
+            periodOpen: true,
+            flightStart: null,
+            flightEnd: null,
+        );
+
+        $result = $this->deriver()->deriveFromPositions(collect([$position]));
+
+        $this->assertSame(DerivedCampaignPeriodStatus::Open, $result->status);
+        $this->assertSame(
+            DerivedCampaignPeriodContract::REASON_PERIOD_OPEN,
+            $result->provenance['positions'][0]['unresolved_reason'],
+        );
+    }
+
+    public function test_average_period_open_with_concrete_flight_still_contributes(): void
+    {
+        $position = $this->flightPosition(
+            12,
             0,
             SpotCalculationMethod::Average,
             periodOpen: true,
@@ -123,10 +143,12 @@ class DispoOrderCampaignPeriodDeriverTest extends TestCase
 
         $result = $this->deriver()->deriveFromPositions(collect([$position]));
 
-        $this->assertSame(DerivedCampaignPeriodStatus::Open, $result->status);
+        $this->assertSame(DerivedCampaignPeriodStatus::Complete, $result->status);
+        $this->assertSame('2026-03-01', $result->start);
+        $this->assertSame('2026-03-31', $result->end);
         $this->assertSame(
-            DerivedCampaignPeriodContract::REASON_PERIOD_OPEN,
-            $result->provenance['positions'][0]['unresolved_reason'],
+            DerivedCampaignPeriodContract::SOURCE_FLIGHT,
+            $result->provenance['positions'][0]['source'],
         );
     }
 
@@ -356,15 +378,15 @@ class DispoOrderCampaignPeriodDeriverTest extends TestCase
         $this->assertSame(DerivedCampaignPeriodContract::RESULT_CONTRIBUTING, $result->provenance['positions'][0]['result']);
     }
 
-    public function test_oa_tkp_period_open_is_unresolved(): void
+    public function test_oa_tkp_period_open_without_flight_is_unresolved(): void
     {
         $position = $this->flightPosition(
             61,
             0,
             SpotCalculationMethod::Tkp,
             periodOpen: true,
-            flightStart: '2026-04-01',
-            flightEnd: '2026-04-30',
+            flightStart: null,
+            flightEnd: null,
             inventoryName: 'MORE Kombi Online Audio',
             mediumName: 'Pre-Stream',
         );
@@ -378,6 +400,26 @@ class DispoOrderCampaignPeriodDeriverTest extends TestCase
             DerivedCampaignPeriodContract::REASON_PERIOD_OPEN,
             $result->provenance['positions'][0]['unresolved_reason'],
         );
+    }
+
+    public function test_oa_tkp_period_open_with_concrete_flight_still_contributes(): void
+    {
+        $position = $this->flightPosition(
+            62,
+            0,
+            SpotCalculationMethod::Tkp,
+            periodOpen: true,
+            flightStart: '2026-04-01',
+            flightEnd: '2026-04-30',
+            inventoryName: 'MORE Kombi Online Audio',
+            mediumName: 'Pre-Stream',
+        );
+
+        $result = $this->deriver()->deriveFromPositions(collect([$position]));
+
+        $this->assertSame(DerivedCampaignPeriodStatus::Complete, $result->status);
+        $this->assertSame('2026-04-01', $result->start);
+        $this->assertSame('2026-04-30', $result->end);
     }
 
     public function test_oa_tkp_missing_incomplete_invalid_flight(): void

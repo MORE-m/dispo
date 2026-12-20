@@ -109,6 +109,9 @@ describe('DispoOrderHeaderEditor', () => {
             screen.getByTestId('dispo-order-campaign-readonly'),
         ).toBeInTheDocument();
         expect(
+            screen.getByTestId('dispo-order-campaign-period-value'),
+        ).toBeInTheDocument();
+        expect(
             screen.queryByTestId('dispo-order-header-save'),
         ).not.toBeInTheDocument();
     });
