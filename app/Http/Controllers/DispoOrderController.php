@@ -1184,6 +1184,7 @@ class DispoOrderController extends Controller
                         $position->operational_flight_end,
                     ),
                     'operational_flight_valid' => OperationalFlightContract::positionHasValidFlight($position),
+                    'effective_period_concrete' => OperationalFlightContract::positionHasConcreteEffectivePeriod($position),
                     'effective_period_result' => is_array($effective) ? ($effective['result'] ?? null) : null,
                     'effective_period_source' => is_array($effective) ? ($effective['source'] ?? null) : null,
                     'effective_period_start' => is_array($effective) ? ($effective['start'] ?? null) : null,

@@ -172,6 +172,49 @@ final class DispoOrderCampaignPeriodDeriver
     }
 
     /**
+     * Effektiver Positionszeitraum nach demselben Vertrag wie die Kampagnenableitung.
+     *
+     * @return array{
+     *     dispo_order_position_id: int,
+     *     sort: int,
+     *     label: string,
+     *     spot_method: string,
+     *     result: string,
+     *     source: string|null,
+     *     start: string|null,
+     *     end: string|null,
+     *     unresolved_reason: string|null
+     * }
+     */
+    public function effectivePeriodForPosition(DispoOrderPosition $position): array
+    {
+        $position->loadMissing(['fieldValues.snapshotFieldDefinition']);
+
+        return $this->resolvePosition($position);
+    }
+
+    public function positionHasConcreteEffectivePeriod(DispoOrderPosition $position): bool
+    {
+        if ($position->isProductionLine()) {
+            return false;
+        }
+
+        return $this->effectivePeriodForPosition($position)['result']
+            === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING;
+    }
+
+    public function positionHasBindingPlannerPeriod(DispoOrderPosition $position): bool
+    {
+        if ($position->spot_method !== SpotCalculationMethod::Calendar) {
+            return false;
+        }
+
+        $calendar = $this->resolveCalendar($position);
+
+        return $calendar['result'] === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING;
+    }
+
+    /**
      * @return array{
      *     result: string,
      *     source: string|null,

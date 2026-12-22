@@ -188,6 +188,7 @@ final class CalculationWriter
                     );
                 }
                 $this->dynamicFields->syncFromPayload($locked, $dynamicPayload);
+                $this->dynamicFields->persistDerivedCampaignPeriod($locked);
             } else {
                 $this->fillAndPersist($locked, $payload, $user, isCreate: false);
                 $locked->lock_version = $locked->lock_version + 1;

@@ -10,6 +10,7 @@ use App\Models\CalculationPosition;
 use App\Models\CalculationPositionFieldValue;
 use App\Models\ConfigurationSnapshot;
 use App\Models\SnapshotFieldDefinition;
+use App\Services\Calculation\CalculationCampaignPeriodDeriver;
 use App\Support\DynamicField\ChoiceFieldValueContract;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -120,6 +121,41 @@ final class CalculationDynamicFieldWriter
                 $context['dirty'],
             );
         }
+
+        $this->persistDerivedCampaignPeriod($calculation);
+    }
+
+    /**
+     * FINAL-03: gespeicherter Header-Gesamtzeitraum folgt den persistierten Positionen.
+     */
+    public function persistDerivedCampaignPeriod(Calculation $calculation): void
+    {
+        $calculation->unsetRelation('positions');
+        $calculation->unsetRelation('fieldValues');
+        $calculation->loadMissing(['configurationSnapshot.fieldDefinitions']);
+        $snapshot = $calculation->configurationSnapshot;
+        if ($snapshot === null) {
+            return;
+        }
+
+        $def = $snapshot->fieldDefinitions
+            ->first(fn (SnapshotFieldDefinition $item): bool => $item->scope === FieldScope::Header && $item->key === 'campaign_period');
+        if ($def === null) {
+            return;
+        }
+
+        $derived = app(CalculationCampaignPeriodDeriver::class)->derive($calculation);
+        $value = ($derived['start'] !== null && $derived['end'] !== null)
+            ? ['start' => $derived['start'], 'end' => $derived['end']]
+            : null;
+
+        $row = CalculationFieldValue::query()->firstOrNew([
+            'calculation_id' => $calculation->id,
+            'snapshot_field_definition_id' => $def->id,
+        ]);
+        $this->fillRow($row, $def, $value);
+        $row->save();
+        $calculation->unsetRelation('fieldValues');
     }
 
     /**
@@ -243,6 +279,15 @@ final class CalculationDynamicFieldWriter
                 continue;
             }
             $byKey[$def->key] = $this->exportValue($def, $value);
+        }
+
+        // FINAL-03: serverseitig gilt immer der aus gespeicherten Positionen
+        // abgeleitete Gesamtzeitraum, auch bei historischen Headerwerten.
+        if (array_key_exists('campaign_period', $byKey)) {
+            $derived = app(CalculationCampaignPeriodDeriver::class)->derive($calculation);
+            $byKey['campaign_period'] = ($derived['start'] !== null && $derived['end'] !== null)
+                ? ['start' => $derived['start'], 'end' => $derived['end']]
+                : null;
         }
 
         return $byKey;

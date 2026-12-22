@@ -161,6 +161,14 @@ final class DispoOrderCompletionReadiness
 
         foreach ($order->positions->values() as $index => $position) {
             $displayIndex = $index + 1;
+
+            // FINAL-01: Produktions-/Zusatzkosten ohne eigenen Einsatzzeitraum
+            // erzeugen keine Zeitraum-Snapshot-Pflicht. Rechnung-per-Ende bleibt
+            // für Medienpositionen unverändert.
+            if ($position->isProductionLine()) {
+                continue;
+            }
+
             $entry = $entriesByPositionId[(int) $position->id] ?? null;
 
             if ($entry === null) {
@@ -256,6 +264,10 @@ final class DispoOrderCompletionReadiness
         $snapshot = $order->derived_campaign_period_snapshot;
         if (! is_array($snapshot) || ! isset($snapshot['positions']) || ! is_array($snapshot['positions'])) {
             return 'invalid';
+        }
+
+        if ($position->isProductionLine()) {
+            return 'open';
         }
 
         foreach ($snapshot['positions'] as $entry) {

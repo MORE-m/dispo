@@ -284,6 +284,7 @@ type OrderPosition = {
     operational_flight_start?: string | null;
     operational_flight_end?: string | null;
     operational_flight_valid?: boolean;
+    effective_period_concrete?: boolean;
     effective_period_result?: string | null;
     effective_period_source?: string | null;
     effective_period_start?: string | null;
@@ -1353,6 +1354,7 @@ export default function DispoOrderShow({
                     {order.positions.some(
                         (position) =>
                             isOaTkpDispoShowPosition(position) &&
+                            position.effective_period_concrete !== true &&
                             position.operational_flight_valid !== true,
                     ) &&
                     (canTransitionOperationalStatus ||
@@ -2663,9 +2665,17 @@ export default function DispoOrderShow({
                                                 canEdit={
                                                     canUpdateOperationalFlight
                                                 }
-                                                completionRequired={isOaTkpDispoShowPosition(
-                                                    position,
-                                                )}
+                                                completionRequired={
+                                                    isOaTkpDispoShowPosition(
+                                                        position,
+                                                    ) &&
+                                                    position.effective_period_concrete !==
+                                                        true
+                                                }
+                                                effectivePeriodConcrete={
+                                                    position.effective_period_concrete ===
+                                                    true
+                                                }
                                                 handoffFlightSource={{
                                                     periodOpen:
                                                         typeof periodOpen ===

@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Services\Calculation\CalculationWriter;
 use App\Services\DispoOrder\DispoOrderApprovalService;
 use App\Services\DispoOrder\DispoOrderCompletionService;
+use App\Services\DispoOrder\DispoOrderInvoiceEndService;
 use App\Services\DispoOrder\DispoOrderOperationalFlightService;
 use App\Services\DispoOrder\DispoOrderOperationalStatusService;
 use App\Services\DispoOrder\DispoOrderWriter;
@@ -73,8 +74,151 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
                 ->where('order.positions.0.operational_flight_start', null)
                 ->where('order.positions.0.operational_flight_end', null)
                 ->where('order.positions.0.operational_flight_valid', false)
+                ->where('order.positions.0.effective_period_concrete', true)
                 ->where('order.positions.0.dynamic_field_values.period_open', false)
                 ->where('order.positions.0.dynamic_field_values.position_flight_period.start', '2026-04-01'));
+    }
+
+    #[Test]
+    public function final02_closed_calc_flight_allows_disposed_without_reentering_period(): void
+    {
+        $ctx = $this->seedContext();
+        $order = $this->createOaOrder($ctx, [
+            'dynamic_field_values' => [
+                'period_open' => false,
+                'position_flight_period' => [
+                    'start' => '2026-04-01',
+                    'end' => '2026-04-30',
+                ],
+            ],
+        ]);
+        $order = $this->seedCustomerConfirmationException($order, $ctx['user']);
+        $approver = User::factory()->role(Role::Sales)->create();
+        $disposition = User::factory()->role(Role::Disposition)->create();
+        $approvals = app(DispoOrderApprovalService::class);
+        $submitted = $approvals->submit($order, $ctx['user'], $order->lock_version);
+        $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
+        $order = app(DispoOrderOperationalStatusService::class)->transition(
+            $order,
+            $disposition,
+            $order->lock_version,
+            DispoOrderStatus::InProgress,
+        );
+
+        $position = $order->positions()->firstOrFail();
+        $this->assertNull($position->operational_flight_start);
+        $this->assertTrue(OperationalFlightContract::positionHasConcreteEffectivePeriod($position));
+        $this->assertSame([], OperationalFlightContract::collectMissingFlightMessages($order->fresh(['positions.fieldValues.snapshotFieldDefinition'])));
+
+        app(DispoOrderInvoiceEndService::class)->update(
+            $order->fresh(),
+            $position->fresh(),
+            $disposition,
+            $order->fresh()->lock_version,
+            [4],
+        );
+
+        $order = app(DispoOrderOperationalStatusService::class)->transition(
+            $order->fresh(),
+            $disposition,
+            $order->fresh()->lock_version,
+            DispoOrderStatus::Disposed,
+        );
+        $this->assertSame(DispoOrderStatus::Disposed, $order->status);
+
+        $this->actingAs($disposition)->postJson(route('dispo-orders.complete', $order->fresh()), [
+            'lock_version' => $order->fresh()->lock_version,
+        ])->assertOk();
+        $this->assertSame(DispoOrderStatus::Completed, $order->fresh()->status);
+        $this->assertNull($position->fresh()->operational_flight_start);
+    }
+
+    #[Test]
+    public function final02_later_operational_flight_remains_authoritative(): void
+    {
+        $ctx = $this->seedContext();
+        $order = $this->createOaOrder($ctx, [
+            'dynamic_field_values' => [
+                'period_open' => false,
+                'position_flight_period' => [
+                    'start' => '2026-04-01',
+                    'end' => '2026-04-30',
+                ],
+            ],
+        ]);
+        ['order' => $order, 'disposition' => $disposition, 'position' => $position] = $this->advanceToInProgress($order, $ctx['user']);
+
+        app(DispoOrderOperationalFlightService::class)->update(
+            $order,
+            $position,
+            $disposition,
+            $order->lock_version,
+            '2026-04-05',
+            '2026-04-20',
+        );
+
+        $order->refresh();
+        $position->refresh();
+        $this->assertSame('2026-04-05', $position->operational_flight_start?->toDateString());
+        $this->assertSame('2026-04-20', $position->operational_flight_end?->toDateString());
+        $this->assertSame('2026-04-05', $order->derived_campaign_period_start?->toDateString());
+        $this->assertSame('2026-04-20', $order->derived_campaign_period_end?->toDateString());
+        $this->assertSame(
+            '2026-04-01',
+            $position->fieldValues()
+                ->whereHas('snapshotFieldDefinition', fn ($q) => $q->where('key', 'position_flight_period'))
+                ->first()?->value_period_start?->toDateString(),
+        );
+    }
+
+    #[Test]
+    public function final02_unknown_oa_period_can_be_submitted_but_not_disposed(): void
+    {
+        $ctx = $this->seedContext();
+        $order = $this->createOaOrder($ctx, [
+            'dynamic_field_values' => [
+                'period_open' => true,
+                'position_flight_period' => null,
+            ],
+        ]);
+        $order = $this->seedCustomerConfirmationException($order, $ctx['user']);
+        $position = $order->positions()->firstOrFail();
+        $this->actingAs($ctx['user'])
+            ->put(route('dispo-orders.positions.period-unknown', [$order, $position]), [
+                'lock_version' => $order->lock_version,
+                'period_unknown_exception' => true,
+                'period_unknown_reason' => 'Flight folgt vom Kunden',
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $approver = User::factory()->role(Role::Sales)->create();
+        $disposition = User::factory()->role(Role::Disposition)->create();
+        $approvals = app(DispoOrderApprovalService::class);
+        $submitted = $approvals->submit($order, $ctx['user'], $order->lock_version);
+        $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
+        $order = app(DispoOrderOperationalStatusService::class)->transition(
+            $order,
+            $disposition,
+            $order->lock_version,
+            DispoOrderStatus::InProgress,
+        );
+
+        try {
+            app(DispoOrderOperationalStatusService::class)->transition(
+                $order->fresh(),
+                $disposition,
+                $order->fresh()->lock_version,
+                DispoOrderStatus::Disposed,
+            );
+            $this->fail('OA ohne konkreten effektiven Zeitraum darf nicht disponiert werden.');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString(
+                OperationalFlightContract::LABEL,
+                collect($e->errors())->flatten()->implode(' '),
+            );
+        }
+        $this->assertSame(DispoOrderStatus::InProgress, $order->fresh()->status);
     }
 
     #[Test]

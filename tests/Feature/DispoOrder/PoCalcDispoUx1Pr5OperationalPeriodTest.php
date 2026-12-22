@@ -110,8 +110,9 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
         $header = $order->fieldValues()->with('snapshotFieldDefinition')->get()
             ->keyBy(fn ($row) => $row->snapshotFieldDefinition->key);
         $this->assertArrayHasKey('campaign_period', $header->all());
-        $this->assertSame('2026-02-01', $header['campaign_period']->value_period_start?->toDateString());
-        $this->assertSame('2026-02-28', $header['campaign_period']->value_period_end?->toDateString());
+        // FINAL-03: gespeicherter Calc-Gesamtzeitraum folgt den offenen Positionen.
+        $this->assertNull($header['campaign_period']->value_period_start);
+        $this->assertNull($header['campaign_period']->value_period_end);
     }
 
     #[Test]
@@ -256,8 +257,9 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             $creator,
         )->order->fresh();
 
-        $this->assertSame('2026-08-01', $revisionA->operational_campaign_starts_on?->toDateString());
-        $this->assertSame('2026-08-31', $revisionA->operational_campaign_ends_on?->toDateString());
+        // FINAL-03: offene Positionen lassen keinen veralteten Vorgänger-Kopfzeitraum stehen.
+        $this->assertNull($revisionA->operational_campaign_starts_on);
+        $this->assertNull($revisionA->operational_campaign_ends_on);
         $this->assertSame('Rev Briefing', $revisionA->briefing);
 
         $revisionA->operational_campaign_starts_on = '2026-09-01';
@@ -272,8 +274,8 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
             $creator,
         )->order->fresh();
 
-        $this->assertSame('2026-09-01', $revisionB->operational_campaign_starts_on?->toDateString());
-        $this->assertSame('2026-09-15', $revisionB->operational_campaign_ends_on?->toDateString());
+        $this->assertNull($revisionB->operational_campaign_starts_on);
+        $this->assertNull($revisionB->operational_campaign_ends_on);
         $this->assertSame('2026-08-01', $order->fresh()->operational_campaign_starts_on?->toDateString());
     }
 
@@ -341,8 +343,9 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
 
         $values = app(CalculationDynamicFieldWriter::class)
             ->headerValuesForPayload($updated->fresh(['positions', 'fieldValues']));
-        $this->assertSame('2026-01-05', $values['campaign_period']['start'] ?? null);
-        $this->assertSame('2026-01-20', $values['campaign_period']['end'] ?? null);
+        // FINAL-03: Header folgt den gespeicherten offenen Positionen, nicht dem historischen Key.
+        $this->assertNull($values['campaign_period']['start'] ?? null);
+        $this->assertNull($values['campaign_period']['end'] ?? null);
     }
 
     #[Test]
@@ -389,7 +392,8 @@ class PoCalcDispoUx1Pr5OperationalPeriodTest extends TestCase
 
         $calcValues = app(CalculationDynamicFieldWriter::class)
             ->headerValuesForPayload($calculation->fresh(['positions', 'fieldValues']));
-        $this->assertSame('2026-12-01', $calcValues['campaign_period']['start'] ?? null);
-        $this->assertSame('2026-12-31', $calcValues['campaign_period']['end'] ?? null);
+        // FINAL-03: unabhängiger Origin-Wert wird nicht als Calc-Gesamtzeitraum gespeichert.
+        $this->assertNull($calcValues['campaign_period']['start'] ?? null);
+        $this->assertNull($calcValues['campaign_period']['end'] ?? null);
     }
 }

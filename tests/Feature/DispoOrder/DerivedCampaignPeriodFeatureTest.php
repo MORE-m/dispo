@@ -201,8 +201,9 @@ class DerivedCampaignPeriodFeatureTest extends TestCase
         $header = $order->fieldValues()->with('snapshotFieldDefinition')->get()
             ->keyBy(fn ($row) => $row->snapshotFieldDefinition->key);
         $this->assertArrayHasKey('campaign_period', $header->all());
-        $this->assertSame('2026-01-01', $header['campaign_period']->value_period_start?->toDateString());
-        $this->assertSame('2026-01-31', $header['campaign_period']->value_period_end?->toDateString());
+        // FINAL-03: Calc-Origin folgt den Planerdaten, nicht dem abweichend gesendeten Header.
+        $this->assertSame($plannerStart, $header['campaign_period']->value_period_start?->toDateString());
+        $this->assertSame($plannerEnd, $header['campaign_period']->value_period_end?->toDateString());
 
         $this->assertSame($plannerStart, $order->derived_campaign_period_start?->toDateString());
         $this->assertSame($plannerEnd, $order->derived_campaign_period_end?->toDateString());
@@ -234,11 +235,11 @@ class DerivedCampaignPeriodFeatureTest extends TestCase
                 ->where('order.derived_campaign_period.start', $plannerStart)
                 ->where('order.derived_campaign_period.end', $plannerEnd)
                 ->where('order.derived_campaign_period.status', 'complete')
-                ->where('order.derived_campaign_period.conflict_with_calculation', true)
+                ->where('order.derived_campaign_period.conflict_with_calculation', false)
                 ->where('order.derived_campaign_period.calculation_period_complete', true)
                 ->where('order.derived_campaign_period.derived_period_complete', true)
-                ->where('order.dynamic_field_values.campaign_period.start', '2026-01-01')
-                ->where('order.dynamic_field_values.campaign_period.end', '2026-01-31'));
+                ->where('order.dynamic_field_values.campaign_period.start', $plannerStart)
+                ->where('order.dynamic_field_values.campaign_period.end', $plannerEnd));
     }
 
     public function test_identical_periods_have_no_conflict(): void

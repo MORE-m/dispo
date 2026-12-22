@@ -73,6 +73,13 @@ final class DispoOrderOperationalFlightService
                 ]);
             }
 
+            $lockedPosition->loadMissing(['fieldValues.snapshotFieldDefinition']);
+            if ($this->campaignPeriodDeriver->positionHasBindingPlannerPeriod($lockedPosition)) {
+                throw ValidationException::withMessages([
+                    'operational_flight' => 'Bei verbindlichen Einsatzplandaten kann kein abweichender manueller Positionszeitraum gesetzt werden.',
+                ]);
+            }
+
             $canonical = OperationalFlightContract::canonicalizeForPersist($startRaw, $endRaw);
             $beforeStart = OperationalFlightContract::dateToIso($lockedPosition->operational_flight_start);
             $beforeEnd = OperationalFlightContract::dateToIso($lockedPosition->operational_flight_end);

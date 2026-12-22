@@ -405,6 +405,30 @@ describe('DispoOrderOperationalFlightEditor', () => {
         });
     });
 
+    it('treats a concrete calc period as completion-satisfied', () => {
+        render(
+            <DispoOrderOperationalFlightEditor
+                orderId={1}
+                positionId={9}
+                lockVersion={2}
+                flightStart={null}
+                flightEnd={null}
+                canEdit
+                completionRequired
+                effectivePeriodConcrete
+            />,
+        );
+
+        expect(
+            screen.getByTestId('dispo-order-operational-flight-status-set'),
+        ).toHaveTextContent('Kalkulationszeitraum übernommen');
+        expect(
+            screen.queryByTestId(
+                'dispo-order-operational-flight-hint-required',
+            ),
+        ).not.toBeInTheDocument();
+    });
+
     it('keeps separation hint visible', () => {
         render(
             <DispoOrderOperationalFlightEditor

@@ -43,6 +43,7 @@ export function DispoOrderOperationalFlightEditor({
     canEdit,
     handoffFlightSource = null,
     completionRequired = true,
+    effectivePeriodConcrete = false,
 }: {
     orderId: number;
     positionId: number;
@@ -54,6 +55,8 @@ export function DispoOrderOperationalFlightEditor({
     handoffFlightSource?: HandoffFlightSourceInput | null;
     /** OA-Abschluss-Gate; Spot/Social brauchen den Hinweis nicht. */
     completionRequired?: boolean;
+    /** FINAL-02: Calc-/Planerzeitraum bereits konkret, keine erneute Pflicht-Eingabe. */
+    effectivePeriodConcrete?: boolean;
 }) {
     const [start, setStart] = useState(flightStart ?? '');
     const [end, setEnd] = useState(flightEnd ?? '');
@@ -75,6 +78,8 @@ export function DispoOrderOperationalFlightEditor({
         (flightStart != null && flightEnd != null && flightEnd >= flightStart);
 
     const isUnsetPersisted = flightStart == null && flightEnd == null;
+    const completionSatisfied =
+        hasPersistedFlight || effectivePeriodConcrete === true;
 
     function resetDraft() {
         setStart(flightStart ?? '');
@@ -205,7 +210,9 @@ export function DispoOrderOperationalFlightEditor({
                             Verbindlich festgelegt
                         </p>
                     ) : null}
-                    {isUnsetPersisted && completionRequired ? (
+                    {isUnsetPersisted &&
+                    completionRequired &&
+                    !completionSatisfied ? (
                         <p
                             className="text-muted-foreground text-xs"
                             data-test="dispo-order-operational-flight-hint-required"
@@ -217,7 +224,7 @@ export function DispoOrderOperationalFlightEditor({
                 </>
             ) : (
                 <>
-                    {isUnsetPersisted ? (
+                    {isUnsetPersisted && !completionSatisfied ? (
                         <p
                             className="text-muted-foreground text-xs"
                             data-test={
@@ -235,7 +242,9 @@ export function DispoOrderOperationalFlightEditor({
                             className="text-xs font-medium text-emerald-800"
                             data-test="dispo-order-operational-flight-status-set"
                         >
-                            Verbindlich festgelegt
+                            {hasPersistedFlight
+                                ? 'Verbindlich festgelegt'
+                                : 'Kalkulationszeitraum übernommen'}
                         </p>
                     )}
 

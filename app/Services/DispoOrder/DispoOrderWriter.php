@@ -279,13 +279,16 @@ final class DispoOrderWriter
             $revises,
         );
 
-        // DSP-DCP-001 + DISPO-UX-02 PERIOD-02/05: Ableitung nach Freeze; operativen Kopfzeitraum spiegeln.
-        $derived = $this->campaignPeriodDeriver->deriveAndPersist($order);
-        if ($derived->start !== null && $derived->end !== null) {
-            $order->operational_campaign_starts_on = $derived->start;
-            $order->operational_campaign_ends_on = $derived->end;
-            $order->save();
+        if ($revises !== null) {
+            $this->copyRevisionOperationalPositionState($order, $revises);
         }
+
+        // DSP-DCP-001 + DISPO-UX-02 PERIOD-02/05/FINAL-03: Ableitung nach Freeze;
+        // Kopfzeitraum immer an die Ableitung angleichen, auch beim Leeren.
+        $derived = $this->campaignPeriodDeriver->deriveAndPersist($order);
+        $order->operational_campaign_starts_on = $derived->start;
+        $order->operational_campaign_ends_on = $derived->end;
+        $order->save();
 
         $fresh = $this->reloadOrder($order);
         $result = new DispoOrderWriterResult($fresh, $uniqueIds);
@@ -355,7 +358,7 @@ final class DispoOrderWriter
     }
 
     /**
-     * Übernimmt Agentur, RE, Briefing und operativen Kampagnenzeitraum vom Vorgänger.
+     * Übernimmt Agentur, RE und Briefing vom Vorgänger.
      * Kunde bleibt aus dem Calc-Freeze ({@see DispoOrderSnapshotMapper::headerFromCalculation});
      * nur ein im Dispo nachträglich gesetzter Kunde (DISPO-CUSTOMER-01, Calc ohne Kunde) wird
      * vom Vorgänger übernommen. Mediaberater (DISPO-ADVISOR-01) kommt ebenfalls vom Vorgänger.
@@ -383,8 +386,40 @@ final class DispoOrderWriter
         $order->agency_salesforce_account_id = $predecessor->agency_salesforce_account_id;
         $order->invoice_recipient = $predecessor->invoice_recipient;
         $order->briefing = $predecessor->briefing;
-        $order->operational_campaign_starts_on = $predecessor->operational_campaign_starts_on;
-        $order->operational_campaign_ends_on = $predecessor->operational_campaign_ends_on;
+        // FINAL-03: Kopfzeitraum folgt nach dem Positions-Freeze der Ableitung,
+        // nicht einem unabhängig gesetzten Vorgänger-Header.
+    }
+
+    /**
+     * FINAL-03: Nachgetragene operative Positionszeiträume und Ausnahmehistorie
+     * vom Vorgänger-Dispo übernehmen. Keine Rückschreibung in die Kalkulation.
+     */
+    private function copyRevisionOperationalPositionState(DispoOrder $order, DispoOrder $predecessor): void
+    {
+        $predecessor->loadMissing(['positions', 'productionLines']);
+        $order->loadMissing(['positions']);
+
+        $predecessorByCalcId = [];
+        foreach ($predecessor->positions as $predecessorPosition) {
+            $calcId = (int) $predecessorPosition->calculation_position_id;
+            if ($calcId > 0) {
+                $predecessorByCalcId[$calcId] = $predecessorPosition;
+            }
+        }
+
+        foreach ($order->positions as $position) {
+            $calcId = (int) $position->calculation_position_id;
+            $source = $predecessorByCalcId[$calcId] ?? null;
+            if ($source === null) {
+                continue;
+            }
+
+            $position->operational_flight_start = $source->operational_flight_start;
+            $position->operational_flight_end = $source->operational_flight_end;
+            $position->period_unknown_exception = (bool) $source->period_unknown_exception;
+            $position->period_unknown_reason = $source->period_unknown_reason;
+            $position->save();
+        }
     }
 
     private function isUniqueRevisesViolation(QueryException $exception): bool
