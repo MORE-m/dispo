@@ -42,6 +42,7 @@ import {
 import {
     FormField,
     formSelectClass,
+    formTextareaClass,
     formatPercent,
     money,
     moneyDeduction,
@@ -328,6 +329,9 @@ type PositionDraft = {
     /** BL-P5-02a: Spotproduktion (nur Bezeichnung/Menge/Bemerkung; Preis liefert der Server). */
     production_lines?: ProductionLineDraft[];
     period_open: boolean;
+    /** DISPO-UX-02 / PERIOD-04: bewusste Ausnahme, Default false (CALC-UX-01). */
+    period_unknown_exception: boolean;
+    period_unknown_reason: string;
     flight_period_start: string;
     flight_period_end: string;
     custom_fields: Record<string, string>;
@@ -668,6 +672,8 @@ type SavedCalculation = {
             period_open?: boolean;
             position_flight_period?: PeriodValue;
         };
+        period_unknown_exception?: boolean;
+        period_unknown_reason?: string | null;
         engine_profile_key?: string | null;
         /** NATIVE-3: gespeicherter Preis einer Freien Preisposition (Server). */
         free_price?: string | null;
@@ -1510,6 +1516,9 @@ export default function CalculationWizard({
                     ),
                     period_open:
                         position.dynamic_field_values?.period_open ?? true,
+                    period_unknown_exception:
+                        position.period_unknown_exception === true,
+                    period_unknown_reason: position.period_unknown_reason ?? '',
                     flight_period_start:
                         position.dynamic_field_values?.position_flight_period
                             ?.start ?? '',
@@ -2003,8 +2012,21 @@ export default function CalculationWizard({
                           };
                       }
 
+                      const hasConcreteFlight =
+                          Boolean(position.flight_period_start) &&
+                          Boolean(position.flight_period_end);
+                      const periodUnknown =
+                          position.period_unknown_exception === true;
+                      // CALC-UX-01 / REV-01: Ausnahme nie automatisch. period_open bleibt
+                      // intern true bei unvollständigem Draft (Rule-A), zählt aber nicht
+                      // als Submit-Ausnahme – dafür braucht es period_unknown_exception.
+                      const periodOpenForPayload = periodUnknown
+                          ? true
+                          : hasConcreteFlight
+                            ? false
+                            : true;
                       const dynamicFieldValues = {
-                          period_open: position.period_open,
+                          period_open: periodOpenForPayload,
                           position_flight_period:
                               position.flight_period_start ||
                               position.flight_period_end
@@ -2044,60 +2066,77 @@ export default function CalculationWizard({
                       };
 
                       // WP-P2-03: Social vor Free/Spot.
+                      const periodUnknownPayload = {
+                          period_unknown_exception: periodUnknown,
+                          period_unknown_reason: periodUnknown
+                              ? position.period_unknown_reason || null
+                              : null,
+                      };
+
                       if (isSocialMedia(position)) {
-                          return buildSocialMediaPayload({
-                              ...position,
-                              inventory_id: position.inventory_id as number,
-                              advertising_medium_id:
-                                  position.advertising_medium_id as number,
-                              production_lines: position.production_lines ?? [],
-                              dynamic_field_values:
-                                  dynamicFieldValues as Record<
-                                      string,
-                                      | string
-                                      | number
-                                      | boolean
-                                      | null
-                                      | Record<string, string | null>
-                                  >,
-                          });
+                          return {
+                              ...buildSocialMediaPayload({
+                                  ...position,
+                                  inventory_id: position.inventory_id as number,
+                                  advertising_medium_id:
+                                      position.advertising_medium_id as number,
+                                  production_lines:
+                                      position.production_lines ?? [],
+                                  dynamic_field_values:
+                                      dynamicFieldValues as Record<
+                                          string,
+                                          | string
+                                          | number
+                                          | boolean
+                                          | null
+                                          | Record<string, string | null>
+                                      >,
+                              }),
+                              ...periodUnknownPayload,
+                          };
                       }
 
                       // NATIVE-3: Free vor dem Spot-Builder; server-authoritativ, nur free_price.
                       if (isFreePosition(position)) {
-                          return buildFreePositionPayload({
-                              ...position,
-                              position_discounts: payloadDiscounts(
-                                  position.position_discounts,
-                              ),
-                              dynamic_field_values:
-                                  dynamicFieldValues as Record<
-                                      string,
-                                      | string
-                                      | number
-                                      | boolean
-                                      | null
-                                      | Record<string, string | null>
-                                  >,
-                          });
+                          return {
+                              ...buildFreePositionPayload({
+                                  ...position,
+                                  position_discounts: payloadDiscounts(
+                                      position.position_discounts,
+                                  ),
+                                  dynamic_field_values:
+                                      dynamicFieldValues as Record<
+                                          string,
+                                          | string
+                                          | number
+                                          | boolean
+                                          | null
+                                          | Record<string, string | null>
+                                      >,
+                              }),
+                              ...periodUnknownPayload,
+                          };
                       }
 
                       if (isTkpPosition(position)) {
-                          return buildOaTkpPositionPayload({
-                              ...position,
-                              position_discounts: payloadDiscounts(
-                                  position.position_discounts,
-                              ),
-                              dynamic_field_values:
-                                  dynamicFieldValues as Record<
-                                      string,
-                                      | string
-                                      | number
-                                      | boolean
-                                      | null
-                                      | Record<string, string | null>
-                                  >,
-                          });
+                          return {
+                              ...buildOaTkpPositionPayload({
+                                  ...position,
+                                  position_discounts: payloadDiscounts(
+                                      position.position_discounts,
+                                  ),
+                                  dynamic_field_values:
+                                      dynamicFieldValues as Record<
+                                          string,
+                                          | string
+                                          | number
+                                          | boolean
+                                          | null
+                                          | Record<string, string | null>
+                                      >,
+                              }),
+                              ...periodUnknownPayload,
+                          };
                       }
 
                       const timing = positionTimingPayload(
@@ -2149,49 +2188,8 @@ export default function CalculationWizard({
                           production_lines: productionLinesPayload(
                               position.production_lines,
                           ),
-                          dynamic_field_values: {
-                              period_open: position.period_open,
-                              position_flight_period:
-                                  position.flight_period_start ||
-                                  position.flight_period_end
-                                      ? {
-                                            start:
-                                                position.flight_period_start ||
-                                                null,
-                                            end:
-                                                position.flight_period_end ||
-                                                null,
-                                        }
-                                      : null,
-                              ...Object.fromEntries(
-                                  customPositionTextFieldsFromSchema(
-                                      schemaFieldsForPosition(
-                                          position,
-                                          fieldSchema,
-                                          existingGen3,
-                                      ),
-                                  ).map((field) => [
-                                      field.key,
-                                      position.custom_fields[field.key] ?? '',
-                                  ]),
-                              ),
-                              ...choiceValuesForPayload(
-                                  customPositionChoiceFieldsFromSchema(
-                                      schemaFieldsForPosition(
-                                          position,
-                                          fieldSchema,
-                                          existingGen3,
-                                      ),
-                                  ),
-                                  position.custom_choice_fields,
-                                  new Set(
-                                      Object.keys(
-                                          position.custom_choice_touched,
-                                      ),
-                                  ),
-                                  position.custom_choice_meta,
-                              ).payload,
-                          },
+                          ...periodUnknownPayload,
+                          dynamic_field_values: dynamicFieldValues,
                           plan_rows: timing.time_ranges.flatMap((range) =>
                               Array.from(
                                   {
@@ -3351,6 +3349,10 @@ export default function CalculationWizard({
                             : []),
                     plan_rows: [],
                     period_open: existing?.period_open ?? true,
+                    period_unknown_exception:
+                        existing?.period_unknown_exception ?? false,
+                    period_unknown_reason:
+                        existing?.period_unknown_reason ?? '',
                     flight_period_start: existing?.flight_period_start ?? '',
                     flight_period_end: existing?.flight_period_end ?? '',
                     custom_fields: existing?.custom_fields ?? {},
@@ -4558,59 +4560,74 @@ export default function CalculationWizard({
                                                                             ) : null}
                                                                         </>
                                                                     ) : null}
-                                                                    {positionRuntime.isFieldVisible(
-                                                                        'period_open',
-                                                                    ) ? (
+                                                                    <FormField
+                                                                        label="Zeitraum steht ausnahmsweise noch nicht fest"
+                                                                        htmlFor={`period-unknown-${index}`}
+                                                                        hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
+                                                                    >
+                                                                        <Checkbox
+                                                                            id={`period-unknown-${index}`}
+                                                                            data-test={`period-unknown-exception-${index}`}
+                                                                            checked={
+                                                                                position.period_unknown_exception
+                                                                            }
+                                                                            disabled={
+                                                                                !canEdit ||
+                                                                                rulesIntegrityError !==
+                                                                                    null
+                                                                            }
+                                                                            onCheckedChange={(
+                                                                                checked,
+                                                                            ) =>
+                                                                                updatePosition(
+                                                                                    index,
+                                                                                    {
+                                                                                        // REV-01/05: Ausnahme bewusst; period_open steuert der Payload-Builder.
+                                                                                        period_unknown_exception:
+                                                                                            checked ===
+                                                                                            true,
+                                                                                        period_unknown_reason:
+                                                                                            checked ===
+                                                                                            true
+                                                                                                ? position.period_unknown_reason
+                                                                                                : '',
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                    </FormField>
+                                                                    {position.period_unknown_exception ? (
                                                                         <FormField
-                                                                            label={
-                                                                                (positionFields.find(
-                                                                                    (
-                                                                                        field,
-                                                                                    ) =>
-                                                                                        field.key ===
-                                                                                        'period_open',
-                                                                                )
-                                                                                    ?.label ??
-                                                                                    'Zeitraum offen') +
-                                                                                (positionRuntime.isFieldRequired(
-                                                                                    'period_open',
-                                                                                )
-                                                                                    ? ' *'
-                                                                                    : '')
-                                                                            }
-                                                                            htmlFor={`period-open-${index}`}
-                                                                            hint={
-                                                                                positionFields.find(
-                                                                                    (
-                                                                                        field,
-                                                                                    ) =>
-                                                                                        field.key ===
-                                                                                        'period_open',
-                                                                                )
-                                                                                    ?.help_text ??
-                                                                                undefined
-                                                                            }
+                                                                            label="Begründung zur Ausnahme"
+                                                                            htmlFor={`period-unknown-reason-${index}`}
                                                                         >
-                                                                            <Checkbox
-                                                                                id={`period-open-${index}`}
-                                                                                data-test={`period-open-${index}`}
-                                                                                checked={
-                                                                                    position.period_open
+                                                                            <textarea
+                                                                                id={`period-unknown-reason-${index}`}
+                                                                                data-test={`period-unknown-reason-${index}`}
+                                                                                className={
+                                                                                    formTextareaClass
+                                                                                }
+                                                                                value={
+                                                                                    position.period_unknown_reason
                                                                                 }
                                                                                 disabled={
                                                                                     !canEdit ||
                                                                                     rulesIntegrityError !==
                                                                                         null
                                                                                 }
-                                                                                onCheckedChange={(
-                                                                                    checked,
+                                                                                rows={
+                                                                                    2
+                                                                                }
+                                                                                onChange={(
+                                                                                    event,
                                                                                 ) =>
                                                                                     updatePosition(
                                                                                         index,
                                                                                         {
-                                                                                            period_open:
-                                                                                                checked ===
-                                                                                                true,
+                                                                                            period_unknown_reason:
+                                                                                                event
+                                                                                                    .target
+                                                                                                    .value,
                                                                                         },
                                                                                     )
                                                                                 }
@@ -5031,6 +5048,13 @@ export default function CalculationWizard({
                                                                                                             event
                                                                                                                 .target
                                                                                                                 .value,
+                                                                                                        period_open:
+                                                                                                            !(
+                                                                                                                event
+                                                                                                                    .target
+                                                                                                                    .value &&
+                                                                                                                position.flight_period_end
+                                                                                                            ),
                                                                                                     },
                                                                                                 )
                                                                                             }
@@ -5057,6 +5081,13 @@ export default function CalculationWizard({
                                                                                                             event
                                                                                                                 .target
                                                                                                                 .value,
+                                                                                                        period_open:
+                                                                                                            !(
+                                                                                                                position.flight_period_start &&
+                                                                                                                event
+                                                                                                                    .target
+                                                                                                                    .value
+                                                                                                            ),
                                                                                                     },
                                                                                                 )
                                                                                             }

@@ -188,6 +188,7 @@ final class CalculationWriter
                     );
                 }
                 $this->dynamicFields->syncFromPayload($locked, $dynamicPayload);
+                $this->dynamicFields->persistDerivedCampaignPeriod($locked);
             } else {
                 $this->fillAndPersist($locked, $payload, $user, isCreate: false);
                 $locked->lock_version = $locked->lock_version + 1;
@@ -427,6 +428,7 @@ final class CalculationWriter
             $position->algorithm_version = $item['freeze']->algorithmVersion;
             $position->calculation()->associate($calculation);
             $position->save();
+            $this->syncPeriodUnknownException($position, $payloadPosition);
             $seenIds[] = $position->id;
 
             if ($base !== null) {
@@ -686,6 +688,34 @@ final class CalculationWriter
             'effective_total_discount_percent' => $free->effectiveDiscountPercent,
             'sort' => $index,
         ]);
+    }
+
+    /**
+     * DISPO-UX-02 / PERIOD-04: Ausnahme-Felder an der Kalkulationsposition (nicht Dynamic Field).
+     *
+     * @param  array<string, mixed>  $payloadPosition
+     */
+    private function syncPeriodUnknownException(CalculationPosition $position, array $payloadPosition): void
+    {
+        $hasExceptionKey = array_key_exists('period_unknown_exception', $payloadPosition);
+        $hasReasonKey = array_key_exists('period_unknown_reason', $payloadPosition);
+
+        if (! $hasExceptionKey && ! $hasReasonKey) {
+            return;
+        }
+
+        $exception = $hasExceptionKey
+            ? (bool) $payloadPosition['period_unknown_exception']
+            : (bool) $position->period_unknown_exception;
+
+        $reasonRaw = $hasReasonKey
+            ? $payloadPosition['period_unknown_reason']
+            : $position->period_unknown_reason;
+        $reason = is_string($reasonRaw) ? trim($reasonRaw) : '';
+
+        $position->period_unknown_exception = $exception;
+        $position->period_unknown_reason = $exception && $reason !== '' ? $reason : null;
+        $position->save();
     }
 
     private function deleteSpotChildren(CalculationPosition $position): void
@@ -2428,6 +2458,8 @@ final class CalculationWriter
                 'dynamic_field_values' => $snapshot === null
                     ? ['period_open' => true]
                     : $this->dynamicFields->positionValuesForPayload($position, $snapshot),
+                'period_unknown_exception' => (bool) $position->period_unknown_exception,
+                'period_unknown_reason' => $position->period_unknown_reason,
             ];
         }
 
@@ -2747,6 +2779,8 @@ final class CalculationWriter
                     'dynamic_field_values' => $snapshot === null
                         ? ['period_open' => true]
                         : $this->dynamicFields->positionValuesForPayload($position, $snapshot),
+                    'period_unknown_exception' => (bool) $position->period_unknown_exception,
+                    'period_unknown_reason' => $position->period_unknown_reason,
                 ];
             })->values()->all(),
         ];

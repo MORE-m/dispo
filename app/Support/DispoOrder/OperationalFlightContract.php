@@ -4,17 +4,24 @@ namespace App\Support\DispoOrder;
 
 use App\Models\DispoOrder;
 use App\Models\DispoOrderPosition;
+use App\Services\DispoOrder\DispoOrderCampaignPeriodDeriver;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
- * PO-CALC-TKP-1D3d-2b-1 / FD-D3d-2-01: operativer verbindlicher Kampagnenzeitraum.
+ * Operativer Positionszeitraum am Dispoauftrag.
  *
+ * Ursprünglich OA-TKP (PO-CALC-TKP-1D3d-2b-1); DISPO-UX-02 / REV-02 erweitert die
+ * manuelle Erfassung auf alle Medienpositionen ohne automatischen Planerzeitraum.
  * Getrennt von Calc-Origin `period_open`/`position_flight_period` und Derived.
+ *
+ * Abschluss-Gate {@see assertAllOaPositionsHaveValidFlight} bleibt OA-TKP-spezifisch.
+ * FINAL-02: Das Gate prüft den effektiven Positionszeitraum
+ * (Planer → operativer Flight → Calc-Flight), nicht nur die operativen Felder.
  */
 final class OperationalFlightContract
 {
-    public const string LABEL = 'Verbindlicher Positions-Flight (OA-TKP)';
+    public const string LABEL = 'Operativer Positionszeitraum';
 
     public const string CHECK_KEY = 'oa_operational_flight';
 
@@ -117,6 +124,15 @@ final class OperationalFlightContract
     }
 
     /**
+     * Medienpositionen dürfen einen operativen Positionszeitraum erhalten
+     * (nachträgliche Konkretisierung / fehlender Planer-Fallback).
+     */
+    public static function isEditableMediaPosition(DispoOrderPosition $position): bool
+    {
+        return ! $position->isProductionLine();
+    }
+
+    /**
      * @return list<DispoOrderPosition>
      */
     public static function oaTkpMediaPositions(DispoOrder $order): array
@@ -159,8 +175,13 @@ final class OperationalFlightContract
     public static function collectMissingFlightMessages(DispoOrder $order): array
     {
         $messages = [];
+        $order->loadMissing([
+            'positions.fieldValues.snapshotFieldDefinition',
+        ]);
+        $deriver = app(DispoOrderCampaignPeriodDeriver::class);
+
         foreach (self::oaTkpMediaPositions($order) as $index => $position) {
-            if (self::positionHasValidFlight($position)) {
+            if (self::positionHasConcreteEffectivePeriod($position, $deriver)) {
                 continue;
             }
 
@@ -179,6 +200,24 @@ final class OperationalFlightContract
         }
 
         return $messages;
+    }
+
+    /**
+     * OA-Abschluss: konkreter effektiver Zeitraum. Operativer Flight bleibt maßgeblich,
+     * sobald er gesetzt ist; sonst gilt ein bereits hinterlegter Calc-/Planerzeitraum.
+     */
+    public static function positionHasConcreteEffectivePeriod(
+        DispoOrderPosition $position,
+        ?DispoOrderCampaignPeriodDeriver $deriver = null,
+    ): bool {
+        if (self::positionHasValidFlight($position)) {
+            return true;
+        }
+
+        $deriver ??= app(DispoOrderCampaignPeriodDeriver::class);
+        $entry = $deriver->effectivePeriodForPosition($position);
+
+        return $entry['result'] === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING;
     }
 
     public static function dateToIso(mixed $value): ?string

@@ -202,9 +202,16 @@ test('DF-3.2b Position-Custom: zwei Positionen, Capture und native Dispo-Felder'
     await page.locator('[data-test="dispo-order-submit"]').click();
     await expect(page).toHaveURL(/dispoauftraege\/\d+/, { timeout: 30_000 });
 
-    await expect(
-        page.locator('[data-test^="dispo-order-calc-origin-position-fields-"]').first(),
-    ).toContainText(valueA);
+    const originFields = page.locator(
+        '[data-test^="dispo-order-calc-origin-position-fields-"]',
+    );
+    await originFields.first().evaluate((el: HTMLDetailsElement) => {
+        el.open = true;
+    });
+    await originFields.nth(1).evaluate((el: HTMLDetailsElement) => {
+        el.open = true;
+    });
+    await expect(originFields.first()).toContainText(valueA);
     await expect(
         page.locator('[data-test^="dispo-order-calc-origin-position-fields-"]').nth(1),
     ).toContainText(valueB);

@@ -599,8 +599,8 @@ class DynamicFieldCalculationTest extends TestCase
             ->count());
 
         $this->assertNull($event->old_values['dynamic_field_values']['campaign_period'] ?? null);
-        $this->assertSame('2026-04-01', $event->new_values['dynamic_field_values']['campaign_period']['start']);
-        $this->assertSame('2026-04-30', $event->new_values['dynamic_field_values']['campaign_period']['end']);
+        $this->assertSame('2026-05-01', $event->new_values['dynamic_field_values']['campaign_period']['start']);
+        $this->assertSame('2026-05-15', $event->new_values['dynamic_field_values']['campaign_period']['end']);
 
         $this->assertTrue($event->old_values['positions'][0]['dynamic_field_values']['period_open']);
         $this->assertFalse($event->new_values['positions'][0]['dynamic_field_values']['period_open']);

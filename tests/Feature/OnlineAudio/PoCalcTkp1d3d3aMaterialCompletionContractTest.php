@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\EnsuresCustomerConfirmationException;
+use Tests\Concerns\EnsuresPeriodSubmitReady;
 use Tests\TestCase;
 
 /**
@@ -49,6 +50,7 @@ use Tests\TestCase;
 class PoCalcTkp1d3d3aMaterialCompletionContractTest extends TestCase
 {
     use EnsuresCustomerConfirmationException;
+    use EnsuresPeriodSubmitReady;
     use RefreshDatabase;
 
     #[Test]
@@ -367,6 +369,7 @@ class PoCalcTkp1d3d3aMaterialCompletionContractTest extends TestCase
         $approver = User::factory()->role(Role::Sales)->create();
         $disposition = User::factory()->role(Role::Disposition)->create();
         $order = $this->seedCustomerConfirmationException($order, $creator);
+        $order = $this->seedPeriodSubmitReady($order);
         $approvals = app(DispoOrderApprovalService::class);
         $submitted = $approvals->submit($order, $creator, $order->lock_version);
         $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);

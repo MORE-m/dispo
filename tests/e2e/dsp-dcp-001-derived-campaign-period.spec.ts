@@ -50,6 +50,15 @@ async function login(page: Page, email: string) {
     );
 }
 
+/** REV-06: Ableitungsdetails sind einklappbar – vor Assertions öffnen. */
+async function expandPeriodHistory(page: Page) {
+    await page
+        .locator('[data-test="dispo-order-campaign-period-history"]')
+        .evaluate((el: HTMLDetailsElement) => {
+            el.open = true;
+        });
+}
+
 test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
     test('complete: calendar + closed average shows Vollständig', async ({
         page,
@@ -57,6 +66,7 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
         const orders = loadOrders();
         await login(page, 'sales@example.com');
         await page.goto(`/dispoauftraege/${orders.complete.id}`);
+        await expandPeriodHistory(page);
 
         const derived = page.locator(
             '[data-test="dispo-order-derived-campaign-period"]',
@@ -81,6 +91,7 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
         const orders = loadOrders();
         await login(page, 'sales@example.com');
         await page.goto(`/dispoauftraege/${orders.partial.id}`);
+        await expandPeriodHistory(page);
 
         await expect(
             page.locator(
@@ -110,6 +121,7 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
         const orders = loadOrders();
         await login(page, 'disposition@example.com');
         await page.goto(`/dispoauftraege/${orders.open.id}`);
+        await expandPeriodHistory(page);
 
         await expect(
             page.locator(
@@ -123,15 +135,16 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
         ).toContainText('einen konkreten Zeitraum');
     });
 
-    test('conflict: both periods visible with non-blocking hint', async ({
+    test('divergent sent header follows derived period without conflict hint', async ({
         page,
     }) => {
         const orders = loadOrders();
         await login(page, 'sales@example.com');
         await page.goto(`/dispoauftraege/${orders.conflict.id}`);
+        await expandPeriodHistory(page);
 
         await expect(
-            page.locator('[data-test="dispo-order-campaign-period"]'),
+            page.locator('[data-test="dispo-order-campaign-period-history"]'),
         ).toContainText(formatDe(orders.conflict.calc_start!));
         await expect(
             page.locator(
@@ -144,13 +157,14 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
             page.locator(
                 '[data-test="dispo-order-derived-campaign-period-conflict"]',
             ),
-        ).toContainText('weicht vom abgeleiteten');
+        ).toHaveCount(0);
     });
 
     test('identical: no conflict warning', async ({ page }) => {
         const orders = loadOrders();
         await login(page, 'sales@example.com');
         await page.goto(`/dispoauftraege/${orders.identical.id}`);
+        await expandPeriodHistory(page);
 
         await expect(
             page.locator(
@@ -170,6 +184,7 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
         const orders = loadOrders();
         await login(page, 'sales@example.com');
         await page.goto(`/dispoauftraege/${orders.legacy.id}`);
+        await expandPeriodHistory(page);
 
         await expect(
             page.locator(

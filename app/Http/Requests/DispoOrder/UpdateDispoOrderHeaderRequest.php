@@ -5,7 +5,6 @@ namespace App\Http\Requests\DispoOrder;
 use App\Models\DispoOrder;
 use App\Support\DispoOrder\OperationalCampaignPeriodContract;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 class UpdateDispoOrderHeaderRequest extends FormRequest
@@ -42,8 +41,12 @@ class UpdateDispoOrderHeaderRequest extends FormRequest
             'advisor_id' => ['sometimes', 'integer', 'min:1'],
             'invoice_recipient' => ['nullable', 'string', 'in:customer,agency'],
             'briefing' => ['nullable', 'string', 'max:20000'],
-            OperationalCampaignPeriodContract::START_KEY => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            OperationalCampaignPeriodContract::END_KEY => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            // DISPO-UX-02: Kampagne / Produkt·Titel im Draft bearbeitbar.
+            'campaign' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'product_title' => ['sometimes', 'nullable', 'string', 'max:255'],
+            // REV-04: Keys nur erkannt, damit wir sie gezielt ablehnen können.
+            OperationalCampaignPeriodContract::START_KEY => ['sometimes', 'nullable'],
+            OperationalCampaignPeriodContract::END_KEY => ['sometimes', 'nullable'],
         ];
     }
 
@@ -53,35 +56,13 @@ class UpdateDispoOrderHeaderRequest extends FormRequest
             $startPresent = $this->exists(OperationalCampaignPeriodContract::START_KEY);
             $endPresent = $this->exists(OperationalCampaignPeriodContract::END_KEY);
 
-            if ($startPresent xor $endPresent) {
-                $validator->errors()->add(
-                    OperationalCampaignPeriodContract::START_KEY,
-                    OperationalCampaignPeriodContract::LABEL.': Start- und Enddatum müssen gemeinsam gesendet werden.',
-                );
-                $validator->errors()->add(
-                    OperationalCampaignPeriodContract::END_KEY,
-                    OperationalCampaignPeriodContract::LABEL.': Start- und Enddatum müssen gemeinsam gesendet werden.',
-                );
-
-                return;
-            }
-
             if (! $startPresent && ! $endPresent) {
                 return;
             }
 
-            try {
-                OperationalCampaignPeriodContract::canonicalizeForPersist(
-                    $this->input(OperationalCampaignPeriodContract::START_KEY),
-                    $this->input(OperationalCampaignPeriodContract::END_KEY),
-                );
-            } catch (ValidationException $exception) {
-                foreach ($exception->errors() as $key => $messages) {
-                    foreach ($messages as $message) {
-                        $validator->errors()->add($key, $message);
-                    }
-                }
-            }
+            $message = 'Der Kampagnenzeitraum wird ausschließlich aus den Positionszeiträumen abgeleitet und kann nicht unabhängig gesetzt werden.';
+            $validator->errors()->add(OperationalCampaignPeriodContract::START_KEY, $message);
+            $validator->errors()->add(OperationalCampaignPeriodContract::END_KEY, $message);
         });
     }
 
@@ -108,19 +89,11 @@ class UpdateDispoOrderHeaderRequest extends FormRequest
             $validated['briefing'] = $this->input('briefing');
         }
 
-        // Zeitraum: fehlende Keys = Preserve; explizit vorhanden (inkl. null) = setzen.
-        $startKey = OperationalCampaignPeriodContract::START_KEY;
-        $endKey = OperationalCampaignPeriodContract::END_KEY;
-        if ($this->exists($startKey) && $this->exists($endKey)) {
-            $pair = OperationalCampaignPeriodContract::canonicalizeForPersist(
-                $this->input($startKey),
-                $this->input($endKey),
-            );
-            $validated[$startKey] = $pair['start'];
-            $validated[$endKey] = $pair['end'];
-        } else {
-            unset($validated[$startKey], $validated[$endKey]);
-        }
+        // REV-04: niemals unabhängigen Gesamtzeitraum in den Service durchreichen.
+        unset(
+            $validated[OperationalCampaignPeriodContract::START_KEY],
+            $validated[OperationalCampaignPeriodContract::END_KEY],
+        );
 
         return $validated;
     }

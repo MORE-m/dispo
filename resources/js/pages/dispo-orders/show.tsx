@@ -26,6 +26,7 @@ import {
     type CommunicationEntry,
 } from '@/components/dispo-order-communication-history';
 import { DispoOrderInvoiceEndMonths } from '@/components/dispo-order-invoice-end-months';
+import { DispoOrderPeriodUnknown } from '@/components/dispo-order-period-unknown';
 import { DispoOrderOaTkpSnapshotPanel } from '@/components/dispo-order-oa-tkp-snapshot-panel';
 import { DispoOrderOperationalFlightEditor } from '@/components/dispo-order-operational-flight-editor';
 import {
@@ -64,6 +65,7 @@ import {
     money,
 } from '@/components/form-field';
 import PageHeader from '@/components/heading-page';
+import { LogoSlot } from '@/components/logo-slot';
 import { SpecialApprovalReasonsList } from '@/components/special-approval-reasons-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -166,7 +168,10 @@ type FieldSchema = {
 
 type OrderPosition = {
     id: number;
+    line_role?: string | null;
+    inventory_id?: number | null;
     inventory_name: string;
+    inventory_logo_path?: string | null;
     advertising_medium_name: string;
     booking_code?: string | null;
     planning_responsibility_key?: string | null;
@@ -274,9 +279,17 @@ type OrderPosition = {
     invoice_end_months?: number[] | null;
     invoice_end_month_labels?: string[];
     invoice_end_period_state?: 'open' | 'concrete' | 'invalid';
+    period_unknown_exception?: boolean;
+    period_unknown_reason?: string | null;
     operational_flight_start?: string | null;
     operational_flight_end?: string | null;
     operational_flight_valid?: boolean;
+    effective_period_concrete?: boolean;
+    effective_period_result?: string | null;
+    effective_period_source?: string | null;
+    effective_period_start?: string | null;
+    effective_period_end?: string | null;
+    can_edit_operational_flight?: boolean;
     dynamic_field_values?: Record<string, unknown> & {
         period_open?: boolean | null;
         position_flight_period?: PeriodValue;
@@ -372,6 +385,11 @@ type OrderDetail = {
     } | null;
     creator_name: string | null;
     created_at: string | null;
+    updated_at?: string | null;
+    latest_approval_request?: {
+        submitted_at?: string | null;
+        submitted_by_name?: string | null;
+    } | null;
     rejection_reason: string | null;
     revises_dispo_order_id: number | null;
     revises: DispoOrderRevisionLink | null;
@@ -967,6 +985,8 @@ export default function DispoOrderShow({
         headerRuntime.isFieldRequired('disposition_notes');
 
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+    const [submitInvoiceRecipientError, setSubmitInvoiceRecipientError] =
+        useState<string | null>(null);
     const [savingNotes, setSavingNotes] = useState(false);
     const [savingPositionCustoms, setSavingPositionCustoms] = useState(false);
     const [syncingCalcFields, setSyncingCalcFields] = useState(false);
@@ -1278,6 +1298,10 @@ export default function DispoOrderShow({
         customerConfirmationMode: current?.customer_confirmation_mode ?? null,
         customerConfirmationUpload:
             current?.customer_confirmation_upload ?? null,
+        onSubmitValidationErrors: (errors: Record<string, string[]>) => {
+            const recipient = errors.invoice_recipient?.[0] ?? null;
+            setSubmitInvoiceRecipientError(recipient);
+        },
     } as const;
 
     return (
@@ -1330,6 +1354,7 @@ export default function DispoOrderShow({
                     {order.positions.some(
                         (position) =>
                             isOaTkpDispoShowPosition(position) &&
+                            position.effective_period_concrete !== true &&
                             position.operational_flight_valid !== true,
                     ) &&
                     (canTransitionOperationalStatus ||
@@ -1492,9 +1517,30 @@ export default function DispoOrderShow({
                         <CardContent className="grid gap-4 px-5 py-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
                                 <DispoOrderHeaderEditor
-                                    order={order}
+                                    order={{
+                                        ...order,
+                                        derived_campaign_period_label:
+                                            derivedSummary?.rangeText ??
+                                            (derivedPeriod?.status === 'open'
+                                                ? 'Kampagnenzeitraum noch nicht festgelegt'
+                                                : null),
+                                        derived_campaign_period_status_label:
+                                            derivedSummary
+                                                ? `${derivedSummary.statusLabel}${
+                                                      derivedPeriod?.status ===
+                                                          'partial' &&
+                                                      derivedPeriod.unresolved_count !=
+                                                          null
+                                                          ? ` · ${derivedPeriod.unresolved_count} Werbemittel ohne konkreten Zeitraum`
+                                                          : ''
+                                                  }`
+                                                : null,
+                                    }}
                                     canEdit={canUpdate}
                                     advisorOptions={advisorOptions}
+                                    submitInvoiceRecipientError={
+                                        submitInvoiceRecipientError
+                                    }
                                 />
                             </div>
                             {order.customer_meridian_number != null ||
@@ -1526,11 +1572,18 @@ export default function DispoOrderShow({
                                     />
                                 </div>
                             ) : null}
-                            <Detail label="Kampagne" value={order.campaign} />
-                            <Detail
-                                label="Produkt / Titel"
-                                value={order.product_title}
-                            />
+                            {canUpdate ? null : (
+                                <>
+                                    <Detail
+                                        label="Kampagne"
+                                        value={order.campaign}
+                                    />
+                                    <Detail
+                                        label="Produkt / Titel"
+                                        value={order.product_title}
+                                    />
+                                </>
+                            )}
                             <div data-test="dispo-order-source-calculation-isolation-hint">
                                 <Detail
                                     label="Quellkalkulation"
@@ -1572,134 +1625,169 @@ export default function DispoOrderShow({
                                 value={formatDateTime(order.created_at)}
                             />
                             <Detail
+                                label="Zuletzt bearbeitet"
+                                value={formatDateTime(order.updated_at)}
+                            />
+                            {order.latest_approval_request?.submitted_at ? (
+                                <Detail
+                                    label="Eingereicht am"
+                                    value={formatDateTime(
+                                        order.latest_approval_request
+                                            .submitted_at,
+                                    )}
+                                />
+                            ) : null}
+                            <Detail
                                 label="Freigabeart"
                                 value={order.approval_kind_label}
                             />
-                            <div data-test="dispo-order-campaign-period">
-                                <Detail
-                                    label={campaignPeriodLabel}
-                                    value={campaignPeriodDisplay}
-                                    helpText={campaignPeriodHelp}
-                                />
-                                <p className="text-muted-foreground mt-1 text-xs">
-                                    Aus Kalkulation übernommen
-                                </p>
-                            </div>
-                            {derivedPeriod && derivedSummary ? (
-                                <div
-                                    className="space-y-2 sm:col-span-2"
-                                    data-test="dispo-order-derived-campaign-period"
+                            <details
+                                className="text-muted-foreground text-xs sm:col-span-2"
+                                data-test="dispo-order-campaign-period-history"
+                            >
+                                <summary
+                                    className="text-foreground cursor-pointer text-sm font-medium"
+                                    data-test="dispo-order-campaign-period"
                                 >
+                                    Historische Kalkulations-/Ableitungsdetails
+                                </summary>
+                                <div className="mt-2 space-y-3">
                                     <Detail
-                                        label="Abgeleiteter Kampagnenzeitraum (Dispo)"
-                                        value={
-                                            derivedSummary.rangeText ??
-                                            (derivedPeriod.status === 'open' ||
-                                            derivedPeriod.status === 'legacy'
-                                                ? '–'
-                                                : '–')
-                                        }
-                                        helpText="Automatisch aus den eingefrorenen Positionen dieses Auftrags berechnet. Read-only."
+                                        label={campaignPeriodLabel}
+                                        value={campaignPeriodDisplay}
+                                        helpText={campaignPeriodHelp}
                                     />
-                                    <p
-                                        className="text-sm"
-                                        data-test="dispo-order-derived-campaign-period-status"
-                                    >
-                                        Status: {derivedSummary.statusLabel}
+                                    <p>
+                                        Historischer Kalkulations-Capture;
+                                        maßgeblich ist der positionsabgeleitete
+                                        Zeitraum im Header-Editor oben.
                                     </p>
-                                    {derivedSummary.explanation ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-explanation"
+                                    {derivedPeriod && derivedSummary ? (
+                                        <div
+                                            className="space-y-2"
+                                            data-test="dispo-order-derived-campaign-period"
                                         >
-                                            {derivedSummary.explanation}
-                                        </p>
-                                    ) : null}
-                                    {derivedPeriod.status === 'partial' &&
-                                    derivedPeriod.contributing_count != null &&
-                                    derivedPeriod.unresolved_count != null ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-counts"
-                                        >
-                                            Beitragend:{' '}
-                                            {derivedPeriod.contributing_count} ·
-                                            Ohne konkreten Zeitraum:{' '}
-                                            {derivedPeriod.unresolved_count}
-                                        </p>
-                                    ) : null}
-                                    {derivedSummary.showUnresolved &&
-                                    derivedPeriod.unresolved_positions.length >
-                                        0 ? (
-                                        <ul
-                                            className="text-muted-foreground list-inside list-disc text-xs"
-                                            data-test="dispo-order-derived-campaign-period-unresolved"
-                                        >
-                                            {derivedPeriod.unresolved_positions.map(
-                                                (item) => (
-                                                    <li
-                                                        key={
-                                                            item.dispo_order_position_id
-                                                        }
-                                                    >
-                                                        {item.label}
-                                                        {item.unresolved_reason_label
-                                                            ? ` – ${item.unresolved_reason_label}`
-                                                            : ''}
-                                                    </li>
-                                                ),
-                                            )}
-                                        </ul>
-                                    ) : null}
-                                    {derivedPeriod.conflict_with_calculation ? (
-                                        <p
-                                            className="text-xs text-amber-800 dark:text-amber-200"
-                                            data-test="dispo-order-derived-campaign-period-conflict"
-                                        >
-                                            Hinweis: Der Zeitraum aus der
-                                            Kalkulation weicht vom abgeleiteten
-                                            Dispo-Zeitraum ab. Beide Werte
-                                            bleiben getrennt sichtbar; die
-                                            Auftragserstellung wird dadurch
-                                            nicht blockiert.
-                                        </p>
-                                    ) : null}
-                                    {!derivedPeriod.conflict_with_calculation &&
-                                    derivedPeriod.calculation_period_complete &&
-                                    !derivedPeriod.derived_period_complete ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-only-calc"
-                                        >
-                                            Es liegt nur ein
-                                            Kalkulationszeitraum vor; aus den
-                                            Positionen konnte kein vollständiger
-                                            Dispo-Zeitraum abgeleitet werden.
-                                        </p>
-                                    ) : null}
-                                    {!derivedPeriod.conflict_with_calculation &&
-                                    !derivedPeriod.calculation_period_complete &&
-                                    derivedPeriod.derived_period_complete ? (
-                                        <p
-                                            className="text-muted-foreground text-xs"
-                                            data-test="dispo-order-derived-campaign-period-only-derived"
-                                        >
-                                            Es liegt nur ein abgeleiteter
-                                            Dispo-Zeitraum vor; in der
-                                            Kalkulation war kein vollständiger
-                                            Kampagnenzeitraum erfasst.
-                                        </p>
+                                            <Detail
+                                                label="Abgeleiteter Kampagnenzeitraum (Dispo)"
+                                                value={
+                                                    derivedSummary.rangeText ??
+                                                    '–'
+                                                }
+                                                helpText="Automatisch aus den eingefrorenen Positionen dieses Auftrags berechnet. Read-only."
+                                            />
+                                            <p
+                                                className="text-sm"
+                                                data-test="dispo-order-derived-campaign-period-status"
+                                            >
+                                                Status:{' '}
+                                                {derivedSummary.statusLabel}
+                                            </p>
+                                            {derivedSummary.explanation ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-explanation"
+                                                >
+                                                    {derivedSummary.explanation}
+                                                </p>
+                                            ) : null}
+                                            {derivedPeriod.status ===
+                                                'partial' &&
+                                            derivedPeriod.contributing_count !=
+                                                null &&
+                                            derivedPeriod.unresolved_count !=
+                                                null ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-counts"
+                                                >
+                                                    Beitragend:{' '}
+                                                    {
+                                                        derivedPeriod.contributing_count
+                                                    }{' '}
+                                                    · Ohne konkreten Zeitraum:{' '}
+                                                    {
+                                                        derivedPeriod.unresolved_count
+                                                    }
+                                                </p>
+                                            ) : null}
+                                            {derivedSummary.showUnresolved &&
+                                            derivedPeriod.unresolved_positions
+                                                .length > 0 ? (
+                                                <ul
+                                                    className="text-muted-foreground list-inside list-disc text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-unresolved"
+                                                >
+                                                    {derivedPeriod.unresolved_positions.map(
+                                                        (item) => (
+                                                            <li
+                                                                key={
+                                                                    item.dispo_order_position_id
+                                                                }
+                                                            >
+                                                                {item.label}
+                                                                {item.unresolved_reason_label
+                                                                    ? ` – ${item.unresolved_reason_label}`
+                                                                    : ''}
+                                                            </li>
+                                                        ),
+                                                    )}
+                                                </ul>
+                                            ) : null}
+                                            {derivedPeriod.conflict_with_calculation ? (
+                                                <p
+                                                    className="text-xs text-amber-800 dark:text-amber-200"
+                                                    data-test="dispo-order-derived-campaign-period-conflict"
+                                                >
+                                                    Hinweis: Der Zeitraum aus
+                                                    der Kalkulation weicht vom
+                                                    abgeleiteten Dispo-Zeitraum
+                                                    ab. Beide Werte bleiben
+                                                    getrennt sichtbar; die
+                                                    Auftragserstellung wird
+                                                    dadurch nicht blockiert.
+                                                </p>
+                                            ) : null}
+                                            {!derivedPeriod.conflict_with_calculation &&
+                                            derivedPeriod.calculation_period_complete &&
+                                            !derivedPeriod.derived_period_complete ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-only-calc"
+                                                >
+                                                    Es liegt nur ein
+                                                    Kalkulationszeitraum vor;
+                                                    aus den Positionen konnte
+                                                    kein vollständiger
+                                                    Dispo-Zeitraum abgeleitet
+                                                    werden.
+                                                </p>
+                                            ) : null}
+                                            {!derivedPeriod.conflict_with_calculation &&
+                                            !derivedPeriod.calculation_period_complete &&
+                                            derivedPeriod.derived_period_complete ? (
+                                                <p
+                                                    className="text-muted-foreground text-xs"
+                                                    data-test="dispo-order-derived-campaign-period-only-derived"
+                                                >
+                                                    Es liegt nur ein
+                                                    abgeleiteter Dispo-Zeitraum
+                                                    vor; in der Kalkulation war
+                                                    kein vollständiger
+                                                    Kampagnenzeitraum erfasst.
+                                                </p>
+                                            ) : null}
+                                        </div>
                                     ) : null}
                                 </div>
-                            ) : null}
+                            </details>
                             {showHeaderCalcOrigin ? (
-                                <div
+                                <details
                                     className="space-y-3 border-t pt-3 sm:col-span-2"
                                     data-test="dispo-order-calc-origin-custom-fields"
                                 >
-                                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                                    <summary className="text-muted-foreground cursor-pointer text-xs font-medium tracking-wide uppercase">
                                         Aus Kalkulation übernommen
-                                    </p>
+                                    </summary>
                                     {visibleCalcOriginHeaderTextFields.length >
                                     0 ? (
                                         <SchemaTextFields
@@ -1748,7 +1836,7 @@ export default function DispoOrderShow({
                                             canUpload={false}
                                         />
                                     ) : null}
-                                </div>
+                                </details>
                             ) : null}
                         </CardContent>
                     </Card>
@@ -2238,51 +2326,303 @@ export default function DispoOrderShow({
                                         className="rounded-lg border p-4"
                                         data-test={`dispo-order-position-${index}`}
                                     >
-                                        <p className="font-medium">
-                                            {position.inventory_name} ·{' '}
-                                            {position.advertising_medium_name}
-                                        </p>
-                                        <p
-                                            className="text-muted-foreground mt-1 text-xs"
-                                            data-test={`dispo-order-position-combination-${index}`}
-                                        >
-                                            Buchungskennzeichen:{' '}
-                                            {position.booking_code?.trim()
-                                                ? position.booking_code
-                                                : '— (Legacy)'}
-                                            {' · '}
-                                            Einplanung durch:{' '}
-                                            {position.planning_responsibility_label?.trim()
-                                                ? position.planning_responsibility_label
-                                                : '— (Legacy)'}
-                                            {position.combination_hint_text?.trim()
-                                                ? ` · Hinweis: ${position.combination_hint_text}`
-                                                : ''}
-                                        </p>
-                                        <p
-                                            className={
-                                                isInconsistentDispoShowPosition(
+                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                            <div className="flex min-w-0 items-start gap-3">
+                                                <LogoSlot
+                                                    name={
+                                                        position.inventory_name
+                                                    }
+                                                    logoPath={
+                                                        position.inventory_logo_path
+                                                    }
+                                                />
+                                                <div className="min-w-0">
+                                                    <p
+                                                        className="font-medium"
+                                                        data-test={`dispo-order-position-inventory-${index}`}
+                                                    >
+                                                        {
+                                                            position.inventory_name
+                                                        }
+                                                    </p>
+                                                    <p
+                                                        className="text-muted-foreground text-sm"
+                                                        data-test={`dispo-order-position-medium-${index}`}
+                                                    >
+                                                        {
+                                                            position.advertising_medium_name
+                                                        }
+                                                    </p>
+                                                    {position.social_groups?.some(
+                                                        (group) =>
+                                                            group.influencer_display_name,
+                                                    ) ? (
+                                                        <p
+                                                            className="text-muted-foreground mt-1 text-xs"
+                                                            data-test={`dispo-order-position-influencer-${index}`}
+                                                        >
+                                                            Influencer:{' '}
+                                                            {position.social_groups
+                                                                .map(
+                                                                    (group) =>
+                                                                        group.influencer_display_name,
+                                                                )
+                                                                .filter(Boolean)
+                                                                .join(', ')}
+                                                        </p>
+                                                    ) : null}
+                                                    <p
+                                                        className="text-muted-foreground mt-1 text-sm"
+                                                        data-test={`dispo-order-position-period-summary-${index}`}
+                                                    >
+                                                        {position.period_unknown_exception
+                                                            ? 'Zeitraum: Ausnahme (noch nicht fest)'
+                                                            : position.effective_period_start &&
+                                                                position.effective_period_end
+                                                              ? `Einsatzzeitraum: ${formatDateOnly(position.effective_period_start)} – ${formatDateOnly(position.effective_period_end)}`
+                                                              : flightDisplay
+                                                                ? `Einsatzzeitraum: ${flightDisplay}`
+                                                                : periodOpen
+                                                                  ? 'Zeitraum: offen'
+                                                                  : 'Einsatzzeitraum: –'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <p
+                                                className="text-sm font-semibold tabular-nums"
+                                                data-test={`dispo-order-position-nn-${index}`}
+                                            >
+                                                {money(position.nn_invest)} N/N
+                                            </p>
+                                        </div>
+                                        <DispoOrderPeriodUnknown
+                                            orderId={order.id}
+                                            positionId={position.id}
+                                            lockVersion={order.lock_version}
+                                            exception={
+                                                position.period_unknown_exception ===
+                                                true
+                                            }
+                                            reason={
+                                                position.period_unknown_reason ??
+                                                null
+                                            }
+                                            canEdit={canUpdate}
+                                        />
+                                        {isInconsistentDispoShowPosition(
+                                            position,
+                                        ) ? (
+                                            <p
+                                                className="text-destructive mt-1 text-xs"
+                                                data-test={`dispo-order-position-meta-${index}`}
+                                                data-method-classification={
+                                                    position.method_classification ??
+                                                    undefined
+                                                }
+                                            >
+                                                {formatDispoShowPositionMeta(
                                                     position,
-                                                )
-                                                    ? 'text-destructive mt-1 text-xs'
-                                                    : 'text-muted-foreground mt-1 text-xs'
-                                            }
-                                            data-test={`dispo-order-position-meta-${index}`}
-                                            data-method-classification={
-                                                position.method_classification ??
-                                                undefined
-                                            }
-                                        >
-                                            {formatDispoShowPositionMeta(
-                                                position,
-                                            )}
-                                        </p>
-                                        {isOaTkpDispoShowPosition(position) ? (
-                                            <DispoOrderOaTkpSnapshotPanel
-                                                position={position}
-                                                index={index}
-                                            />
+                                                )}
+                                            </p>
                                         ) : null}
+                                        <details
+                                            className="mt-2"
+                                            data-test={`dispo-order-position-advanced-${index}`}
+                                        >
+                                            <summary className="text-foreground cursor-pointer text-sm font-medium">
+                                                Weitere Positionsdetails
+                                            </summary>
+                                            <div className="mt-2 space-y-2">
+                                                <p
+                                                    className="text-muted-foreground mt-1 text-xs"
+                                                    data-test={`dispo-order-position-combination-${index}`}
+                                                >
+                                                    Buchungskennzeichen:{' '}
+                                                    {position.booking_code?.trim()
+                                                        ? position.booking_code
+                                                        : '— (Legacy)'}
+                                                    {' · '}
+                                                    Einplanung durch:{' '}
+                                                    {position.planning_responsibility_label?.trim()
+                                                        ? position.planning_responsibility_label
+                                                        : '— (Legacy)'}
+                                                    {position.combination_hint_text?.trim()
+                                                        ? ` · Hinweis: ${position.combination_hint_text}`
+                                                        : ''}
+                                                </p>
+                                                {!isInconsistentDispoShowPosition(
+                                                    position,
+                                                ) ? (
+                                                    <p
+                                                        className="text-muted-foreground mt-1 text-xs"
+                                                        data-test={`dispo-order-position-meta-${index}`}
+                                                        data-method-classification={
+                                                            position.method_classification ??
+                                                            undefined
+                                                        }
+                                                    >
+                                                        {formatDispoShowPositionMeta(
+                                                            position,
+                                                        )}
+                                                    </p>
+                                                ) : null}
+                                                {isOaTkpDispoShowPosition(
+                                                    position,
+                                                ) ? (
+                                                    <DispoOrderOaTkpSnapshotPanel
+                                                        position={position}
+                                                        index={index}
+                                                    />
+                                                ) : null}
+                                                {!isOaTkpDispoShowPosition(
+                                                    position,
+                                                ) &&
+                                                !isInconsistentDispoShowPosition(
+                                                    position,
+                                                ) &&
+                                                position.components &&
+                                                position.components.length >
+                                                    0 ? (
+                                                    <div
+                                                        className="text-muted-foreground mt-2 space-y-1 text-xs"
+                                                        data-test={`dispo-order-position-components-${index}`}
+                                                    >
+                                                        {position.component_profile &&
+                                                        COMPONENT_PROFILE_UI[
+                                                            position
+                                                                .component_profile
+                                                        ] ? (
+                                                            <p
+                                                                data-test={`dispo-order-position-profile-${index}`}
+                                                            >
+                                                                Komponentenprofil:{' '}
+                                                                {
+                                                                    COMPONENT_PROFILE_UI[
+                                                                        position
+                                                                            .component_profile
+                                                                    ].label
+                                                                }
+                                                                {' · '}
+                                                                {
+                                                                    COMPONENT_PROFILE_UI[
+                                                                        position
+                                                                            .component_profile
+                                                                    ].unit_label
+                                                                }
+                                                                :{' '}
+                                                                {
+                                                                    position.total_spot_count
+                                                                }
+                                                                {position.derived_component_airings !=
+                                                                null ? (
+                                                                    <>
+                                                                        {' '}
+                                                                        ·
+                                                                        abgeleitete
+                                                                        Sendungen:{' '}
+                                                                        {
+                                                                            position.derived_component_airings
+                                                                        }
+                                                                    </>
+                                                                ) : null}
+                                                            </p>
+                                                        ) : null}
+                                                        <p>
+                                                            Spot-Komponenten ·{' '}
+                                                            {position.component_calculation_strategy ===
+                                                            'individual'
+                                                                ? 'Komponenten einzeln berechnen'
+                                                                : 'Gemeinsame Gesamtlänge'}
+                                                        </p>
+                                                        <ul className="list-inside list-disc">
+                                                            {[
+                                                                ...position.components,
+                                                            ]
+                                                                .sort(
+                                                                    (a, b) =>
+                                                                        (a.sort ??
+                                                                            0) -
+                                                                        (b.sort ??
+                                                                            0),
+                                                                )
+                                                                .map(
+                                                                    (
+                                                                        component,
+                                                                    ) => (
+                                                                        <li
+                                                                            key={`${component.role}-${component.sort ?? 0}`}
+                                                                        >
+                                                                            {componentDisplayLabel(
+                                                                                position,
+                                                                                component,
+                                                                            )}
+                                                                            :{' '}
+                                                                            {
+                                                                                component.length_seconds
+                                                                            }
+                                                                            s
+                                                                            {position.component_calculation_strategy ===
+                                                                                'individual' &&
+                                                                            component.media_gross
+                                                                                ? ` · ${component.media_gross}`
+                                                                                : ''}
+                                                                        </li>
+                                                                    ),
+                                                                )}
+                                                        </ul>
+                                                    </div>
+                                                ) : null}
+                                                <details
+                                                    className="text-muted-foreground mt-2 space-y-1 text-xs"
+                                                    data-test={
+                                                        isOaTkpDispoShowPosition(
+                                                            position,
+                                                        )
+                                                            ? `dispo-order-calc-origin-flight-${position.id}`
+                                                            : `dispo-order-calc-origin-period-${position.id}`
+                                                    }
+                                                >
+                                                    <summary className="text-foreground cursor-pointer text-sm font-medium">
+                                                        Kalkulationszeitraum
+                                                        (ursprünglicher
+                                                        Snapshot)
+                                                    </summary>
+                                                    <div className="mt-2 space-y-1">
+                                                        <p>
+                                                            {periodOpenLabel}:{' '}
+                                                            {!periodOpenCaptured
+                                                                ? 'Nicht erfasst'
+                                                                : periodOpen
+                                                                  ? 'Ja'
+                                                                  : 'Nein'}
+                                                        </p>
+                                                        {periodOpenHelp ? (
+                                                            <p className="text-muted-foreground/80">
+                                                                {periodOpenHelp}
+                                                            </p>
+                                                        ) : null}
+                                                        <p>
+                                                            {flightPeriodLabel}:{' '}
+                                                            {flightDisplay}
+                                                        </p>
+                                                        {flightPeriodHelp ? (
+                                                            <p className="text-muted-foreground/80">
+                                                                {
+                                                                    flightPeriodHelp
+                                                                }
+                                                            </p>
+                                                        ) : null}
+                                                        <p className="text-muted-foreground/80">
+                                                            Read-only aus der
+                                                            Kalkulation; wird
+                                                            durch den operativen
+                                                            Zeitraum nicht
+                                                            verändert.
+                                                        </p>
+                                                    </div>
+                                                </details>
+                                            </div>
+                                        </details>
                                         <DispoOrderInvoiceEndMonths
                                             orderId={order.id}
                                             positionId={position.id}
@@ -2300,143 +2640,12 @@ export default function DispoOrderShow({
                                             }
                                             canEdit={canUpdateInvoiceEndMonths}
                                         />
-                                        {!isOaTkpDispoShowPosition(position) &&
-                                        !isInconsistentDispoShowPosition(
-                                            position,
-                                        ) &&
-                                        position.components &&
-                                        position.components.length > 0 ? (
-                                            <div
-                                                className="text-muted-foreground mt-2 space-y-1 text-xs"
-                                                data-test={`dispo-order-position-components-${index}`}
-                                            >
-                                                {position.component_profile &&
-                                                COMPONENT_PROFILE_UI[
-                                                    position.component_profile
-                                                ] ? (
-                                                    <p
-                                                        data-test={`dispo-order-position-profile-${index}`}
-                                                    >
-                                                        Komponentenprofil:{' '}
-                                                        {
-                                                            COMPONENT_PROFILE_UI[
-                                                                position
-                                                                    .component_profile
-                                                            ].label
-                                                        }
-                                                        {' · '}
-                                                        {
-                                                            COMPONENT_PROFILE_UI[
-                                                                position
-                                                                    .component_profile
-                                                            ].unit_label
-                                                        }
-                                                        :{' '}
-                                                        {
-                                                            position.total_spot_count
-                                                        }
-                                                        {position.derived_component_airings !=
-                                                        null ? (
-                                                            <>
-                                                                {' '}
-                                                                · abgeleitete
-                                                                Sendungen:{' '}
-                                                                {
-                                                                    position.derived_component_airings
-                                                                }
-                                                            </>
-                                                        ) : null}
-                                                    </p>
-                                                ) : null}
-                                                <p>
-                                                    Spot-Komponenten ·{' '}
-                                                    {position.component_calculation_strategy ===
-                                                    'individual'
-                                                        ? 'Komponenten einzeln berechnen'
-                                                        : 'Gemeinsame Gesamtlänge'}
-                                                </p>
-                                                <ul className="list-inside list-disc">
-                                                    {[...position.components]
-                                                        .sort(
-                                                            (a, b) =>
-                                                                (a.sort ?? 0) -
-                                                                (b.sort ?? 0),
-                                                        )
-                                                        .map((component) => (
-                                                            <li
-                                                                key={`${component.role}-${component.sort ?? 0}`}
-                                                            >
-                                                                {componentDisplayLabel(
-                                                                    position,
-                                                                    component,
-                                                                )}
-                                                                :{' '}
-                                                                {
-                                                                    component.length_seconds
-                                                                }
-                                                                s
-                                                                {position.component_calculation_strategy ===
-                                                                    'individual' &&
-                                                                component.media_gross
-                                                                    ? ` · ${component.media_gross}`
-                                                                    : ''}
-                                                            </li>
-                                                        ))}
-                                                </ul>
-                                            </div>
-                                        ) : null}
-                                        <div
-                                            className="text-muted-foreground mt-2 space-y-1 text-xs"
-                                            data-test={
-                                                isOaTkpDispoShowPosition(
-                                                    position,
-                                                )
-                                                    ? `dispo-order-calc-origin-flight-${position.id}`
-                                                    : undefined
-                                            }
-                                        >
-                                            {isOaTkpDispoShowPosition(
-                                                position,
-                                            ) ? (
-                                                <p className="text-foreground text-sm font-medium">
-                                                    Kalkulationszeitraum
-                                                    (ursprünglicher Snapshot)
-                                                </p>
-                                            ) : null}
-                                            <p>
-                                                {periodOpenLabel}:{' '}
-                                                {!periodOpenCaptured
-                                                    ? 'Nicht erfasst'
-                                                    : periodOpen
-                                                      ? 'Ja'
-                                                      : 'Nein'}
-                                            </p>
-                                            {periodOpenHelp ? (
-                                                <p className="text-muted-foreground/80">
-                                                    {periodOpenHelp}
-                                                </p>
-                                            ) : null}
-                                            <p>
-                                                {flightPeriodLabel}:{' '}
-                                                {flightDisplay}
-                                            </p>
-                                            {flightPeriodHelp ? (
-                                                <p className="text-muted-foreground/80">
-                                                    {flightPeriodHelp}
-                                                </p>
-                                            ) : null}
-                                            {isOaTkpDispoShowPosition(
-                                                position,
-                                            ) ? (
-                                                <p className="text-muted-foreground/80">
-                                                    Read-only aus der
-                                                    Kalkulation; wird durch den
-                                                    operativen Zeitraum nicht
-                                                    verändert.
-                                                </p>
-                                            ) : null}
-                                        </div>
-                                        {isOaTkpDispoShowPosition(position) ? (
+                                        {position.can_edit_operational_flight !==
+                                            false &&
+                                        position.line_role !== 'production' &&
+                                        // Keine redundante Eingabe bei bereits konkretem Planerzeitraum.
+                                        position.effective_period_source !==
+                                            'planner_entries_snapshot' ? (
                                             <DispoOrderOperationalFlightEditor
                                                 orderId={order.id}
                                                 positionId={position.id}
@@ -2456,6 +2665,17 @@ export default function DispoOrderShow({
                                                 canEdit={
                                                     canUpdateOperationalFlight
                                                 }
+                                                completionRequired={
+                                                    isOaTkpDispoShowPosition(
+                                                        position,
+                                                    ) &&
+                                                    position.effective_period_concrete !==
+                                                        true
+                                                }
+                                                effectivePeriodConcrete={
+                                                    position.effective_period_concrete ===
+                                                    true
+                                                }
                                                 handoffFlightSource={{
                                                     periodOpen:
                                                         typeof periodOpen ===
@@ -2471,13 +2691,13 @@ export default function DispoOrderShow({
                                             />
                                         ) : null}
                                         {showCalcOrigin ? (
-                                            <div
+                                            <details
                                                 className="mt-4 space-y-3"
                                                 data-test={`dispo-order-calc-origin-position-fields-${position.id}`}
                                             >
-                                                <p className="text-sm font-medium">
+                                                <summary className="text-sm font-medium">
                                                     Aus Kalkulation übernommen
-                                                </p>
+                                                </summary>
                                                 {view.calcOriginText.length >
                                                 0 ? (
                                                     <SchemaTextFields
@@ -2536,7 +2756,7 @@ export default function DispoOrderShow({
                                                         canUpload={false}
                                                     />
                                                 ) : null}
-                                            </div>
+                                            </details>
                                         ) : null}
                                         {showNative ? (
                                             <div

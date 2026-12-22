@@ -117,6 +117,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('dispo-orders.positions.invoice-end');
     Route::put('dispoauftraege/{dispoOrder}/positionen/{position}/operativer-flight', [DispoOrderController::class, 'updateOperationalFlight'])
         ->name('dispo-orders.positions.operational-flight');
+    Route::put('dispoauftraege/{dispoOrder}/positionen/{position}/zeitraum-ausnahme', [DispoOrderController::class, 'updatePeriodUnknown'])
+        ->name('dispo-orders.positions.period-unknown');
     Route::post('dispoauftraege/{dispoOrder}/abschliessen', [DispoOrderController::class, 'complete'])
         ->name('dispo-orders.complete');
     Route::post('dispoauftraege/{dispoOrder}/wieder-oeffnen', [DispoOrderController::class, 'reopenCompleted'])

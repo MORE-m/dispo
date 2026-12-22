@@ -131,6 +131,13 @@ class E2ECustomerConfirmationExceptionSeeder extends Seeder
                         'day_group' => 'mo_fr',
                         'spot_count' => 10,
                     ]],
+                    'dynamic_field_values' => [
+                        'period_open' => false,
+                        'position_flight_period' => [
+                            'start' => '2027-03-01',
+                            'end' => '2027-03-14',
+                        ],
+                    ],
                 ]],
             ], $sales);
 

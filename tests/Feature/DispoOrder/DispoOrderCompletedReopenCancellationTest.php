@@ -18,12 +18,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreatesSpotClassicCatalog;
 use Tests\Concerns\EnsuresCustomerConfirmationException;
+use Tests\Concerns\EnsuresPeriodSubmitReady;
 use Tests\TestCase;
 
 class DispoOrderCompletedReopenCancellationTest extends TestCase
 {
     use CreatesSpotClassicCatalog;
     use EnsuresCustomerConfirmationException;
+    use EnsuresPeriodSubmitReady;
     use RefreshDatabase;
 
     /**
@@ -113,6 +115,7 @@ class DispoOrderCompletedReopenCancellationTest extends TestCase
 
         $order = DispoOrder::query()->latest('id')->firstOrFail();
         $order = $this->seedCustomerConfirmationException($order, $creator);
+        $order = $this->seedPeriodSubmitReady($order);
         $approvals = app(DispoOrderApprovalService::class);
         $submitted = $approvals->submit($order, $creator, $order->lock_version);
         $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
@@ -440,6 +443,7 @@ class DispoOrderCompletedReopenCancellationTest extends TestCase
         ])->assertStatus(422);
 
         $order = $this->seedCustomerConfirmationException($order, $creator);
+        $order = $this->seedPeriodSubmitReady($order);
         $approvals = app(DispoOrderApprovalService::class);
         $order = $approvals->submit($order, $creator, $order->lock_version);
         $this->assertSame(DispoOrderStatus::AwaitingSalesApproval, $order->status);

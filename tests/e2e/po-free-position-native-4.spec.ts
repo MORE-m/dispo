@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { expandDispoPositionAdvanced } from './helpers/dispo-details';
 
 /**
  * NATIVE-4: Freie Preisposition in Dispo-Create/-Show (isoliert, Port 8080).
@@ -207,6 +208,7 @@ test.describe('NATIVE-4 Free-Position Dispo Browser Smoke', () => {
         );
         expect(orderId).toBeGreaterThan(0);
 
+        await expandDispoPositionAdvanced(page, 0);
         const meta = page.locator('[data-test="dispo-order-position-meta-0"]');
         await expect(meta).toBeVisible();
         await expect(meta).toHaveAttribute(

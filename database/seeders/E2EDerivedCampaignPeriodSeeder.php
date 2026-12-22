@@ -256,7 +256,7 @@ class E2EDerivedCampaignPeriodSeeder extends Seeder
             $sales,
         )->order;
 
-        // D conflict: calc campaign differs from derived calendar
+        // D: abweichend gesendeter Calc-Header wird durch den Positionszeitraum ersetzt
         $conflictCalcStart = sprintf('%04d-01-01', $year);
         $conflictCalcEnd = sprintf('%04d-01-31', $year);
         $conflictCalc = $writer->create([
@@ -393,8 +393,8 @@ class E2EDerivedCampaignPeriodSeeder extends Seeder
                 'number' => $conflictOrder->number,
                 'expected_start' => $calStart,
                 'expected_end' => $calEnd,
-                'calc_start' => $conflictCalcStart,
-                'calc_end' => $conflictCalcEnd,
+                'calc_start' => $calStart,
+                'calc_end' => $calEnd,
                 'status' => 'complete',
             ],
             'identical' => [

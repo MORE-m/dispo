@@ -154,8 +154,8 @@ class PoCalcTkp1d3d2aFlightContractTest extends TestCase
             ->with('snapshotFieldDefinition')
             ->get()
             ->keyBy(fn ($v) => $v->snapshotFieldDefinition?->key);
-        $this->assertSame('2026-01-01', $header['campaign_period']->value_period_start?->toDateString());
-        $this->assertSame('2026-01-31', $header['campaign_period']->value_period_end?->toDateString());
+        $this->assertSame('2026-04-01', $header['campaign_period']->value_period_start?->toDateString());
+        $this->assertSame('2026-04-30', $header['campaign_period']->value_period_end?->toDateString());
 
         $this->actingAs($ctx['user'])
             ->get(route('dispo-orders.show', $order))
@@ -163,7 +163,7 @@ class PoCalcTkp1d3d2aFlightContractTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('order.derived_campaign_period.start', '2026-04-01')
                 ->where('order.derived_campaign_period.end', '2026-04-30')
-                ->where('order.derived_campaign_period.conflict_with_calculation', true));
+                ->where('order.derived_campaign_period.conflict_with_calculation', false));
     }
 
     #[Test]

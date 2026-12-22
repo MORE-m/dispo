@@ -5,12 +5,14 @@ namespace App\Support\DispoOrder;
 use Illuminate\Validation\ValidationException;
 
 /**
- * PO-CALC-DISPO-UX-1 / PR5: operativer Kampagnenzeitraum am Dispo-Kopf.
+ * PO-CALC-DISPO-UX-1 / PR5 + DISPO-UX-02 / PERIOD-02/05/06: Kampagnenzeitraum am Dispo-Kopf.
  *
- * Getrennt von Calc-Origin `campaign_period`, `derived_campaign_period_*`
- * und OA-Positions-Flight (`operational_flight_*`).
+ * Getrennt von Calc-Origin `campaign_period` und OA-Positions-Flight (`operational_flight_*`).
  *
- * Kein Prefill aus Calc-Origin (PO-PR5-02, aktualisiert): Create startet immer null/null.
+ * DISPO-UX-02: Für neue Aufträge wird der operative Zeitraum bei Create aus dem
+ * positionsbezogenen {@see DispoOrderCampaignPeriodDeriver} gesetzt (Min/Max der
+ * relevanten Werbemittel). Keine unabhängige manuelle Gesamt-Überschreibung mehr;
+ * Änderungen erfolgen an den Positionszeiträumen. Historische null/null-Werte bleiben lesbar.
  */
 final class OperationalCampaignPeriodContract
 {

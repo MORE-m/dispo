@@ -92,7 +92,7 @@ class DerivedCampaignPeriodMysqlTest extends TestCase
                 ->where('order.derived_campaign_period.start', $start)
                 ->where('order.derived_campaign_period.end', $end)
                 ->where('order.derived_campaign_period.status', 'complete')
-                ->where('order.derived_campaign_period.conflict_with_calculation', true));
+                ->where('order.derived_campaign_period.conflict_with_calculation', false));
     }
 
     public function test_mysql_average_closed_flight_derives_complete(): void

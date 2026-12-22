@@ -89,6 +89,29 @@ describe('calculation-campaign-period', () => {
         );
     });
 
+    it('counts a concrete flight even if period_open is still true', () => {
+        const period = deriveCampaignPeriod([
+            {
+                calculation_method_key: 'average',
+                period_open: true,
+                flight_period_start: '2027-03-01',
+                flight_period_end: '2027-03-14',
+            },
+            {
+                calculation_method_key: 'average',
+                period_open: true,
+                flight_period_start: '2027-03-20',
+                flight_period_end: '2027-03-28',
+            },
+        ]);
+
+        expect(period).toMatchObject({
+            start: '2027-03-01',
+            end: '2027-03-28',
+            status: 'complete',
+        });
+    });
+
     it('marks partial when some positions lack a period', () => {
         const period = deriveCampaignPeriod([
             {

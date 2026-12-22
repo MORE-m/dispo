@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { expandDispoPositionAdvanced } from './helpers/dispo-details';
 
 /**
  * PO-CALC-TKP-1D3d-4: OA-TKP Dispo Playwright Smoke.
@@ -255,6 +256,7 @@ test.describe('PO-CALC-TKP-1D3d-4 OA Playwright Smoke', () => {
         await page.locator('[data-test="dispo-order-submit"]').click();
         await expect(page).toHaveURL(/dispoauftraege\/\d+/, { timeout: 30_000 });
 
+        await expandDispoPositionAdvanced(page, 0);
         await expect(
             page.locator('[data-test="dispo-order-oa-tkp-snapshot-0"]'),
         ).toBeVisible();
@@ -292,6 +294,7 @@ test.describe('PO-CALC-TKP-1D3d-4 OA Playwright Smoke', () => {
         await expect(page.locator('[data-test="dispo-order-status-badge"]')).toHaveText(
             'In Bearbeitung',
         );
+        await expandDispoPositionAdvanced(page, 0);
         await expect(
             page.locator('[data-test="dispo-order-oa-tkp-snapshot-0"]'),
         ).toBeVisible();
@@ -308,21 +311,16 @@ test.describe('PO-CALC-TKP-1D3d-4 OA Playwright Smoke', () => {
             page.locator(`[data-test="dispo-order-operational-flight-${positionId}"]`),
         ).toBeVisible();
         await expect(
-            page.locator('[data-test="dispo-order-operational-flight-hint-required"]'),
-        ).toBeVisible();
+            page.locator('[data-test="dispo-order-operational-flight-status-set"]'),
+        ).toContainText('Kalkulationszeitraum übernommen');
         await expect(
             page.locator('[data-test="dispo-order-oa-operational-flight-blocker-hint"]'),
-        ).toBeVisible();
+        ).toHaveCount(0);
+        await expect(
+            page.locator('[data-test="dispo-order-operational-flight-hint-required"]'),
+        ).toHaveCount(0);
 
         const snapshotTkpBefore = positionFinalTkp(positionId);
-
-        await page.locator('[data-test="dispo-order-status-action-disposed"]').click();
-        await expect(
-            page.locator('[data-test="dispo-order-operational-status-error"]'),
-        ).toContainText('Verbindlicher Positions-Flight (OA-TKP)', {
-            timeout: 15_000,
-        });
-        expect(orderStatus(order.id)).toBe('in_progress');
 
         await page
             .locator('[data-test="dispo-order-operational-flight-adopt"]')
@@ -359,6 +357,7 @@ test.describe('PO-CALC-TKP-1D3d-4 OA Playwright Smoke', () => {
         expect(positionFinalTkp(positionId)).toBe(snapshotTkpBefore);
 
         await page.reload();
+        await expandDispoPositionAdvanced(page, 0);
         await expect(
             page.locator('[data-test="dispo-order-operational-flight-status-set"]'),
         ).toBeVisible();
@@ -399,7 +398,7 @@ test.describe('PO-CALC-TKP-1D3d-4 OA Playwright Smoke', () => {
         expect(positionFinalTkp(positionId)).toBe(snapshotTkpBefore);
     });
 
-    test('Mixed Spot+OA: getrennte Darstellung; fehlender OA-Flight blockiert disposed', async ({
+    test('Mixed Spot+OA: getrennte Darstellung; Calc-Flight erlaubt disposed ohne operative Pflicht-Eingabe', async ({
         page,
     }) => {
         const fixture = loadFixture();
@@ -409,43 +408,27 @@ test.describe('PO-CALC-TKP-1D3d-4 OA Playwright Smoke', () => {
         await login(page, 'disposition@example.com');
         await openOrder(page, order.id);
 
+        await expandDispoPositionAdvanced(page, 1);
         await expect(
             page.locator('[data-test="dispo-order-oa-tkp-snapshot-1"]'),
         ).toBeVisible();
-        await expect(
-            page.locator(`[data-test="dispo-order-operational-flight-${oaPositionId}"]`),
-        ).toBeVisible();
+        const oaFlight = page.locator(
+            `[data-test="dispo-order-operational-flight-${oaPositionId}"]`,
+        );
+        await expect(oaFlight).toBeVisible();
+        // REV-02: Spot-Medienpositionen haben ebenfalls einen operativen Zeitraum.
         await expect(
             page.locator(
                 `[data-test="dispo-order-operational-flight-${order.spotPositionId}"]`,
             ),
-        ).toHaveCount(0);
+        ).toBeVisible();
 
-        await page.locator('[data-test="dispo-order-status-action-disposed"]').click();
         await expect(
-            page.locator('[data-test="dispo-order-operational-status-error"]'),
-        ).toContainText('Verbindlicher Positions-Flight (OA-TKP)', {
-            timeout: 15_000,
-        });
-        expect(orderStatus(order.id)).toBe('in_progress');
-
-        await page
-            .locator('[data-test="dispo-order-operational-flight-adopt"]')
-            .click();
-        await Promise.all([
-            page.waitForResponse(
-                (response) =>
-                    response.request().method() === 'PUT' &&
-                    response.url().includes('/operativer-flight') &&
-                    response.ok(),
-                { timeout: 30_000 },
+            oaFlight.locator(
+                '[data-test="dispo-order-operational-flight-status-set"]',
             ),
-            page.locator('[data-test="dispo-order-operational-flight-save"]').click(),
-        ]);
-        await expect(
-            page.locator('[data-test="dispo-order-operational-flight-status-set"]'),
-        ).toBeVisible({ timeout: 30_000 });
-        expect(operationalFlight(oaPositionId).start).not.toBe('');
+        ).toContainText('Kalkulationszeitraum übernommen');
+        expect(operationalFlight(oaPositionId).start).toBe('');
 
         await page.locator('[data-test="dispo-order-status-action-disposed"]').click();
         await expect(page.locator('[data-test="dispo-order-status-badge"]')).toHaveText(

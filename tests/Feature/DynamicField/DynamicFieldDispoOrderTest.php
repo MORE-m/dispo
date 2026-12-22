@@ -30,6 +30,7 @@ use RuntimeException;
 use Tests\Concerns\CreatesSavedCalculation;
 use Tests\Concerns\CreatesSpotClassicCatalog;
 use Tests\Concerns\EnsuresCustomerConfirmationException;
+use Tests\Concerns\EnsuresPeriodSubmitReady;
 use Tests\TestCase;
 
 class DynamicFieldDispoOrderTest extends TestCase
@@ -37,6 +38,7 @@ class DynamicFieldDispoOrderTest extends TestCase
     use CreatesSavedCalculation;
     use CreatesSpotClassicCatalog;
     use EnsuresCustomerConfirmationException;
+    use EnsuresPeriodSubmitReady;
     use RefreshDatabase;
 
     private function savedCalculation(): Calculation
@@ -471,6 +473,8 @@ class DynamicFieldDispoOrderTest extends TestCase
         }
 
         $order = $this->seedCustomerConfirmationException($order, $user);
+        // REV-01: fehlende Capture-Zeilen sind kein Zeitraum; Ausnahme nur für dieses DF-Gate.
+        $order = $this->seedPeriodSubmitReady($order);
         $this->actingAs($user)->post(route('dispo-orders.submit', $order), [
             'lock_version' => $order->lock_version,
         ])->assertSessionHasErrors('dynamic_field_values');
@@ -896,6 +900,7 @@ class DynamicFieldDispoOrderTest extends TestCase
         $this->assertSame([], $values['missing_calc_origin_keys']);
 
         $order = $this->seedCustomerConfirmationException($order, $user);
+        $order = $this->seedPeriodSubmitReady($order);
         $this->actingAs($user)->post(route('dispo-orders.submit', $order), [
             'lock_version' => $order->lock_version,
         ])->assertRedirect();

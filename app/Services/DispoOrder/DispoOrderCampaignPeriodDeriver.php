@@ -7,12 +7,18 @@ use App\Enums\SpotCalculationMethod;
 use App\Models\DispoOrder;
 use App\Models\DispoOrderPosition;
 use App\Support\DispoOrder\DerivedCampaignPeriodContract;
+use App\Support\DispoOrder\OperationalFlightContract;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
 /**
  * Leitet den globalen Kampagnenzeitraum ausschließlich aus Frozen Dispo-Positionen ab.
+ *
+ * Priorität je Position (REV-03):
+ * 1. Konkrete Planerdaten (Calendar / SWF-Calendar-Snapshots)
+ * 2. Nachträglich erfasster operativer Positionszeitraum
+ * 3. Geschlossener Calc-Origin-Flight (`position_flight_period`)
  *
  * Keine Live-Calc-/Katalog-/Preislisten-Daten. Keine Umdeutung von {@see campaign_period}.
  */
@@ -48,6 +54,12 @@ final class DispoOrderCampaignPeriodDeriver
         $contributingEnds = [];
 
         foreach ($sorted as $position) {
+            // PERIOD-01/T24: Produktions-/Zusatzkostenzeilen ohne eigenen Einsatzzeitraum
+            // lösen keine Zeitraum-Pflicht aus und tragen nicht zur Gesamtberechnung bei.
+            if ($position->isProductionLine()) {
+                continue;
+            }
+
             $entry = $this->resolvePosition($position);
             $entries[] = $entry;
 
@@ -136,10 +148,70 @@ final class DispoOrderCampaignPeriodDeriver
         ];
 
         if ($position->spot_method === SpotCalculationMethod::Calendar) {
-            return array_merge($base, $this->resolveCalendar($position));
+            $calendar = $this->resolveCalendar($position);
+            if ($calendar['result'] === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING) {
+                return array_merge($base, $calendar);
+            }
+
+            // Keine verwendbaren Planerdaten → Fallback auf operativen/Flight-Zeitraum.
+            // Corrupt Snapshot bleibt hart unresolved (kein widersprüchlicher Ersatz).
+            if (
+                ($calendar['unresolved_reason'] ?? null)
+                === DerivedCampaignPeriodContract::REASON_CORRUPT_SNAPSHOT
+            ) {
+                return array_merge($base, $calendar);
+            }
+        }
+
+        $operational = $this->resolveOperationalFlight($position);
+        if ($operational !== null) {
+            return array_merge($base, $operational);
         }
 
         return array_merge($base, $this->resolveFlightPeriod($position));
+    }
+
+    /**
+     * Effektiver Positionszeitraum nach demselben Vertrag wie die Kampagnenableitung.
+     *
+     * @return array{
+     *     dispo_order_position_id: int,
+     *     sort: int,
+     *     label: string,
+     *     spot_method: string,
+     *     result: string,
+     *     source: string|null,
+     *     start: string|null,
+     *     end: string|null,
+     *     unresolved_reason: string|null
+     * }
+     */
+    public function effectivePeriodForPosition(DispoOrderPosition $position): array
+    {
+        $position->loadMissing(['fieldValues.snapshotFieldDefinition']);
+
+        return $this->resolvePosition($position);
+    }
+
+    public function positionHasConcreteEffectivePeriod(DispoOrderPosition $position): bool
+    {
+        if ($position->isProductionLine()) {
+            return false;
+        }
+
+        return $this->effectivePeriodForPosition($position)['result']
+            === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING;
+    }
+
+    public function positionHasBindingPlannerPeriod(DispoOrderPosition $position): bool
+    {
+        if ($position->spot_method !== SpotCalculationMethod::Calendar) {
+            return false;
+        }
+
+        $calendar = $this->resolveCalendar($position);
+
+        return $calendar['result'] === DerivedCampaignPeriodContract::RESULT_CONTRIBUTING;
     }
 
     /**
@@ -201,7 +273,35 @@ final class DispoOrderCampaignPeriodDeriver
     }
 
     /**
-     * Average und sonstige Nicht-Calendar-Methoden: nur geschlossener Flight-Period.
+     * @return array{
+     *     result: string,
+     *     source: string,
+     *     start: string,
+     *     end: string,
+     *     unresolved_reason: null
+     * }|null
+     */
+    private function resolveOperationalFlight(DispoOrderPosition $position): ?array
+    {
+        $start = OperationalFlightContract::dateToIso($position->operational_flight_start);
+        $end = OperationalFlightContract::dateToIso($position->operational_flight_end);
+
+        if (! OperationalFlightContract::isValidPair($start, $end)) {
+            return null;
+        }
+
+        return [
+            'result' => DerivedCampaignPeriodContract::RESULT_CONTRIBUTING,
+            'source' => DerivedCampaignPeriodContract::SOURCE_OPERATIONAL_FLIGHT,
+            'start' => $start,
+            'end' => $end,
+            'unresolved_reason' => null,
+        ];
+    }
+
+    /**
+     * Average und sonstige Nicht-Calendar-Methoden: geschlossener Flight-Period.
+     * Konkrete gültige Daten zählen auch ohne erfasstes `period_open=false` (REV-03).
      *
      * @return array{
      *     result: string,
@@ -232,41 +332,36 @@ final class DispoOrderCampaignPeriodDeriver
             }
         }
 
+        $start = $this->normalizeDateIso($startRaw);
+        $end = $this->normalizeDateIso($endRaw);
+
+        if ($start !== null && $end !== null && $end >= $start) {
+            return [
+                'result' => DerivedCampaignPeriodContract::RESULT_CONTRIBUTING,
+                'source' => DerivedCampaignPeriodContract::SOURCE_FLIGHT,
+                'start' => $start,
+                'end' => $end,
+                'unresolved_reason' => null,
+            ];
+        }
+
+        if ($start !== null && $end !== null && $end < $start) {
+            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INVALID);
+        }
+
+        if (($start === null) !== ($end === null)) {
+            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INCOMPLETE);
+        }
+
         if ($periodOpen === true) {
             return $this->unresolved(DerivedCampaignPeriodContract::REASON_PERIOD_OPEN);
         }
 
-        if ($periodOpen !== false) {
-            // Capture fehlt oder kein bool → fail-closed.
+        if (! $hasFlightRow || ($start === null && $end === null)) {
             return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
         }
 
-        if (! $hasFlightRow) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
-        }
-
-        $start = $this->normalizeDateIso($startRaw);
-        $end = $this->normalizeDateIso($endRaw);
-
-        if ($start === null && $end === null) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
-        }
-
-        if ($start === null || $end === null) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INCOMPLETE);
-        }
-
-        if ($end < $start) {
-            return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_INVALID);
-        }
-
-        return [
-            'result' => DerivedCampaignPeriodContract::RESULT_CONTRIBUTING,
-            'source' => DerivedCampaignPeriodContract::SOURCE_FLIGHT,
-            'start' => $start,
-            'end' => $end,
-            'unresolved_reason' => null,
-        ];
+        return $this->unresolved(DerivedCampaignPeriodContract::REASON_FLIGHT_MISSING);
     }
 
     /**

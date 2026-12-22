@@ -30,6 +30,7 @@ final class DispoOrderApprovalService
         private readonly DispoOrderDynamicFieldWriter $dynamicFields,
         private readonly DispoOrderCustomerConfirmationService $customerConfirmation,
         private readonly DispoOrderApprovalNotificationPublisher $notifications,
+        private readonly DispoOrderPositionPeriodSubmitValidator $positionPeriodSubmit,
     ) {}
 
     public function submit(DispoOrder $order, User $user, int $expectedLockVersion): DispoOrder
@@ -50,6 +51,7 @@ final class DispoOrderApprovalService
                 }
 
                 $this->assertInvoiceRecipientReadyForSubmit($locked);
+                $this->positionPeriodSubmit->assertReadyForSubmit($locked);
 
                 $this->dynamicFields->assertReadyForSubmit($locked);
                 $evidence = $this->customerConfirmation->resolveSubmitEvidence($locked);

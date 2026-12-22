@@ -388,7 +388,7 @@ class RuleBRuntimeVisibleRequiredTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function test_calc_campaign_period_keep_when_missing_from_payload(): void
+    public function test_calc_campaign_period_follows_stored_positions_when_missing_from_payload(): void
     {
         $calculation = $this->savedCalculation();
         $writer = app(CalculationDynamicFieldWriter::class);
@@ -418,7 +418,7 @@ class RuleBRuntimeVisibleRequiredTest extends TestCase
 
         $values = $writer->headerValuesForPayload($calculation->fresh(['fieldValues.snapshotFieldDefinition']));
         $this->assertSame(
-            ['start' => '2026-03-01', 'end' => '2026-03-31'],
+            ['start' => '2027-03-01', 'end' => '2027-03-14'],
             $values['campaign_period'] ?? null,
         );
     }

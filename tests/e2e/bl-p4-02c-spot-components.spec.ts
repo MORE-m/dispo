@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expandDispoPositionAdvanced } from './helpers/dispo-details';
 
 const monday = '2026-09-14';
 const hour8 = 8;
@@ -224,6 +225,7 @@ test.describe.serial('BL-P4-02c Spot-Komponenten', () => {
         await expect(page).toHaveURL(/\/dispoauftraege\/\d+$/, {
             timeout: 30_000,
         });
+        await expandDispoPositionAdvanced(page, 0);
         await expect(
             page.locator('[data-test="dispo-order-position-components-0"]'),
         ).toContainText('Hauptspot');

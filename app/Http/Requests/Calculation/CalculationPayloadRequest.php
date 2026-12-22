@@ -363,6 +363,8 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.dynamic_field_values.position_flight_period.start' => ['nullable', 'date'],
             'positions.*.dynamic_field_values.position_flight_period.end' => ['nullable', 'date'],
             'positions.*.dynamic_field_values.*' => ['nullable'],
+            'positions.*.period_unknown_exception' => ['sometimes', 'boolean'],
+            'positions.*.period_unknown_reason' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ];
     }
 

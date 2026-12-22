@@ -13,7 +13,7 @@ trait CreatesSavedCalculation
     /**
      * @param  array{hamburg: mixed, rock: mixed, medium: mixed}  $catalog
      * @param  list<array{inventory_id: int, length_seconds?: int, total_spot_count?: int, hour?: int, position_discount_percent?: string}>  $spots
-     * @param  array{order_discount_percent?: string, ae_enabled?: bool, first_position_discount_percent?: string}  $options
+     * @param  array{order_discount_percent?: string, ae_enabled?: bool, first_position_discount_percent?: string, period_open?: bool, flight_start?: string, flight_end?: string}  $options
      */
     protected function createSavedCalculation(
         array $catalog,
@@ -22,6 +22,9 @@ trait CreatesSavedCalculation
         array $options = [],
     ): Calculation {
         $user ??= User::factory()->role(Role::Sales)->create();
+        $periodOpen = (bool) ($options['period_open'] ?? false);
+        $flightStart = (string) ($options['flight_start'] ?? '2027-03-01');
+        $flightEnd = (string) ($options['flight_end'] ?? '2027-03-14');
 
         $payload = [
             'planning_mode' => 'manual',
@@ -37,7 +40,7 @@ trait CreatesSavedCalculation
             'ae_enabled' => (bool) ($options['ae_enabled'] ?? false),
             'schema_fingerprint' => app(ConfigurationSnapshotFreezeService::class)
                 ->resolveLiveSchemaForCalculationV3()['schema_fingerprint'],
-            'positions' => array_map(function (array $spot, int $index) use ($catalog, $options): array {
+            'positions' => array_map(function (array $spot, int $index) use ($catalog, $options, $periodOpen, $flightStart, $flightEnd): array {
                 $positionDiscount = $spot['position_discount_percent']
                     ?? ($index === 0 ? ($options['first_position_discount_percent'] ?? '0') : '0');
 
@@ -55,6 +58,17 @@ trait CreatesSavedCalculation
                         'hour' => $spot['hour'] ?? 8,
                         'day_group' => 'mo_fr',
                     ]],
+                    // DISPO-UX-02 / REV-01: Standard-Fixture mit konkretem Zeitraum.
+                    // period_open=true nur, wenn der Test ausdrücklich einen offenen Entwurf braucht.
+                    'dynamic_field_values' => $periodOpen
+                        ? ['period_open' => true]
+                        : [
+                            'period_open' => false,
+                            'position_flight_period' => [
+                                'start' => $flightStart,
+                                'end' => $flightEnd,
+                            ],
+                        ],
                 ];
             }, $spots, array_keys($spots)),
         ];

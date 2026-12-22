@@ -4,6 +4,7 @@ import {
     setCustomerConfirmationException,
 } from './helpers/customer-confirmation';
 import { ensureWizardCustomerFreitext } from './helpers/wizard-customer';
+import { ensureWizardFlightPeriod } from './helpers/wizard-flight-period';
 import { ensureWizardInventorySelected } from './helpers/wizard-inventory';
 
 async function login(page: Page, email: string) {
@@ -23,6 +24,7 @@ async function saveSimpleCalculation(page: Page) {
     await ensureWizardCustomerFreitext(page);
     await page.getByRole('button', { name: '2. Werbeelemente' }).click();
     await ensureWizardInventorySelected(page);
+    await ensureWizardFlightPeriod(page);
     await page.locator('[data-test="range-spots-0-0"]').fill('10');
     await page.getByRole('button', { name: '3. Konditionen' }).click();
     await page.getByRole('button', { name: 'Speichern', exact: true }).click();

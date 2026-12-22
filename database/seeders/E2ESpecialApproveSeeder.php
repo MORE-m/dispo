@@ -58,6 +58,13 @@ class E2ESpecialApproveSeeder extends Seeder
                 'position_discount_percent' => '20',
                 'ae_percent' => '15',
                 'plan_rows' => [['hour' => 8, 'day_group' => 'mo_fr']],
+                'dynamic_field_values' => [
+                    'period_open' => false,
+                    'position_flight_period' => [
+                        'start' => '2027-03-01',
+                        'end' => '2027-03-14',
+                    ],
+                ],
             ]],
         ], $limited);
 
