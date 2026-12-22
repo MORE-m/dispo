@@ -135,7 +135,7 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
         ).toContainText('einen konkreten Zeitraum');
     });
 
-    test('conflict: both periods visible with non-blocking hint', async ({
+    test('divergent sent header follows derived period without conflict hint', async ({
         page,
     }) => {
         const orders = loadOrders();
@@ -157,7 +157,7 @@ test.describe('DSP-DCP-001 abgeleiteter Kampagnenzeitraum', () => {
             page.locator(
                 '[data-test="dispo-order-derived-campaign-period-conflict"]',
             ),
-        ).toContainText('weicht vom abgeleiteten');
+        ).toHaveCount(0);
     });
 
     test('identical: no conflict warning', async ({ page }) => {
