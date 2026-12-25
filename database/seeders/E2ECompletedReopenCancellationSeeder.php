@@ -28,6 +28,7 @@ use App\Support\Advertising\CanonicalAdvertisingCategories;
 use App\Support\E2E\E2EIsolatedEnvironmentGuard;
 use App\Support\PriceList\PriceListCalendar;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /**
  * E2E-Seeder BL-P8-02e Completed-Reopen + Storno (Port 8039).
@@ -246,13 +247,20 @@ class E2ECompletedReopenCancellationSeeder extends Seeder
     private function fillInvoiceMonthsAndDispose(DispoOrder $order, User $disposition): DispoOrder
     {
         $position = $order->positions()->firstOrFail();
+        $months = is_array($position->invoice_end_months_suggested) && $position->invoice_end_months_suggested !== []
+            ? $position->invoice_end_months_suggested
+            : $position->invoice_end_months;
+        if (! is_array($months) || $months === []) {
+            throw new RuntimeException('E2E 02e: Rechnungsmonate fehlen für den konkreten Flight.');
+        }
+
         $invoiceEnd = app(DispoOrderInvoiceEndService::class);
         $order = $invoiceEnd->update(
             $order,
             $position,
             $disposition,
             $order->lock_version,
-            [3],
+            $months,
         );
 
         return app(DispoOrderOperationalStatusService::class)->transition(
