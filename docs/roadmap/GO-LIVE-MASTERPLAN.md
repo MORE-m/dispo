@@ -397,9 +397,9 @@ Acceptance-Gate Pre-UAT:
 | UI-STALE-01 | `OPEN` | Debounce abgegrenzt; kein persistenter Stale ohne Reload; nicht UAT-blockierend, solange Reload korrigiert |
 | S7-PO-04 | `VERIFIED` | Option 1 operativ: Listen 6/7 active je 6 Paare; 4/5 archived mit 41 Items; `assertActivatable` PASS; kein MDT-Apply; Bericht [`01-s7-po-04-nachweis.md`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/01-s7-po-04-nachweis.md) |
 | AT-01…21 Traceability | `VERIFIED` | AT-09 und AT-20 PASS; AT-11/PRO-005 lokal im Review-PR umgesetzt, Staging weiter `f2b6a7bc` |
-| Rechnung per Ende Variante B | `IMPLEMENTED` | Jahr-Monat, Auto-Vorschlag aller Flight-Monate, manuell anpassbar; Review-PR offen |
-| FINAL-PROD-01 Calc-Flight OA/Social/Free | `IMPLEMENTED` | Wizard-Felder sichtbar; Review-PR offen; Staging unverändert |
-| PRO-005 / AT-11 Spot-Override und Sonstiges | `IMPLEMENTED` | Listenpreis, Override mit Begründung/Sonderfreigabe, Sonstiges frei; Review-PR offen |
+| Rechnung per Ende Variante B | `IMPLEMENTED` | Jahr-Monat, Auto-Vorschlag aller Flight-Monate, manuell anpassbar; PR #324 OPEN |
+| FINAL-PROD-01 Calc-Flight OA/Social/Free | `IMPLEMENTED` | Wizard-Felder sichtbar; PR #324 OPEN; Staging unverändert |
+| PRO-005 / AT-11 Spot-Override und Sonstiges | `IMPLEMENTED` | Listenpreis, Override mit Begründung/Sonderfreigabe, Sonstiges frei; PR #324 OPEN |
 | CRM-Import | `OPEN` | Nur PO-manuell; 25.12. weiter 3486 / 3 Imports, letzter Apply 02.12. |
 | Testdatenbereinigung Closure | `VERIFIED` | UX02-Marker entfernt; Rest `DA-2026-00028-03` aus geschütztem K-28 dokumentiert, nicht gelöscht |
 | Phase-5-Freigabevorlage | `VERIFIED` | genau eine Vorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md); formale PO-Abnahme `OPEN` |
@@ -602,7 +602,7 @@ Noch offen bzw. nachzureichen:
 - **DISPO-UX-02 Abschlussdokumentation (25.12.2026):** GitHub/Release/Backup lesend bestätigt; PO-Stammdaten unverändert; Rest `DA-2026-00028-03` dokumentiert; einzige Freigabevorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
 - **Security #323 / Docs #322 (25.12.2026):** #323 MERGED `419c3391` (pki-framework 1.6.5, es-toolkit 1.53.1); #322 MERGED `8d23ef54`
 - **S7-PO-04 Option 1 (25.12.2026):** Staging OA-Listen 6/7 active je 6 Paare; historische 41-Item-Listen archiviert; kein MDT-Apply; lokales `dispo_mat_core` weiter abweichend
-- **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; Review-PR offen; kein Merge; kein Staging-Deploy; Bericht [`po-go-final-prod-corrections-2026-12-25`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/00-abschlussbericht.md)
+- **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; PR [#324](https://github.com/MORE-m/dispo/pull/324) OPEN; CI `51795779843` SUCCESS; kein Merge; kein Staging-Deploy; Bericht [`po-go-final-prod-corrections-2026-12-25`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/00-abschlussbericht.md)
 - **Empfohlener nächster PO-Arbeitsschritt:** Produkt-Review-PR prüfen; Merge und Staging-Deploy nur mit neuem PO-GO; CRM-Import weiter nur PO-manuell; Phase 5 nicht ACCEPTED; Phase 6 nicht freigeben
 
 ---

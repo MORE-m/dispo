@@ -2,6 +2,7 @@
 
 **Datum:** 2026-12-25  
 **Branch:** `feat/final-prod-corrections-20261225`  
+**PR:** [#324](https://github.com/MORE-m/dispo/pull/324) OPEN  
 **Basis:** main `8d23ef54` nach Merge #323 und #322  
 **Staging-Code:** unverändert `f2b6a7bc` · Migrationen **88**  
 **Masterplan:** `1.9.24`  
@@ -21,6 +22,7 @@ Dieser Bericht dokumentiert den freigegebenen Produktauftrag. Der Review-PR blei
 | Post-Merge-CI #323 | `51782696663` SUCCESS |
 | PR #322 Docs UX-02 / Phase-5-Vorlage | MERGED `8d23ef54` |
 | Pre-Merge-CI #322 | `51782729342` SUCCESS |
+| Post-Merge-CI #322 | `51792308329` SUCCESS (`ci`, `mysql`, `e2e-spt008`) |
 
 Keine allgemeinen Dependency-Updates. Kein `npm audit fix --force`. Keine Audit-Ausnahmen.
 
@@ -90,7 +92,7 @@ Die bestehenden Flight-Felder werden im Wizard auch für OA, Social, Free Positi
 | OA-TKP-1D4d inkl. Flight-Felder | 7/7 |
 | Free-Position NATIVE-5 inkl. Flight-Felder | 6/6 |
 
-GitHub-CI des Produkt-PRs folgt nach dem Push. Der PR bleibt Review, kein Merge.
+GitHub-CI [#324](https://github.com/MORE-m/dispo/pull/324) Lauf `51795779843`: `ci` SUCCESS, `mysql` SUCCESS, `e2e-spt008` SUCCESS. Der PR bleibt Review, kein Merge.
 
 ---
 
