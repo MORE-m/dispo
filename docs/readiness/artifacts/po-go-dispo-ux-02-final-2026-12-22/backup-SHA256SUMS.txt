@@ -1,0 +1,6 @@
+# DISPO-UX-02 Final – Backup-Prüfsummen (keine Dumps in Git)
+# Nachprüfung 2026-12-25, Dateien unverändert gegenüber 2026-12-22
+
+a3bfd5050309fa14b521ecd79e957f56768a633c7e4c0c3000177ba752c4c5e8  local/dispo_mat_core-20261222T154200Z.sql
+e3d73794aedefc2cfd546f54598c9fe718fa6a030ce9089b571f6b70be8db4cc  staging/20261222T154311Z-ux02-final/spn26jz7_dispo_staging.sql
+03b8dd003c353021b3a4f75c8db0602adfd5fe1bb4762897a1f521068bf240b6  staging/20261222T162028Z-ux02-precleanup/spn26jz7_dispo_staging.sql

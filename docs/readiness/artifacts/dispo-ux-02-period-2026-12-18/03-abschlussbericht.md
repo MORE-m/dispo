@@ -1,5 +1,7 @@
 # DISPO-UX-02 – Abschlussbericht (Review-Korrektur und Browserabnahme)
 
+**Historisch.** Finaler Stand nach Merge/Staging: [`../po-go-dispo-ux-02-final-2026-12-22/00-abschlussbericht-A-L.md`](../po-go-dispo-ux-02-final-2026-12-22/00-abschlussbericht-A-L.md) · HEAD `39429e41` · Merge `f2b6a7bc` · CI `51071985998` / `51082832909`. Phase-5-Freigabevorlage: [`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md).
+
 ## Merge-Kontext Repository
 
 | Item | SHA / Stand |
