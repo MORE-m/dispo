@@ -3,7 +3,9 @@
 namespace App\Http\Requests\DispoOrder;
 
 use App\Models\DispoOrder;
+use App\Support\DispoOrder\InvoiceEndMonthsContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateInvoiceEndMonthsRequest extends FormRequest
 {
@@ -22,9 +24,62 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
     {
         return [
             'lock_version' => ['required', 'integer', 'min:1'],
-            'months' => ['present', 'array'],
-            'months.*' => ['integer', 'distinct', 'min:1', 'max:12'],
+            'months' => [$this->boolean('restore_auto') ? 'sometimes' : 'present', 'array'],
+            'months.*' => ['required'],
+            'restore_auto' => ['sometimes', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->boolean('restore_auto')) {
+                return;
+            }
+
+            $months = $this->input('months', []);
+            if (! is_array($months)) {
+                return;
+            }
+
+            $seen = [];
+            $hasLegacy = false;
+            $hasYearMonth = false;
+
+            foreach ($months as $index => $month) {
+                if (! InvoiceEndMonthsContract::isYearMonth($month)
+                    && ! InvoiceEndMonthsContract::isLegacyMonth($month)
+                ) {
+                    $validator->errors()->add(
+                        'months.'.$index,
+                        'Rechnungsmonate müssen als Monat 1–12 oder als Jahr-Monat YYYY-MM angegeben werden.',
+                    );
+
+                    continue;
+                }
+
+                $key = InvoiceEndMonthsContract::isYearMonth($month)
+                    ? (string) $month
+                    : (string) (int) $month;
+                if (isset($seen[$key])) {
+                    $validator->errors()->add('months.'.$index, 'Rechnungsmonate dürfen nicht doppelt vorkommen.');
+                }
+                $seen[$key] = true;
+
+                if (InvoiceEndMonthsContract::isYearMonth($month)) {
+                    $hasYearMonth = true;
+                } else {
+                    $hasLegacy = true;
+                }
+            }
+
+            if ($hasLegacy && $hasYearMonth) {
+                $validator->errors()->add(
+                    'months',
+                    'Historische Monatsnummern und Jahr-Monate dürfen nicht gemischt werden.',
+                );
+            }
+        });
     }
 
     /**
@@ -36,6 +91,7 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
             'lock_version' => 'Version',
             'months' => 'Rechnungsmonate',
             'months.*' => 'Rechnungsmonat',
+            'restore_auto' => 'Automatischen Vorschlag wiederherstellen',
         ];
     }
 
@@ -48,10 +104,6 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
             'months.required' => 'Die Monatsauswahl ist erforderlich.',
             'months.present' => 'Die Monatsauswahl ist erforderlich.',
             'months.array' => 'Die Monatsauswahl ist erforderlich.',
-            'months.*.integer' => 'Rechnungsmonate müssen ganze Zahlen sein.',
-            'months.*.distinct' => 'Rechnungsmonate dürfen nicht doppelt vorkommen.',
-            'months.*.min' => 'Rechnungsmonate müssen zwischen 1 und 12 liegen.',
-            'months.*.max' => 'Rechnungsmonate müssen zwischen 1 und 12 liegen.',
         ];
     }
 
@@ -61,16 +113,27 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
     }
 
     /**
-     * @return list<int>
+     * @return list<int|string>
      */
     public function months(): array
     {
-        /** @var list<int> $months */
-        $months = array_map(
-            static fn (mixed $month): int => (int) $month,
-            $this->validated('months'),
-        );
+        /** @var list<mixed> $months */
+        $months = $this->validated('months') ?? [];
 
-        return $months;
+        return array_map(
+            static function (mixed $month): int|string {
+                if (InvoiceEndMonthsContract::isYearMonth($month)) {
+                    return (string) $month;
+                }
+
+                return (int) $month;
+            },
+            $months,
+        );
+    }
+
+    public function restoreAuto(): bool
+    {
+        return $this->boolean('restore_auto');
     }
 }

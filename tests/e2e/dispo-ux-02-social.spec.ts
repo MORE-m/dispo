@@ -88,6 +88,12 @@ test.describe('DISPO-UX-02 Social PERIOD Browserabnahme', () => {
         await expect(
             page.locator('[data-test="social-media-editor-0"]'),
         ).toBeVisible({ timeout: 30_000 });
+        await expect(
+            page.locator('[data-test="flight-period-start-0"]'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="flight-period-end-0"]'),
+        ).toBeVisible();
 
         const exception = page.locator(
             '[data-test="period-unknown-exception-0"]',

@@ -213,7 +213,11 @@ class E2EInvoiceCompletionSeeder extends Seeder
         $blocked = $approvals->submit($blocked, $sales, $blocked->lock_version);
         $blocked = $approvals->approve($blocked, $approver, $blocked->lock_version, null, true);
         $blocked = $ops->transition($blocked, $disposition, $blocked->lock_version, DispoOrderStatus::InProgress);
-        $ops->transition($blocked, $disposition, $blocked->lock_version, DispoOrderStatus::Disposed);
+        $blocked->positions()->update([
+            'invoice_end_months' => null,
+            'invoice_end_selection_source' => 'manual',
+        ]);
+        $ops->transition($blocked->fresh(), $disposition, $blocked->fresh()->lock_version, DispoOrderStatus::Disposed);
 
         // C) Admin-Override: disposed, konkrete Periode, Rechnung-per-Ende fehlt
         $calcOverride = $writer->create([
@@ -264,6 +268,10 @@ class E2EInvoiceCompletionSeeder extends Seeder
         $override = $approvals->submit($override, $sales, $override->lock_version);
         $override = $approvals->approve($override, $approver, $override->lock_version, null, true);
         $override = $ops->transition($override, $disposition, $override->lock_version, DispoOrderStatus::InProgress);
-        $ops->transition($override, $disposition, $override->lock_version, DispoOrderStatus::Disposed);
+        $override->positions()->update([
+            'invoice_end_months' => null,
+            'invoice_end_selection_source' => 'manual',
+        ]);
+        $ops->transition($override->fresh(), $disposition, $override->fresh()->lock_version, DispoOrderStatus::Disposed);
     }
 }

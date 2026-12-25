@@ -573,6 +573,8 @@ final class DispoOrderSnapshotMapper
             'production_label' => $line->label,
             'production_quantity' => (string) $line->quantity,
             'production_unit_price' => (string) $line->unit_price,
+            'production_list_unit_price' => $line->list_unit_price === null ? null : (string) $line->list_unit_price,
+            'production_override_reason' => $line->override_reason,
             'production_remark' => $line->remark,
             'production_price_list_id' => $line->production_price_list_id,
             'production_price_list_version' => $line->production_price_list_version,

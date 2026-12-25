@@ -55,7 +55,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property array<int, array<string, mixed>>|null $position_discounts_snapshot
  * @property array<int, array<string, mixed>>|null $oa_platform_allocations_snapshot
  * @property array<int, array<string, mixed>>|null $oa_targeting_selections_snapshot
- * @property list<int>|null $invoice_end_months
+ * @property list<int|string>|null $invoice_end_months
+ * @property list<string>|null $invoice_end_months_suggested
+ * @property string|null $invoice_end_selection_source
  * @property string|null $operational_flight_start
  * @property string|null $operational_flight_end
  * @property string|null $line_role
@@ -63,6 +65,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $production_label
  * @property string|null $production_quantity
  * @property string|null $production_unit_price
+ * @property string|null $production_list_unit_price
+ * @property string|null $production_override_reason
  * @property string|null $production_remark
  * @property int|null $production_price_list_id
  * @property string|null $production_price_list_version
@@ -150,6 +154,8 @@ class DispoOrderPosition extends Model
         'production_label',
         'production_quantity',
         'production_unit_price',
+        'production_list_unit_price',
+        'production_override_reason',
         'production_remark',
         'production_price_list_id',
         'production_price_list_version',
@@ -198,12 +204,14 @@ class DispoOrderPosition extends Model
             'oa_platform_allocations_snapshot' => 'array',
             'oa_targeting_selections_snapshot' => 'array',
             'invoice_end_months' => 'array',
+            'invoice_end_months_suggested' => 'array',
             // PO-CALC-TKP-1D3d-2b-1: nicht fillable – nur OperationalFlightService.
             'operational_flight_start' => 'date:Y-m-d',
             'operational_flight_end' => 'date:Y-m-d',
             'period_unknown_exception' => 'boolean',
             'production_quantity' => 'decimal:4',
             'production_unit_price' => 'decimal:2',
+            'production_list_unit_price' => 'decimal:2',
             'production_line_gross' => 'decimal:2',
         ];
     }

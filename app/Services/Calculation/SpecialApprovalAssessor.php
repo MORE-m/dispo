@@ -200,6 +200,7 @@ final class SpecialApprovalAssessor
         return array_merge(
             $rateReasons,
             $this->productionReasonsFromStoredPosition($position, $orderDiscountPercent, $limit),
+            $this->productionOverrideReasonsFromStoredPosition($position),
             $this->oaTkpFixedPriceReasonsFromStoredPosition($position),
             $this->oaTkpBelowMinimumReasonsFromStoredPosition($position),
         );
@@ -395,6 +396,79 @@ final class SpecialApprovalAssessor
     }
 
     /**
+     * @param  list<ProductionLineResult>  $lines
+     * @return list<array<string, mixed>>
+     */
+    public function productionOverrideReasonsFromResults(
+        array $lines,
+        ?string $positionKey,
+        ?string $positionLabel,
+    ): array {
+        $reasons = [];
+        foreach ($lines as $line) {
+            if ($line->productionType !== 'spot_production') {
+                continue;
+            }
+            if ($line->listUnitPrice === null || $line->listUnitPrice === '') {
+                continue;
+            }
+            if (Decimal::cmp($line->unitPrice, $line->listUnitPrice, 2) === 0) {
+                continue;
+            }
+
+            $reasons[] = [
+                'code' => SpecialApprovalReasonCode::ProductionPriceOverride->value,
+                'label' => SpecialApprovalReasonCode::ProductionPriceOverride->label(),
+                'position_id' => null,
+                'position_key' => $positionKey,
+                'position_label' => $positionLabel,
+                'list_unit_price' => $line->listUnitPrice,
+                'unit_price' => $line->unitPrice,
+                'override_reason' => $line->overrideReason,
+            ];
+        }
+
+        return $reasons;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function productionOverrideReasonsFromStoredPosition(CalculationPosition $position): array
+    {
+        $lines = $position->relationLoaded('productionLines')
+            ? $position->productionLines
+            : $position->productionLines()->get();
+
+        $reasons = [];
+        foreach ($lines as $line) {
+            if ((string) $line->production_type !== 'spot_production') {
+                continue;
+            }
+            $list = $line->list_unit_price === null ? null : (string) $line->list_unit_price;
+            if ($list === null || $list === '') {
+                continue;
+            }
+            if (Decimal::cmp((string) $line->unit_price, $list, 2) === 0) {
+                continue;
+            }
+
+            $reasons[] = [
+                'code' => SpecialApprovalReasonCode::ProductionPriceOverride->value,
+                'label' => SpecialApprovalReasonCode::ProductionPriceOverride->label(),
+                'position_id' => (int) $position->id,
+                'position_key' => 'id:'.$position->id,
+                'position_label' => $position->inventory?->name,
+                'list_unit_price' => $list,
+                'unit_price' => (string) $line->unit_price,
+                'override_reason' => $line->override_reason,
+            ];
+        }
+
+        return $reasons;
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $stored
      * @param  list<int>  $selectedIds
      * @param  list<int>  $allIds
@@ -413,6 +487,7 @@ final class SpecialApprovalAssessor
             SpecialApprovalReasonCode::EffectiveDiscountExceedsLimit->value,
             SpecialApprovalReasonCode::OaTkpBasisBelowMinimum->value,
             SpecialApprovalReasonCode::OaTkpFixedPrice->value,
+            SpecialApprovalReasonCode::ProductionPriceOverride->value,
         ];
 
         $inherited = [];

@@ -91,12 +91,68 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
             DispoOrderStatus::InProgress,
         );
 
+        $position = $inProgress->positions()->orderBy('id')->firstOrFail();
+        $this->assertSame(['2026-03'], $position->invoice_end_months);
+        $this->assertSame(['2026-03'], $position->invoice_end_months_suggested);
+        $this->assertSame('auto', $position->invoice_end_selection_source);
+
         return [
             'order' => $inProgress->fresh(['positions']),
-            'position' => $inProgress->positions()->orderBy('id')->firstOrFail(),
+            'position' => $position->fresh(),
             'disposition' => $disposition,
             'creator' => $creator,
         ];
+    }
+
+    public function test_year_month_write_and_restore_auto_suggestion(): void
+    {
+        ['order' => $order, 'position' => $position, 'disposition' => $disposition] = $this->orderInProgressWithConcretePeriod();
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.invoice-end', [$order, $position]),
+            ['lock_version' => $order->lock_version, 'months' => ['2026-04', '2026-03']],
+        )->assertOk();
+
+        $position->refresh();
+        $order->refresh();
+        $this->assertSame(['2026-03', '2026-04'], $position->invoice_end_months);
+        $this->assertSame('manual', $position->invoice_end_selection_source);
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.invoice-end', [$order, $position]),
+            ['lock_version' => $order->lock_version, 'restore_auto' => true],
+        )->assertOk();
+
+        $position->refresh();
+        $this->assertSame(['2026-03'], $position->invoice_end_months);
+        $this->assertSame('auto', $position->invoice_end_selection_source);
+    }
+
+    public function test_manual_selection_is_not_overwritten_when_operational_flight_changes(): void
+    {
+        ['order' => $order, 'position' => $position, 'disposition' => $disposition] = $this->orderInProgressWithConcretePeriod();
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.invoice-end', [$order, $position]),
+            ['lock_version' => $order->lock_version, 'months' => ['2026-03', '2026-06']],
+        )->assertOk();
+        $order->refresh();
+        $position->refresh();
+        $this->assertSame('manual', $position->invoice_end_selection_source);
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.operational-flight', [$order, $position]),
+            [
+                'lock_version' => $order->lock_version,
+                'operational_flight_start' => '2026-04-01',
+                'operational_flight_end' => '2026-05-15',
+            ],
+        )->assertOk();
+
+        $position->refresh();
+        $this->assertSame(['2026-03', '2026-06'], $position->invoice_end_months);
+        $this->assertSame(['2026-04', '2026-05'], $position->invoice_end_months_suggested);
+        $this->assertSame('manual', $position->invoice_end_selection_source);
     }
 
     public function test_disposition_admin_management_can_update_sales_pm_forbidden(): void

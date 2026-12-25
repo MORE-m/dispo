@@ -18,6 +18,10 @@ enum SpecialApprovalReasonCode: string
      * (unabhängig vom effektiven TKP / Under-Min).
      */
     case OaTkpFixedPrice = 'oa_tkp_fixed_price';
+    /**
+     * PRO-005: regulärer Produktionspreis wurde mit Begründung überschrieben.
+     */
+    case ProductionPriceOverride = 'production_price_override';
     case Unattributable = 'unattributable';
 
     public function label(): string
@@ -28,6 +32,7 @@ enum SpecialApprovalReasonCode: string
             self::EffectiveDiscountExceedsLimit => 'Effektiver Rabatt überschreitet persönliche Grenze',
             self::OaTkpBasisBelowMinimum => 'Finaler TKP unterschreitet Mindest-TKP',
             self::OaTkpFixedPrice => 'Online-Audio-Festpreis',
+            self::ProductionPriceOverride => 'Regulärer Produktionspreis überschrieben',
             self::Unattributable => 'Sonderfreigabegrund nicht eindeutig den ausgewählten Positionen zuordenbar',
         };
     }

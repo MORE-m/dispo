@@ -32,6 +32,8 @@ final readonly class ProductionLineResult
         public string $aeAmount,
         public string $nnInvest,
         public int $sort = 0,
+        public ?string $listUnitPrice = null,
+        public ?string $overrideReason = null,
     ) {}
 
     /**
@@ -59,6 +61,8 @@ final readonly class ProductionLineResult
             'ae_amount' => $this->aeAmount,
             'nn_invest' => $this->nnInvest,
             'sort' => $this->sort,
+            'list_unit_price' => $this->listUnitPrice,
+            'override_reason' => $this->overrideReason,
         ];
     }
 }

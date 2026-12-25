@@ -117,7 +117,31 @@ final class ProductionPriceResolver
             }
             $seenKeys[$clientKey] = true;
 
-            $pin = $this->pinnedValues($stored[$clientKey] ?? null, $inventory, $type, $priceYear);
+            $storedLine = $stored[$clientKey] ?? null;
+
+            if ($type === ProductionType::Other) {
+                $agreed = $this->parseMoney($raw['unit_price'] ?? ($storedLine?->unit_price), $linePrefix, true);
+                $inputs[] = new ProductionLineInput(
+                    clientKey: $clientKey,
+                    productionType: $type->value,
+                    label: $label,
+                    quantity: $quantity,
+                    unitPrice: $agreed,
+                    isDiscountable: false,
+                    isAeEligible: false,
+                    remark: $remark,
+                    productionPriceListId: null,
+                    productionPriceListVersion: '',
+                    sort: $sort,
+                    listUnitPrice: null,
+                    overrideReason: null,
+                );
+
+                continue;
+            }
+
+            $pin = $this->pinnedValues($storedLine, $inventory, $type, $priceYear);
+            $rebound = $storedLine !== null && $pin === null;
 
             if ($pin === null) {
                 $cacheKey = $type->value;
@@ -135,6 +159,8 @@ final class ProductionPriceResolver
 
                 $pin = [
                     'unit_price' => $this->money($list->unit_price),
+                    'list_unit_price' => $this->money($list->unit_price),
+                    'override_reason' => null,
                     'is_discountable' => (bool) $list->is_discountable,
                     'is_ae_eligible' => (bool) $list->is_ae_eligible,
                     'list_id' => (int) $list->id,
@@ -142,18 +168,39 @@ final class ProductionPriceResolver
                 ];
             }
 
+            $listPrice = $pin['list_unit_price'];
+            $agreed = $pin['unit_price'];
+            $reason = $pin['override_reason'] ?? null;
+            $payloadPrice = array_key_exists('unit_price', $raw) && $raw['unit_price'] !== null && $raw['unit_price'] !== ''
+                ? $this->parseMoney($raw['unit_price'], $linePrefix, false)
+                : null;
+            $payloadReason = is_scalar($raw['override_reason'] ?? null) ? trim((string) $raw['override_reason']) : '';
+
+            if ($payloadPrice !== null && (! $rebound || $payloadReason !== '' || Decimal::cmp($payloadPrice, $listPrice, 2) === 0)) {
+                $agreed = $payloadPrice;
+            }
+
+            if (Decimal::cmp($agreed, $listPrice, 2) !== 0) {
+                $reason = $this->parseOverrideReason($raw['override_reason'] ?? $reason, $linePrefix);
+            } else {
+                $agreed = $listPrice;
+                $reason = null;
+            }
+
             $inputs[] = new ProductionLineInput(
                 clientKey: $clientKey,
                 productionType: $type->value,
                 label: $label,
                 quantity: $quantity,
-                unitPrice: $pin['unit_price'],
+                unitPrice: $agreed,
                 isDiscountable: $pin['is_discountable'],
                 isAeEligible: $pin['is_ae_eligible'],
                 remark: $remark,
                 productionPriceListId: $pin['list_id'],
                 productionPriceListVersion: $pin['version'],
                 sort: $sort,
+                listUnitPrice: $listPrice,
+                overrideReason: $reason,
             );
         }
 
@@ -180,6 +227,8 @@ final class ProductionPriceResolver
                 'remark' => $line->remark,
                 'sort' => (int) $line->sort,
                 'production_price_list_id' => $line->production_price_list_id,
+                'unit_price' => (string) $line->unit_price,
+                'override_reason' => $line->override_reason,
             ];
         }
 
@@ -210,7 +259,7 @@ final class ProductionPriceResolver
     /**
      * Pin gilt nur bei gleichem Inventar, gleicher Art und gleichem Preisjahr (sonst Rebind).
      *
-     * @return array{unit_price: string, is_discountable: bool, is_ae_eligible: bool, list_id: int|null, version: string}|null
+     * @return array{unit_price: string, list_unit_price: string, override_reason: string|null, is_discountable: bool, is_ae_eligible: bool, list_id: int|null, version: string}|null
      */
     private function pinnedValues(
         ?CalculationPositionProductionLine $stored,
@@ -237,8 +286,16 @@ final class ProductionPriceResolver
             return null;
         }
 
+        $listPrice = $stored->list_unit_price === null
+            ? $this->money($stored->unit_price)
+            : $this->money($stored->list_unit_price);
+
         return [
             'unit_price' => $this->money($stored->unit_price),
+            'list_unit_price' => $listPrice,
+            'override_reason' => is_string($stored->override_reason) && $stored->override_reason !== ''
+                ? $stored->override_reason
+                : null,
             'is_discountable' => (bool) $stored->is_discountable,
             'is_ae_eligible' => (bool) $stored->is_ae_eligible,
             'list_id' => $stored->production_price_list_id === null ? null : (int) $stored->production_price_list_id,
@@ -257,7 +314,55 @@ final class ProductionPriceResolver
             ]);
         }
 
+        if ($type !== ProductionType::SpotProduction && $type !== ProductionType::Other) {
+            throw ValidationException::withMessages([
+                "{$prefix}.production_type" => 'Für Spot-Classic-Produktion sind nur Spotproduktion und Sonstiges zulässig.',
+            ]);
+        }
+
         return $type;
+    }
+
+    private function parseMoney(mixed $raw, string $prefix, bool $required): string
+    {
+        if ($raw === null || $raw === '') {
+            if ($required) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.unit_price" => 'Für Sonstiges ist ein Einzelpreis erforderlich.',
+                ]);
+            }
+
+            throw ValidationException::withMessages([
+                "{$prefix}.unit_price" => 'Der Einzelpreis ist ungültig.',
+            ]);
+        }
+
+        $normalized = is_scalar($raw) ? str_replace(',', '.', trim((string) $raw)) : '';
+        if (preg_match('/^\d{1,12}(?:\.\d{1,2})?$/', $normalized) !== 1) {
+            throw ValidationException::withMessages([
+                "{$prefix}.unit_price" => 'Der Einzelpreis muss eine Zahl mit höchstens zwei Nachkommastellen sein.',
+            ]);
+        }
+
+        return $this->money($normalized);
+    }
+
+    private function parseOverrideReason(mixed $raw, string $prefix): string
+    {
+        $reason = is_scalar($raw) ? trim((string) $raw) : '';
+        if ($reason === '') {
+            throw ValidationException::withMessages([
+                "{$prefix}.override_reason" => 'Eine Überschreibung des regulären Produktionspreises erfordert eine Begründung.',
+            ]);
+        }
+
+        if (mb_strlen($reason) > 1000) {
+            throw ValidationException::withMessages([
+                "{$prefix}.override_reason" => 'Die Begründung darf höchstens 1000 Zeichen lang sein.',
+            ]);
+        }
+
+        return $reason;
     }
 
     private function parseQuantity(mixed $raw, string $prefix): string

@@ -19,6 +19,7 @@ final class DispoOrderInvoiceEndService
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly DispoOrderInvoiceEndSuggester $suggester,
     ) {}
 
     /**
@@ -30,12 +31,13 @@ final class DispoOrderInvoiceEndService
         User $user,
         int $expectedLockVersion,
         array $months,
+        bool $restoreAuto = false,
     ): DispoOrder {
         if (! Gate::forUser($user)->allows('updateInvoiceEndMonths', $order)) {
             abort(403);
         }
 
-        return DB::transaction(function () use ($order, $position, $user, $expectedLockVersion, $months): DispoOrder {
+        return DB::transaction(function () use ($order, $position, $user, $expectedLockVersion, $months, $restoreAuto): DispoOrder {
             $locked = $this->lockOrder($order);
             $this->assertLockVersion($locked, $expectedLockVersion);
 
@@ -64,12 +66,39 @@ final class DispoOrderInvoiceEndService
                 ]);
             }
 
-            $canonical = InvoiceEndMonthsContract::canonicalize($months);
+            if ($lockedPosition->isProductionLine()) {
+                throw ValidationException::withMessages([
+                    'position' => 'Rechnung per Ende gilt nur für Medienpositionen.',
+                ]);
+            }
+
             $before = InvoiceEndMonthsContract::canonicalize(
                 is_array($lockedPosition->invoice_end_months) ? $lockedPosition->invoice_end_months : [],
             );
+            $beforeSource = InvoiceEndMonthsContract::inferSource(
+                $before,
+                is_string($lockedPosition->invoice_end_selection_source)
+                    ? $lockedPosition->invoice_end_selection_source
+                    : null,
+            );
+
+            $suggested = $this->suggester->suggestForPosition(
+                $lockedPosition->loadMissing(['fieldValues.snapshotFieldDefinition']),
+            );
+
+            if ($restoreAuto) {
+                $canonical = $suggested;
+                $source = $suggested === null ? null : InvoiceEndMonthsContract::SOURCE_AUTO;
+            } else {
+                $canonical = InvoiceEndMonthsContract::canonicalizeOrFail($months);
+                $source = InvoiceEndMonthsContract::equals($canonical, $suggested) && $suggested !== null
+                    ? InvoiceEndMonthsContract::SOURCE_AUTO
+                    : InvoiceEndMonthsContract::SOURCE_MANUAL;
+            }
 
             $lockedPosition->invoice_end_months = $canonical;
+            $lockedPosition->invoice_end_months_suggested = $suggested;
+            $lockedPosition->invoice_end_selection_source = $source;
             $lockedPosition->save();
 
             $locked->lock_version = $locked->lock_version + 1;
@@ -84,11 +113,14 @@ final class DispoOrderInvoiceEndService
                 [
                     'position_id' => $lockedPosition->id,
                     'invoice_end_months' => $before,
+                    'invoice_end_selection_source' => $beforeSource,
                     'lock_version' => $expectedLockVersion,
                 ],
                 [
                     'position_id' => $lockedPosition->id,
                     'invoice_end_months' => $canonical,
+                    'invoice_end_selection_source' => $source,
+                    'invoice_end_months_suggested' => $suggested,
                     'lock_version' => $fresh->lock_version,
                 ],
             );

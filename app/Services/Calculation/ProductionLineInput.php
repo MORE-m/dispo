@@ -3,9 +3,10 @@
 namespace App\Services\Calculation;
 
 /**
- * BL-P5-02a: aufgelöste (gepinnte) Produktionszeile als Engine-Eingabe.
+ * BL-P5-02a / PRO-005: aufgelöste Produktionszeile als Engine-Eingabe.
  *
- * Preis und Flags stammen ausschließlich aus dem Resolver (Pin / Live-Bindung), nie aus dem Sales-Payload.
+ * Spot: Listenpreis aus Pin/Live; vereinbarter Preis darf abweichen, wenn begründet.
+ * Sonstiges: freier Preis ohne erfundenen Listenpreis.
  */
 final readonly class ProductionLineInput
 {
@@ -21,5 +22,7 @@ final readonly class ProductionLineInput
         public ?int $productionPriceListId,
         public string $productionPriceListVersion,
         public int $sort = 0,
+        public ?string $listUnitPrice = null,
+        public ?string $overrideReason = null,
     ) {}
 }

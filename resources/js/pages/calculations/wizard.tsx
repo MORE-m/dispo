@@ -4902,6 +4902,110 @@ export default function CalculationWizard({
                                                                     />
                                                                 ) : null}
 
+                                                                {positionRuntime.isFieldVisible(
+                                                                    'position_flight_period',
+                                                                ) ? (
+                                                                    <FormField
+                                                                        label={
+                                                                            (positionFields.find(
+                                                                                (
+                                                                                    field,
+                                                                                ) =>
+                                                                                    field.key ===
+                                                                                    'position_flight_period',
+                                                                            )
+                                                                                ?.label ??
+                                                                                'Flugzeitraum') +
+                                                                            (positionRuntime.isFieldRequired(
+                                                                                'position_flight_period',
+                                                                            )
+                                                                                ? ' *'
+                                                                                : '')
+                                                                        }
+                                                                        htmlFor={`flight-start-${index}`}
+                                                                        hint={
+                                                                            positionFields.find(
+                                                                                (
+                                                                                    field,
+                                                                                ) =>
+                                                                                    field.key ===
+                                                                                    'position_flight_period',
+                                                                            )
+                                                                                ?.help_text ??
+                                                                            undefined
+                                                                        }
+                                                                    >
+                                                                        <div className="grid grid-cols-2 gap-2">
+                                                                            <Input
+                                                                                id={`flight-start-${index}`}
+                                                                                type="date"
+                                                                                value={
+                                                                                    position.flight_period_start
+                                                                                }
+                                                                                disabled={
+                                                                                    !canEdit ||
+                                                                                    rulesIntegrityError !==
+                                                                                        null
+                                                                                }
+                                                                                data-test={`flight-period-start-${index}`}
+                                                                                onChange={(
+                                                                                    event,
+                                                                                ) =>
+                                                                                    updatePosition(
+                                                                                        index,
+                                                                                        {
+                                                                                            flight_period_start:
+                                                                                                event
+                                                                                                    .target
+                                                                                                    .value,
+                                                                                            period_open:
+                                                                                                !(
+                                                                                                    event
+                                                                                                        .target
+                                                                                                        .value &&
+                                                                                                    position.flight_period_end
+                                                                                                ),
+                                                                                        },
+                                                                                    )
+                                                                                }
+                                                                            />
+                                                                            <Input
+                                                                                id={`flight-end-${index}`}
+                                                                                type="date"
+                                                                                value={
+                                                                                    position.flight_period_end
+                                                                                }
+                                                                                disabled={
+                                                                                    !canEdit ||
+                                                                                    rulesIntegrityError !==
+                                                                                        null
+                                                                                }
+                                                                                data-test={`flight-period-end-${index}`}
+                                                                                onChange={(
+                                                                                    event,
+                                                                                ) =>
+                                                                                    updatePosition(
+                                                                                        index,
+                                                                                        {
+                                                                                            flight_period_end:
+                                                                                                event
+                                                                                                    .target
+                                                                                                    .value,
+                                                                                            period_open:
+                                                                                                !(
+                                                                                                    position.flight_period_start &&
+                                                                                                    event
+                                                                                                        .target
+                                                                                                        .value
+                                                                                                ),
+                                                                                        },
+                                                                                    )
+                                                                                }
+                                                                            />
+                                                                        </div>
+                                                                    </FormField>
+                                                                ) : null}
+
                                                                 {!isTkpPosition(
                                                                     position,
                                                                 ) &&
@@ -4991,109 +5095,6 @@ export default function CalculationWizard({
                                                                                         rulesIntegrityError
                                                                                     }
                                                                                 </p>
-                                                                            ) : null}
-                                                                            {positionRuntime.isFieldVisible(
-                                                                                'position_flight_period',
-                                                                            ) ? (
-                                                                                <FormField
-                                                                                    label={
-                                                                                        (positionFields.find(
-                                                                                            (
-                                                                                                field,
-                                                                                            ) =>
-                                                                                                field.key ===
-                                                                                                'position_flight_period',
-                                                                                        )
-                                                                                            ?.label ??
-                                                                                            'Flugzeitraum') +
-                                                                                        (positionRuntime.isFieldRequired(
-                                                                                            'position_flight_period',
-                                                                                        )
-                                                                                            ? ' *'
-                                                                                            : '')
-                                                                                    }
-                                                                                    htmlFor={`flight-start-${index}`}
-                                                                                    hint={
-                                                                                        positionFields.find(
-                                                                                            (
-                                                                                                field,
-                                                                                            ) =>
-                                                                                                field.key ===
-                                                                                                'position_flight_period',
-                                                                                        )
-                                                                                            ?.help_text ??
-                                                                                        undefined
-                                                                                    }
-                                                                                >
-                                                                                    <div className="grid grid-cols-2 gap-2">
-                                                                                        <Input
-                                                                                            id={`flight-start-${index}`}
-                                                                                            type="date"
-                                                                                            value={
-                                                                                                position.flight_period_start
-                                                                                            }
-                                                                                            disabled={
-                                                                                                !canEdit ||
-                                                                                                rulesIntegrityError !==
-                                                                                                    null
-                                                                                            }
-                                                                                            data-test={`flight-period-start-${index}`}
-                                                                                            onChange={(
-                                                                                                event,
-                                                                                            ) =>
-                                                                                                updatePosition(
-                                                                                                    index,
-                                                                                                    {
-                                                                                                        flight_period_start:
-                                                                                                            event
-                                                                                                                .target
-                                                                                                                .value,
-                                                                                                        period_open:
-                                                                                                            !(
-                                                                                                                event
-                                                                                                                    .target
-                                                                                                                    .value &&
-                                                                                                                position.flight_period_end
-                                                                                                            ),
-                                                                                                    },
-                                                                                                )
-                                                                                            }
-                                                                                        />
-                                                                                        <Input
-                                                                                            id={`flight-end-${index}`}
-                                                                                            type="date"
-                                                                                            value={
-                                                                                                position.flight_period_end
-                                                                                            }
-                                                                                            disabled={
-                                                                                                !canEdit ||
-                                                                                                rulesIntegrityError !==
-                                                                                                    null
-                                                                                            }
-                                                                                            data-test={`flight-period-end-${index}`}
-                                                                                            onChange={(
-                                                                                                event,
-                                                                                            ) =>
-                                                                                                updatePosition(
-                                                                                                    index,
-                                                                                                    {
-                                                                                                        flight_period_end:
-                                                                                                            event
-                                                                                                                .target
-                                                                                                                .value,
-                                                                                                        period_open:
-                                                                                                            !(
-                                                                                                                position.flight_period_start &&
-                                                                                                                event
-                                                                                                                    .target
-                                                                                                                    .value
-                                                                                                            ),
-                                                                                                    },
-                                                                                                )
-                                                                                            }
-                                                                                        />
-                                                                                    </div>
-                                                                                </FormField>
                                                                             ) : null}
                                                                             {visiblePositionTextFields.length >
                                                                                 0 ||

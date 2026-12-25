@@ -11,7 +11,7 @@ import {
 type Props = {
     positionIndex: number;
     lines: ProductionLineDraft[];
-    /** Server-Preview je Zeile (gleiche Reihenfolge); Preis ist read-only. */
+    /** Server-Preview je Zeile (gleiche Reihenfolge). */
     results?: ProductionLineResult[] | null;
     canEdit: boolean;
     /** false: Medium/Methode/Preisabschluss lässt Produktion nicht zu (Zeilen nur noch entfernbar). */
@@ -57,24 +57,44 @@ export function ProductionLinesEditor({
                 <div>
                     <h4 className="text-sm font-medium">Produktion</h4>
                     <p className="text-muted-foreground text-sm">
-                        Spotproduktion je Einheit; der Preis kommt aus der
-                        Produktionsliste des Senders und ist hier nicht
-                        änderbar.
+                        Spotproduktion nutzt den Listenpreis. Eine Abweichung
+                        braucht Begründung und Sonderfreigabe. Sonstiges hat
+                        einen freien Preis.
                     </p>
                 </div>
                 {supported && canEdit ? (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        data-test={`production-add-${positionIndex}`}
-                        onClick={() =>
-                            onChange([...lines, newProductionLine()])
-                        }
-                    >
-                        <Plus className="size-4" />
-                        Spotproduktion hinzufügen
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            data-test={`production-add-${positionIndex}`}
+                            onClick={() =>
+                                onChange([...lines, newProductionLine()])
+                            }
+                        >
+                            <Plus className="size-4" />
+                            Spotproduktion hinzufügen
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            data-test={`production-add-other-${positionIndex}`}
+                            onClick={() =>
+                                onChange([
+                                    ...lines,
+                                    newProductionLine(
+                                        crypto.randomUUID(),
+                                        'other',
+                                    ),
+                                ])
+                            }
+                        >
+                            <Plus className="size-4" />
+                            Sonstiges hinzufügen
+                        </Button>
+                    </div>
                 ) : null}
             </div>
 
@@ -102,8 +122,28 @@ export function ProductionLinesEditor({
 
             {lines.map((line, index) => {
                 const result = results?.[index];
+                const isOther = line.production_type === 'other';
                 const quantityError =
                     fieldErrors[`${prefix}.${index}.quantity`]?.[0];
+                const priceError =
+                    fieldErrors[`${prefix}.${index}.unit_price`]?.[0];
+                const reasonError =
+                    fieldErrors[`${prefix}.${index}.override_reason`]?.[0];
+                const listPrice = result?.list_unit_price ?? result?.unit_price;
+                const agreedPrice = line.unit_price ?? result?.unit_price ?? '';
+                const agreedFilled = agreedPrice.trim() !== '';
+                const listKnown =
+                    listPrice != null && String(listPrice).trim() !== '';
+                const pricesDiffer =
+                    agreedFilled &&
+                    (!listKnown ||
+                        agreedPrice.trim().replace(',', '.') !==
+                            String(listPrice).trim().replace(',', '.'));
+                const overriding =
+                    !isOther &&
+                    ((line.override_reason ?? '').trim() !== '' ||
+                        Boolean(reasonError) ||
+                        pricesDiffer);
 
                 return (
                     <div
@@ -111,7 +151,46 @@ export function ProductionLinesEditor({
                         className="grid gap-3 rounded-lg border p-3 sm:grid-cols-12"
                         data-test={`production-line-${positionIndex}-${index}`}
                     >
-                        <div className="sm:col-span-4">
+                        <div className="sm:col-span-3">
+                            <FormField
+                                label="Typ"
+                                htmlFor={`production-type-${positionIndex}-${index}`}
+                            >
+                                <select
+                                    id={`production-type-${positionIndex}-${index}`}
+                                    className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm"
+                                    value={
+                                        isOther ? 'other' : 'spot_production'
+                                    }
+                                    disabled={!canEdit}
+                                    data-test={`production-type-${positionIndex}-${index}`}
+                                    onChange={(event) => {
+                                        const nextType =
+                                            event.target.value === 'other'
+                                                ? 'other'
+                                                : 'spot_production';
+                                        update(index, {
+                                            production_type: nextType,
+                                            label:
+                                                nextType === 'other'
+                                                    ? 'Sonstiges'
+                                                    : 'Spotproduktion',
+                                            unit_price:
+                                                nextType === 'other'
+                                                    ? (line.unit_price ?? '')
+                                                    : undefined,
+                                            override_reason: '',
+                                        });
+                                    }}
+                                >
+                                    <option value="spot_production">
+                                        Spotproduktion
+                                    </option>
+                                    <option value="other">Sonstiges</option>
+                                </select>
+                            </FormField>
+                        </div>
+                        <div className="sm:col-span-3">
                             <FormField
                                 label="Bezeichnung"
                                 htmlFor={`production-label-${positionIndex}-${index}`}
@@ -155,22 +234,38 @@ export function ProductionLinesEditor({
                         </div>
                         <div className="sm:col-span-2">
                             <FormField
-                                label="Einzelpreis"
+                                label={isOther ? 'Einzelpreis' : 'Listenpreis'}
                                 htmlFor={`production-unit-price-${positionIndex}-${index}`}
+                                error={priceError}
                             >
-                                <Input
-                                    id={`production-unit-price-${positionIndex}-${index}`}
-                                    readOnly
-                                    tabIndex={-1}
-                                    value={
-                                        result?.unit_price
-                                            ? money(result.unit_price)
-                                            : previewLoading
-                                              ? '…'
-                                              : '–'
-                                    }
-                                    data-test={`production-unit-price-${positionIndex}-${index}`}
-                                />
+                                {isOther ? (
+                                    <Input
+                                        id={`production-unit-price-${positionIndex}-${index}`}
+                                        inputMode="decimal"
+                                        value={line.unit_price ?? ''}
+                                        disabled={!canEdit}
+                                        data-test={`production-unit-price-${positionIndex}-${index}`}
+                                        onChange={(event) =>
+                                            update(index, {
+                                                unit_price: event.target.value,
+                                            })
+                                        }
+                                    />
+                                ) : (
+                                    <Input
+                                        id={`production-unit-price-${positionIndex}-${index}`}
+                                        readOnly
+                                        tabIndex={-1}
+                                        value={
+                                            listPrice
+                                                ? money(listPrice)
+                                                : previewLoading
+                                                  ? '…'
+                                                  : '–'
+                                        }
+                                        data-test={`production-unit-price-${positionIndex}-${index}`}
+                                    />
+                                )}
                             </FormField>
                         </div>
                         <div className="sm:col-span-2">
@@ -193,6 +288,55 @@ export function ProductionLinesEditor({
                                 />
                             </FormField>
                         </div>
+                        {!isOther ? (
+                            <div className="sm:col-span-4">
+                                <FormField
+                                    label="Vereinbarter Preis"
+                                    htmlFor={`production-agreed-price-${positionIndex}-${index}`}
+                                >
+                                    <Input
+                                        id={`production-agreed-price-${positionIndex}-${index}`}
+                                        inputMode="decimal"
+                                        value={line.unit_price ?? ''}
+                                        disabled={!canEdit}
+                                        placeholder={
+                                            listPrice
+                                                ? money(listPrice)
+                                                : 'Listenpreis'
+                                        }
+                                        data-test={`production-agreed-price-${positionIndex}-${index}`}
+                                        onChange={(event) =>
+                                            update(index, {
+                                                unit_price: event.target.value,
+                                            })
+                                        }
+                                    />
+                                </FormField>
+                            </div>
+                        ) : null}
+                        {!isOther && overriding ? (
+                            <div className="sm:col-span-8">
+                                <FormField
+                                    label="Begründung der Preisabweichung"
+                                    htmlFor={`production-override-reason-${positionIndex}-${index}`}
+                                    error={reasonError}
+                                >
+                                    <Input
+                                        id={`production-override-reason-${positionIndex}-${index}`}
+                                        value={line.override_reason ?? ''}
+                                        maxLength={1000}
+                                        disabled={!canEdit}
+                                        data-test={`production-override-reason-${positionIndex}-${index}`}
+                                        onChange={(event) =>
+                                            update(index, {
+                                                override_reason:
+                                                    event.target.value,
+                                            })
+                                        }
+                                    />
+                                </FormField>
+                            </div>
+                        ) : null}
                         <div className="flex items-end sm:col-span-2">
                             {canEdit ? (
                                 <Button

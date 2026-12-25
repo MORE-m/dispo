@@ -50,37 +50,46 @@ describe('DispoOrderInvoiceEndMonths', () => {
         });
     });
 
-    it('shows 12 german month options and saves selection', async () => {
+    it('keeps german month labels and saves a year-month selection', async () => {
         render(
             <DispoOrderInvoiceEndMonths
                 orderId={1}
                 positionId={9}
                 lockVersion={3}
-                months={null}
+                months={['2026-03']}
+                suggestedMonths={['2026-03']}
+                selectionSource="auto"
                 periodState="concrete"
                 canEdit
             />,
         );
 
         expect(INVOICE_END_MONTH_OPTIONS).toHaveLength(12);
-        expect(screen.getByText('Januar')).toBeInTheDocument();
-        expect(screen.getByText('Dezember')).toBeInTheDocument();
+        expect(screen.getByText('März 2026 ×')).toBeInTheDocument();
         expect(
-            screen.getByTestId('dispo-order-invoice-end-hint-required'),
-        ).toBeInTheDocument();
+            screen.getByTestId('dispo-order-invoice-end-source'),
+        ).toHaveTextContent('Automatisch');
 
-        fireEvent.click(screen.getByTestId('dispo-order-invoice-end-month-3'));
+        fireEvent.change(
+            screen.getByTestId('dispo-order-invoice-end-month-input'),
+            { target: { value: '2026-04' } },
+        );
+        fireEvent.click(screen.getByTestId('dispo-order-invoice-end-add'));
         fireEvent.click(screen.getByTestId('dispo-order-invoice-end-save'));
 
         await waitFor(() => {
             expect(mockJsonPut).toHaveBeenCalledWith(
                 '/dispoauftraege/1/positionen/9/rechnung-per-ende',
-                { lock_version: 3, months: [3] },
+                {
+                    lock_version: 3,
+                    months: ['2026-03', '2026-04'],
+                    restore_auto: false,
+                },
             );
         });
     });
 
-    it('renders read-only labels when not editable', () => {
+    it('renders historical month numbers without inventing a year', () => {
         render(
             <DispoOrderInvoiceEndMonths
                 orderId={1}
@@ -88,6 +97,7 @@ describe('DispoOrderInvoiceEndMonths', () => {
                 lockVersion={3}
                 months={[1, 12]}
                 monthLabels={['Januar', 'Dezember']}
+                selectionSource="legacy"
                 periodState="concrete"
                 canEdit={false}
             />,
@@ -115,6 +125,23 @@ describe('DispoOrderInvoiceEndMonths', () => {
 
         expect(
             screen.getByTestId('dispo-order-invoice-end-hint-open'),
+        ).toBeInTheDocument();
+    });
+
+    it('shows the required hint when concrete period has no months', () => {
+        render(
+            <DispoOrderInvoiceEndMonths
+                orderId={1}
+                positionId={9}
+                lockVersion={3}
+                months={null}
+                periodState="concrete"
+                canEdit
+            />,
+        );
+
+        expect(
+            screen.getByTestId('dispo-order-invoice-end-hint-required'),
         ).toBeInTheDocument();
     });
 });

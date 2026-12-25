@@ -171,6 +171,11 @@ class DispoUx02FinalIntegrationTest extends TestCase
             ->createFromCalculation($calculation, $calculation->positions()->pluck('id')->all(), $creator)
             ->order
             ->fresh(['positions']);
+        $order->positions()->update([
+            'invoice_end_months' => null,
+            'invoice_end_selection_source' => 'manual',
+        ]);
+        $order->refresh();
 
         $evaluation = app(DispoOrderCompletionReadiness::class)->evaluate($order);
         $invoiceCheck = collect($evaluation['checks'])->firstWhere('key', 'invoice_end_months');

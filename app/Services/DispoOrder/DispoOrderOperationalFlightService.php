@@ -23,6 +23,7 @@ final class DispoOrderOperationalFlightService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly DispoOrderCampaignPeriodDeriver $campaignPeriodDeriver,
+        private readonly DispoOrderInvoiceEndSuggester $invoiceEndSuggester,
     ) {}
 
     public function update(
@@ -100,6 +101,9 @@ final class DispoOrderOperationalFlightService
             $derived = $this->campaignPeriodDeriver->deriveAndPersist($locked);
             $locked->operational_campaign_starts_on = $derived->start;
             $locked->operational_campaign_ends_on = $derived->end;
+            $this->invoiceEndSuggester->applyForPosition(
+                $lockedPosition->fresh(['fieldValues.snapshotFieldDefinition']) ?? $lockedPosition,
+            );
 
             $locked->lock_version = $locked->lock_version + 1;
             $locked->save();
