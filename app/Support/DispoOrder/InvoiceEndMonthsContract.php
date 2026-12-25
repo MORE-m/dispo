@@ -157,36 +157,38 @@ final class InvoiceEndMonthsContract
 
     /**
      * @param  list<mixed>  $months
-     * @return list<int|string>|null
+     * @return list<string>|null
      */
     public static function canonicalizeOrFail(array $months, string $field = 'months'): ?array
+    {
+        return self::canonicalizeYearMonthsOrFail($months, $field);
+    }
+
+    /**
+     * Schreibpfad: nur eindeutige Jahr-Monate `YYYY-MM`.
+     * Historische Monatsnummern bleiben lesbar, dürfen aber nicht neu gespeichert werden.
+     *
+     * @param  list<mixed>  $months
+     * @return list<string>|null
+     */
+    public static function canonicalizeYearMonthsOrFail(array $months, string $field = 'months'): ?array
     {
         if ($months === []) {
             return null;
         }
 
         foreach ($months as $month) {
-            if (! self::isYearMonth($month) && ! self::isLegacyMonth($month)) {
+            if (self::isLegacyMonth($month)) {
                 throw ValidationException::withMessages([
-                    $field => 'Rechnungsmonate müssen als Monat 1–12 oder als Jahr-Monat YYYY-MM angegeben werden.',
+                    $field => 'Neue Rechnungsmonate müssen als Jahr-Monat YYYY-MM angegeben werden.',
                 ]);
             }
-        }
 
-        $hasLegacy = false;
-        $hasYearMonth = false;
-        foreach ($months as $month) {
-            if (self::isYearMonth($month)) {
-                $hasYearMonth = true;
-            } else {
-                $hasLegacy = true;
+            if (! self::isYearMonth($month)) {
+                throw ValidationException::withMessages([
+                    $field => 'Rechnungsmonate müssen als Jahr-Monat YYYY-MM angegeben werden.',
+                ]);
             }
-        }
-
-        if ($hasLegacy && $hasYearMonth) {
-            throw ValidationException::withMessages([
-                $field => 'Historische Monatsnummern und Jahr-Monate dürfen nicht gemischt werden.',
-            ]);
         }
 
         $canonical = self::canonicalize($months);
@@ -196,6 +198,7 @@ final class InvoiceEndMonthsContract
             ]);
         }
 
+        /** @var list<string> $canonical */
         return $canonical;
     }
 

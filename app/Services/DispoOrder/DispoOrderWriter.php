@@ -400,20 +400,37 @@ final class DispoOrderWriter
      */
     private function copyRevisionOperationalPositionState(DispoOrder $order, DispoOrder $predecessor): void
     {
-        $predecessor->loadMissing(['positions', 'productionLines']);
-        $order->loadMissing(['positions']);
+        $predecessorMediaByCalcId = [];
+        $predecessorRows = DispoOrderPosition::query()
+            ->where('dispo_order_id', $predecessor->id)
+            ->orderBy('sort')
+            ->orderBy('id')
+            ->get();
 
-        $predecessorByCalcId = [];
-        foreach ($predecessor->positions as $predecessorPosition) {
+        foreach ($predecessorRows as $predecessorPosition) {
+            if ($predecessorPosition->isProductionLine()) {
+                continue;
+            }
+
             $calcId = (int) $predecessorPosition->calculation_position_id;
-            if ($calcId > 0) {
-                $predecessorByCalcId[$calcId] = $predecessorPosition;
+            if ($calcId > 0 && ! isset($predecessorMediaByCalcId[$calcId])) {
+                $predecessorMediaByCalcId[$calcId] = $predecessorPosition;
             }
         }
 
-        foreach ($order->positions as $position) {
+        $orderRows = DispoOrderPosition::query()
+            ->where('dispo_order_id', $order->id)
+            ->orderBy('sort')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($orderRows as $position) {
+            if ($position->isProductionLine()) {
+                continue;
+            }
+
             $calcId = (int) $position->calculation_position_id;
-            $source = $predecessorByCalcId[$calcId] ?? null;
+            $source = $predecessorMediaByCalcId[$calcId] ?? null;
             if ($source === null) {
                 continue;
             }
@@ -431,6 +448,9 @@ final class DispoOrderWriter
                 );
             $position->save();
         }
+
+        $order->unsetRelation('positions');
+        $order->unsetRelation('productionLines');
     }
 
     private function isUniqueRevisesViolation(QueryException $exception): bool

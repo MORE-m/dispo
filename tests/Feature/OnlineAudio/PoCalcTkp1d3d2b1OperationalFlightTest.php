@@ -115,7 +115,7 @@ class PoCalcTkp1d3d2b1OperationalFlightTest extends TestCase
             $position->fresh(),
             $disposition,
             $order->fresh()->lock_version,
-            [4],
+            ['2026-04'],
         );
 
         $order = app(DispoOrderOperationalStatusService::class)->transition(

@@ -118,13 +118,10 @@ class DispoUx02FinalIntegrationTest extends TestCase
         $order = $ops->transition($order, $disposition, $order->lock_version, DispoOrderStatus::InProgress);
 
         $media = $order->positions()->firstOrFail();
-        $order = app(DispoOrderInvoiceEndService::class)->update(
-            $order,
-            $media,
-            $disposition,
-            $order->lock_version,
-            [3],
-        );
+        $media->invoice_end_months = [3];
+        $media->invoice_end_selection_source = 'legacy';
+        $media->save();
+        $order->refresh();
         $order = $ops->transition($order->fresh(), $disposition, $order->fresh()->lock_version, DispoOrderStatus::Disposed);
 
         $allPositions = DispoOrderPosition::query()
@@ -411,5 +408,271 @@ class DispoUx02FinalIntegrationTest extends TestCase
             app(DispoOrderCampaignPeriodDeriver::class)->positionHasBindingPlannerPeriod($position->fresh()),
         );
         $this->assertFalse(OperationalFlightContract::positionHasValidFlight($position->fresh()));
+    }
+
+    #[Test]
+    public function rev_final_01_revision_keeps_media_state_when_production_shares_calc_position(): void
+    {
+        $catalog = $this->createSpotClassicCatalog();
+        $this->createActiveProductionPriceList($catalog['hamburg'], '150.00');
+        $creator = User::factory()->role(Role::Sales)->create();
+        $approver = User::factory()->role(Role::Sales)->create();
+        $disposition = User::factory()->role(Role::Disposition)->create();
+
+        $fpHeader = (string) app(ConfigurationSnapshotFreezeService::class)
+            ->resolveLiveSchemaForCalculationV3()['schema_fingerprint'];
+        $fpPos = (string) app(ConfigurationSnapshotFreezeService::class)
+            ->resolveLivePositionSchema((int) $catalog['medium']->id)['schema_fingerprint'];
+
+        $calculation = app(CalculationWriter::class)->create([
+            'planning_mode' => 'manual',
+            'customer_name' => 'REV-FINAL-01 Radio GmbH',
+            'invoice_recipient' => 'customer',
+            'campaign' => 'REV-FINAL-01 Revision',
+            'product_title' => 'Werbespot',
+            'order_discount_percent' => '0',
+            'schema_fingerprint' => $fpHeader,
+            'positions' => [[
+                'inventory_id' => $catalog['hamburg']->id,
+                'advertising_medium_id' => $catalog['medium']->id,
+                'schema_fingerprint' => $fpPos,
+                'spot_method' => 'average',
+                'length_seconds' => 30,
+                'total_spot_count' => 10,
+                'position_discount_percent' => '0',
+                'ae_percent' => '0',
+                'plan_rows' => [['hour' => 8, 'day_group' => 'mo_fr']],
+                'time_ranges' => [[
+                    'start_hour' => 8,
+                    'end_hour_exclusive' => 9,
+                    'day_group' => 'mo_fr',
+                    'spot_count' => 10,
+                ]],
+                'dynamic_field_values' => [
+                    'period_open' => false,
+                    'position_flight_period' => [
+                        'start' => '2027-03-01',
+                        'end' => '2027-03-14',
+                    ],
+                ],
+                'production_lines' => [
+                    [
+                        'client_key' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                        'production_type' => 'spot_production',
+                        'quantity' => '1',
+                    ],
+                    [
+                        'client_key' => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                        'production_type' => 'spot_production',
+                        'quantity' => '2',
+                    ],
+                ],
+            ]],
+        ], $creator);
+
+        $order = app(DispoOrderWriter::class)
+            ->createFromCalculation(
+                $calculation,
+                $calculation->positions()->pluck('id')->all(),
+                $creator,
+            )
+            ->order
+            ->fresh(['positions', 'productionLines']);
+
+        $this->assertCount(1, $order->positions);
+        $this->assertCount(2, $order->productionLines);
+        $this->assertSame(
+            $order->positions->first()->calculation_position_id,
+            $order->productionLines->first()->calculation_position_id,
+        );
+
+        $order = $this->seedCustomerConfirmationException($order, $creator);
+        $approvals = app(DispoOrderApprovalService::class);
+        $submitted = $approvals->submit($order, $creator, $order->lock_version);
+        $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
+        $order = app(DispoOrderOperationalStatusService::class)->transition(
+            $order,
+            $disposition,
+            $order->lock_version,
+            DispoOrderStatus::InProgress,
+        );
+
+        $media = $order->positions()->firstOrFail();
+        $order = app(DispoOrderOperationalFlightService::class)->update(
+            $order,
+            $media,
+            $disposition,
+            $order->lock_version,
+            '2027-04-05',
+            '2027-04-20',
+        );
+        $media->refresh();
+        $this->assertSame(['2027-04'], $media->invoice_end_months);
+        $this->assertSame('auto', $media->invoice_end_selection_source);
+
+        $order = app(DispoOrderInvoiceEndService::class)->update(
+            $order->fresh(),
+            $media->fresh(),
+            $disposition,
+            $order->fresh()->lock_version,
+            ['2027-06'],
+        );
+        $media = $order->positions()->firstOrFail();
+        $media->period_unknown_exception = true;
+        $media->period_unknown_reason = 'Flight folgt vom Kunden';
+        $media->save();
+
+        $productionBefore = $order->fresh(['productionLines'])->productionLines
+            ->map(fn (DispoOrderPosition $line): array => [
+                'id' => $line->id,
+                'calculation_position_id' => $line->calculation_position_id,
+                'invoice_end_months' => $line->invoice_end_months,
+                'operational_flight_start' => $line->operational_flight_start?->toDateString(),
+            ])
+            ->all();
+
+        $order->refresh();
+        $order->status = DispoOrderStatus::ApprovalRejected;
+        $order->save();
+
+        $revision = app(DispoOrderWriter::class)->createRevision(
+            $order->fresh(),
+            $calculation->fresh(['positions']),
+            $calculation->positions()->pluck('id')->all(),
+            $creator,
+        )->order->fresh(['positions', 'productionLines']);
+
+        $revisionMedia = $revision->positions()->firstOrFail();
+        $this->assertCount(1, $revision->positions);
+        $this->assertCount(2, $revision->productionLines);
+        $this->assertSame('2027-04-05', $revisionMedia->operational_flight_start?->toDateString());
+        $this->assertSame('2027-04-20', $revisionMedia->operational_flight_end?->toDateString());
+        $this->assertTrue((bool) $revisionMedia->period_unknown_exception);
+        $this->assertSame('Flight folgt vom Kunden', $revisionMedia->period_unknown_reason);
+        $this->assertSame(['2027-06'], $revisionMedia->invoice_end_months);
+        $this->assertSame('manual', $revisionMedia->invoice_end_selection_source);
+        $this->assertSame(['2027-04'], $revisionMedia->invoice_end_months_suggested);
+        $this->assertSame('2027-04-05', $revision->operational_campaign_starts_on?->toDateString());
+        $this->assertSame('2027-04-20', $revision->operational_campaign_ends_on?->toDateString());
+
+        foreach ($revision->productionLines as $productionLine) {
+            $this->assertSame($revisionMedia->calculation_position_id, $productionLine->calculation_position_id);
+            $this->assertNull($productionLine->invoice_end_months);
+            $this->assertNull($productionLine->operational_flight_start);
+            $this->assertFalse((bool) $productionLine->period_unknown_exception);
+        }
+
+        $this->assertSame(['2027-06'], $order->fresh()->positions()->firstOrFail()->invoice_end_months);
+        $this->assertSame($productionBefore, $order->fresh(['productionLines'])->productionLines
+            ->map(fn (DispoOrderPosition $line): array => [
+                'id' => $line->id,
+                'calculation_position_id' => $line->calculation_position_id,
+                'invoice_end_months' => $line->invoice_end_months,
+                'operational_flight_start' => $line->operational_flight_start?->toDateString(),
+            ])
+            ->all());
+    }
+
+    #[Test]
+    public function rev_final_01_revision_recalculates_auto_invoice_months_from_copied_flight(): void
+    {
+        $catalog = $this->createSpotClassicCatalog();
+        $this->createActiveProductionPriceList($catalog['hamburg'], '150.00');
+        $creator = User::factory()->role(Role::Sales)->create();
+        $approver = User::factory()->role(Role::Sales)->create();
+        $disposition = User::factory()->role(Role::Disposition)->create();
+
+        $fpHeader = (string) app(ConfigurationSnapshotFreezeService::class)
+            ->resolveLiveSchemaForCalculationV3()['schema_fingerprint'];
+        $fpPos = (string) app(ConfigurationSnapshotFreezeService::class)
+            ->resolveLivePositionSchema((int) $catalog['medium']->id)['schema_fingerprint'];
+
+        $calculation = app(CalculationWriter::class)->create([
+            'planning_mode' => 'manual',
+            'customer_name' => 'REV-FINAL-01 Auto GmbH',
+            'invoice_recipient' => 'customer',
+            'order_discount_percent' => '0',
+            'schema_fingerprint' => $fpHeader,
+            'positions' => [[
+                'inventory_id' => $catalog['hamburg']->id,
+                'advertising_medium_id' => $catalog['medium']->id,
+                'schema_fingerprint' => $fpPos,
+                'spot_method' => 'average',
+                'length_seconds' => 30,
+                'total_spot_count' => 10,
+                'position_discount_percent' => '0',
+                'ae_percent' => '0',
+                'plan_rows' => [['hour' => 8, 'day_group' => 'mo_fr']],
+                'time_ranges' => [[
+                    'start_hour' => 8,
+                    'end_hour_exclusive' => 9,
+                    'day_group' => 'mo_fr',
+                    'spot_count' => 10,
+                ]],
+                'dynamic_field_values' => [
+                    'period_open' => false,
+                    'position_flight_period' => [
+                        'start' => '2027-03-01',
+                        'end' => '2027-03-31',
+                    ],
+                ],
+                'production_lines' => [[
+                    'client_key' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                    'production_type' => 'spot_production',
+                    'quantity' => '1',
+                ]],
+            ]],
+        ], $creator);
+
+        $order = app(DispoOrderWriter::class)
+            ->createFromCalculation(
+                $calculation,
+                $calculation->positions()->pluck('id')->all(),
+                $creator,
+            )
+            ->order
+            ->fresh();
+        $order = $this->seedCustomerConfirmationException($order, $creator);
+        $approvals = app(DispoOrderApprovalService::class);
+        $submitted = $approvals->submit($order, $creator, $order->lock_version);
+        $order = $approvals->approve($submitted, $approver, $submitted->lock_version, null, true);
+        $order = app(DispoOrderOperationalStatusService::class)->transition(
+            $order,
+            $disposition,
+            $order->lock_version,
+            DispoOrderStatus::InProgress,
+        );
+
+        $media = $order->positions()->firstOrFail();
+        $this->assertSame(['2027-03'], $media->invoice_end_months);
+        $order = app(DispoOrderOperationalFlightService::class)->update(
+            $order,
+            $media,
+            $disposition,
+            $order->lock_version,
+            '2027-05-10',
+            '2027-06-02',
+        );
+        $this->assertSame(['2027-05', '2027-06'], $media->fresh()->invoice_end_months);
+        $this->assertSame('auto', $media->fresh()->invoice_end_selection_source);
+
+        $order->refresh();
+        $order->status = DispoOrderStatus::ApprovalRejected;
+        $order->save();
+
+        $revision = app(DispoOrderWriter::class)->createRevision(
+            $order->fresh(),
+            $calculation->fresh(['positions']),
+            $calculation->positions()->pluck('id')->all(),
+            $creator,
+        )->order->fresh(['positions']);
+
+        $revisionMedia = $revision->positions()->firstOrFail();
+        $this->assertSame('2027-05-10', $revisionMedia->operational_flight_start?->toDateString());
+        $this->assertSame('2027-06-02', $revisionMedia->operational_flight_end?->toDateString());
+        $this->assertSame(['2027-05', '2027-06'], $revisionMedia->invoice_end_months);
+        $this->assertSame(['2027-05', '2027-06'], $revisionMedia->invoice_end_months_suggested);
+        $this->assertSame('auto', $revisionMedia->invoice_end_selection_source);
+        $this->assertNull($revision->productionLines()->firstOrFail()->invoice_end_months);
     }
 }

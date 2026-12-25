@@ -180,7 +180,7 @@ class DispoOrderCompletedReopenCancellationConcurrencyTest extends TestCase
             $position,
             $disposition,
             $order->lock_version,
-            [3],
+            ['2026-03'],
         );
         $order = $ops->transition($order, $disposition, $order->lock_version, DispoOrderStatus::Disposed);
         $order = app(DispoOrderCompletionService::class)->complete(

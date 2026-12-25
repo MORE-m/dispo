@@ -121,9 +121,20 @@ export function DispoOrderInvoiceEndMonths({
     const historical = selected.some(
         (value) => typeof value === 'number' || /^\d{1,2}$/.test(String(value)),
     );
+    const yearMonthSelection = selected.filter(isYearMonth);
 
     async function save(next: InvoiceMonth[], restoreAuto = false) {
         if (submitting || !canEdit) {
+            return;
+        }
+        if (
+            !restoreAuto &&
+            next.some(
+                (value) =>
+                    typeof value === 'number' ||
+                    /^\d{1,2}$/.test(String(value)),
+            )
+        ) {
             return;
         }
 
@@ -250,9 +261,13 @@ export function DispoOrderInvoiceEndMonths({
                         )}
                     </div>
                     {historical ? (
-                        <p className="text-muted-foreground text-xs">
+                        <p
+                            className="text-muted-foreground text-xs"
+                            data-test="dispo-order-invoice-end-legacy-hint"
+                        >
                             Historische Monate bleiben ohne erfundenes Jahr
-                            lesbar. Eine Änderung speichert Jahr-Monate.
+                            lesbar. Zum Speichern bitte eindeutige Jahr-Monate
+                            wählen.
                         </p>
                     ) : null}
                     <div className="flex flex-wrap items-center gap-2">
@@ -288,8 +303,8 @@ export function DispoOrderInvoiceEndMonths({
                             size="sm"
                             variant="outline"
                             data-test="dispo-order-invoice-end-save"
-                            disabled={submitting}
-                            onClick={() => void save(selected)}
+                            disabled={submitting || historical}
+                            onClick={() => void save(yearMonthSelection)}
                         >
                             Speichern
                         </Button>

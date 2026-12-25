@@ -89,6 +89,44 @@ describe('DispoOrderInvoiceEndMonths', () => {
         });
     });
 
+    it('requires unique year-months before saving historical values', async () => {
+        render(
+            <DispoOrderInvoiceEndMonths
+                orderId={1}
+                positionId={9}
+                lockVersion={3}
+                months={[3]}
+                selectionSource="legacy"
+                periodState="concrete"
+                canEdit
+            />,
+        );
+
+        expect(screen.getByText('März ×')).toBeInTheDocument();
+        expect(
+            screen.getByTestId('dispo-order-invoice-end-legacy-hint'),
+        ).toBeInTheDocument();
+        expect(screen.getByTestId('dispo-order-invoice-end-save')).toBeDisabled();
+
+        fireEvent.change(
+            screen.getByTestId('dispo-order-invoice-end-month-input'),
+            { target: { value: '2027-03' } },
+        );
+        fireEvent.click(screen.getByTestId('dispo-order-invoice-end-add'));
+        fireEvent.click(screen.getByTestId('dispo-order-invoice-end-save'));
+
+        await waitFor(() => {
+            expect(mockJsonPut).toHaveBeenCalledWith(
+                '/dispoauftraege/1/positionen/9/rechnung-per-ende',
+                {
+                    lock_version: 3,
+                    months: ['2027-03'],
+                    restore_auto: false,
+                },
+            );
+        });
+    });
+
     it('renders historical month numbers without inventing a year', () => {
         render(
             <DispoOrderInvoiceEndMonths

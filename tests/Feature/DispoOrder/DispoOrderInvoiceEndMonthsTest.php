@@ -161,37 +161,37 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
 
         $this->actingAs($disposition)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [3, 1]],
+            ['lock_version' => $order->lock_version, 'months' => ['2026-03', '2026-01']],
         )->assertOk();
 
         $order->refresh();
         $position->refresh();
-        $this->assertSame([1, 3], $position->invoice_end_months);
+        $this->assertSame(['2026-01', '2026-03'], $position->invoice_end_months);
         $this->assertSame($order->lock_version, $order->getOriginal('lock_version') ?: $order->lock_version);
 
         $admin = User::factory()->role(Role::Admin)->create();
         $this->actingAs($admin)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [12]],
+            ['lock_version' => $order->lock_version, 'months' => ['2026-12']],
         )->assertOk();
 
         $order->refresh();
         $management = User::factory()->role(Role::Management)->create();
         $this->actingAs($management)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [2, 4]],
+            ['lock_version' => $order->lock_version, 'months' => ['2026-02', '2026-04']],
         )->assertOk();
 
         $sales = User::factory()->role(Role::Sales)->create();
         $this->actingAs($sales)->putJson(
             route('dispo-orders.positions.invoice-end', [$order->fresh(), $position]),
-            ['lock_version' => $order->fresh()->lock_version, 'months' => [5]],
+            ['lock_version' => $order->fresh()->lock_version, 'months' => ['2026-05']],
         )->assertForbidden();
 
         $pm = User::factory()->role(Role::ProductManagement)->create();
         $this->actingAs($pm)->putJson(
             route('dispo-orders.positions.invoice-end', [$order->fresh(), $position]),
-            ['lock_version' => $order->fresh()->lock_version, 'months' => [5]],
+            ['lock_version' => $order->fresh()->lock_version, 'months' => ['2026-05']],
         )->assertForbidden();
     }
 
@@ -210,7 +210,7 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
             }
             $this->actingAs($disposition)->putJson(
                 route('dispo-orders.positions.invoice-end', [$order, $position]),
-                ['lock_version' => $order->lock_version, 'months' => [1]],
+                ['lock_version' => $order->lock_version, 'months' => ['2026-01']],
             )->assertOk();
             $order->refresh();
         }
@@ -218,7 +218,7 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
         $order = $ops->transition($order, $disposition, $order->lock_version, DispoOrderStatus::Disposed);
         $this->actingAs($disposition)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [2]],
+            ['lock_version' => $order->lock_version, 'months' => ['2026-02']],
         )->assertUnprocessable();
     }
 
@@ -243,18 +243,23 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
 
         $this->actingAs($disposition)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [3, 3]],
+            ['lock_version' => $order->lock_version, 'months' => [3]],
+        )->assertUnprocessable();
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.invoice-end', [$order, $position]),
+            ['lock_version' => $order->lock_version, 'months' => ['2026-03', '2026-03']],
         )->assertUnprocessable();
 
         $before = $order->lock_version;
         $this->actingAs($disposition)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [12, 1, 6]],
+            ['lock_version' => $order->lock_version, 'months' => ['2026-12', '2026-01', '2026-06']],
         )->assertOk();
 
         $position->refresh();
         $order->refresh();
-        $this->assertSame([1, 6, 12], $position->invoice_end_months);
+        $this->assertSame(['2026-01', '2026-06', '2026-12'], $position->invoice_end_months);
         $this->assertSame($before + 1, $order->lock_version);
         $this->assertDatabaseHas('audit_events', [
             'action' => 'dispo_order.invoice_end_months_updated',
@@ -279,7 +284,7 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
 
         $this->actingAs($disposition)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version + 5, 'months' => [1]],
+            ['lock_version' => $order->lock_version + 5, 'months' => ['2026-01']],
         )->assertStatus(409);
 
         $this->assertSame(
@@ -299,7 +304,35 @@ class DispoOrderInvoiceEndMonthsTest extends TestCase
 
         $this->actingAs($disposition)->putJson(
             route('dispo-orders.positions.invoice-end', [$order, $position]),
-            ['lock_version' => $order->lock_version, 'months' => [5]],
+            ['lock_version' => $order->lock_version, 'months' => ['2026-05']],
         )->assertOk();
+    }
+
+    public function test_historical_month_numbers_remain_readable_and_cannot_be_rewritten(): void
+    {
+        ['order' => $order, 'position' => $position, 'disposition' => $disposition] = $this->orderInProgressWithConcretePeriod();
+
+        $position->invoice_end_months = [3, 1];
+        $position->invoice_end_selection_source = 'legacy';
+        $position->save();
+
+        $this->assertSame([3, 1], $position->fresh()->invoice_end_months);
+        $this->assertSame('legacy', $position->fresh()->invoice_end_selection_source);
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.invoice-end', [$order, $position]),
+            ['lock_version' => $order->lock_version, 'months' => [3, 1]],
+        )->assertUnprocessable();
+
+        $this->assertSame([3, 1], $position->fresh()->invoice_end_months);
+
+        $this->actingAs($disposition)->putJson(
+            route('dispo-orders.positions.invoice-end', [$order, $position]),
+            ['lock_version' => $order->fresh()->lock_version, 'months' => ['2026-03', '2026-01']],
+        )->assertOk();
+
+        $position->refresh();
+        $this->assertSame(['2026-01', '2026-03'], $position->invoice_end_months);
+        $this->assertSame('manual', $position->invoice_end_selection_source);
     }
 }

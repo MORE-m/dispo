@@ -43,41 +43,31 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
             }
 
             $seen = [];
-            $hasLegacy = false;
-            $hasYearMonth = false;
 
             foreach ($months as $index => $month) {
-                if (! InvoiceEndMonthsContract::isYearMonth($month)
-                    && ! InvoiceEndMonthsContract::isLegacyMonth($month)
-                ) {
+                if (InvoiceEndMonthsContract::isLegacyMonth($month)) {
                     $validator->errors()->add(
                         'months.'.$index,
-                        'Rechnungsmonate müssen als Monat 1–12 oder als Jahr-Monat YYYY-MM angegeben werden.',
+                        'Neue Rechnungsmonate müssen als Jahr-Monat YYYY-MM angegeben werden.',
                     );
 
                     continue;
                 }
 
-                $key = InvoiceEndMonthsContract::isYearMonth($month)
-                    ? (string) $month
-                    : (string) (int) $month;
+                if (! InvoiceEndMonthsContract::isYearMonth($month)) {
+                    $validator->errors()->add(
+                        'months.'.$index,
+                        'Rechnungsmonate müssen als Jahr-Monat YYYY-MM angegeben werden.',
+                    );
+
+                    continue;
+                }
+
+                $key = (string) $month;
                 if (isset($seen[$key])) {
                     $validator->errors()->add('months.'.$index, 'Rechnungsmonate dürfen nicht doppelt vorkommen.');
                 }
                 $seen[$key] = true;
-
-                if (InvoiceEndMonthsContract::isYearMonth($month)) {
-                    $hasYearMonth = true;
-                } else {
-                    $hasLegacy = true;
-                }
-            }
-
-            if ($hasLegacy && $hasYearMonth) {
-                $validator->errors()->add(
-                    'months',
-                    'Historische Monatsnummern und Jahr-Monate dürfen nicht gemischt werden.',
-                );
             }
         });
     }
@@ -113,7 +103,7 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
     }
 
     /**
-     * @return list<int|string>
+     * @return list<string>
      */
     public function months(): array
     {
@@ -121,13 +111,7 @@ class UpdateInvoiceEndMonthsRequest extends FormRequest
         $months = $this->validated('months') ?? [];
 
         return array_map(
-            static function (mixed $month): int|string {
-                if (InvoiceEndMonthsContract::isYearMonth($month)) {
-                    return (string) $month;
-                }
-
-                return (int) $month;
-            },
+            static fn (mixed $month): string => (string) $month,
             $months,
         );
     }

@@ -104,7 +104,7 @@ class DispoOrderCompletionTest extends TestCase
         return compact('order', 'disposition', 'creator', 'admin', 'management', 'catalog');
     }
 
-    private function fillInvoiceMonths(DispoOrder $order, User $actor, array $months = [3]): DispoOrder
+    private function fillInvoiceMonths(DispoOrder $order, User $actor, array $months = ['2026-03']): DispoOrder
     {
         // disposed is not editable – reopen first
         $ops = app(DispoOrderOperationalStatusService::class);
@@ -131,7 +131,7 @@ class DispoOrderCompletionTest extends TestCase
     public function test_happy_path_disposition_completes_when_ready(): void
     {
         ['order' => $order, 'disposition' => $disposition] = $this->disposedOrder();
-        $order = $this->fillInvoiceMonths($order, $disposition, [1, 3]);
+        $order = $this->fillInvoiceMonths($order, $disposition, ['2026-01', '2026-03']);
         $before = $order->lock_version;
 
         $this->actingAs($disposition)->postJson(route('dispo-orders.complete', $order), [

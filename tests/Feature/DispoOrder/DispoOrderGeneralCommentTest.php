@@ -311,7 +311,7 @@ class DispoOrderGeneralCommentTest extends TestCase
                 $position,
                 $disposition,
                 $order->lock_version,
-                [1],
+                ['2027-03'],
             );
         }
 
