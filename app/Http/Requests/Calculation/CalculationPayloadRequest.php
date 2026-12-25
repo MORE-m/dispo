@@ -349,6 +349,7 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.production_lines.*.production_price_list_id' => ['nullable', 'integer', 'min:1'],
             // WP-P2-03: unit_price für Social-Zusatzkosten erlaubt; Spot-Produktion weiter in withValidator verboten.
             'positions.*.production_lines.*.unit_price' => ['sometimes', 'nullable'],
+            'positions.*.production_lines.*.override_reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'positions.*.production_lines.*.line_gross' => ['prohibited'],
             'positions.*.production_lines.*.is_discountable' => ['prohibited'],
             'positions.*.production_lines.*.is_ae_eligible' => ['prohibited'],
@@ -885,10 +886,12 @@ class CalculationPayloadRequest extends FormRequest
                     if (! is_array($line)) {
                         continue;
                     }
-                    if (array_key_exists('unit_price', $line) && $line['unit_price'] !== null && $line['unit_price'] !== '') {
+                    $type = (string) ($line['production_type'] ?? 'spot_production');
+                    $hasPrice = array_key_exists('unit_price', $line) && $line['unit_price'] !== null && $line['unit_price'] !== '';
+                    if ($type === 'other' && ! $hasPrice) {
                         $validator->errors()->add(
                             "positions.{$index}.production_lines.{$lineIndex}.unit_price",
-                            'Produktionspreise werden serverseitig gesetzt und dürfen nicht übermittelt werden.',
+                            'Für Sonstiges ist ein Einzelpreis erforderlich.',
                         );
                     }
                 }

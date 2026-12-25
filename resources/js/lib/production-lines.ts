@@ -1,13 +1,13 @@
 /**
- * BL-P5-02a: Spotproduktion als Zusatzzeile einer Spot-Classic-Durchschnittsposition.
+ * BL-P5-02a / PRO-005: Spotproduktion und Sonstiges als Zusatzzeile.
  *
- * Der Client sendet nur Bezeichnung, Menge, Bemerkung und Sortierung. Einzelpreis, Flags und
- * Beträge kommen ausschließlich vom Server (Preview/Gespeichert) und werden nie zurückgeschickt.
+ * Spot: Listenpreis kommt vom Server. Abweichender vereinbarter Preis braucht Begründung.
+ * Sonstiges: freier Einzelpreis ohne erfundenen Listenpreis.
  */
 export type ProductionLineDraft = {
     client_key: string;
     /**
-     * Spot: `spot_production`.
+     * Spot: `spot_production` oder `other`.
      * Social (WP-P2-03): u. a. `social_media_production` / `external_costs` / `influencer_production`.
      */
     production_type: string;
@@ -15,17 +15,21 @@ export type ProductionLineDraft = {
     /** Eingabe als Text (Komma oder Punkt), Standard 0. */
     quantity: string;
     remark: string;
-    /** Social-Zusatzkosten: vereinbarter Einzelpreis (Spot: Server liefert den Preis). */
+    /** Sonstiges und Spot-Überschreibung: vereinbarter Einzelpreis. */
     unit_price?: string;
+    override_reason?: string;
     sort?: number;
 };
 
-/** Server-Ergebnis je Zeile (read-only). */
+/** Server-Ergebnis je Zeile (read-only, außer vereinbartem Preis). */
 export type ProductionLineResult = {
     client_key?: string | null;
+    production_type?: string;
     label?: string;
     quantity?: string;
     unit_price?: string;
+    list_unit_price?: string | null;
+    override_reason?: string | null;
     line_gross?: string;
     nn_invest?: string;
     is_discountable?: boolean;
@@ -40,20 +44,29 @@ export type SavedProductionLine = {
     quantity: string;
     remark: string | null;
     unit_price?: string;
+    list_unit_price?: string | null;
+    override_reason?: string | null;
     line_gross?: string;
 };
 
 export const DEFAULT_PRODUCTION_LABEL = 'Spotproduktion';
+export const DEFAULT_OTHER_LABEL = 'Sonstiges';
 
 export function newProductionLine(
     clientKey: string = crypto.randomUUID(),
+    productionType: 'spot_production' | 'other' = 'spot_production',
 ): ProductionLineDraft {
     return {
         client_key: clientKey,
-        production_type: 'spot_production',
-        label: DEFAULT_PRODUCTION_LABEL,
+        production_type: productionType,
+        label:
+            productionType === 'other'
+                ? DEFAULT_OTHER_LABEL
+                : DEFAULT_PRODUCTION_LABEL,
         quantity: '0',
         remark: '',
+        unit_price: productionType === 'other' ? '' : undefined,
+        override_reason: '',
     };
 }
 
@@ -62,10 +75,12 @@ export function productionLinesFromSaved(
 ): ProductionLineDraft[] {
     return (lines ?? []).map((line) => ({
         client_key: line.client_key ?? crypto.randomUUID(),
-        production_type: 'spot_production' as const,
+        production_type: line.production_type ?? 'spot_production',
         label: line.label,
         quantity: normalizeQuantityForDisplay(line.quantity),
         remark: line.remark ?? '',
+        unit_price: line.unit_price,
+        override_reason: line.override_reason ?? '',
     }));
 }
 
@@ -78,25 +93,56 @@ export function normalizeQuantityForDisplay(raw: string): string {
     return raw.replace(/0+$/, '').replace(/\.$/, '');
 }
 
-/** Payload ohne Preis/Flags/Beträge (Server lehnt diese Felder ab). */
+/** Payload: Spot sendet Preis nur bei Überschreibung; Sonstiges sendet den freien Preis. */
 export function productionLinesPayload(
     lines: ProductionLineDraft[] | undefined,
 ): Array<{
     client_key: string;
-    production_type: 'spot_production';
+    production_type: string;
     label: string;
     quantity: string;
     remark: string | null;
     sort: number;
+    unit_price?: string;
+    override_reason?: string | null;
 }> {
-    return (lines ?? []).map((line, sort) => ({
-        client_key: line.client_key,
-        production_type: 'spot_production' as const,
-        label: line.label.trim() === '' ? DEFAULT_PRODUCTION_LABEL : line.label,
-        quantity: line.quantity.trim() === '' ? '0' : line.quantity.trim(),
-        remark: line.remark.trim() === '' ? null : line.remark,
-        sort,
-    }));
+    return (lines ?? []).map((line, sort) => {
+        const type = line.production_type || 'spot_production';
+        const payload: {
+            client_key: string;
+            production_type: string;
+            label: string;
+            quantity: string;
+            remark: string | null;
+            sort: number;
+            unit_price?: string;
+            override_reason?: string | null;
+        } = {
+            client_key: line.client_key,
+            production_type: type,
+            label:
+                line.label.trim() === ''
+                    ? type === 'other'
+                        ? DEFAULT_OTHER_LABEL
+                        : DEFAULT_PRODUCTION_LABEL
+                    : line.label,
+            quantity: line.quantity.trim() === '' ? '0' : line.quantity.trim(),
+            remark: line.remark.trim() === '' ? null : line.remark,
+            sort,
+        };
+
+        if (type === 'other') {
+            payload.unit_price = (line.unit_price ?? '').trim();
+        } else if ((line.unit_price ?? '').trim() !== '') {
+            payload.unit_price = (line.unit_price ?? '').trim();
+            payload.override_reason =
+                (line.override_reason ?? '').trim() === ''
+                    ? null
+                    : (line.override_reason ?? '').trim();
+        }
+
+        return payload;
+    });
 }
 
 /**

@@ -7,7 +7,7 @@ import {
 } from './production-lines';
 
 describe('production-lines', () => {
-    it('sendet nur Bezeichnung, Menge, Bemerkung und Sortierung (kein Preis, keine Flags)', () => {
+    it('sendet Spot ohne Preis, solange keine Überschreibung erfasst ist', () => {
         const lines: ProductionLineDraft[] = [
             {
                 client_key: 'k1',
@@ -31,6 +31,35 @@ describe('production-lines', () => {
         expect(payload.label).toBe('Spotproduktion');
         expect(payload.quantity).toBe('0');
         expect(payload.remark).toBeNull();
+    });
+
+    it('sendet Sonstiges mit freiem Preis und Spot-Überschreibung mit Begründung', () => {
+        const [other] = productionLinesPayload([
+            {
+                client_key: 'k2',
+                production_type: 'other',
+                label: 'Sonstiges',
+                quantity: '1',
+                remark: '',
+                unit_price: '42.5',
+            },
+        ]);
+        expect(other.production_type).toBe('other');
+        expect(other.unit_price).toBe('42.5');
+
+        const [override] = productionLinesPayload([
+            {
+                client_key: 'k3',
+                production_type: 'spot_production',
+                label: 'Spotproduktion',
+                quantity: '1',
+                remark: '',
+                unit_price: '120',
+                override_reason: 'Kulanz',
+            },
+        ]);
+        expect(override.unit_price).toBe('120');
+        expect(override.override_reason).toBe('Kulanz');
     });
 
     it('unterstützt Produktion nur für Medium-Code spot_classic × Durchschnitt ohne Festpreis', () => {

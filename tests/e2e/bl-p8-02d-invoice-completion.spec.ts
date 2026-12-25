@@ -42,17 +42,14 @@ test.describe('BL-P8-02d Rechnung per Ende + Completion', () => {
         const invoice = page.locator('[data-test^="dispo-order-invoice-end-"]').first();
         await expect(invoice).toBeVisible();
         await expect(
-            page.locator('[data-test="dispo-order-invoice-end-hint-required"]'),
+            page.locator('[data-test="dispo-order-invoice-end-month-2026-03"]'),
         ).toBeVisible();
-
-        await page.locator('[data-test="dispo-order-invoice-end-month-3"]').click();
-        await page.locator('[data-test="dispo-order-invoice-end-save"]').click();
         await expect(
-            page.locator('[data-test="dispo-order-invoice-end-readonly"], [data-test="dispo-order-invoice-end-options"]'),
-        ).toBeVisible({ timeout: 15_000 });
+            page.locator('[data-test="dispo-order-invoice-end-source"]'),
+        ).toContainText('Automatisch');
 
         await page.reload();
-        await expect(page.getByText('März')).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText('März 2026')).toBeVisible({ timeout: 15_000 });
 
         await page.locator('[data-test="dispo-order-status-action-disposed"]').click();
         await expect(
@@ -76,7 +73,7 @@ test.describe('BL-P8-02d Rechnung per Ende + Completion', () => {
         ).toBeVisible();
         await expect(
             page.locator('[data-test="dispo-order-invoice-end-readonly"]'),
-        ).toContainText('März');
+        ).toContainText('März 2026');
         await expect(
             page.locator('[data-test="dispo-order-status-history"]'),
         ).toContainText('Disponiert → Abgeschlossen');

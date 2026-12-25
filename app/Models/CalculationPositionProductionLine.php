@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $label
  * @property string $quantity
  * @property string $unit_price
+ * @property string|null $list_unit_price
+ * @property string|null $override_reason
  * @property string $line_gross
  * @property string|null $remark
  * @property int|null $production_price_list_id
@@ -39,6 +41,8 @@ class CalculationPositionProductionLine extends Model
         'label',
         'quantity',
         'unit_price',
+        'list_unit_price',
+        'override_reason',
         'line_gross',
         'remark',
         'production_price_list_id',
@@ -63,6 +67,7 @@ class CalculationPositionProductionLine extends Model
         return [
             'quantity' => 'decimal:4',
             'unit_price' => 'decimal:2',
+            'list_unit_price' => 'decimal:2',
             'line_gross' => 'decimal:2',
             'is_discountable' => 'boolean',
             'is_ae_eligible' => 'boolean',

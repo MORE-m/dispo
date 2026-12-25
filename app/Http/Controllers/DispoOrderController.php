@@ -660,6 +660,7 @@ class DispoOrderController extends Controller
             $user,
             $request->expectedLockVersion(),
             $request->months(),
+            $request->restoreAuto(),
         );
 
         return $this->respondSuccess($request, $order, 'Rechnung per Ende gespeichert.');
@@ -1073,6 +1074,8 @@ class DispoOrderController extends Controller
                 'production_type' => $line->production_type,
                 'quantity' => $line->production_quantity === null ? null : (string) $line->production_quantity,
                 'unit_price' => $line->production_unit_price === null ? null : (string) $line->production_unit_price,
+                'list_unit_price' => $line->production_list_unit_price === null ? null : (string) $line->production_list_unit_price,
+                'override_reason' => $line->production_override_reason,
                 'line_gross' => $line->production_line_gross === null ? null : (string) $line->production_line_gross,
                 'remark' => $line->production_remark,
                 'production_price_list_version' => $line->production_price_list_version,
@@ -1174,6 +1177,25 @@ class DispoOrderController extends Controller
                     'position_discounts' => $position->position_discounts_snapshot ?? [],
                     'invoice_end_months' => $months,
                     'invoice_end_month_labels' => InvoiceEndMonthsContract::labelsFor($months),
+                    'invoice_end_months_suggested' => InvoiceEndMonthsContract::canonicalize(
+                        is_array($position->invoice_end_months_suggested) ? $position->invoice_end_months_suggested : [],
+                    ),
+                    'invoice_end_suggested_labels' => InvoiceEndMonthsContract::labelsFor(
+                        is_array($position->invoice_end_months_suggested) ? $position->invoice_end_months_suggested : [],
+                    ),
+                    'invoice_end_selection_source' => InvoiceEndMonthsContract::inferSource(
+                        $months,
+                        is_string($position->invoice_end_selection_source)
+                            ? $position->invoice_end_selection_source
+                            : null,
+                    ),
+                    'invoice_end_deviates_from_suggestion' => ! InvoiceEndMonthsContract::equals(
+                        $months,
+                        InvoiceEndMonthsContract::canonicalize(
+                            is_array($position->invoice_end_months_suggested) ? $position->invoice_end_months_suggested : [],
+                        ),
+                    ) && is_array($position->invoice_end_months_suggested)
+                        && $position->invoice_end_months_suggested !== [],
                     'invoice_end_period_state' => $periodState,
                     'period_unknown_exception' => (bool) $position->period_unknown_exception,
                     'period_unknown_reason' => $position->period_unknown_reason,

@@ -196,6 +196,12 @@ test.describe('PO-CALC-TKP-1D4d Release Browser Smoke', () => {
             await expect(page.getByText(/Berechnungsbasis.*TKP|Methode.*TKP|^TKP$/i).first()).toBeVisible();
         }
         await expect(page.locator('[data-test="oa-tkp-editor-0"]')).toBeVisible();
+        await expect(
+            page.locator('[data-test="flight-period-start-0"]'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="flight-period-end-0"]'),
+        ).toBeVisible();
 
         await assertNoPlatformUi(page);
         await expect(

@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\DynamicField\DispoOrderDynamicFieldWriter;
 use App\Support\DispoOrder\DispoPositionMethodClassifier;
+use App\Support\DispoOrder\InvoiceEndMonthsContract;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -31,6 +32,7 @@ final class DispoOrderWriter
         private readonly AuditLogger $audit,
         private readonly DispoOrderDynamicFieldWriter $dynamicFields,
         private readonly DispoOrderCampaignPeriodDeriver $campaignPeriodDeriver,
+        private readonly DispoOrderInvoiceEndSuggester $invoiceEndSuggester,
     ) {}
 
     /**
@@ -290,6 +292,8 @@ final class DispoOrderWriter
         $order->operational_campaign_ends_on = $derived->end;
         $order->save();
 
+        $this->invoiceEndSuggester->applyForOrder($order);
+
         $fresh = $this->reloadOrder($order);
         $result = new DispoOrderWriterResult($fresh, $uniqueIds);
 
@@ -396,20 +400,37 @@ final class DispoOrderWriter
      */
     private function copyRevisionOperationalPositionState(DispoOrder $order, DispoOrder $predecessor): void
     {
-        $predecessor->loadMissing(['positions', 'productionLines']);
-        $order->loadMissing(['positions']);
+        $predecessorMediaByCalcId = [];
+        $predecessorRows = DispoOrderPosition::query()
+            ->where('dispo_order_id', $predecessor->id)
+            ->orderBy('sort')
+            ->orderBy('id')
+            ->get();
 
-        $predecessorByCalcId = [];
-        foreach ($predecessor->positions as $predecessorPosition) {
+        foreach ($predecessorRows as $predecessorPosition) {
+            if ($predecessorPosition->isProductionLine()) {
+                continue;
+            }
+
             $calcId = (int) $predecessorPosition->calculation_position_id;
-            if ($calcId > 0) {
-                $predecessorByCalcId[$calcId] = $predecessorPosition;
+            if ($calcId > 0 && ! isset($predecessorMediaByCalcId[$calcId])) {
+                $predecessorMediaByCalcId[$calcId] = $predecessorPosition;
             }
         }
 
-        foreach ($order->positions as $position) {
+        $orderRows = DispoOrderPosition::query()
+            ->where('dispo_order_id', $order->id)
+            ->orderBy('sort')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($orderRows as $position) {
+            if ($position->isProductionLine()) {
+                continue;
+            }
+
             $calcId = (int) $position->calculation_position_id;
-            $source = $predecessorByCalcId[$calcId] ?? null;
+            $source = $predecessorMediaByCalcId[$calcId] ?? null;
             if ($source === null) {
                 continue;
             }
@@ -418,8 +439,18 @@ final class DispoOrderWriter
             $position->operational_flight_end = $source->operational_flight_end;
             $position->period_unknown_exception = (bool) $source->period_unknown_exception;
             $position->period_unknown_reason = $source->period_unknown_reason;
+            $position->invoice_end_months = $source->invoice_end_months;
+            $position->invoice_end_months_suggested = $source->invoice_end_months_suggested;
+            $position->invoice_end_selection_source = $source->invoice_end_selection_source
+                ?? InvoiceEndMonthsContract::inferSource(
+                    is_array($source->invoice_end_months) ? $source->invoice_end_months : [],
+                    null,
+                );
             $position->save();
         }
+
+        $order->unsetRelation('positions');
+        $order->unsetRelation('productionLines');
     }
 
     private function isUniqueRevisesViolation(QueryException $exception): bool

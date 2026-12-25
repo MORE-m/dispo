@@ -276,8 +276,12 @@ type OrderPosition = {
         custom_label?: string | null;
         percent?: string;
     }[];
-    invoice_end_months?: number[] | null;
+    invoice_end_months?: Array<number | string> | null;
     invoice_end_month_labels?: string[];
+    invoice_end_months_suggested?: string[] | null;
+    invoice_end_suggested_labels?: string[];
+    invoice_end_selection_source?: string | null;
+    invoice_end_deviates_from_suggestion?: boolean;
     invoice_end_period_state?: 'open' | 'concrete' | 'invalid';
     period_unknown_exception?: boolean;
     period_unknown_reason?: string | null;
@@ -424,6 +428,8 @@ type ProductionLine = {
     label: string;
     quantity: string | null;
     unit_price: string | null;
+    list_unit_price?: string | null;
+    override_reason?: string | null;
     line_gross: string | null;
     remark: string | null;
     production_price_list_version: string | null;
@@ -2634,6 +2640,19 @@ export default function DispoOrderShow({
                                             monthLabels={
                                                 position.invoice_end_month_labels
                                             }
+                                            suggestedMonths={
+                                                position.invoice_end_months_suggested ??
+                                                null
+                                            }
+                                            suggestedLabels={
+                                                position.invoice_end_suggested_labels
+                                            }
+                                            selectionSource={
+                                                position.invoice_end_selection_source
+                                            }
+                                            deviatesFromSuggestion={
+                                                position.invoice_end_deviates_from_suggestion
+                                            }
                                             periodState={
                                                 position.invoice_end_period_state ??
                                                 'invalid'
@@ -3215,6 +3234,15 @@ export default function DispoOrderShow({
                                                                   line.unit_price,
                                                               )
                                                             : '–'}
+                                                        {line.list_unit_price &&
+                                                        line.unit_price &&
+                                                        line.list_unit_price !==
+                                                            line.unit_price
+                                                            ? ` · Liste ${money(line.list_unit_price)}`
+                                                            : ''}
+                                                        {line.override_reason
+                                                            ? ` · ${line.override_reason}`
+                                                            : ''}
                                                         {line.remark
                                                             ? ` · ${line.remark}`
                                                             : ''}

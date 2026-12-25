@@ -110,6 +110,15 @@ final class CalculationEngine
                     ),
                 );
             }
+
+            $specialApprovalReasons = array_merge(
+                $specialApprovalReasons,
+                $this->assessor->productionOverrideReasonsFromResults(
+                    $result->productionLines,
+                    $position->positionKey,
+                    $position->inventoryName,
+                ),
+            );
         }
 
         foreach ($positions as $index => $position) {
@@ -1015,6 +1024,8 @@ final class CalculationEngine
                 remark: $line->remark,
                 productionPriceListId: $line->productionPriceListId,
                 productionPriceListVersion: $line->productionPriceListVersion,
+                listUnitPrice: $line->listUnitPrice,
+                overrideReason: $line->overrideReason,
                 positionDiscountAmount: Decimal::roundMoney(Decimal::sub($gross, $afterPosition)),
                 afterPositionDiscount: Decimal::roundMoney($afterPosition),
                 orderDiscountAmount: Decimal::roundMoney(Decimal::sub($afterPosition, $afterOrder)),

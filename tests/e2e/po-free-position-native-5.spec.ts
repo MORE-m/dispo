@@ -306,6 +306,12 @@ test.describe('NATIVE-5 Free-Position Release Browser Smoke', () => {
         await expect(
             page.locator('[data-test="position-free-price-0"]'),
         ).toHaveAttribute('placeholder', '0,00 €');
+        await expect(
+            page.locator('[data-test="flight-period-start-0"]'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="flight-period-end-0"]'),
+        ).toBeVisible();
 
         await expect(
             page.locator('[data-test="position-length-seconds-0"]'),

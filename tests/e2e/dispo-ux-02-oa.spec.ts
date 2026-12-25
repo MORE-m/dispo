@@ -184,13 +184,13 @@ test.describe('DISPO-UX-02 OA PERIOD Browserabnahme', () => {
             page.locator('[data-test="dispo-order-operational-flight-end"]'),
         ).toHaveValue('');
 
-        await page
-            .locator('[data-test="dispo-order-invoice-end-month-4"]')
-            .click();
+        await expect(
+            page.locator('[data-test="dispo-order-invoice-end-month-2026-04"]'),
+        ).toBeVisible();
         await page.locator('[data-test="dispo-order-invoice-end-save"]').click();
         await expect(
-            page.locator('[data-test="dispo-order-invoice-end-month-4"]'),
-        ).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+            page.locator('[data-test="dispo-order-invoice-end-month-2026-04"]'),
+        ).toBeVisible({ timeout: 15_000 });
         await page.reload();
         await expect(
             page.locator('[data-test="dispo-order-status-badge"]'),

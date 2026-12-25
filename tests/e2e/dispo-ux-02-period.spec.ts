@@ -532,23 +532,24 @@ test.describe('DISPO-UX-02 PERIOD Browserabnahme', () => {
         await expect(
             page.locator('[data-test="dispo-order-invoice-end-options"]'),
         ).toBeVisible();
+        await expect(
+            page.locator('[data-test="dispo-order-invoice-end-month-2027-03"]'),
+        ).toBeVisible();
         await page
-            .locator('[data-test="dispo-order-invoice-end-month-3"]')
-            .click();
-        await page
-            .locator('[data-test="dispo-order-invoice-end-month-4"]')
-            .click();
+            .locator('[data-test="dispo-order-invoice-end-month-input"]')
+            .fill('2027-04');
+        await page.locator('[data-test="dispo-order-invoice-end-add"]').click();
         await page.locator('[data-test="dispo-order-invoice-end-save"]').click();
         await expect(
-            page.locator('[data-test="dispo-order-invoice-end-month-3"]'),
-        ).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+            page.locator('[data-test="dispo-order-invoice-end-month-2027-03"]'),
+        ).toBeVisible({ timeout: 15_000 });
         await expect(
-            page.locator('[data-test="dispo-order-invoice-end-month-4"]'),
-        ).toHaveAttribute('aria-pressed', 'true');
+            page.locator('[data-test="dispo-order-invoice-end-month-2027-04"]'),
+        ).toBeVisible();
         await page.reload();
         await expect(
-            page.locator('[data-test="dispo-order-invoice-end-month-3"]'),
-        ).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+            page.locator('[data-test="dispo-order-invoice-end-month-2027-03"]'),
+        ).toBeVisible({ timeout: 15_000 });
         await screenshot(page, 'dispo-spot-invoice-end.png');
 
         await logout(page);

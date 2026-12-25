@@ -404,4 +404,102 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
             page.locator('[data-test="production-line-0-0"]'),
         ).toHaveCount(0);
     });
+
+    test('PRO-005: Sonstiges mit freiem Preis ohne Listenpreis', async ({
+        page,
+    }) => {
+        test.setTimeout(180_000);
+        await login(page);
+        await openNewCalculationStepTwo(page, 'Produktion E2E Sonstiges GmbH');
+        await selectSpotInventory(page, 0, 'SPA');
+        await fillRange(page, 0, '10');
+        await page.getByRole('button', { name: '3. Konditionen' }).click();
+        await page.locator('[data-test="production-add-other-0"]').click();
+        await page.locator('[data-test="production-quantity-0-0"]').fill('2');
+        await page.locator('[data-test="production-unit-price-0-0"]').fill('42,50');
+        await waitForPreview(page);
+        await expect(
+            page.locator('[data-test="production-type-0-0"]'),
+        ).toHaveValue('other');
+        await expect(
+            page.locator('[data-test="production-total-0-0"]'),
+        ).toHaveValue(/85/);
+
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        await waitForPreview(page);
+        await page.locator('[data-test="wizard-save"]').click();
+        await expect(page).toHaveURL(/\/kalkulationen\/\d+$/, {
+            timeout: 30_000,
+        });
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        await waitForPreview(page);
+        await page.locator('[data-test="dispo-order-create-open"]').click();
+        await page.locator('[data-test="dispo-order-submit"]').click();
+        await expect(page).toHaveURL(/\/dispoauftraege\/\d+$/, {
+            timeout: 30_000,
+        });
+        await expect(
+            page.locator('[data-test="dispo-production-lines"]'),
+        ).toBeVisible();
+        await expect(page.locator('body')).toContainText('Sonstiges');
+        await expect(page.locator('body')).toContainText('42,50');
+    });
+
+    test('PRO-005: Spot-Überschreibung nur mit Begründung und Sonderfreigabe', async ({
+        page,
+    }) => {
+        test.setTimeout(180_000);
+        await login(page);
+        await openNewCalculationStepTwo(page, 'Produktion E2E Override GmbH');
+        await selectSpotInventory(page, 0, 'SPA');
+        await fillRange(page, 0, '10');
+        await addProductionLine(page, 0, 0, 'Spotproduktion', '1');
+        await waitForPreview(page);
+        await page
+            .locator('[data-test="production-agreed-price-0-0"]')
+            .fill('120,00');
+        await waitForPreview(page);
+        await expect(
+            page.locator('[data-test="production-override-reason-0-0"]'),
+        ).toBeVisible();
+
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        await waitForPreview(page);
+        await page.locator('[data-test="wizard-save"]').click();
+        await expect(page).not.toHaveURL(/\/kalkulationen\/\d+$/, {
+            timeout: 10_000,
+        });
+
+        await page.getByRole('button', { name: '3. Konditionen' }).click();
+        await page
+            .locator('[data-test="production-override-reason-0-0"]')
+            .fill('Kulanz gegenüber Bestandskunde');
+        await waitForPreview(page);
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        await waitForPreview(page);
+        await expect(page.getByText('Sonderfreigabe erforderlich.')).toBeVisible({
+            timeout: 20_000,
+        });
+        await page.locator('[data-test="wizard-save"]').click();
+        await expect(page).toHaveURL(/\/kalkulationen\/\d+$/, {
+            timeout: 30_000,
+        });
+
+        await page.getByRole('button', { name: '4. Zusammenfassung' }).click();
+        await waitForPreview(page);
+        await page.locator('[data-test="dispo-order-create-open"]').click();
+        await page.locator('[data-test="dispo-order-submit"]').click();
+        await expect(page).toHaveURL(/\/dispoauftraege\/\d+$/, {
+            timeout: 30_000,
+        });
+        await expect(
+            page.locator('[data-test="dispo-production-lines"]'),
+        ).toContainText('120,00');
+        await expect(
+            page.locator('[data-test="dispo-production-lines"]'),
+        ).toContainText('Liste');
+        await expect(
+            page.locator('[data-test="dispo-production-lines"]'),
+        ).toContainText('Kulanz gegenüber Bestandskunde');
+    });
 });
