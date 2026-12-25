@@ -92,7 +92,7 @@ Die bestehenden Flight-Felder werden im Wizard auch für OA, Social, Free Positi
 | OA-TKP-1D4d inkl. Flight-Felder | 7/7 |
 | Free-Position NATIVE-5 inkl. Flight-Felder | 6/6 |
 
-GitHub-CI [#324](https://github.com/MORE-m/dispo/pull/324) Lauf `51795779843`: `ci` SUCCESS, `mysql` SUCCESS, `e2e-spt008` SUCCESS. Der PR bleibt Review, kein Merge.
+GitHub-CI [#324](https://github.com/MORE-m/dispo/pull/324): Feature-Lauf `51795779843` SUCCESS; aktueller HEAD-Lauf `51804838668` SUCCESS (`ci`, `mysql`, `e2e-spt008`). Der PR bleibt Review, kein Merge.
 
 ---
 

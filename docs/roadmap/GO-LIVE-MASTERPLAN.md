@@ -602,7 +602,7 @@ Noch offen bzw. nachzureichen:
 - **DISPO-UX-02 Abschlussdokumentation (25.12.2026):** GitHub/Release/Backup lesend bestätigt; PO-Stammdaten unverändert; Rest `DA-2026-00028-03` dokumentiert; einzige Freigabevorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
 - **Security #323 / Docs #322 (25.12.2026):** #323 MERGED `419c3391` (pki-framework 1.6.5, es-toolkit 1.53.1); #322 MERGED `8d23ef54`
 - **S7-PO-04 Option 1 (25.12.2026):** Staging OA-Listen 6/7 active je 6 Paare; historische 41-Item-Listen archiviert; kein MDT-Apply; lokales `dispo_mat_core` weiter abweichend
-- **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; PR [#324](https://github.com/MORE-m/dispo/pull/324) OPEN; CI `51795779843` SUCCESS; kein Merge; kein Staging-Deploy; Bericht [`po-go-final-prod-corrections-2026-12-25`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/00-abschlussbericht.md)
+- **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; PR [#324](https://github.com/MORE-m/dispo/pull/324) OPEN; CI `51795779843` und HEAD `51804838668` SUCCESS; kein Merge; kein Staging-Deploy; Bericht [`po-go-final-prod-corrections-2026-12-25`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/00-abschlussbericht.md)
 - **Empfohlener nächster PO-Arbeitsschritt:** Produkt-Review-PR prüfen; Merge und Staging-Deploy nur mit neuem PO-GO; CRM-Import weiter nur PO-manuell; Phase 5 nicht ACCEPTED; Phase 6 nicht freigeben
 
 ---

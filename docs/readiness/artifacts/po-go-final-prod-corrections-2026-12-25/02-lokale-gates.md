@@ -19,5 +19,6 @@ Isolierte SQLite-Suiten. Kein Schreiben auf `dispo_mat_core`.
 | Playwright OA-TKP-1D4d | 7 passed, Flight-Felder sichtbar |
 | Playwright Free-Position NATIVE-5 | 6 passed, Flight-Felder sichtbar |
 | GitHub-CI PR #324 `51795779843` | `ci` SUCCESS · `mysql` SUCCESS · `e2e-spt008` SUCCESS |
+| GitHub-CI PR #324 HEAD `51804838668` | `ci` SUCCESS · `mysql` SUCCESS · `e2e-spt008` SUCCESS |
 
 Die historischen UX-02-Screenshots unter `docs/readiness/artifacts/dispo-ux-02-period-2026-12-18/screenshots/` wurden durch die Regressionsläufe nicht in den Review-PR übernommen.
