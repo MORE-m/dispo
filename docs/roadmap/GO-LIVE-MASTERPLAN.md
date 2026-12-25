@@ -603,7 +603,7 @@ Noch offen bzw. nachzureichen:
 - **Security #323 / Docs #322 (25.12.2026):** #323 MERGED `419c3391` (pki-framework 1.6.5, es-toolkit 1.53.1); #322 MERGED `8d23ef54`
 - **S7-PO-04 Option 1 (25.12.2026):** Staging OA-Listen 6/7 active je 6 Paare; historische 41-Item-Listen archiviert; kein MDT-Apply; lokales `dispo_mat_core` weiter abweichend
 - **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; PR [#324](https://github.com/MORE-m/dispo/pull/324) OPEN
-- **REV-FINAL-01/02 (25.12.2026):** Revisionsmapping nur Medienpositionen; neue Rechnungsmonate nur YYYY-MM; Feature-HEAD `c8211611`; Merge und Staging erst nach vollständigem CI-Gate
+- **REV-FINAL-01/02 (25.12.2026):** Revisionsmapping nur Medienpositionen; neue Rechnungsmonate nur YYYY-MM; Feature-HEAD `ce451486`; Merge und Staging erst nach vollständigem CI-Gate
 - **Empfohlener nächster PO-Arbeitsschritt:** GitHub-CI von PR #324 auf dem finalen HEAD abwarten; bei SUCCESS mergen, lokal aktivieren und Staging absichern deployen; CRM-Import weiter nur PO-manuell; Phase 5 nicht ACCEPTED; Phase 6 nicht freigeben
 
 ---
@@ -612,7 +612,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
-| `1.9.25` | 2026-12-25 | **REV-FINAL-01/02:** Revisionsmapping und eindeutige Rechnungsmonate auf PR #324; Feature-HEAD `c8211611`; Merge/Staging erst nach CI-Gate; Phase 5 weiter IN_PROGRESS; kein Phase-6 |
+| `1.9.25` | 2026-12-25 | **REV-FINAL-01/02:** Revisionsmapping und eindeutige Rechnungsmonate auf PR #324; Feature-HEAD `ce451486`; Merge/Staging erst nach CI-Gate; Phase 5 weiter IN_PROGRESS; kein Phase-6 |
 | `1.9.24` | 2026-12-25 | **Finale Produktkorrekturen:** #323/#322 auf main; S7-PO-04 Option 1 operativ VERIFIED; Rechnung per Ende Variante B, FINAL-PROD-01 und PRO-005 lokal im offenen Review-PR; kein Produkt-Merge; kein Staging-Deploy; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.23` | 2026-12-25 | **DISPO-UX-02 Abschlussdokumentation:** operativer Bericht gesichert; Release/Backup/Bestandsschutz lesend bestätigt; FINAL-01…03 und AT-09/11/20 ausgewiesen; Restpunkte getrennt; genau eine Phase-5-Freigabevorlage; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.22` | 2026-12-22 | **DISPO-UX-02 Finalisierung:** FINAL-01…03; #321 MERGED `f2b6a7bc`; CI `51071985998`/`51082832909`; lokal + Staging 88 Migrationen; AT-09/20 PASS; AT-11 weiter NEEDS_SUPPLEMENT; UX02-Cleanup; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
