@@ -5,11 +5,12 @@
 **PR:** [#324](https://github.com/MORE-m/dispo/pull/324) OPEN  
 **Basis:** main `8d23ef54` nach Merge #323 und #322  
 **Staging-Code:** unverändert `f2b6a7bc` · Migrationen **88**  
-**Masterplan:** `1.9.24`  
+**Feature-HEAD:** `c8211611` (REV-FINAL-01/02)  
+**Masterplan:** `1.9.25`  
 **Phase 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  
 
-Dieser Bericht dokumentiert den freigegebenen Produktauftrag. Der Review-PR bleibt offen. Es gibt keinen Produkt-Merge und kein neues Staging-Code-Deployment.
+Dieser Bericht dokumentiert den freigegebenen Produktauftrag einschließlich der letzten Review-Korrekturen. Der Review-PR bleibt bis zum erfüllten Merge-Gate offen. Staging-Code ist weiter `f2b6a7bc`.
 
 ---
 
@@ -47,11 +48,12 @@ Lokales `dispo_mat_core` bleibt abweichend: Listen 4/5 weiter active mit je 41 I
 
 ## C. Rechnung per Ende Variante B
 
-- Neue Schreibpfade nutzen Jahr-Monate `YYYY-MM`.
+- Neue Schreibpfade nutzen ausschließlich Jahr-Monate `YYYY-MM`. Monatsnummern 1–12 werden auf dem Schreibpfad abgelehnt.
 - Beim Anlegen und bei konkretem effektivem Flight werden alle Flight-Monate automatisch vorgeschlagen.
 - Die Auswahl bleibt einzeln änderbar; Quelle `auto|manual|legacy`.
 - Manuelle Auswahl wird bei späterer Flight-Änderung nicht still überschrieben.
-- Historische Monatsnummern 1–12 bleiben ohne erfundenes Jahr lesbar.
+- Historische Monatsnummern 1–12 bleiben ohne erfundenes Jahr lesbar. Eine bewusste Bearbeitung verlangt eine eindeutige Jahr-Monat-Auswahl.
+- Revisionen übernehmen operative Flights, Zeitraum-Ausnahmen und Rechnungsmonate nur von der Medienposition, nicht von Produktionszeilen mit derselben Kalkulationspositions-ID.
 - Offener oder unbekannter Zeitraum erzeugt keinen Vorschlag.
 
 ---
@@ -77,22 +79,25 @@ Die bestehenden Flight-Felder werden im Wizard auch für OA, Social, Free Positi
 
 | Gate | Ergebnis |
 |---|---|
-| Pest vollständig | 2856 passed, 135 skipped, 2 risky, 0 failed |
-| Vitest | 510/510 |
+| Pest vollständig | 2859 passed, 135 skipped, 2 risky, 0 failed |
+| Vitest | 511/511 |
 | Pint | PASS |
 | PHPStan | 0 |
+| Composer Audit | PASS |
+| Production npm Audit | PASS |
 | `npm run check` | PASS |
 | `tsc --noEmit` | PASS |
-| `npm run build` | PASS (Playwright-Webserver) |
+| `npm run build` | PASS |
 | BL-P8-02d Rechnung per Ende | 4/4 |
 | BL-P5-02a inkl. PRO-005 | 6/6 |
-| DISPO-UX-02 Period | 10/10 |
-| DISPO-UX-02 OA | 2/2 |
-| DISPO-UX-02 Social inkl. Flight-Felder | 1/1 |
-| OA-TKP-1D4d inkl. Flight-Felder | 7/7 |
-| Free-Position NATIVE-5 inkl. Flight-Felder | 6/6 |
+| REV-FINAL-01 Revision mit Produktion | Pest PASS |
+| REV-FINAL-02 historische Monate / YYYY-MM | Pest + Vitest PASS |
 
-GitHub-CI [#324](https://github.com/MORE-m/dispo/pull/324): Feature-Lauf `51795779843` SUCCESS; aktueller HEAD-Lauf `51804838668` SUCCESS (`ci`, `mysql`, `e2e-spt008`). Der PR bleibt Review, kein Merge.
+Die 135 skipped Tests sind 132 MySQL-only Schema-/Concurrency-Nachweise für den GitHub-Job `mysql` sowie 3 Persistence-Stack-Prüfungen, die nur bei `database`-Treibern laufen. Die 2 risky Tests sind vorbestehend und ohne PHPUnit-Assertion: `FieldRuleContractTest::test_native_calculation_fields_may_be_action_targets` und `MasterDataTransferImporterV2PhaseCPoReviewTest::whitelist_guard_allows_reads_and_transactions_and_whitelisted_writes`.
+
+Dev-only npm-Advisories aus dem vollen Audit (Vitest/Vite-Plus/parse5) bleiben dokumentiert; Production-Audit ist 0. Keine zusätzlichen Dependency-Updates.
+
+Bereits nachgewiesene UX-02-Browsersuiten wurden für REV-FINAL-01/02 nicht erneut vollständig ausgeführt.
 
 ---
 

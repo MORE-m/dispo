@@ -1,8 +1,8 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.24` (2026-12-25)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 25.12.2026 finale Produktkorrekturen, S7-PO-04 und Review-PR)  
+**Version:** `1.9.25` (2026-12-25)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 25.12.2026 REV-FINAL-01/02 auf PR #324)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); **PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026)**  
 **Basis-SHA (Dokumentationsstand):** main `8d23ef54` nach Merge #323/#322; Staging-Code weiter `f2b6a7bc`; Migrationen Staging **88**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `IN_PROGRESS` (CRM-Import PO-manuell offen); Phase 5 `IN_PROGRESS` (kein ACCEPTED)  
 
@@ -397,7 +397,7 @@ Acceptance-Gate Pre-UAT:
 | UI-STALE-01 | `OPEN` | Debounce abgegrenzt; kein persistenter Stale ohne Reload; nicht UAT-blockierend, solange Reload korrigiert |
 | S7-PO-04 | `VERIFIED` | Option 1 operativ: Listen 6/7 active je 6 Paare; 4/5 archived mit 41 Items; `assertActivatable` PASS; kein MDT-Apply; Bericht [`01-s7-po-04-nachweis.md`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/01-s7-po-04-nachweis.md) |
 | AT-01…21 Traceability | `VERIFIED` | AT-09 und AT-20 PASS; AT-11/PRO-005 lokal im Review-PR umgesetzt, Staging weiter `f2b6a7bc` |
-| Rechnung per Ende Variante B | `IMPLEMENTED` | Jahr-Monat, Auto-Vorschlag aller Flight-Monate, manuell anpassbar; PR #324 OPEN |
+| Rechnung per Ende Variante B | `IMPLEMENTED` | Jahr-Monat, Auto-Vorschlag, Revision nur Medienposition; neue Writes nur YYYY-MM; PR #324 OPEN |
 | FINAL-PROD-01 Calc-Flight OA/Social/Free | `IMPLEMENTED` | Wizard-Felder sichtbar; PR #324 OPEN; Staging unverändert |
 | PRO-005 / AT-11 Spot-Override und Sonstiges | `IMPLEMENTED` | Listenpreis, Override mit Begründung/Sonderfreigabe, Sonstiges frei; PR #324 OPEN |
 | CRM-Import | `OPEN` | Nur PO-manuell; 25.12. weiter 3486 / 3 Imports, letzter Apply 02.12. |
@@ -602,8 +602,9 @@ Noch offen bzw. nachzureichen:
 - **DISPO-UX-02 Abschlussdokumentation (25.12.2026):** GitHub/Release/Backup lesend bestätigt; PO-Stammdaten unverändert; Rest `DA-2026-00028-03` dokumentiert; einzige Freigabevorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
 - **Security #323 / Docs #322 (25.12.2026):** #323 MERGED `419c3391` (pki-framework 1.6.5, es-toolkit 1.53.1); #322 MERGED `8d23ef54`
 - **S7-PO-04 Option 1 (25.12.2026):** Staging OA-Listen 6/7 active je 6 Paare; historische 41-Item-Listen archiviert; kein MDT-Apply; lokales `dispo_mat_core` weiter abweichend
-- **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; PR [#324](https://github.com/MORE-m/dispo/pull/324) OPEN; CI `51795779843` und HEAD `51804838668` SUCCESS; kein Merge; kein Staging-Deploy; Bericht [`po-go-final-prod-corrections-2026-12-25`](../readiness/artifacts/po-go-final-prod-corrections-2026-12-25/00-abschlussbericht.md)
-- **Empfohlener nächster PO-Arbeitsschritt:** Produkt-Review-PR prüfen; Merge und Staging-Deploy nur mit neuem PO-GO; CRM-Import weiter nur PO-manuell; Phase 5 nicht ACCEPTED; Phase 6 nicht freigeben
+- **Produktkorrekturen Review (25.12.2026):** Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005/AT-11 lokal umgesetzt; PR [#324](https://github.com/MORE-m/dispo/pull/324) OPEN
+- **REV-FINAL-01/02 (25.12.2026):** Revisionsmapping nur Medienpositionen; neue Rechnungsmonate nur YYYY-MM; Feature-HEAD `c8211611`; Merge und Staging erst nach vollständigem CI-Gate
+- **Empfohlener nächster PO-Arbeitsschritt:** GitHub-CI von PR #324 auf dem finalen HEAD abwarten; bei SUCCESS mergen, lokal aktivieren und Staging absichern deployen; CRM-Import weiter nur PO-manuell; Phase 5 nicht ACCEPTED; Phase 6 nicht freigeben
 
 ---
 
@@ -611,6 +612,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.25` | 2026-12-25 | **REV-FINAL-01/02:** Revisionsmapping und eindeutige Rechnungsmonate auf PR #324; Feature-HEAD `c8211611`; Merge/Staging erst nach CI-Gate; Phase 5 weiter IN_PROGRESS; kein Phase-6 |
 | `1.9.24` | 2026-12-25 | **Finale Produktkorrekturen:** #323/#322 auf main; S7-PO-04 Option 1 operativ VERIFIED; Rechnung per Ende Variante B, FINAL-PROD-01 und PRO-005 lokal im offenen Review-PR; kein Produkt-Merge; kein Staging-Deploy; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.23` | 2026-12-25 | **DISPO-UX-02 Abschlussdokumentation:** operativer Bericht gesichert; Release/Backup/Bestandsschutz lesend bestätigt; FINAL-01…03 und AT-09/11/20 ausgewiesen; Restpunkte getrennt; genau eine Phase-5-Freigabevorlage; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.22` | 2026-12-22 | **DISPO-UX-02 Finalisierung:** FINAL-01…03; #321 MERGED `f2b6a7bc`; CI `51071985998`/`51082832909`; lokal + Staging 88 Migrationen; AT-09/20 PASS; AT-11 weiter NEEDS_SUPPLEMENT; UX02-Cleanup; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
