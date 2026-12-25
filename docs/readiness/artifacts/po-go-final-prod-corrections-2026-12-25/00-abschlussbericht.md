@@ -5,7 +5,7 @@
 **PR:** [#324](https://github.com/MORE-m/dispo/pull/324) OPEN  
 **Basis:** main `8d23ef54` nach Merge #323 und #322  
 **Staging-Code:** unverändert `f2b6a7bc` · Migrationen **88**  
-**Feature-HEAD:** `ce451486` · Codekorrektur `c8211611`  
+**Feature-HEAD:** `67fe89f7` · Codekorrektur `c8211611`  
 **Masterplan:** `1.9.25`  
 **Phase 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  

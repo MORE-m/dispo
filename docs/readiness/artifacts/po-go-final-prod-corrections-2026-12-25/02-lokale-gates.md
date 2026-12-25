@@ -5,7 +5,7 @@ Isolierte SQLite-Suiten. Kein Schreiben auf `dispo_mat_core`.
 
 | Lauf | Ergebnis |
 |---|---|
-| Feature-HEAD | `ce451486` · Code `c8211611` |
+| Feature-HEAD | `67fe89f7` · Code `c8211611` |
 | `php artisan test` | 2859 passed, 135 skipped, 2 risky, 0 failed, 22944 Assertions |
 | Vitest | 84 Dateien, 511/511 |
 | Pint `--test` | PASS |
