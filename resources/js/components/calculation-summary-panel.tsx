@@ -20,6 +20,8 @@ type SummaryDiscount = {
 };
 
 type SummaryPosition = {
+    id?: number | null;
+    client_key?: string | null;
     inventory_name?: string;
     spot_count?: number;
     total_spot_count?: number;
@@ -38,6 +40,33 @@ type SummaryPosition = {
         };
     } | null;
 };
+
+function summaryPositionTotal(
+    totals: SummaryTotals | null,
+    position: {
+        id?: number | null;
+        client_key?: string | null;
+    },
+    index: number,
+): SummaryPosition | null {
+    const rows = totals?.positions ?? [];
+    if (position.client_key) {
+        const byClient = rows.find(
+            (row) => row.client_key === position.client_key,
+        );
+        if (byClient) {
+            return byClient;
+        }
+    }
+    if (position.id != null) {
+        const byId = rows.find((row) => row.id === position.id);
+        if (byId) {
+            return byId;
+        }
+    }
+
+    return rows[index] ?? null;
+}
 
 type SummaryTotals = {
     media_gross: string;
@@ -76,6 +105,8 @@ export function CalculationSummaryPanel({
     loading?: boolean;
     aeEnabled?: boolean;
     positions: {
+        id?: number | null;
+        client_key?: string | null;
         inventory_id: number;
         inventory_name?: string | null;
         total_spot_count: number;
@@ -122,8 +153,11 @@ export function CalculationSummaryPanel({
                                 const inventory = inventories.find(
                                     (item) => item.id === position.inventory_id,
                                 );
-                                const total =
-                                    totals?.positions?.[index] ?? null;
+                                const total = summaryPositionTotal(
+                                    totals,
+                                    position,
+                                    index,
+                                );
                                 const displayName =
                                     (position.inventory_name ?? '').trim() ||
                                     (total?.inventory_name ?? '').trim() ||

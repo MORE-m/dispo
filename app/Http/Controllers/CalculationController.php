@@ -253,8 +253,14 @@ class CalculationController extends Controller
         OaTkpHttpReleaseGuard::assertPreviewAllowed($payload, $existing);
         FreePositionHttpReleaseGuard::assertPreviewAllowed($payload, $existing);
 
+        $totals = $this->writer->preview($payload, $user, $existing)->toArray();
+        $totals['positions'] = $this->attachPreviewPositionIdentities(
+            $totals['positions'] ?? [],
+            $payload['positions'] ?? [],
+        );
+
         return response()->json([
-            'totals' => $this->writer->preview($payload, $user, $existing)->toArray(),
+            'totals' => $totals,
         ]);
     }
 
@@ -1492,5 +1498,32 @@ class CalculationController extends Controller
         }
 
         return $profiles;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>|array<int, mixed>  $totalsPositions
+     * @param  list<array<string, mixed>>|array<int|string, mixed>  $payloadPositions
+     * @return list<array<string, mixed>>
+     */
+    private function attachPreviewPositionIdentities(array $totalsPositions, array $payloadPositions): array
+    {
+        $payloadList = array_values(array_filter(
+            $payloadPositions,
+            fn (mixed $position): bool => is_array($position),
+        ));
+        $attached = [];
+
+        foreach (array_values($totalsPositions) as $index => $total) {
+            if (! is_array($total)) {
+                continue;
+            }
+
+            $payloadPosition = $payloadList[$index] ?? [];
+            $total['client_key'] = $payloadPosition['client_key'] ?? null;
+            $total['id'] = $payloadPosition['id'] ?? null;
+            $attached[] = $total;
+        }
+
+        return $attached;
     }
 }

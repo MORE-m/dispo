@@ -346,7 +346,7 @@ final class CalculationWriter
 
         foreach ($resolved as $index => $item) {
             $result = $totals->positions[$index];
-            $payloadPosition = $payload['positions'][$index] ?? [];
+            $payloadPosition = $this->payloadPositionForResolved($payload, (int) $index, $item);
             $existing = null;
 
             if (isset($payloadPosition['id'])) {
@@ -432,10 +432,12 @@ final class CalculationWriter
             $seenIds[] = $position->id;
 
             if ($base !== null) {
-                $effectiveKey = (string) $index;
+                $effectiveKey = $this->freezeKeyForResolved($item, (int) $index, $payloadPosition);
                 $frozenEffective = null;
                 if ($isCreate && array_key_exists($effectiveKey, $positionEffectives)) {
                     $frozenEffective = $positionEffectives[$effectiveKey];
+                } elseif ($isCreate && array_key_exists((string) $index, $positionEffectives)) {
+                    $frozenEffective = $positionEffectives[(string) $index];
                 }
                 $this->syncPositionEffective(
                     $position,
@@ -448,10 +450,7 @@ final class CalculationWriter
             }
 
             // Identität direkt am Persistenz-Mapping stempeln (kein Index-Matching danach).
-            if (isset($payload['positions'][$index]) && is_array($payload['positions'][$index])) {
-                $payload['positions'][$index]['id'] = $position->id;
-                $payload['positions'][$index]['client_key'] = $position->client_key;
-            }
+            $this->stampPersistedIdentityOntoPayload($payload, $payloadPosition, $position, (int) $index);
 
             if ($isOa) {
                 // PO-CALC-TKP-1D1: kein Plan-/Komponenten-/Produktionspfad; Reste entfernen.
@@ -773,8 +772,7 @@ final class CalculationWriter
     }
 
     /**
-     * DF-3.3a2β: Freeze-Eingaben je Position. Der Positionsschlüssel ist der
-     * Payload-Index, weil `client_key` erst beim Persistieren entsteht.
+     * DF-3.3a2β: Freeze-Eingaben je Position über den stabilen Positionsschlüssel.
      *
      * @param  array<string, mixed>  $payload
      * @return list<array<string, mixed>>
@@ -784,16 +782,138 @@ final class CalculationWriter
         $inputs = [];
 
         foreach ($this->resolvedPositions($payload) as $index => $item) {
-            $positionPayload = $payload['positions'][$index] ?? [];
+            $positionPayload = $this->payloadPositionForResolved($payload, (int) $index, $item);
 
             $inputs[] = [
-                'client_key' => (string) $index,
+                'client_key' => $this->freezeKeyForResolved($item, (int) $index, $positionPayload),
                 'advertising_medium_id' => (int) $item['medium']->id,
                 'schema_fingerprint' => $positionPayload['schema_fingerprint'] ?? null,
             ];
         }
 
         return $inputs;
+    }
+
+    /**
+     * @param  array<string, mixed>  $resolved
+     * @param  array<string, mixed>  $position
+     * @return array<string, mixed>
+     */
+    private function withPayloadIdentity(array $resolved, array $position): array
+    {
+        $clientKey = isset($position['client_key']) && is_string($position['client_key'])
+            ? trim($position['client_key'])
+            : '';
+        $resolved['payload_client_key'] = $clientKey === '' ? null : $clientKey;
+        $resolved['payload_id'] = isset($position['id']) && is_numeric($position['id']) && (int) $position['id'] > 0
+            ? (int) $position['id']
+            : null;
+
+        return $resolved;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private function payloadPositionForResolved(array $payload, int $index, array $item): array
+    {
+        $positions = $payload['positions'] ?? [];
+        if (! is_array($positions)) {
+            return [];
+        }
+
+        $clientKey = isset($item['payload_client_key']) && is_string($item['payload_client_key'])
+            ? $item['payload_client_key']
+            : '';
+        $id = isset($item['payload_id']) && is_numeric($item['payload_id']) ? (int) $item['payload_id'] : null;
+
+        if ($clientKey !== '') {
+            foreach ($positions as $position) {
+                if (is_array($position)
+                    && isset($position['client_key'])
+                    && (string) $position['client_key'] === $clientKey
+                ) {
+                    return $position;
+                }
+            }
+        }
+
+        if ($id !== null && $id > 0) {
+            foreach ($positions as $position) {
+                if (is_array($position) && isset($position['id']) && (int) $position['id'] === $id) {
+                    return $position;
+                }
+            }
+        }
+
+        $fallback = $positions[$index] ?? [];
+
+        return is_array($fallback) ? $fallback : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>  $payloadPosition
+     */
+    private function freezeKeyForResolved(array $item, int $index, array $payloadPosition): string
+    {
+        $clientKey = isset($item['payload_client_key']) && is_string($item['payload_client_key'])
+            ? trim($item['payload_client_key'])
+            : '';
+        if ($clientKey === '' && isset($payloadPosition['client_key']) && is_string($payloadPosition['client_key'])) {
+            $clientKey = trim($payloadPosition['client_key']);
+        }
+
+        return $clientKey !== '' ? $clientKey : (string) $index;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $originalPayloadPosition
+     */
+    private function stampPersistedIdentityOntoPayload(
+        array &$payload,
+        array $originalPayloadPosition,
+        CalculationPosition $position,
+        int $index,
+    ): void {
+        if (! isset($payload['positions']) || ! is_array($payload['positions'])) {
+            return;
+        }
+
+        $originalClientKey = isset($originalPayloadPosition['client_key'])
+            ? (string) $originalPayloadPosition['client_key']
+            : '';
+        $originalId = isset($originalPayloadPosition['id']) && is_numeric($originalPayloadPosition['id'])
+            ? (int) $originalPayloadPosition['id']
+            : null;
+
+        foreach ($payload['positions'] as $payloadIndex => $candidate) {
+            if (! is_array($candidate)) {
+                continue;
+            }
+
+            $candidateClientKey = isset($candidate['client_key']) ? (string) $candidate['client_key'] : '';
+            $candidateId = isset($candidate['id']) && is_numeric($candidate['id']) ? (int) $candidate['id'] : null;
+            $matched = ($originalClientKey !== '' && $candidateClientKey === $originalClientKey)
+                || ($originalId !== null && $originalId > 0 && $candidateId === $originalId);
+
+            if (! $matched) {
+                continue;
+            }
+
+            $payload['positions'][$payloadIndex]['id'] = $position->id;
+            $payload['positions'][$payloadIndex]['client_key'] = $position->client_key;
+
+            return;
+        }
+
+        if (isset($payload['positions'][$index]) && is_array($payload['positions'][$index])) {
+            $payload['positions'][$index]['id'] = $position->id;
+            $payload['positions'][$index]['client_key'] = $position->client_key;
+        }
     }
 
     /**
@@ -1118,7 +1238,7 @@ final class CalculationWriter
      */
     private function positionInputFromResolved(array $payload, int $index, array $item, ?Calculation $existing): PositionInput
     {
-        $payloadPosition = $payload['positions'][$index] ?? [];
+        $payloadPosition = $this->payloadPositionForResolved($payload, $index, $item);
         $positionKey = isset($payloadPosition['id'])
             ? 'id:'.((int) $payloadPosition['id'])
             : ($payloadPosition['client_key'] ?? 'new:'.$index);
@@ -1296,7 +1416,7 @@ final class CalculationWriter
                     $aeEligibleBase = Decimal::roundMoney(Decimal::add($aeEligibleBase, $free->afterOrderDiscount));
                 }
 
-                $freePayloadPosition = $payload['positions'][$index] ?? [];
+                $freePayloadPosition = $this->payloadPositionForResolved($payload, (int) $index, $item);
                 $freePositionKey = isset($freePayloadPosition['id'])
                     ? 'id:'.((int) $freePayloadPosition['id'])
                     : (string) ($freePayloadPosition['client_key'] ?? 'new:'.$index);
@@ -1341,7 +1461,7 @@ final class CalculationWriter
                 $aeEligibleBase = Decimal::roundMoney(Decimal::add($aeEligibleBase, $oa->afterOrderDiscount));
             }
 
-            $payloadPosition = $payload['positions'][$index] ?? [];
+            $payloadPosition = $this->payloadPositionForResolved($payload, (int) $index, $item);
             $positionKey = isset($payloadPosition['id'])
                 ? 'id:'.((int) $payloadPosition['id'])
                 : (string) ($payloadPosition['client_key'] ?? 'new:'.$index);
@@ -1640,21 +1760,30 @@ final class CalculationWriter
 
             // PO-CALC-TKP-1D1: Dispatch über Methode/Freeze (kein Medium-Code-Branching).
             if (OaTkpWriterPositionResolver::isOaTkpRequest($position, $existingPosition)) {
-                $resolved[] = $this->oaTkpPositions->resolve($position, $existingPosition, (int) $index, $payload);
+                $resolved[] = $this->withPayloadIdentity(
+                    $this->oaTkpPositions->resolve($position, $existingPosition, (int) $index, $payload),
+                    $position,
+                );
 
                 continue;
             }
 
             // WP-P2-03: Social Media (nach OA, vor Free/Spot).
             if (SocialMediaWriterPositionResolver::isSocialMediaRequest($position, $existingPosition)) {
-                $resolved[] = $this->socialPositions->resolve($position, $existingPosition, (int) $index, $payload);
+                $resolved[] = $this->withPayloadIdentity(
+                    $this->socialPositions->resolve($position, $existingPosition, (int) $index, $payload),
+                    $position,
+                );
 
                 continue;
             }
 
             // NATIVE-2: Freie Preisposition (nach OA, vor Spot); kein Medium-Code-Branching.
             if (FreePositionWriterPositionResolver::isFreePositionRequest($position, $existingPosition)) {
-                $resolved[] = $this->freePositions->resolve($position, $existingPosition, (int) $index, $payload);
+                $resolved[] = $this->withPayloadIdentity(
+                    $this->freePositions->resolve($position, $existingPosition, (int) $index, $payload),
+                    $position,
+                );
 
                 continue;
             }
@@ -1755,7 +1884,7 @@ final class CalculationWriter
                 (string) $catalog['medium']->code,
             );
 
-            $resolved[] = [
+            $resolved[] = $this->withPayloadIdentity([
                 ...$catalog,
                 'production_lines' => $productionLines,
                 'production_ae_percent' => $productionLines === []
@@ -1770,7 +1899,7 @@ final class CalculationWriter
                 'position_discount_percent' => $position['position_discount_percent'] ?? 0,
                 'position_discounts' => $this->positionDiscountInputs($position),
                 'ae_percent' => $this->resolveAePercent($payload, $position, $catalog['is_ae_eligible'], $existingPosition),
-            ];
+            ], $position);
         }
 
         return $resolved;
