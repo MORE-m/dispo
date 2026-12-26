@@ -1,7 +1,7 @@
 # Phase 6 – Checkliste Mitarbeiter-UAT
 
 **Stand:** 2026-12-26 · ausschließlich konzeptionell  
-**Phase 6 ist nicht freigegeben.**  
+**Phase 4 ist ACCEPTED. Phase 5 ist nicht ACCEPTED. Phase 6 ist nicht freigegeben.**  
 Noch keine Benutzer anlegen, keine Einladungen, keine Mitarbeitertests.
 
 Ausführung erst nach: Phase 5 ACCEPTED, Phase-6-GO, CRM-Stand bewertet, Testdatenentscheidung.
@@ -14,7 +14,7 @@ Rollenquelle: [`../../../workflows-und-berechtigungen.md`](../../../workflows-un
 
 - [ ] Phase 5 durch den PO ACCEPTED
 - [ ] Eigenes Phase-6-GO
-- [ ] CRM-Import nachgewiesen (`VERIFIED` 26.12.2026) oder vom PO bewusst zurückgestellt
+- [x] Phase 4 ACCEPTED · CRM-Import 5 `VERIFIED` 26.12.2026 · 3500 Accounts
 - [ ] Restbewegungen gemäß Bereinigungsliste entschieden
 - [ ] Produktionspreise 2027 vollständig (PO-04)
 - [ ] Staging weiter `APP_DEBUG=false`, robots/noindex, Mail zunächst `log`

@@ -65,4 +65,4 @@ Am 26.12.2026 erfüllt:
 7. Letzter vorheriger Apply vom 02.12.2026 bleibt historisch erhalten.
 8. Kein MDT-Apply, kein zweiter Importmechanismus.
 
-Phase 4 ist technisch nachgewiesen und zur PO-Abnahme bereit. Cursor setzt Phase 4 nicht ACCEPTED.
+Phase 4 ist fachlich ACCEPTED. CRM-Import 5 und vollständige Staging-Stammdaten bleiben unverändert. Kein erneuter Import.

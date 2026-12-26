@@ -1,0 +1,48 @@
+{
+  "release": "92c31daaff97e1e9bc640f3ba2988cb3016824e7",
+  "environment": "staging.dispo.more-marketing.de",
+  "marker": "AT11-REOPEN-20261226",
+  "precleanup_dump_sha256": "ad90f08bbb1e174f1d0fa86cae5f74a25db4460e0c65ef68f3a8962f6ffb77be",
+  "playwright": "1 passed",
+  "calculation": {
+    "id": 52,
+    "number": "K-2026-00052",
+    "status": "draft",
+    "nn_invest": "12400.00",
+    "requires_special_approval": true,
+    "lock_version": 2,
+    "unit_price": "400.00",
+    "list_unit_price": "600.00",
+    "override_reason": "AT11-REOPEN-20261226 vereinbarter Produktionspreis 400 statt Liste 600",
+    "production_price_list_id": 1,
+    "production_price_list_version": "1",
+    "quantity": "1.0000"
+  },
+  "dispo_order": {
+    "id": 49,
+    "number": "DA-2026-00052-01",
+    "status": "draft",
+    "approval_kind": "special",
+    "requires_special_approval": true,
+    "nn_invest": "12400.00",
+    "period_start": "2027-03-01",
+    "period_end": "2027-03-14",
+    "production_unit_price": "400.00",
+    "production_list_unit_price": "600.00",
+    "production_override_reason": "AT11-REOPEN-20261226 vereinbarter Produktionspreis 400 statt Liste 600"
+  },
+  "audit": [
+    {"id": 4082, "action": "calculation.created", "user_id": 1},
+    {"id": 4083, "action": "calculation.updated", "user_id": 1, "note": "erneutes Speichern nach Wiederöffnen; Begründung, 400 und 600 erhalten"},
+    {"id": 4084, "action": "dispo_order.created", "user_id": 1}
+  ],
+  "reused_restore_proofs": [
+    "Sonderfreigabe durch zweite Person erteilt",
+    "Override-Auftrag bis Abgeschlossen ohne Admin-Override"
+  ],
+  "cleanup": {
+    "removed": ["calculation 52", "dispo 49", "provisional crm 3521", "orphan snapshot 212"],
+    "kept": ["CRM 3500", "Import 5", "versions 3515", "K-23/27/28", "K-48", "K-50", "K-51", "DA-2026-00028-03"],
+    "calc_last_seq": 52
+  }
+}

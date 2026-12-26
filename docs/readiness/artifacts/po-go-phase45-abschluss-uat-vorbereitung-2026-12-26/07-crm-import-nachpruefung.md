@@ -2,8 +2,9 @@
 
 **Auftrag:** PO-GO CRM-Import-Nachprüfung und Phase-4-Abschluss  
 **Methode:** Staging nur gelesen. Kein erneuter Import. Keine Datenkorrektur.  
-**Release:** `abe1601774bf2749b9ca117a33c74b54849569b5` · Migrationen **90**  
-**Phase 4:** technisch vollständig nachgewiesen · zur PO-Abnahme bereit · **nicht** ACCEPTED  
+**Release der Nachprüfung:** `abe1601774bf2749b9ca117a33c74b54849569b5` · Migrationen **90**  
+**Aktueller Release:** `92c31daaff97e1e9bc640f3ba2988cb3016824e7` · CRM unverändert 3500  
+**Phase 4:** fachlich **ACCEPTED**  
 **Phase 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  
 
@@ -80,12 +81,12 @@ Die 15 neuen Stammdatenversionen betreffen bestehende CRM-Accounts. Keiner diese
 
 ## 3. Bewertung
 
-Der reguläre PO-Import ist schreibfrei nachgewiesen. Phase 4 ist damit **vollständig technisch nachgewiesen** und **zur PO-Abnahme bereit**. Cursor setzt Phase 4 nicht ACCEPTED.
+Der reguläre PO-Import ist schreibfrei nachgewiesen. Phase 4 ist fachlich **ACCEPTED**. Nach dem finalen Release bleibt der CRM-Stand 3500 / Import 5 / 3515 Versionen erhalten.
 
-Phase 5 bleibt offen wegen AT-11-Reopen und der formalen PO-Abnahme. Phase 6 bleibt nicht freigegeben.
+Phase 5 bleibt offen wegen der formalen PO-Abnahme. Phase 6 bleibt nicht freigegeben.
 
 ---
 
 ## 4. STOP
 
-Kein erneuter CRM-Import. Keine Datenkorrektur. Keine Testdatenlöschung. Kein Deployment. Kein MDT-Apply. Phase 4 und Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.
+Kein erneuter CRM-Import. Keine Datenkorrektur. Kein MDT-Apply. Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.

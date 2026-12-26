@@ -1,7 +1,7 @@
 # Traceability AT-01…AT-21 – finaler Phase-5-Stand
 
 **Stand:** 2026-12-26  
-**Release:** `abe1601774bf2749b9ca117a33c74b54849569b5`  
+**Release:** `92c31daaff97e1e9bc640f3ba2988cb3016824e7`  
 **Katalog:** `docs/test-und-abnahmekatalog.md`  
 **Historische Matrix 17.12.:** [`../po-go-phase5-final-closure-2026-12-17/at-matrix/AT-01-21-traceability.md`](../po-go-phase5-final-closure-2026-12-17/at-matrix/AT-01-21-traceability.md) unverändert  
 
@@ -25,7 +25,8 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 - AT-09 / AT-20 PASS 22./25.12.2026 [`../po-go-dispo-ux-02-final-2026-12-22/`](../po-go-dispo-ux-02-final-2026-12-22/)
 - Produktkorrekturen #324 und Hotfix #326, operative Berichte 25./26.12.2026
 - AT-11 Menge 0 / Pin und PRO-005-Oberfläche 26.12.2026
-- AT-11-Zusatznachweis Restore-Kopie 26.12.2026 einschließlich Sonderfreigabe und Abschluss; Reopen-Fehler dokumentiert
+- AT-11-Zusatznachweis Restore-Kopie 26.12.2026 einschließlich Sonderfreigabe und Abschluss
+- AT-11 Save/Reopen/Edit auf dem deployten Release `92c31daa`
 
 ## Matrix
 
@@ -41,7 +42,7 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 | AT-08 | Targeting additiv; V1 ohne Plattform | `FULLY_EVIDENCED` | Staging 56+25→81 / 8.100, Save/Reopen/Dispo; nach S7 erneut Screenshot 26.12. | Plattformteil Future |
 | AT-09 | Unter Mindest-TKP speicherbar; Sonderfreigabe; OA-Festpreis immer Sonderfreigabe | `FULLY_EVIDENCED` | PASS 22.12. Restore: Unter-Min und Festpreis 5.000, Vier-Augen | vorhandener PASS-Nachweis erhalten, nicht wiederholt |
 | AT-10 | Story/Reel/Booster, Medien-/Boostertrennung | `FULLY_EVIDENCED` | Staging Save/Reopen/Dispo; Isolat Standardpreis | SOC-V2-T01…20 nicht komplett, Katalogkern belegt |
-| AT-11 | Menge 0, regulär und Sonstiges; Pin; Override nur mit Begründung/Freigabe | Katalogwege weiter belegt; Save/Reopen der Override-Begründung `ACTUAL_BUG` | Menge 0 Restore; Pin 600; Override 400 mit Begründung persistiert; Dispo und Abschluss auf Restore. Wiederöffnen zeigt die Begründung nicht | Reopen-Payload `override_reason` / `list_unit_price`; kein Soft-PASS |
+| AT-11 | Menge 0, regulär und Sonstiges; Pin; Override nur mit Begründung/Freigabe | `FULLY_EVIDENCED` | Menge 0 Restore; Pin 600; Override 400 mit Begründung; Save/Reopen/Edit auf `92c31daa`; Erteilung und Abschluss auf Restore | kein Soft-PASS; AT-11 VERIFIED |
 | AT-12 | Ersteller kann eigene Freigabe nicht erteilen | `FULLY_EVIDENCED` | Feature Vier-Augen; Restore-Kopie UX-02/Hotfix | keine Mitarbeiter-Rollenläufe auf Staging |
 | AT-13 | CC archivieren bei `at_disposition` → `draft` | `FULLY_EVIDENCED` | Feature | kein Staging-Browser dieses Übergangs |
 | AT-14 | Admin ändert Feld/Preis; alter Vorgang unverändert | `FULLY_EVIDENCED` | Feature Snapshot/Pin | kein Staging-Admin-Rename |
@@ -53,11 +54,12 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 | AT-20 | Änderung/Download/Export/Kommentar; Ansicht nicht | `FULLY_EVIDENCED` | PASS 22.12. Live-Staging | vorhandener PASS-Nachweis erhalten, nicht wiederholt |
 | AT-21 | Fehlerhafte Preisdatei: Vorschau, keine Teilaktivierung | `FULLY_EVIDENCED` | Feature | bewusst kein Staging-Import |
 
-**Zählung:** AT-11 Save/Reopen der Override-Begründung `ACTUAL_BUG`. Übrige Katalogfälle unverändert `FULLY_EVIDENCED`. Kein Soft-PASS.
+**Zählung:** alle 21 Katalogfälle `FULLY_EVIDENCED`. AT-11 einschließlich Zusatznachweis VERIFIED. Kein Soft-PASS.
 
 ## AT-11 / PRO-005 – vollständige Bewertung
 
-Nachweis: [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md)
+Finaler Nachweis: [`at-11-reopen-final/00-nachweis.md`](at-11-reopen-final/00-nachweis.md)  
+Historischer Reopen-Fehler auf `abe16017`: [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md)
 
 | Teil | Status | Klasse |
 |---|---|---|
@@ -67,15 +69,16 @@ Nachweis: [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md)
 | Typ Sonstiges | PASS | Nachweis |
 | Override ohne Begründung abgelehnt | PASS | Nachweis |
 | Override mit Begründung speichern | PASS | DB 400 / 600 / Begründung |
-| Override speichern und wiederöffnen | `ACTUAL_BUG` | Edit-Payload ohne `override_reason` und `list_unit_price` |
+| Override speichern und wiederöffnen | PASS | Liste 600, Begründung sichtbar und editierbar |
+| Erneutes Speichern ohne Datenverlust | PASS | Live `92c31daa` |
 | Override mit Begründung in Dispo | PASS | `DA-2026-00052-01` |
-| Sonderfreigabe erforderlich | PASS | Restore-Kopie |
+| Sonderfreigabe erforderlich | PASS | Live und Restore |
 | Ersteller kann eigene Freigabe nicht erteilen | PASS | Restore-Kopie |
 | Sonderfreigabe durch zweite Person erteilt | PASS | Restore-Freigeber, Audit `dispo_order.approved` |
 | Override-Auftrag bis Abgeschlossen ohne Admin-Override | PASS | Status `completed`, `override=false` |
-| Eingefrorene Preise, Begründung, Pin, Rechnungsmonat | PASS | 400 / 600 / Begründung / Liste 1 / `2027-03` |
+| Eingefrorene Preise, Begründung, Pin, Rechnungsmonat | PASS | 400 / 600 / Begründung / Liste 1 / Restore `2027-03` |
 
-AT-11 einschließlich Zusatznachweis ist auf dem aktuellen Release **nicht** vollständig VERIFIED. Sonderfreigabe-Erteilung und Abschluss sind nachgezogen. Der Reopen-Fehler bleibt offen, bis die vorbereitete Korrektur gemerged, deployed und erneut nachgewiesen ist.
+AT-11 einschließlich Zusatznachweis ist **VERIFIED**.
 
 ## Weitere Einordnung
 
@@ -83,10 +86,10 @@ AT-11 einschließlich Zusatznachweis ist auf dem aktuellen Release **nicht** vol
 |---|---|---|
 | UI-STALE-01 | OPEN, nicht reproduziert | nicht reproduziertes Finding |
 | Social-Sidebar „Noch keine Menge“ | Anzeige, Betrag korrekt | kein Rechenfehler |
-| S7-PO-04 | Option 1 operativ | Konfiguration abgeschlossen, PO-Bestätigung offen |
-| CRM-Import | 3500 / 5 Imports · Import 5 `applied` | Phase-4-Nachweis `VERIFIED`, kein AT-Fall |
+| S7-PO-04 | Option 1 operativ | Konfiguration abgeschlossen |
+| CRM-Import | 3500 / 5 Imports · Import 5 `applied` | Phase 4 `ACCEPTED`, kein AT-Fall |
 | Staging-Rollenläufe | nur Admin | Phase-6-Aufgabe |
 
 ## Nächster sinnvoller Schritt
 
-PO entscheidet über die vorbereitete Reopen-Korrektur. AT-11 danach auf Restore-Kopie erneut öffnen. Keine Wiederholung der übrigen AT-Fälle. UI-STALE-01 bleibt OPEN.
+PO prüft die einzige Phase-5-Freigabevorlage. Keine Wiederholung der übrigen AT-Fälle. UI-STALE-01 bleibt OPEN.

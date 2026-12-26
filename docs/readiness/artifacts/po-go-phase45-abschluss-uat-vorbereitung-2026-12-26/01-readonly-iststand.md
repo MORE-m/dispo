@@ -1,20 +1,53 @@
 # Lesender Ist-Stand – 2026-12-26
 
-**Auftrag:** Phase-4/5-Abschluss konsolidieren, kein Deployment, keine Schreibzugriffe.  
-**Methode:** GitHub unabhängig gelesen; lokal und Staging nur gelesen.  
-**Phase 4:** technisch vollständig nachgewiesen nach CRM-Nachprüfung · zur PO-Abnahme bereit · **nicht** ACCEPTED  
+**Auftrag:** Phase-4/5-Abschluss nach Security-PR #329, AT-11-Korrektur #328 und finalem Release.  
+**Phase 4:** fachlich **ACCEPTED**  
 **Phase 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  
 
-Der Vormittagsstand unten bleibt als damaliger Lesestand erhalten. Der CRM-Stand nach dem PO-Import steht in [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md).  
+Der Vormittagsstand bleibt unten als damaliger Lesestand erhalten. Der CRM-Stand nach dem PO-Import steht in [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md). Der aktuelle Release-Stand folgt in Abschnitt 0.
 
 Erfolgreiche frühere Testserien wurden nicht wiederholt.
 
 ---
 
-## 1. GitHub
+## 0. Aktueller Stand nach finalem Produkt-Release
 
-| Item | Unabhängig bestätigt 26.12.2026 |
+| Item | Ist 26.12.2026 abends |
+|---|---|
+| `origin/main` / lokal / Staging | `92c31daaff97e1e9bc640f3ba2988cb3016824e7` |
+| PR #329 | MERGED `15311506` · Carbon 3.17.0 |
+| PR #328 | MERGED `92c31daa` |
+| Migrationen | **90** |
+| Frontend-Manifest SHA256 | lokal = Staging `73b1c9bfc680ae6650db968d625c74d7c3a31bcb08f3043c9346d00ffb3cd2c1` |
+| HTTPS `/login` | 200 |
+| CRM | 3500 · 0 provisional · 5 Imports · Import 5 `applied` · Versionen 3515 |
+| Calc / Dispo / Users / Snapshots | 6 / 10 / 3 / 53 |
+| Nummernkreis | `last_seq=52` nach markiertem AT-11-Lauf, nicht zurückgesetzt |
+| AT-11 | VERIFIED auf diesem Release |
+| Phase 4 | ACCEPTED |
+
+### Backup und Restore dieses Releases
+
+| Artefakt | Nachweis |
+|---|---|
+| Lokaler Dump | `~/dispo-local-backups/at11-reopen-release-20261226/local/dispo_mat_core-20261226T182114Z.sql` |
+| Lokaler Dump SHA256 | `708307c5f1e4d55179f65f03589794022337a28639be46ab2cb7685ae10e4852` |
+| Restore lokal `dispo_mat_core_restore_at11_release_20261226` | 90 / 14 / 15 / CRM 3460 / Users 8 / Inventare 14 |
+| Pre-Deploy Host | `/files/dispo-staging/backups/20261226T182223Z-at11-reopen/` |
+| Pre-Deploy Dump SHA256 | `1f4144796bffcb5905da69a08d26df2ca75a6fa1ce6f628f3128b7362ec9bfe8` |
+| Restore Pre-Deploy lokal `dispo_staging_restore_at11_release_20261226` | 90 / Calc 6 / Dispo 10 / CRM 3500 / Import 5 / Versionen 3515 |
+| Accept Dump SHA256 | `4469340e22ed81fb99cd995793169a33c8cddf3ce33a10e589472e9768df8452` |
+| Pre-Cleanup Host | `/files/dispo-staging/backups/20261226T182438Z-at11-reopen-precleanup/` |
+| Pre-Cleanup Dump SHA256 | `ad90f08bbb1e174f1d0fa86cae5f74a25db4460e0c65ef68f3a8962f6ffb77be` |
+
+APP_KEY- und ENV-SHA256 unverändert. `optimize:clear`, kein `config:cache`. Keine Seeds. Keine Datenbankübertragung. Keine neue Migration.
+
+---
+
+## 1. GitHub – historischer Lesestand Vormittag
+
+| Item | Unabhängig bestätigt 26.12.2026 vormittags |
 |---|---|
 | `origin/main` | `abe1601774bf2749b9ca117a33c74b54849569b5` |
 | PR #324 | MERGED · Merge `a9ae8ebd0d951a9002f3a1ebede5e324df5b6657` |
@@ -25,9 +58,9 @@ Erfolgreiche frühere Testserien wurden nicht wiederholt.
 
 ---
 
-## 2. Lokales Release
+## 2. Lokales Release – historischer Lesestand Vormittag
 
-| Item | Ist 26.12.2026 |
+| Item | Ist 26.12.2026 vormittags |
 |---|---|
 | `dispo-main` HEAD | `abe1601774bf2749b9ca117a33c74b54849569b5` · Working Tree clean, folgt `origin/main` |
 | DB | `dispo_mat_core` |
@@ -42,13 +75,11 @@ Erfolgreiche frühere Testserien wurden nicht wiederholt.
 
 Lokale Influencer-/Social-Bestände sind nicht der Staging-PO-Bestand. `dispo_mat_core` wurde in diesem Lauf nicht beschrieben.
 
-Die frühere S7-Abweichung lokal≠Staging ist behoben.
-
 ---
 
-## 3. Staging-Release
+## 3. Staging-Release – historischer Lesestand Vormittag
 
-| Item | Ist 26.12.2026 |
+| Item | Ist 26.12.2026 vormittags |
 |---|---|
 | URL | `https://staging.dispo.more-marketing.de` |
 | `RELEASE_SHA.txt` | `abe1601774bf2749b9ca117a33c74b54849569b5` |
@@ -65,13 +96,9 @@ Die frühere S7-Abweichung lokal≠Staging ist behoben.
 | robots.txt | `Disallow: /` |
 | `X-Robots-Tag` | `noindex, nofollow` |
 
-Backend-SHA und Frontend-Build gehören zum selben Release. Login-Assets lokal und Staging: `app-zTqk9U_H.css`, `app-BFM_peWV.js`, `login-DT2qpvs0.js`.
-
-Kein erneutes Deployment: der vorgesehene finale Release ist aktiv.
-
 ---
 
-## 4. Backup und Restore
+## 4. Backup und Restore – Hotfix-Vormittag
 
 | Artefakt | Nachweis 26.12.2026 |
 |---|---|
@@ -84,8 +111,6 @@ Kein erneutes Deployment: der vorgesehene finale Release ist aktiv.
 | Pre-Cleanup Dump SHA256 | `3826177e4643b8aa621e10f89d80126bd14629d96a6963a54fe53d791e97447c` |
 | Restore Pre-Cleanup lokal `dispo_staging_precleanup_hotfix_20261226` | 90 / 11 / 13 / CRM 3493 / Users 3 |
 
-Host-Dumps und lokale Dump-Kopien 26.12. erneut SHA256-bestätigt. Restore-Kopien liegen lokal, nicht als Schema auf dem Staging-Host. Die Accept-Kopie ist kein unveränderter Snapshot mehr. Der korrigierte Restore-Freigeber-Lauf steht in [`06-restore-freigeber-email-verified-at.md`](06-restore-freigeber-email-verified-at.md).
-
 ---
 
 ## 5. S7-PO-04 und Bestandsschutz
@@ -96,36 +121,33 @@ Schreibfrei bestätigt:
 |---|---|---|
 | OA-Listen | 4/2026 r1 archived 41 · 5/2027 r1 archived 41 · 6/2026 r2 active 6 · 7/2027 r2 active 6 | Option 1 erhalten |
 | `assertActivatable` | Liste 6 PASS n=6 · Liste 7 PASS n=6 | unverändert |
-| Inventarlogos | 14 Dateien, SHA256 identisch lokal↔Staging und zum Nachweis 26.12. nach Cleanup | unverändert |
+| Inventarlogos | 14 Dateien, SHA256 identisch lokal↔Staging | unverändert |
 | Influencer | 10 · Zuordnungen Inventar 11 / Werbemittel 10 | unverändert |
 | Social-Preislisten | 47 · 44 active / 3 archived | unverändert |
 | Booster | 13 · 11 active / 2 draft | unverändert |
 | Policies | 23 | unverändert |
 | Preislisten / Items | 17 / 1074 | unverändert |
-| CRM | Vormittag 3486 · nach PO-Import 3500 · 0 provisional | erwartete Importänderung, siehe Abschnitt 7 |
+| CRM | nach PO-Import 3500 · 0 provisional · nach AT-11-Bereinigung wieder 3500 | Import 5 erhalten |
 | Users | 3 · zwei aktive Admins, ein inaktiver Admin | unverändert, keine Mitarbeiterkonten |
-| Historische Vorgänge | K-23 / K-27 / K-28 `lock_version=1`, `updated_at` unverändert 17.12. | geschützt |
+| Historische Vorgänge | K-23 / K-27 / K-28 unverändert | geschützt |
 
 Keine Preislistenbereinigung. Kein MDT-Apply. Keine Stammdatenübertragung.
 
 ---
 
-## 6. Bewegungsdaten nach dem Hotfix-Cleanup
+## 6. Bewegungsdaten
 
-Nach dem markierten Cleanup vom 26.12. waren Calc 4 / Dispo 7 dokumentiert. Lesend später am 26.12.:
-
-| Bestand | Ist |
+| Bestand | Ist nach AT-11-Bereinigung |
 |---|---|
-| Kalkulationen | **6** · zusätzlich `K-2026-00050` und `K-2026-00051` |
-| Dispos | **10** · zusätzlich `DA-2026-00050-01`, `DA-2026-00050-02`, `DA-2026-00051-01` |
+| Kalkulationen | **6** · K-23/27/28/48/50/51 |
+| Dispos | **10** · einschließlich `DA-2026-00028-03` |
 | Konfigurationssnapshots | **53** |
-| Audit max | 4046 |
-| Nummernkreis Kalkulation | `last_seq=51` |
+| Nummernkreis Kalkulation | `last_seq=52` |
 | Users | **3** |
 
-`K-2026-00051` / `DA-2026-00051-01`: Calc draft, Dispo `at_disposition`, NN 19.943,28, reguläre Freigabe, Rechnungsempfänger Agentur, Zeitraum 08.–19.02.2027. Kein AT11-Marker. Nicht automatisch Testdatum.
+`K-2026-00051` / `DA-2026-00051-01` bleibt. Kein AT11-Marker. Nicht automatisch Testdatum.
 
-Schreibfrei erneut 26.12.2026 vormittags: Release weiter `abe16017`, Migrationen 90, CRM 3486 / 3 Imports / letzter Apply 02.12.2026, 0 Konflikte, 0 provisional. Nachmittags nach PO-Import: CRM 3500 / 5 Imports. In diesem Auftrag keine Löschung. Inventar: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
+Inventar: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
 
 ---
 
@@ -142,14 +164,15 @@ Vormittagsstand vor dem PO-Import, unverändert als Historie:
 | Vorherige Läufe | Import 1 und 2 · `validated` · nicht angewandt · je 260 Fehlerzeilen |
 | Konflikte | 0 |
 
-Nachmittags nach dem PO-Import, schreibfrei nachgeprüft:
+Nachmittags nach dem PO-Import und nach dem finalen Release:
 
-| Item | Ist nach Import |
+| Item | Ist |
 |---|---|
 | Accounts | **3500** |
 | Provisional | 0 |
 | Imports | 5 |
 | Letzter Apply | Import 5 · 26.12.2026 13:30:28 UTC · 3499 gültige Zeilen · 14 neu · 15 neue Version · 3470 unverändert |
+| Versionen | 3515 |
 | Konflikte | 0 |
 
 Nachweis: [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md). Anleitung: [`03-crm-import-anleitung.md`](03-crm-import-anleitung.md).
@@ -158,4 +181,4 @@ Nachweis: [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md). Anle
 
 ## 8. STOP
 
-Kein Deployment. Keine OA-Änderung. Kein erneuter CRM-Import. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Phase 4 und Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.
+Kein erneuter CRM-Import. Keine Löschung bestehender Restbewegungen. Keine Mitarbeiterkonten. Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.

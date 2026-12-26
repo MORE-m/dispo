@@ -1,8 +1,8 @@
 # Restbewegungen Staging – Bereinigungsliste für Phase 6
 
-**Stand:** 2026-12-26 · schreibfrei inventarisiert  
-**Keine Löschung. Kein Zurücksetzen von Nummernkreisen.**  
-**Calc-Sequenz `last_seq=51` bleibt.**
+**Stand:** 2026-12-26 · nach AT-11-Nachweis und markierter Bereinigung  
+**Keine Löschung bestehender Restbewegungen. Kein Zurücksetzen von Nummernkreisen.**  
+**Calc-Sequenz `last_seq=52` bleibt.**
 
 Aktuell: Calc **6** · Dispo **10** · Konfigurationssnapshots **53**.
 
@@ -66,12 +66,12 @@ Nicht mehr im Live-Bestand, nur Nachweis:
 - PRO-005-Läufe `K-2026-00044`…`00047` und zugehörige Dispos
 - 7 provisional CRM-Konten `FINALPROD-20261225*`
 
-AT-11-Zusatznachweis `K-2026-00052` / `DA-2026-00052-01` liegt nur auf der lokalen Restore-Kopie, nicht auf Live-Staging.
+AT-11-Zusatznachweis `K-2026-00052` / `DA-2026-00052-01` lag nur auf der lokalen Restore-Kopie. Der finale Live-Nachweis mit demselben Nummernpaar und Marker `AT11-REOPEN-20261226` wurde nach dem Nachweis gezielt entfernt, einschließlich provisional CRM 3521.
 
-Nummernkreis wurde nicht zurückgesetzt. Deshalb folgen 48, 50 und 51 nach den gelöschten 42–47 und 49.
+Nummernkreis wurde nicht zurückgesetzt. Deshalb folgen 48, 50, 51 und 52 nach den gelöschten Vorgängen.
 
 ---
 
 ## 5. STOP
 
-Keine Löschung in diesem Auftrag. Keine Nummernkreis-Korrektur. Phase-6-Bereinigung nur mit eigenem GO.
+Keine Löschung bestehender Restbewegungen. Keine Nummernkreis-Korrektur. Phase-6-Bereinigung nur mit eigenem GO.

@@ -7,7 +7,7 @@
 **Restore-Freigeber:** nur auf der Kopie, ohne Spalte `email_verified_at`  
 **Keine Staging-Benutzer angelegt.**
 
-Der PO hat den Zusatznachweis ausdrücklich verlangt. Der Lauf ist **nicht** vollständig VERIFIED, weil das Wiederöffnen der gespeicherten Override-Kalkulation auf dem aktuellen Release die Begründung nicht anzeigt. Sonderfreigabe-Erteilung und Abschluss ohne Admin-Override sind auf der Restore-Kopie nachgewiesen.
+Der PO hat den Zusatznachweis ausdrücklich verlangt. Dieser Bericht dokumentiert den damaligen Restore-Lauf auf `abe16017`. Das Wiederöffnen zeigte die Begründung dort nicht. Sonderfreigabe-Erteilung und Abschluss ohne Admin-Override sind auf der Restore-Kopie nachgewiesen und bleiben gültig. Der finale Save/Reopen-Nachweis auf `92c31daa` steht in [`../at-11-reopen-final/00-nachweis.md`](../at-11-reopen-final/00-nachweis.md).
 
 ---
 
@@ -135,7 +135,7 @@ Nur Restore-Testdaten mit Marker `AT11-SUPPLEMENT-20261226`. Keine Secrets.
 | Katalog AT-11 bisherige Wege | unverändert FULLY_EVIDENCED |
 | Zusatznachweis Sonderfreigabe erteilt | nachgewiesen auf Restore-Kopie |
 | Zusatznachweis Override-Abschluss ohne Admin-Override | nachgewiesen auf Restore-Kopie |
-| Speichern und Wiederöffnen der Override-Begründung | `ACTUAL_BUG` auf `abe16017` |
-| AT-11 einschließlich Zusatznachweis vollständig VERIFIED | **nein**, bis der Reopen-Fehler behoben, gemerged und erneut nachgewiesen ist |
+| Speichern und Wiederöffnen der Override-Begründung | historisch `ACTUAL_BUG` auf `abe16017` |
+| AT-11 einschließlich Zusatznachweis vollständig VERIFIED | damals **nein**; nach #328 und finalem Nachweis auf `92c31daa` **VERIFIED** |
 
-Kein Produkt-Merge in diesem Lauf. Kein Deployment.
+Dieser historische Lauf selbst enthielt keinen Produkt-Merge und kein Deployment. Die spätere Korrektur und der finale Nachweis sind gesondert dokumentiert.
