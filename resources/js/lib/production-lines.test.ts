@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     normalizeQuantityForDisplay,
+    productionLinesFromSaved,
     productionLinesPayload,
     productionSupported,
     type ProductionLineDraft,
@@ -60,6 +61,26 @@ describe('production-lines', () => {
         ]);
         expect(override.unit_price).toBe('120');
         expect(override.override_reason).toBe('Kulanz');
+    });
+
+    it('stellt gespeicherte Überschreibung inklusive Begründung wieder her', () => {
+        const [line] = productionLinesFromSaved([
+            {
+                client_key: 'k4',
+                production_type: 'spot_production',
+                label: 'Spotproduktion',
+                quantity: '1.0000',
+                remark: null,
+                unit_price: '400.00',
+                list_unit_price: '600.00',
+                override_reason: 'Vereinbarter Produktionspreis 400 statt Liste 600',
+            },
+        ]);
+
+        expect(line.unit_price).toBe('400.00');
+        expect(line.override_reason).toBe(
+            'Vereinbarter Produktionspreis 400 statt Liste 600',
+        );
     });
 
     it('unterstützt Produktion nur für Medium-Code spot_classic × Durchschnitt ohne Festpreis', () => {

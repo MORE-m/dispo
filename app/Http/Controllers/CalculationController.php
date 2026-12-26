@@ -957,6 +957,8 @@ class CalculationController extends Controller
                             'production_price_list_id' => $line->production_price_list_id,
                             // Nur Anzeige (read-only): Preis/Flags kommen nie aus dem Client.
                             'unit_price' => (string) $line->unit_price,
+                            'list_unit_price' => $line->list_unit_price === null ? null : (string) $line->list_unit_price,
+                            'override_reason' => $line->override_reason,
                             'line_gross' => (string) $line->line_gross,
                             'nn_invest' => (string) $line->nn_invest,
                             'is_discountable' => (bool) $line->is_discountable,
