@@ -1,6 +1,6 @@
 # CRM-Import – Ist-Stand, PO-Anleitung, Nachprüfung
 
-**Stand:** 2026-12-26 · schreibfrei  
+**Stand:** 2026-12-26 · schreibfrei erneut bestätigt, kein neuer Import  
 **Weg:** reguläre Staging-Oberfläche, PO-CRM-IMPORT-PATH-1  
 **Kein Import durch Cursor. Kein eigener Transfermechanismus.**  
 **Phase 4 bleibt offen, bis der PO den Import nachweist.**

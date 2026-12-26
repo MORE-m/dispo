@@ -26,7 +26,8 @@ Rollenquelle: [`../../../workflows-und-berechtigungen.md`](../../../workflows-un
 - [ ] Frisches Staging-Backup + Restore-Nachweis
 - [ ] Dry-Run gegen [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md)
 - [ ] Geschützte Vorgänge K-23 / K-27 / K-28 bestätigt
-- [ ] PO entscheidet K-48, K-50, `DA-2026-00028-03`
+- [ ] PO entscheidet K-48, K-50, K-51, `DA-2026-00028-03`
+- [ ] Variante vollständig saubere UAT nur nach PO-Bestätigung, dass sämtliche Restvorgänge Testdaten sind
 - [ ] Nummernkreise nicht zurücksetzen
 - [ ] Stammdaten, CRM, Users, Preise unangetastet lassen
 - [ ] Nachher-Inventar Calc/Dispo/Snapshots dokumentieren

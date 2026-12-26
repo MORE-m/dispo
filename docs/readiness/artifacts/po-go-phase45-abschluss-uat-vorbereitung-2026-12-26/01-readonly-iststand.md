@@ -113,13 +113,16 @@ Nach dem markierten Cleanup vom 26.12. waren Calc 4 / Dispo 7 dokumentiert. Lese
 
 | Bestand | Ist |
 |---|---|
-| Kalkulationen | **5** · zusätzlich `K-2026-00050` |
-| Dispos | **9** · zusätzlich `DA-2026-00050-01` und `DA-2026-00050-02` |
-| Snapshots | **49** · neu id 199–204 zu K-50 |
-| Audit max | 4040 |
-| Nummernkreis Kalkulation | `last_seq=50` |
+| Kalkulationen | **6** · zusätzlich `K-2026-00050` und `K-2026-00051` |
+| Dispos | **10** · zusätzlich `DA-2026-00050-01`, `DA-2026-00050-02`, `DA-2026-00051-01` |
+| Konfigurationssnapshots | **53** |
+| Audit max | 4046 |
+| Nummernkreis Kalkulation | `last_seq=51` |
+| Users | **3** |
 
-Die neuen Vorgänge entstanden nach dem Cleanup, ohne FINALPROD-Marker. In diesem Auftrag keine Löschung. Inventar: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
+`K-2026-00051` / `DA-2026-00051-01`: Calc draft, Dispo `at_disposition`, NN 19.943,28, reguläre Freigabe, Rechnungsempfänger Agentur, Zeitraum 08.–19.02.2027. Kein AT11-Marker. Nicht automatisch Testdatum.
+
+Schreibfrei erneut 26.12.2026: Release weiter `abe16017`, Migrationen 90, CRM 3486 / 3 Imports / letzter Apply 02.12.2026, 0 Konflikte, 0 provisional. Kein neuer CRM-Import. In diesem Auftrag keine Löschung. Inventar: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
 
 ---
 

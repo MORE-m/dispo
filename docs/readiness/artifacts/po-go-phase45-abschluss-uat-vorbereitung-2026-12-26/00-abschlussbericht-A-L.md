@@ -3,7 +3,7 @@
 **Datum:** 2026-12-26  
 **Release:** `abe1601774bf2749b9ca117a33c74b54849569b5`  
 **Staging:** `https://staging.dispo.more-marketing.de` · DB `spn26jz7_dispo_staging`  
-**Masterplan:** `1.9.27`  
+**Masterplan:** `1.9.28`  
 **Einzige Freigabevorlage:** [`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)  
 **Phase 4 / 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  
@@ -81,17 +81,18 @@ Siehe [`02-at-01-21-traceability.md`](02-at-01-21-traceability.md).
 |---|---|
 | AT-09 | PASS, vorhandener Nachweis erhalten |
 | AT-20 | PASS, vorhandener Nachweis erhalten |
-| AT-11 Katalog | FULLY_EVIDENCED |
-| AT-11 Zusatznachweis Sonderfreigabe erteilt + Override-Abschluss | `NEEDS_SUPPLEMENT`, kein Soft-PASS |
+| AT-11 Katalogwege | weiter belegt |
+| AT-11 Sonderfreigabe erteilt + Override-Abschluss | nachgewiesen auf Restore-Kopie |
+| AT-11 Save/Reopen Override-Begründung | `ACTUAL_BUG` auf `abe16017` |
+| AT-11 einschließlich Zusatznachweis | **nicht** vollständig VERIFIED |
 | Übrige AT-Fälle | vorhandene gültige Nachweise weiterverwendet |
-| Katalogzählung | 21 FULLY_EVIDENCED · 0 ACTUAL_BUG |
 
 Unterscheidung:
 
-- Produktfehler: keiner neu
-- Fehlender Nachweis: AT-11 Sonderfreigabe-Erteilung und Override-Abschluss
+- Produktfehler: Override-Begründung fehlt nach Wiederöffnen der Kalkulation. Nachweis [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md)
+- Nachgezogen: Sonderfreigabe-Erteilung und Override-Abschluss ohne Admin-Override
 - Konfiguration: S7 operativ erledigt; CRM ist Phase 4, kein AT
-- Nicht reproduziert: UI-STALE-01
+- Nicht reproduziert: UI-STALE-01, weiter OPEN, nicht UAT-blockierend
 
 ---
 
@@ -132,11 +133,12 @@ Kein Import durch Cursor. Phase 4 bleibt offen.
 
 ## H. Liste der zu bereinigenden Testbewegungen
 
-Aktuell Calc 5 / Dispo 9. Liste: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
+Aktuell Calc 6 / Dispo 10. Liste: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
 
 Geschützt: K-23, K-27, K-28 und zugehörige Dispos einschließlich `DA-2026-00028-03`.  
-Vorschlag Phase 6: K-48 und neu K-50 mit Dispos bereinigen oder bewusst behalten.  
-Keine Löschung in diesem Auftrag. Nummernkreis `last_seq=50` unverändert.
+Vorschlag Phase 6: K-48 und K-50 bereinigen oder bewusst behalten. K-51 nicht automatisch als Testdatum führen.  
+Zusätzlich vorbereitet: Variante vollständig saubere UAT, nur nach PO-Bestätigung aller Restvorgänge als Testdaten.  
+Keine Löschung in diesem Auftrag. Nummernkreis `last_seq=51` unverändert.
 
 ---
 
@@ -151,7 +153,7 @@ Noch keine Benutzer, Einladungen oder Mitarbeitertests.
 
 ## J. Aktualisierter Masterplan
 
-[`../../../roadmap/GO-LIVE-MASTERPLAN.md`](../../../roadmap/GO-LIVE-MASTERPLAN.md) Version `1.9.27`.
+[`../../../roadmap/GO-LIVE-MASTERPLAN.md`](../../../roadmap/GO-LIVE-MASTERPLAN.md) Version `1.9.28`.
 
 ---
 
@@ -170,14 +172,14 @@ Phase 4 und Phase 5 sind **technisch weitestgehend VERIFIED**, aber **nicht** fr
 Vor formaler Freigabe fehlen noch:
 
 1. **CRM-Import durch den PO** und schreibfreie Nachprüfung. Ohne diesen Nachweis kann Phase 4 nicht ACCEPTED werden.
-2. **PO-Entscheidung zu AT-11-Zusatznachweis:** Sonderfreigabe-Erteilung und Override-Abschluss gezielt auf Restore-Kopie nachziehen oder den vorhandenen Dispo-Stand bewusst akzeptieren.
-3. **PO-Bestätigung** von Hotfix, UX-02, Rechnung per Ende Variante B, FINAL-PROD-01, AT-09/11/20, S7 Option 1 und Bestandsschutz anhand der einzigen Freigabevorlage.
-4. **Entscheidung zu Restbewegungen** K-48, K-50 und `DA-2026-00028-03` vor späterer UAT, nicht als Phase-5-Produktblocker.
-5. **UI-STALE-01** als OPEN belassen oder als nicht UAT-blockierend akzeptieren.
+2. **AT-11 Reopen-Korrektur prüfen.** Sonderfreigabe-Erteilung und Override-Abschluss sind nachgezogen. Save/Reopen bleibt `ACTUAL_BUG` auf dem aktuellen Release.
+3. **PO-Bestätigung** von Hotfix, UX-02, Rechnung per Ende Variante B, FINAL-PROD-01, AT-09/20, S7 Option 1 und Bestandsschutz anhand der einzigen Freigabevorlage.
+4. **Entscheidung zu Restbewegungen** K-48, K-50, K-51 und `DA-2026-00028-03` vor späterer UAT. Vollständig saubere UAT nur nach Bestätigung aller Restvorgänge als Testdaten.
+5. **UI-STALE-01** weiter OPEN, nicht UAT-blockierend.
 
 Nicht blockierend für die technische Phase-5-Lage: fehlende Mitarbeiterkonten, Mail weiter `log`, Social-Sidebar-Anzeige, nicht wiederholte AT-Replays.
 
-Empfohlener nächster PO-Schritt: Freigabevorlage prüfen; CRM-Import selbst durchführen; AT-11-Zusatz entscheiden. Phase 4 und 5 nicht ACCEPTED durch Cursor. Phase 6 nicht freigeben.
+Empfohlener nächster PO-Schritt: Reopen-Korrektur prüfen; CRM-Import selbst durchführen; Freigabevorlage prüfen. Docs-PR #327 nicht mergen, solange AT-11 nicht vollständig nachgewiesen und die CI nicht vollständig grün ist. Phase 4 und 5 nicht ACCEPTED durch Cursor. Phase 6 nicht freigeben.
 
 ---
 

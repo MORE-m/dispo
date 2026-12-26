@@ -1,0 +1,58 @@
+{
+  "release": "abe1601774bf2749b9ca117a33c74b54849569b5",
+  "environment": "dispo_staging_restore_at11_20261226",
+  "dump_sha256": "126dd46d9534dc57f51b6f10eb639d0e315037856b9523d1e4684ea2d8aafc2d",
+  "live_staging_users": 3,
+  "restore_users": 4,
+  "calculation": {
+    "id": 52,
+    "number": "K-2026-00052",
+    "status": "draft",
+    "nn_invest": "12400.00",
+    "requires_special_approval": true,
+    "unit_price": "400.00",
+    "list_unit_price": "600.00",
+    "override_reason": "AT11-SUPPLEMENT-20261226 vereinbarter Produktionspreis 400 statt Liste 600",
+    "production_price_list_id": 1,
+    "production_price_list_version": "1"
+  },
+  "dispo_order": {
+    "id": 49,
+    "number": "DA-2026-00052-01",
+    "status": "completed",
+    "approval_kind": "special",
+    "requires_special_approval": true,
+    "invoice_recipient": "customer",
+    "nn_invest": "12400.00",
+    "period_start": "2027-03-01",
+    "period_end": "2027-03-14",
+    "production_unit_price": "400.00",
+    "production_list_unit_price": "600.00",
+    "production_override_reason": "AT11-SUPPLEMENT-20261226 vereinbarter Produktionspreis 400 statt Liste 600",
+    "production_price_list_id": 1,
+    "production_price_list_version": "1",
+    "media_invoice_end_months": ["2027-03"]
+  },
+  "approval": {
+    "id": 6,
+    "status": "approved",
+    "kind": "special",
+    "submitted_by_id": 1,
+    "decided_by_id": 5,
+    "decided_at": "2026-12-26 13:27:51",
+    "decision_note": "AT11-SUPPLEMENT-20261226 Sonderfreigabe durch zweiten Admin"
+  },
+  "status_events": [
+    {"from": "at_disposition", "to": "in_progress", "changed_by_id": 5, "is_completion_override": false},
+    {"from": "in_progress", "to": "disposed", "changed_by_id": 5, "is_completion_override": false},
+    {"from": "disposed", "to": "completed", "changed_by_id": 5, "is_completion_override": false}
+  ],
+  "audit": [
+    {"id": 4048, "action": "calculation.created", "user_id": 1},
+    {"id": 4052, "action": "dispo_order.submitted_for_approval", "user_id": 1},
+    {"id": 4053, "action": "dispo_order.approved", "user_id": 5},
+    {"id": 4055, "action": "dispo_order.invoice_end_months_updated", "user_id": 5},
+    {"id": 4057, "action": "dispo_order.completed", "user_id": 5, "override": false},
+    {"id": 4058, "action": "calculation.updated", "user_id": 1, "note": "Reopen-Save auf ungefixtem Release; DB-Begründung blieb erhalten"}
+  ]
+}

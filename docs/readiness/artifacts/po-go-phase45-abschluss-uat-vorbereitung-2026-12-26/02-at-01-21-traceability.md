@@ -25,6 +25,7 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 - AT-09 / AT-20 PASS 22./25.12.2026 [`../po-go-dispo-ux-02-final-2026-12-22/`](../po-go-dispo-ux-02-final-2026-12-22/)
 - Produktkorrekturen #324 und Hotfix #326, operative Berichte 25./26.12.2026
 - AT-11 Menge 0 / Pin und PRO-005-Oberfläche 26.12.2026
+- AT-11-Zusatznachweis Restore-Kopie 26.12.2026 einschließlich Sonderfreigabe und Abschluss; Reopen-Fehler dokumentiert
 
 ## Matrix
 
@@ -40,7 +41,7 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 | AT-08 | Targeting additiv; V1 ohne Plattform | `FULLY_EVIDENCED` | Staging 56+25→81 / 8.100, Save/Reopen/Dispo; nach S7 erneut Screenshot 26.12. | Plattformteil Future |
 | AT-09 | Unter Mindest-TKP speicherbar; Sonderfreigabe; OA-Festpreis immer Sonderfreigabe | `FULLY_EVIDENCED` | PASS 22.12. Restore: Unter-Min und Festpreis 5.000, Vier-Augen | vorhandener PASS-Nachweis erhalten, nicht wiederholt |
 | AT-10 | Story/Reel/Booster, Medien-/Boostertrennung | `FULLY_EVIDENCED` | Staging Save/Reopen/Dispo; Isolat Standardpreis | SOC-V2-T01…20 nicht komplett, Katalogkern belegt |
-| AT-11 | Menge 0, regulär und Sonstiges; Pin; Override nur mit Begründung/Freigabe | `FULLY_EVIDENCED` für den Katalogtext | Menge 0 Restore; Pin 600 nach Preisänderung; Live Listenpreis, Sonstiges, Override fail-closed ohne Grund, Dispo mit Listen- und vereinbartem Preis | siehe Zusatznachweis unten; kein Soft-PASS für Abschluss |
+| AT-11 | Menge 0, regulär und Sonstiges; Pin; Override nur mit Begründung/Freigabe | Katalogwege weiter belegt; Save/Reopen der Override-Begründung `ACTUAL_BUG` | Menge 0 Restore; Pin 600; Override 400 mit Begründung persistiert; Dispo und Abschluss auf Restore. Wiederöffnen zeigt die Begründung nicht | Reopen-Payload `override_reason` / `list_unit_price`; kein Soft-PASS |
 | AT-12 | Ersteller kann eigene Freigabe nicht erteilen | `FULLY_EVIDENCED` | Feature Vier-Augen; Restore-Kopie UX-02/Hotfix | keine Mitarbeiter-Rollenläufe auf Staging |
 | AT-13 | CC archivieren bei `at_disposition` → `draft` | `FULLY_EVIDENCED` | Feature | kein Staging-Browser dieses Übergangs |
 | AT-14 | Admin ändert Feld/Preis; alter Vorgang unverändert | `FULLY_EVIDENCED` | Feature Snapshot/Pin | kein Staging-Admin-Rename |
@@ -52,9 +53,11 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 | AT-20 | Änderung/Download/Export/Kommentar; Ansicht nicht | `FULLY_EVIDENCED` | PASS 22.12. Live-Staging | vorhandener PASS-Nachweis erhalten, nicht wiederholt |
 | AT-21 | Fehlerhafte Preisdatei: Vorschau, keine Teilaktivierung | `FULLY_EVIDENCED` | Feature | bewusst kein Staging-Import |
 
-**Zählung Katalogtext:** `FULLY_EVIDENCED` 21 · `NEEDS_SUPPLEMENT` 0 · `ACTUAL_BUG` 0 · `MISSING_CONFIG` 0.
+**Zählung:** AT-11 Save/Reopen der Override-Begründung `ACTUAL_BUG`. Übrige Katalogfälle unverändert `FULLY_EVIDENCED`. Kein Soft-PASS.
 
 ## AT-11 / PRO-005 – vollständige Bewertung
+
+Nachweis: [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md)
 
 | Teil | Status | Klasse |
 |---|---|---|
@@ -63,12 +66,16 @@ Unterschieden wird zwischen Produktfehler, fehlendem Nachweis, Konfigurationsauf
 | Regulärer Listenpreis | PASS | Nachweis |
 | Typ Sonstiges | PASS | Nachweis |
 | Override ohne Begründung abgelehnt | PASS | Nachweis |
-| Override mit Begründung in Dispo | PASS | Nachweis |
-| Sonderfreigabe erforderlich | PASS | Nachweis, `DA-2026-00045-01` |
-| Sonderfreigabe durch zweite Person erteilt | `NEEDS_SUPPLEMENT` | fehlender Nachweis, kein Produktfehler |
-| Override-Auftrag bis Abgeschlossen | `NEEDS_SUPPLEMENT` | fehlender Nachweis. FINAL-01 belegt allgemeinen Produktionsabschluss, nicht den PRO-005-Override-Abschluss |
+| Override mit Begründung speichern | PASS | DB 400 / 600 / Begründung |
+| Override speichern und wiederöffnen | `ACTUAL_BUG` | Edit-Payload ohne `override_reason` und `list_unit_price` |
+| Override mit Begründung in Dispo | PASS | `DA-2026-00052-01` |
+| Sonderfreigabe erforderlich | PASS | Restore-Kopie |
+| Ersteller kann eigene Freigabe nicht erteilen | PASS | Restore-Kopie |
+| Sonderfreigabe durch zweite Person erteilt | PASS | Restore-Freigeber, Audit `dispo_order.approved` |
+| Override-Auftrag bis Abgeschlossen ohne Admin-Override | PASS | Status `completed`, `override=false` |
+| Eingefrorene Preise, Begründung, Pin, Rechnungsmonat | PASS | 400 / 600 / Begründung / Liste 1 / `2027-03` |
 
-Der Katalogtext von AT-11 ist gedeckt. Der im aktuellen Auftrag zusätzlich verlangte Abschlussnachweis ist nicht vollständig. Das bleibt getrennt von der Katalogmatrix und wird nicht als Soft-PASS geführt.
+AT-11 einschließlich Zusatznachweis ist auf dem aktuellen Release **nicht** vollständig VERIFIED. Sonderfreigabe-Erteilung und Abschluss sind nachgezogen. Der Reopen-Fehler bleibt offen, bis die vorbereitete Korrektur gemerged, deployed und erneut nachgewiesen ist.
 
 ## Weitere Einordnung
 
@@ -82,4 +89,4 @@ Der Katalogtext von AT-11 ist gedeckt. Der im aktuellen Auftrag zusätzlich verl
 
 ## Nächster sinnvoller Schritt
 
-PO entscheidet, ob der AT-11-Zusatznachweis vor der formalen Phase-5-Abnahme auf einer Restore-Kopie nachgezogen wird. Keine Wiederholung der übrigen AT-Fälle.
+PO entscheidet über die vorbereitete Reopen-Korrektur. AT-11 danach auf Restore-Kopie erneut öffnen. Keine Wiederholung der übrigen AT-Fälle. UI-STALE-01 bleibt OPEN.

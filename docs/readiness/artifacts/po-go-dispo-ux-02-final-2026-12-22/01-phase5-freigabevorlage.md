@@ -48,7 +48,7 @@ Diese Punkte sind nachgewiesen. Die fachliche Bestätigung bleibt PO-Sache.
 | OA-/Social-Calc-Flight-Felder | `VERIFIED` durch FINAL-PROD-01 / #324 |
 | AT-09 | PASS, vorhandener Restore-Nachweis erhalten |
 | AT-20 | PASS, vorhandener Live-Nachweis erhalten |
-| AT-11 Katalog + PRO-005 Oberfläche | Menge 0, Pin, Listenpreis, Override mit Begründung, Typ Sonstiges nachgewiesen |
+| AT-11 Katalog + PRO-005 Oberfläche | Menge 0, Pin, Listenpreis, Override mit Begründung, Typ Sonstiges nachgewiesen. Save/Reopen der Override-Begründung auf `abe16017` fehlerhaft |
 | Gemischte Kalkulation, Save/Reopen/Edit, Calc→Dispo, Teilübernahme, Revision | nach Hotfix `VERIFIED` |
 | Historische Preis- und Snapshot-Stabilität | geschützte Vorgänge K-23/K-27/K-28 unverändert |
 | AT-01…21 | siehe Matrix; kein Soft-PASS |
@@ -58,7 +58,7 @@ Diese Punkte sind nachgewiesen. Die fachliche Bestätigung bleibt PO-Sache.
 | AT | Status | Bedeutung |
 |---|---|---|
 | AT-09 | PASS | Unter-Mindest-TKP und OA-Festpreis-Sonderfreigabe auf Restore-Kopie |
-| AT-11 | Katalog PASS | Menge 0, Pin, regulär, Sonstiges, Override mit Begründung. Gesonderte Bewertung von Sonderfreigabe-Erteilung und Override-Abschluss siehe Abschnitt 3 |
+| AT-11 | nicht vollständig VERIFIED | Katalogwege belegt. Zusatznachweis Erteilung und Abschluss auf Restore-Kopie nachgezogen. Save/Reopen der Begründung `ACTUAL_BUG` |
 | AT-20 | PASS | Änderung/Download/Export/Kommentar protokolliert; reine Ansicht nicht |
 
 ---
@@ -68,10 +68,13 @@ Diese Punkte sind nachgewiesen. Die fachliche Bestätigung bleibt PO-Sache.
 | ID | Art | Stand | Folge |
 |---|---|---|---|
 | CRM-Import | Phase-4-Blocker | 3486 Accounts · 3 Imports · letzter Apply 02.12.2026 · 0 Konflikte · kein neuer PO-Import | Phase 4 bleibt offen, bis der PO den regulären Import nachweist |
+| AT-11 Reopen | `ACTUAL_BUG` | Override-Begründung nach Wiederöffnen leer; Persistenz bleibt erhalten | AT-11 nicht vollständig VERIFIED, bis Korrektur gemerged, deployed und erneut nachgewiesen ist |
 | Formale PO-Abnahme Phase 5 | Entscheidung | Vorlage liegt vor, ACCEPTED nicht gesetzt | Phase 5 bleibt `IN_PROGRESS` |
 | Formale PO-Abnahme Phase 4 | Entscheidung | Tabellenersatz `VERIFIED`, CRM offen | Phase 4 bleibt `IN_PROGRESS` |
 
-Kein neuer `ACTUAL_BUG` in AT-01…21. Der frühere Mischspeicher-409 ist mit #326 behoben.
+Neuer `ACTUAL_BUG`: gespeicherte Override-Begründung erscheint nach Wiederöffnen der Kalkulation nicht. Der frühere Mischspeicher-409 ist mit #326 behoben.
+
+Nachweis AT-11: [`../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/at-11-supplement/00-nachweis.md`](../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/at-11-supplement/00-nachweis.md)
 
 ### AT-11 – getrennte Bewertung, kein Soft-PASS
 
@@ -82,12 +85,15 @@ Kein neuer `ACTUAL_BUG` in AT-01…21. Der frühere Mischspeicher-409 ist mit #3
 | Regulärer Listenpreis | PASS | Live-Staging |
 | Typ Sonstiges mit freiem Preis | PASS | Live-Staging |
 | Override ohne Begründung | PASS fail-closed | Live-Staging |
-| Override mit Begründung in Calc und Dispo | PASS | Live-Staging, Listenpreis 600 / vereinbart 400 |
-| Sonderfreigabe ausgelöst | PASS | Dispo `DA-2026-00045-01` zeigt Sonderfreigabe erforderlich |
-| Sonderfreigabe durch zweite Person erteilt | `NEEDS_SUPPLEMENT` | Screenshot zeigt weiter das Erteilungsformular; kein eigener „erteilt“-Nachweis |
-| Override-Auftrag bis Abgeschlossen | `NEEDS_SUPPLEMENT` | PRO-005-Dispos standen auf „Beim Disponenten“. FINAL-01 vom 22.12. belegt Produktionsabschluss allgemein, ersetzt den PRO-005-Override-Abschluss nicht |
+| Override mit Begründung speichern | PASS | Restore, DB 400 / 600 / Begründung |
+| Override speichern und wiederöffnen | `ACTUAL_BUG` | Begründung und Listenpreis fehlen im Edit-Payload |
+| Override mit Begründung in Dispo | PASS | `DA-2026-00052-01` |
+| Sonderfreigabe ausgelöst | PASS | Restore-Kopie |
+| Ersteller kann eigene Freigabe nicht erteilen | PASS | Restore-Kopie |
+| Sonderfreigabe durch zweite Person erteilt | PASS | Restore-Freigeber, Audit vorhanden |
+| Override-Auftrag bis Abgeschlossen ohne Admin-Override | PASS | Status Abgeschlossen, `override=false` |
 
-Das ist ein fehlender Zusatznachweis, kein nachgewiesener Produktfehler.
+AT-11 einschließlich Zusatznachweis ist deshalb **nicht** vollständig VERIFIED. Die Korrektur ist vorbereitet und weder gemerged noch deployed.
 
 ---
 
@@ -109,8 +115,8 @@ Das ist ein fehlender Zusatznachweis, kein nachgewiesener Produktfehler.
 | ID | Stand | Empfehlung |
 |---|---|---|
 | CRM-Import | nicht nachgewiesen | PO führt den regulären Staging-Import durch; danach schreibfreie Nachprüfung |
-| AT-11 Zusatznachweis | Sonderfreigabe-Erteilung und Override-Abschluss nicht vollständig belegt | vor formaler Phase-5-Abnahme gezielt auf Restore-Kopie nachziehen **oder** bewusst als ausreichend den vorhandenen Dispo-Stand akzeptieren |
-| Restbewegungen vor UAT | K-23/27/28 geschützt; Rest K-48 und neu K-50 | vor Phase 6 bereinigen oder bewusst behalten; Nummernkreis nicht zurücksetzen |
+| AT-11 Reopen-Fehler | Save/Reopen zeigt Override-Begründung nicht | Korrektur-PR prüfen, mergen und nach Deploy erneut öffnen; kein ungeprüfter Produkt-Merge |
+| Restbewegungen vor UAT | K-23/27/28 geschützt; Rest K-48, K-50 und neu K-51 | vor Phase 6 bereinigen oder bewusst behalten; Nummernkreis nicht zurücksetzen |
 | `DA-2026-00028-03` | Rest-Dispo aus geschütztem K-28 | vor UAT bereinigen oder als PO-Bewegung behalten |
 | UI-STALE-01 | OPEN, nicht reproduziert | als nicht UAT-blockierend akzeptieren, Beobachtungspunkt in der UAT |
 | Phase 5 | formal offen | PO setzt ACCEPTED oder belässt `IN_PROGRESS` |
@@ -132,11 +138,13 @@ Der PO setzt die fachliche Abnahme. Nichts davon ist vorausgefüllt.
 - [ ] AT-09 PASS bestätigt
 - [ ] AT-20 PASS bestätigt
 - [ ] AT-11 Katalog/PRO-005 bestätigt
-- [ ] AT-11 Sonderfreigabe-Erteilung und Override-Abschluss nachgezogen **oder** vorhandener Stand bewusst akzeptiert
+- [ ] AT-11 Sonderfreigabe-Erteilung und Override-Abschluss nachgezogen
+- [ ] AT-11 Reopen-Fehler behoben und erneut nachgewiesen **oder** bewusst zurückgestellt
 - [ ] S7-PO-04 Option 1 bestätigt
 - [ ] UI-STALE-01 weiter OPEN belassen oder als nicht UAT-blockierend akzeptiert
 - [ ] CRM-Import durch den PO nachgewiesen **oder** weiter OPEN; Phase 4 bleibt dann offen
-- [ ] Umgang mit Restbewegungen K-48, K-50 und `DA-2026-00028-03` entschieden
+- [ ] Umgang mit Restbewegungen K-48, K-50, K-51 und `DA-2026-00028-03` entschieden
+- [ ] Variante vollständig saubere UAT nur nach ausdrücklicher PO-Bestätigung, dass sämtliche Restvorgänge Testdaten sind
 - [ ] Bestandsschutz Logos/Influencer/Social/Booster/Policies/CRM/Benutzer bestätigt
 - [ ] Phase 4 ACCEPTED **oder** weiter `IN_PROGRESS`
 - [ ] Phase 5 ACCEPTED **oder** weiter `IN_PROGRESS`

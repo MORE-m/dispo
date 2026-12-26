@@ -2,9 +2,9 @@
 
 **Stand:** 2026-12-26 · schreibfrei inventarisiert  
 **Keine Löschung. Kein Zurücksetzen von Nummernkreisen.**  
-**Calc-Sequenz `last_seq=50` bleibt.**
+**Calc-Sequenz `last_seq=51` bleibt.**
 
-Nach dem Hotfix-Cleanup waren 4 Kalkulationen / 7 Dispos dokumentiert. Danach entstanden `K-2026-00050` und zwei Dispos. Aktuell: Calc **5** · Dispo **9** · Snapshots **49**.
+Aktuell: Calc **6** · Dispo **10** · Konfigurationssnapshots **53**.
 
 ---
 
@@ -26,20 +26,39 @@ Historische Snapshots dieser Vorgänge erhalten.
 
 ## 2. Vorgeschlagene Bereinigung vor Mitarbeiter-UAT
 
-PO-02: Testdaten. Behandlung erst nach Backup, Dry-Run und eigenem Phase-6-GO.
+Behandlung erst nach Backup, Dry-Run und eigenem Phase-6-GO.
 
 | Kalkulation | Dispo | Status | N/N | Testdaten / Abhängigkeiten | Vorschlag |
 |---|---|---|---|---|---|
-| `K-2026-00048` | `DA-2026-00048-01` | beide draft | 2.655,00 | ROCK ANTENNE Hamburg / Werbespot · Liste 21 · Snapshots 187–189 · Audit 4032/4033 · 26.12. 10:14 UTC · ohne FINALPROD-Marker | vor UAT löschen oder bewusst als PO-Bewegung behalten |
-| `K-2026-00050` | `DA-2026-00050-01` · `DA-2026-00050-02` | alle draft | 6.270,00 | MORE Hamburg-Kombi / Werbespot · Liste 18 · Snapshots 199–204 · Audit 4037–4040 · nach Hotfix-Cleanup 26.12. 11:59–12:00 UTC · `lock_version=2` nach Bearbeitung · zweiter Dispo Zeitraum 26.–30.12.2026 | vor UAT löschen oder bewusst behalten |
+| `K-2026-00048` | `DA-2026-00048-01` | beide draft | 2.655,00 | ROCK ANTENNE Hamburg / Werbespot · ohne FINALPROD-Marker | vor UAT löschen oder bewusst als PO-Bewegung behalten |
+| `K-2026-00050` | `DA-2026-00050-01` · `DA-2026-00050-02` | alle draft | 6.270,00 | MORE Hamburg-Kombi / Werbespot · zweiter Dispo eigener Zeitraum | vor UAT löschen oder bewusst behalten |
+| `K-2026-00051` | `DA-2026-00051-01` | Calc draft · Dispo `at_disposition` | 19.943,28 | MORE Hamburg-Kombi / Werbespot · reguläre Freigabe · Rechnungsempfänger Agentur · Zeitraum 08.–19.02.2027 · ohne AT11-Marker | nicht automatisch als Testdatum führen; PO bestätigt PO-Bewegung oder Testdatum |
 
-Zugehörige Uploads: 0. Provisional CRM: 0.
+Zugehörige Uploads der älteren Restvorgänge: 0. Provisional CRM: 0.
 
-Abhängigkeiten bei späterer Löschung nur dieser Vorgänge: Positionen, Dispo-Positionen, zugehörige Snapshots, Feldwerte. Audit-Historie nicht löschen. Stammdaten, CRM, Users, Preise unangetastet lassen.
+Abhängigkeiten bei späterer Löschung: Positionen, Dispo-Positionen, Produktionszeilen, Freigabeanträge, Statusereignisse, zugehörige Snapshots, Feldwerte. Audit-Historie nicht löschen. Stammdaten, CRM, Users, Preise unangetastet lassen.
 
 ---
 
-## 3. Bereits entfernte Phase-5-Testdaten
+## 3. Variante vollständig saubere Mitarbeiter-UAT
+
+Nur wenn der PO **sämtliche** vorhandenen Kalkulationen und Dispoaufträge einschließlich K-23/27/28 und K-51 als Testdaten bestätigt.
+
+Dann, und erst nach eigenem Phase-6-GO:
+
+1. Frisches Staging-Backup und Restore-Probe.
+2. Dry-Run der vollständigen Bewegungsbereinigung.
+3. Löschen aller Kalkulationen und Dispoaufträge samt Positionen, Produktionszeilen, Freigaben, Statusereignissen, Uploads, Feldwerten und bewegungsbezogenen Snapshots.
+4. CRM, Inventare, Preislisten, Produktionspreise, Logos, Influencer, Social, Booster, Policies und Benutzer erhalten.
+5. Nummernkreise **nicht** zurücksetzen. Nächste Nummer folgt `last_seq`.
+6. Audit-Historie erhalten, soweit sie den Bestandsschutz belegt.
+7. Nachher-Inventar: Calc 0 / Dispo 0 / CRM 3486 / Users unverändert.
+
+Ohne diese ausdrückliche PO-Bestätigung bleibt Abschnitt 1 geschützt. Keine Löschung in diesem Auftrag.
+
+---
+
+## 4. Bereits entfernte Phase-5-Testdaten
 
 Nicht mehr im Live-Bestand, nur Nachweis:
 
@@ -47,10 +66,12 @@ Nicht mehr im Live-Bestand, nur Nachweis:
 - PRO-005-Läufe `K-2026-00044`…`00047` und zugehörige Dispos
 - 7 provisional CRM-Konten `FINALPROD-20261225*`
 
-Nummernkreis wurde nicht zurückgesetzt. Deshalb folgen 48 und 50 nach den gelöschten 42–47 und 49.
+AT-11-Zusatznachweis `K-2026-00052` / `DA-2026-00052-01` liegt nur auf der lokalen Restore-Kopie, nicht auf Live-Staging.
+
+Nummernkreis wurde nicht zurückgesetzt. Deshalb folgen 48, 50 und 51 nach den gelöschten 42–47 und 49.
 
 ---
 
-## 4. STOP
+## 5. STOP
 
 Keine Löschung in diesem Auftrag. Keine Nummernkreis-Korrektur. Phase-6-Bereinigung nur mit eigenem GO.
