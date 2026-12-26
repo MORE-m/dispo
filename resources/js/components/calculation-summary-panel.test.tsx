@@ -68,6 +68,57 @@ describe('CalculationSummaryPanel', () => {
         );
     });
 
+    it('ordnet Preview-Beträge über client_key zu, nicht über die Array-Reihenfolge', () => {
+        render(
+            <CalculationSummaryPanel
+                totals={{
+                    ...totals,
+                    media_gross: '1500.00',
+                    positions: [
+                        {
+                            client_key: 'oa-key',
+                            media_gross: '1200.00',
+                            after_position_discount: '1200.00',
+                        },
+                        {
+                            client_key: 'radio-key',
+                            media_gross: '300.00',
+                            after_position_discount: '300.00',
+                        },
+                    ],
+                }}
+                positions={[
+                    {
+                        client_key: 'radio-key',
+                        inventory_id: 1,
+                        inventory_name: 'Radio Hamburg',
+                        total_spot_count: 10,
+                        length_seconds: 30,
+                    },
+                    {
+                        client_key: 'oa-key',
+                        inventory_id: 2,
+                        inventory_name: 'Online Audio',
+                        total_spot_count: 0,
+                        length_seconds: 0,
+                        calculation_method_key: 'tkp',
+                    },
+                ]}
+                inventories={[
+                    { id: 1, name: 'Radio Hamburg', logo_path: null },
+                    { id: 2, name: 'Online Audio', logo_path: null },
+                ]}
+            />,
+        );
+
+        expect(screen.getByTestId('summary-position-total-0')).toHaveTextContent(
+            '300,00',
+        );
+        expect(screen.getByTestId('summary-position-total-1')).toHaveTextContent(
+            '1.200,00',
+        );
+    });
+
     it('zeigt Auftragsrabatte nur einmal mit negativem Vorzeichen', () => {
         render(
             <CalculationSummaryPanel

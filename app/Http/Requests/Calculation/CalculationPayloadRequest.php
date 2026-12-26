@@ -30,6 +30,7 @@ use App\Services\Calculation\TimeRangeValidator;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
 use App\Services\DynamicField\ConfigurationSnapshotIntegrity;
 use App\Support\Calculation\CalculationPositionMethodKeyNormalizer;
+use App\Support\Calculation\CalculationPositionPayloadCanonicalizer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -1547,6 +1548,14 @@ class CalculationPayloadRequest extends FormRequest
 
         if ($this->exists('budget_proposal_manual')) {
             $payload['budget_proposal_manual'] = $this->boolean('budget_proposal_manual');
+        }
+
+        if (isset($payload['positions']) && is_array($payload['positions'])) {
+            $inputPositions = $this->input('positions', []);
+            $payload['positions'] = app(CalculationPositionPayloadCanonicalizer::class)->canonicalize(
+                is_array($inputPositions) ? $inputPositions : [],
+                $payload['positions'],
+            );
         }
 
         return $payload;

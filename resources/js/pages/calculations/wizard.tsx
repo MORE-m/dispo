@@ -2004,7 +2004,7 @@ export default function CalculationWizard({
                       // werden mit null-IDs durchgereicht; save() blockiert sie clientseitig vorab.
                       if (!hasManualPositionIds(position)) {
                           return {
-                              id: position.id,
+                              id: position.id ?? null,
                               client_key: position.client_key,
                               inventory_id: position.inventory_id,
                               advertising_medium_id:
@@ -2148,7 +2148,7 @@ export default function CalculationWizard({
                           calculationMethodPayloadFields(position);
 
                       return {
-                          id: position.id,
+                          id: position.id ?? null,
                           client_key: position.client_key,
                           inventory_id: position.inventory_id,
                           advertising_medium_id: position.advertising_medium_id,
