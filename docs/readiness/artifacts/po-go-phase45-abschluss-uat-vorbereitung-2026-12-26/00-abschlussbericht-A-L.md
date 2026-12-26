@@ -89,7 +89,7 @@ Siehe [`02-at-01-21-traceability.md`](02-at-01-21-traceability.md).
 
 Unterscheidung:
 
-- Produktfehler: Override-Begründung fehlt nach Wiederöffnen der Kalkulation. Nachweis [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md)
+- Produktfehler: Override-Begründung fehlt nach Wiederöffnen der Kalkulation. Nachweis [`at-11-supplement/00-nachweis.md`](at-11-supplement/00-nachweis.md). Korrektur-PR [#328](https://github.com/MORE-m/dispo/pull/328) vorbereitet, nicht gemerged
 - Nachgezogen: Sonderfreigabe-Erteilung und Override-Abschluss ohne Admin-Override
 - Konfiguration: S7 operativ erledigt; CRM ist Phase 4, kein AT
 - Nicht reproduziert: UI-STALE-01, weiter OPEN, nicht UAT-blockierend

@@ -59,7 +59,7 @@ Folge auf `abe16017`:
 
 Das ist ein tatsächlicher Produktfehler für den geforderten Save/Reopen-Schritt. Deshalb kein Soft-PASS und kein AT-11 VERIFIED auf dem aktuellen Release.
 
-Korrektur vorbereitet, nicht gemerged und nicht deployed: Edit-Payload um `override_reason` und `list_unit_price` ergänzen. Lokaler Fix-Nachweis: Screenshot `13` zeigt Begründung und Listenpreis 600 nach Wiederöffnen. Feature-Test `test_edit_payload_restores_override_reason_and_list_price`.
+Korrektur vorbereitet, nicht gemerged und nicht deployed: PR [#328](https://github.com/MORE-m/dispo/pull/328) ergänzt den Edit-Payload um `override_reason` und `list_unit_price`. Lokaler Fix-Nachweis: Screenshot `13` zeigt Begründung und Listenpreis 600 nach Wiederöffnen. Feature-Test `test_edit_payload_restores_override_reason_and_list_price`.
 
 ---
 

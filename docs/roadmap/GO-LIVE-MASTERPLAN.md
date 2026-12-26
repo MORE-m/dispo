@@ -609,7 +609,7 @@ Noch offen bzw. nachzureichen:
 - **REV-FINAL-01/02 (25.12.2026):** Revisionsmapping nur Medienpositionen; neue Rechnungsmonate nur YYYY-MM
 - **Kalkulations-Hotfix #326 (26.12.2026):** MERGED `abe16017`; stabile Positionszuordnung; Pre-Merge-CI `51928890937`; Post-Merge-CI `51937344611`; lokal + Staging deployed; gemischte Abnahme PASS; FINALPROD-Testdaten bereinigt; Bericht [`po-go-calc-position-identity-hotfix-2026-12-26`](../readiness/artifacts/po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md)
 - **Phase-4/5-Konsolidierung (26.12.2026):** Release `abe16017` lesend bestätigt; kein Redeploy; AT-Matrix, CRM-Anleitung, Restbewegungen inkl. K-50, Phase-6-Checkliste; Bericht [`po-go-phase45-abschluss-uat-vorbereitung-2026-12-26`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/00-abschlussbericht-A-L.md)
-- **AT-11-Zusatznachweis (26.12.2026):** Restore-Kopie; Sonderfreigabe erteilt; Override-Auftrag ohne Admin-Override abgeschlossen; Save/Reopen `ACTUAL_BUG`; Korrektur vorbereitet, nicht gemerged; kein Deployment
+- **AT-11-Zusatznachweis (26.12.2026):** Restore-Kopie; Sonderfreigabe erteilt; Override-Auftrag ohne Admin-Override abgeschlossen; Save/Reopen `ACTUAL_BUG`; Korrektur-PR #328 vorbereitet, nicht gemerged; kein Deployment
 - **Empfohlener nächster PO-Arbeitsschritt:** Reopen-Korrektur prüfen; CRM-Import nur PO-manuell; Restbewegungen K-48/K-50/K-51/`DA-2026-00028-03` entscheiden; Docs-PR #327 erst nach erfolgreichem AT-11 und grüner CI mergen; Phase 4/5 nicht ACCEPTED; Phase 6 nicht freigeben
 
 ---

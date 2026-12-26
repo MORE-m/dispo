@@ -115,7 +115,7 @@ AT-11 einschließlich Zusatznachweis ist deshalb **nicht** vollständig VERIFIED
 | ID | Stand | Empfehlung |
 |---|---|---|
 | CRM-Import | nicht nachgewiesen | PO führt den regulären Staging-Import durch; danach schreibfreie Nachprüfung |
-| AT-11 Reopen-Fehler | Save/Reopen zeigt Override-Begründung nicht | Korrektur-PR prüfen, mergen und nach Deploy erneut öffnen; kein ungeprüfter Produkt-Merge |
+| AT-11 Reopen-Fehler | Save/Reopen zeigt Override-Begründung nicht | PR #328 prüfen; Merge und Deploy nur mit eigenem GO; danach erneut öffnen |
 | Restbewegungen vor UAT | K-23/27/28 geschützt; Rest K-48, K-50 und neu K-51 | vor Phase 6 bereinigen oder bewusst behalten; Nummernkreis nicht zurücksetzen |
 | `DA-2026-00028-03` | Rest-Dispo aus geschütztem K-28 | vor UAT bereinigen oder als PO-Bewegung behalten |
 | UI-STALE-01 | OPEN, nicht reproduziert | als nicht UAT-blockierend akzeptieren, Beobachtungspunkt in der UAT |
