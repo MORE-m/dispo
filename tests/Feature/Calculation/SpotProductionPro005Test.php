@@ -9,6 +9,7 @@ use App\Models\CalculationPositionProductionLine;
 use App\Models\User;
 use App\Services\DispoOrder\DispoOrderWriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesProductionPriceLists;
 use Tests\Concerns\CreatesTrailerAverageCatalog;
 use Tests\TestCase;
@@ -110,6 +111,37 @@ class SpotProductionPro005Test extends TestCase
         $this->assertSame('120.00', (string) $production->production_unit_price);
         $this->assertSame('150.00', (string) $production->production_list_unit_price);
         $this->assertSame('Kulanz gegenüber Bestandskunde', $production->production_override_reason);
+    }
+
+    public function test_edit_payload_restores_override_reason_and_list_price(): void
+    {
+        $catalog = $this->createTrailerAverageCatalog();
+        $this->createActiveProductionPriceList($catalog['a'], '150.00');
+        $user = User::factory()->role(Role::Sales)->create();
+
+        $payload = $this->trailerPayload([
+            $this->spotPosition($catalog, [[
+                'client_key' => 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                'production_type' => 'spot_production',
+                'quantity' => '1',
+                'unit_price' => '120.00',
+                'override_reason' => 'Kulanz gegenüber Bestandskunde',
+            ]]),
+        ]);
+
+        $this->actingAs($user)->post(route('calculations.store'), $payload)->assertRedirect();
+
+        $calculation = Calculation::query()->firstOrFail();
+
+        $this->actingAs($user)
+            ->get(route('calculations.edit', $calculation))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('calculations/wizard')
+                ->where('calculation.positions.0.production_lines.0.unit_price', '120.00')
+                ->where('calculation.positions.0.production_lines.0.list_unit_price', '150.00')
+                ->where('calculation.positions.0.production_lines.0.override_reason', 'Kulanz gegenüber Bestandskunde')
+                ->etc());
     }
 
     /**
