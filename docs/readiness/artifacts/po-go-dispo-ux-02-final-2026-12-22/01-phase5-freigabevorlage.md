@@ -9,10 +9,11 @@ Nachweise:
 
 - Konsolidierter Abschluss [`../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/00-abschlussbericht-A-L.md`](../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/00-abschlussbericht-A-L.md)
 - Lesender Ist-Stand 26.12. [`../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/01-readonly-iststand.md`](../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/01-readonly-iststand.md)
+- CRM-Import-Nachprüfung 26.12. [`../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/07-crm-import-nachpruefung.md`](../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/07-crm-import-nachpruefung.md)
 - Operativer Hotfix-Bericht 26.12. [`../po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md`](../po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md)
 - Historische UX-02-Berichte 22./25.12. in diesem Ordner, unverändert
 
-Phase 4 bleibt `IN_PROGRESS`, bis der PO den CRM-Import nachweist.  
+Phase 4 ist technisch vollständig nachgewiesen und zur PO-Abnahme bereit.  
 Phase 5 bleibt `IN_PROGRESS`, bis der PO entscheidet.  
 Diese Vorlage erklärt Phase 4 und Phase 5 **nicht** ACCEPTED und gibt Phase 6 **nicht** frei.
 
@@ -31,7 +32,8 @@ Diese Vorlage erklärt Phase 4 und Phase 5 **nicht** ACCEPTED und gibt Phase 6 *
 | Backup/Restore | Host-Dumps Pre-Deploy und Pre-Cleanup sowie lokaler Accept-Dump SHA256 bestätigt; Restore-Kopien lokal vorhanden |
 | S7-PO-04 Option 1 | Listen 6/7 active je 6 Paare; 4/5 archived mit 41 Items; `assertActivatable` PASS; lokal und Staging gleich |
 | Hotfix Positionszuordnung | gemischte Speicherung Radio/OA/Social nach #326 abgeschlossen |
-| PO-Stammdaten | Logos, Influencer, Social, Booster, Policies, CRM unverändert geschützt |
+| PO-Stammdaten | Logos, Influencer, Social, Booster, Policies, Benutzer unverändert; CRM nach PO-Import 3500 |
+| CRM-Import | Import 5 `applied` · 14 neu · 15 neue Version · 3470 unverändert · 0 Konflikte · `VERIFIED` |
 
 Kein erneutes Deployment: der finale Release `abe16017` ist aktiv.
 
@@ -67,10 +69,9 @@ Diese Punkte sind nachgewiesen. Die fachliche Bestätigung bleibt PO-Sache.
 
 | ID | Art | Stand | Folge |
 |---|---|---|---|
-| CRM-Import | Phase-4-Blocker | 3486 Accounts · 3 Imports · letzter Apply 02.12.2026 · 0 Konflikte · kein neuer PO-Import | Phase 4 bleibt offen, bis der PO den regulären Import nachweist |
 | AT-11 Reopen | `ACTUAL_BUG` | Override-Begründung nach Wiederöffnen leer; Persistenz bleibt erhalten | AT-11 nicht vollständig VERIFIED, bis Korrektur gemerged, deployed und erneut nachgewiesen ist |
 | Formale PO-Abnahme Phase 5 | Entscheidung | Vorlage liegt vor, ACCEPTED nicht gesetzt | Phase 5 bleibt `IN_PROGRESS` |
-| Formale PO-Abnahme Phase 4 | Entscheidung | Tabellenersatz `VERIFIED`, CRM offen | Phase 4 bleibt `IN_PROGRESS` |
+| Formale PO-Abnahme Phase 4 | Entscheidung | Tabellenersatz und CRM-Import `VERIFIED`; ACCEPTED nicht gesetzt | Phase 4 bleibt `IN_PROGRESS`, zur PO-Abnahme bereit |
 
 Neuer `ACTUAL_BUG`: gespeicherte Override-Begründung erscheint nach Wiederöffnen der Kalkulation nicht. Der frühere Mischspeicher-409 ist mit #326 behoben.
 
@@ -114,7 +115,7 @@ AT-11 einschließlich Zusatznachweis ist deshalb **nicht** vollständig VERIFIED
 
 | ID | Stand | Empfehlung |
 |---|---|---|
-| CRM-Import | nicht nachgewiesen | PO führt den regulären Staging-Import durch; danach schreibfreie Nachprüfung |
+| CRM-Import | `VERIFIED` 26.12.2026 · 3500 Accounts · Import 5 | PO bestätigt den Import fachlich; Phase 4 ACCEPTED oder weiter `IN_PROGRESS` |
 | AT-11 Reopen-Fehler | Save/Reopen zeigt Override-Begründung nicht | PR #328 prüfen; Merge und Deploy nur mit eigenem GO; danach erneut öffnen |
 | Restbewegungen vor UAT | K-23/27/28 geschützt; Rest K-48, K-50 und neu K-51 | vor Phase 6 bereinigen oder bewusst behalten; Nummernkreis nicht zurücksetzen |
 | `DA-2026-00028-03` | Rest-Dispo aus geschütztem K-28 | vor UAT bereinigen oder als PO-Bewegung behalten |
@@ -142,10 +143,10 @@ Der PO setzt die fachliche Abnahme. Nichts davon ist vorausgefüllt.
 - [ ] AT-11 Reopen-Fehler behoben und erneut nachgewiesen **oder** bewusst zurückgestellt
 - [ ] S7-PO-04 Option 1 bestätigt
 - [ ] UI-STALE-01 weiter OPEN belassen oder als nicht UAT-blockierend akzeptiert
-- [ ] CRM-Import durch den PO nachgewiesen **oder** weiter OPEN; Phase 4 bleibt dann offen
+- [ ] CRM-Import `VERIFIED` fachlich bestätigt **oder** Nacharbeit verlangt
 - [ ] Umgang mit Restbewegungen K-48, K-50, K-51 und `DA-2026-00028-03` entschieden
 - [ ] Variante vollständig saubere UAT nur nach ausdrücklicher PO-Bestätigung, dass sämtliche Restvorgänge Testdaten sind
-- [ ] Bestandsschutz Logos/Influencer/Social/Booster/Policies/CRM/Benutzer bestätigt
+- [ ] Bestandsschutz Logos/Influencer/Social/Booster/Policies/Benutzer bestätigt; CRM-Änderung nur durch den nachgewiesenen Import
 - [ ] Phase 4 ACCEPTED **oder** weiter `IN_PROGRESS`
 - [ ] Phase 5 ACCEPTED **oder** weiter `IN_PROGRESS`
 - [ ] Phase 6 weiterhin **nicht** freigegeben, solange Phase 5 nicht ACCEPTED ist
@@ -154,4 +155,4 @@ Der PO setzt die fachliche Abnahme. Nichts davon ist vorausgefüllt.
 
 ## 7. STOP
 
-Kein CRM-Import durch Cursor. Keine OA-Preislistenänderung. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Keine Mitarbeitereinladungen. Keine Mitarbeitertests. Keine Produktionsänderungen. Kein MDT-Apply. Kein erneutes Deployment. Phase 4 und Phase 5 nicht eigenmächtig ACCEPTED. Phase 6 nicht eigenmächtig freigeben.
+Kein erneuter CRM-Import durch Cursor. Keine OA-Preislistenänderung. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Keine Mitarbeitereinladungen. Keine Mitarbeitertests. Keine Produktionsänderungen. Kein MDT-Apply. Kein erneutes Deployment. Phase 4 und Phase 5 nicht eigenmächtig ACCEPTED. Phase 6 nicht eigenmächtig freigeben.

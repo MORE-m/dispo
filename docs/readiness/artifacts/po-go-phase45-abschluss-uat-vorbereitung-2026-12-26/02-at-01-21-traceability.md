@@ -84,7 +84,7 @@ AT-11 einschließlich Zusatznachweis ist auf dem aktuellen Release **nicht** vol
 | UI-STALE-01 | OPEN, nicht reproduziert | nicht reproduziertes Finding |
 | Social-Sidebar „Noch keine Menge“ | Anzeige, Betrag korrekt | kein Rechenfehler |
 | S7-PO-04 | Option 1 operativ | Konfiguration abgeschlossen, PO-Bestätigung offen |
-| CRM-Import | 3486 / 3 Imports | Phase-4-Nachweis fehlt, kein AT-Fall |
+| CRM-Import | 3500 / 5 Imports · Import 5 `applied` | Phase-4-Nachweis `VERIFIED`, kein AT-Fall |
 | Staging-Rollenläufe | nur Admin | Phase-6-Aufgabe |
 
 ## Nächster sinnvoller Schritt

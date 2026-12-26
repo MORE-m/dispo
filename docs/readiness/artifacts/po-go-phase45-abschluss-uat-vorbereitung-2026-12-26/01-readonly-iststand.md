@@ -2,8 +2,11 @@
 
 **Auftrag:** Phase-4/5-Abschluss konsolidieren, kein Deployment, keine Schreibzugriffe.  
 **Methode:** GitHub unabhängig gelesen; lokal und Staging nur gelesen.  
-**Phase 4 / 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
+**Phase 4:** technisch vollständig nachgewiesen nach CRM-Nachprüfung · zur PO-Abnahme bereit · **nicht** ACCEPTED  
+**Phase 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  
+
+Der Vormittagsstand unten bleibt als damaliger Lesestand erhalten. Der CRM-Stand nach dem PO-Import steht in [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md).  
 
 Erfolgreiche frühere Testserien wurden nicht wiederholt.
 
@@ -99,7 +102,7 @@ Schreibfrei bestätigt:
 | Booster | 13 · 11 active / 2 draft | unverändert |
 | Policies | 23 | unverändert |
 | Preislisten / Items | 17 / 1074 | unverändert |
-| CRM | 3486 · 0 provisional · 3 Imports | unverändert |
+| CRM | Vormittag 3486 · nach PO-Import 3500 · 0 provisional | erwartete Importänderung, siehe Abschnitt 7 |
 | Users | 3 · zwei aktive Admins, ein inaktiver Admin | unverändert, keine Mitarbeiterkonten |
 | Historische Vorgänge | K-23 / K-27 / K-28 `lock_version=1`, `updated_at` unverändert 17.12. | geschützt |
 
@@ -122,13 +125,15 @@ Nach dem markierten Cleanup vom 26.12. waren Calc 4 / Dispo 7 dokumentiert. Lese
 
 `K-2026-00051` / `DA-2026-00051-01`: Calc draft, Dispo `at_disposition`, NN 19.943,28, reguläre Freigabe, Rechnungsempfänger Agentur, Zeitraum 08.–19.02.2027. Kein AT11-Marker. Nicht automatisch Testdatum.
 
-Schreibfrei erneut 26.12.2026: Release weiter `abe16017`, Migrationen 90, CRM 3486 / 3 Imports / letzter Apply 02.12.2026, 0 Konflikte, 0 provisional. Kein neuer CRM-Import. In diesem Auftrag keine Löschung. Inventar: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
+Schreibfrei erneut 26.12.2026 vormittags: Release weiter `abe16017`, Migrationen 90, CRM 3486 / 3 Imports / letzter Apply 02.12.2026, 0 Konflikte, 0 provisional. Nachmittags nach PO-Import: CRM 3500 / 5 Imports. In diesem Auftrag keine Löschung. Inventar: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
 
 ---
 
 ## 7. CRM
 
-| Item | Ist |
+Vormittagsstand vor dem PO-Import, unverändert als Historie:
+
+| Item | Ist Vormittag 26.12. |
 |---|---|
 | Accounts | 3486 |
 | Provisional | 0 |
@@ -137,10 +142,20 @@ Schreibfrei erneut 26.12.2026: Release weiter `abe16017`, Migrationen 90, CRM 34
 | Vorherige Läufe | Import 1 und 2 · `validated` · nicht angewandt · je 260 Fehlerzeilen |
 | Konflikte | 0 |
 
-Kein Import in diesem Lauf. Anleitung: [`03-crm-import-anleitung.md`](03-crm-import-anleitung.md).
+Nachmittags nach dem PO-Import, schreibfrei nachgeprüft:
+
+| Item | Ist nach Import |
+|---|---|
+| Accounts | **3500** |
+| Provisional | 0 |
+| Imports | 5 |
+| Letzter Apply | Import 5 · 26.12.2026 13:30:28 UTC · 3499 gültige Zeilen · 14 neu · 15 neue Version · 3470 unverändert |
+| Konflikte | 0 |
+
+Nachweis: [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md). Anleitung: [`03-crm-import-anleitung.md`](03-crm-import-anleitung.md).
 
 ---
 
 ## 8. STOP
 
-Kein Deployment. Keine OA-Änderung. Kein CRM-Import. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Phase 4 und Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.
+Kein Deployment. Keine OA-Änderung. Kein erneuter CRM-Import. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Phase 4 und Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.

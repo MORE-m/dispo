@@ -1,9 +1,9 @@
 # CRM-Import – Ist-Stand, PO-Anleitung, Nachprüfung
 
-**Stand:** 2026-12-26 · schreibfrei erneut bestätigt, kein neuer Import  
+**Stand:** 2026-12-26 nachmittags · PO-Import schreibfrei nachgeprüft  
 **Weg:** reguläre Staging-Oberfläche, PO-CRM-IMPORT-PATH-1  
 **Kein Import durch Cursor. Kein eigener Transfermechanismus.**  
-**Phase 4 bleibt offen, bis der PO den Import nachweist.**
+**Nachweis:** [`07-crm-import-nachpruefung.md`](07-crm-import-nachpruefung.md)
 
 ---
 
@@ -11,23 +11,26 @@
 
 | Item | Wert |
 |---|---|
-| CRM-Accounts | **3486** |
+| CRM-Accounts | **3500** |
 | Provisional | **0** |
-| Imports | **3** |
-| Letzter angewandter Import | ID 3 · `applied` · 02.12.2026 09:27:51 UTC |
-| Datei des letzten Applies | `Acc Meridian_Dispotool-2026-12-02-08-00-17.csv` |
-| SHA256 des Applies | `e6cece7b7c25a55c5e0c9c1dd6e19f45c468d3dd9006a85f9c44649805470da6` |
-| Zeilen Apply | 3485 gültig · 0 Fehler · 0 Warnungen |
-| Imports 1 und 2 | `validated`, nicht angewandt · dieselbe Quelldatei anderer Prüfsumme · je 260 Fehlerzeilen |
+| Imports | **5** |
+| Letzter angewandter Import | ID 5 · `applied` · 26.12.2026 13:30:28 UTC |
+| Datei des letzten Applies | `Acc Meridian_Dispotool-2026-12-26-08-00-04.csv` |
+| SHA256 des Applies | `d8651907e10b8698e08be202148c402aefa03a37297847987fb2ff7789248800` |
+| Zeilen Apply | 3499 gültig · 0 Fehler · 0 Warnungen |
+| Wirkung | 14 neu · 15 neue Version · 3470 unverändert |
+| Vorheriger Apply | Import 3 · 02.12.2026 09:27:51 UTC · historisch erhalten |
+| Import 4 | `validated`, nicht angewandt · 261 blockierende Fehler |
+| Imports 1 und 2 | `validated`, nicht angewandt · historisch |
 | Konflikte | **0** |
 
-Accounts 3486 gegenüber 3485 Apply-Zeilen: ein zusätzlicher Bestandskonto-Unterschied aus der Staging-Historie, kein neuer Import.
-
-Eine spätere Readiness-Datei vom 05.12.2026 ist **nicht** importiert.
+Vor dem PO-Import: 3486 Accounts · 3 Imports. Nachher: 3500 Accounts.
 
 ---
 
 ## 2. Kurzanleitung für den PO
+
+Der Import vom 26.12.2026 ist erfolgt. Die Anleitung bleibt für spätere Läufe gültig.
 
 Voraussetzung: Admin-Login auf `https://staging.dispo.more-marketing.de`. Frisches Staging-Backup empfohlen, eigenes PO-GO.
 
@@ -51,15 +54,15 @@ Testdateien, Dubletten und ungeprüfte Echtdaten nicht anwenden.
 
 ## 3. Kriterien der schreibfreien Nachprüfung
 
-Nach dem PO-Import, ohne Schreibzugriff:
+Am 26.12.2026 erfüllt:
 
-1. `crm_imports` hat einen neuen Lauf mit Status `applied` und `applied_at`.
-2. Dateiname, SHA256, Zeilen-, Fehler- und Warnzahlen stimmen mit der PO-Notiz überein.
-3. `crm_accounts` entspricht dem erwarteten Bestand nach Neu/Unverändert/Neue Version.
-4. `crm_conflicts` des neuen Laufs ist 0 oder jeder Konflikt ist fachlich erklärt.
-5. Provisional-Konten sind nicht unerwartet angestiegen.
-6. Users, Inventare, Logos, Preislisten, OA-Listen, Kalkulationen und Dispoaufträge sind unverändert, soweit der Import sie nicht betreffen darf.
+1. `crm_imports` hat Lauf 5 mit Status `applied` und `applied_at`.
+2. Dateiname, SHA256, Zeilen-, Fehler- und Warnzahlen sind dokumentiert.
+3. `crm_accounts` = 3500 = 3486 + 14 Neu.
+4. `crm_conflicts` des neuen Laufs ist 0.
+5. Provisional-Konten bleiben 0.
+6. Users, Inventare, Logos, Preislisten, OA-Listen, Kalkulationen und Dispoaufträge sind unverändert.
 7. Letzter vorheriger Apply vom 02.12.2026 bleibt historisch erhalten.
 8. Kein MDT-Apply, kein zweiter Importmechanismus.
 
-Erst nach dieser Nachprüfung kann der PO Phase 4 fachlich bewerten. Cursor setzt Phase 4 nicht ACCEPTED.
+Phase 4 ist technisch nachgewiesen und zur PO-Abnahme bereit. Cursor setzt Phase 4 nicht ACCEPTED.

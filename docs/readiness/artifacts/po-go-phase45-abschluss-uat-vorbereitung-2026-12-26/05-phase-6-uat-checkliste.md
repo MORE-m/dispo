@@ -14,7 +14,7 @@ Rollenquelle: [`../../../workflows-und-berechtigungen.md`](../../../workflows-un
 
 - [ ] Phase 5 durch den PO ACCEPTED
 - [ ] Eigenes Phase-6-GO
-- [ ] CRM-Import nachgewiesen oder vom PO bewusst zurückgestellt
+- [ ] CRM-Import nachgewiesen (`VERIFIED` 26.12.2026) oder vom PO bewusst zurückgestellt
 - [ ] Restbewegungen gemäß Bereinigungsliste entschieden
 - [ ] Produktionspreise 2027 vollständig (PO-04)
 - [ ] Staging weiter `APP_DEBUG=false`, robots/noindex, Mail zunächst `log`

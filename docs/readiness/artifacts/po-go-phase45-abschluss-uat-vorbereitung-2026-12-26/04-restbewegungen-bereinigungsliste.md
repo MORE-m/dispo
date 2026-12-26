@@ -52,7 +52,7 @@ Dann, und erst nach eigenem Phase-6-GO:
 4. CRM, Inventare, Preislisten, Produktionspreise, Logos, Influencer, Social, Booster, Policies und Benutzer erhalten.
 5. Nummernkreise **nicht** zurücksetzen. Nächste Nummer folgt `last_seq`.
 6. Audit-Historie erhalten, soweit sie den Bestandsschutz belegt.
-7. Nachher-Inventar: Calc 0 / Dispo 0 / CRM 3486 / Users unverändert.
+7. Nachher-Inventar: Calc 0 / Dispo 0 / CRM 3500 / Users unverändert.
 
 Ohne diese ausdrückliche PO-Bestätigung bleibt Abschnitt 1 geschützt. Keine Löschung in diesem Auftrag.
 

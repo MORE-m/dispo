@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.28` (2026-12-26)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 26.12.2026 AT-11-Zusatznachweis und Reopen-Fehler)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026); PO-GO Hotfix Kalkulationsspeicherung und stabile Positionszuordnung (26.12.2026); PO-GO finaler Phase-4/5-Abschluss und Vorbereitung Mitarbeiter-UAT (26.12.2026); **PO-GO AT-11-Zusatznachweis und Abschluss der technischen Phase-5-Arbeiten (26.12.2026)**  
-**Basis-SHA (Dokumentationsstand):** main `abe16017` nach Merge #326; Staging-Code `abe16017`; Migrationen Staging **90**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `IN_PROGRESS` (CRM-Import PO-manuell offen); Phase 5 `IN_PROGRESS` (kein ACCEPTED)  
+**Version:** `1.9.29` (2026-12-26)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 26.12.2026 CRM-Import-Nachprüfung und Phase-4-Abschluss)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026); PO-GO Hotfix Kalkulationsspeicherung und stabile Positionszuordnung (26.12.2026); PO-GO finaler Phase-4/5-Abschluss und Vorbereitung Mitarbeiter-UAT (26.12.2026); PO-GO AT-11-Zusatznachweis und Abschluss der technischen Phase-5-Arbeiten (26.12.2026); **PO-GO CRM-Import-Nachprüfung und Phase-4-Abschluss (26.12.2026)**  
+**Basis-SHA (Dokumentationsstand):** main `abe16017` nach Merge #326; Staging-Code `abe16017`; Migrationen Staging **90**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `IN_PROGRESS` (technisch vollständig nachgewiesen, zur PO-Abnahme bereit, CRM `VERIFIED`); Phase 5 `IN_PROGRESS` (kein ACCEPTED)  
 
 
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
@@ -242,9 +242,9 @@ Historische Dokumente bleiben bestehen. Widersprechende Go-live-Abgrenzungen sin
 | **1** | Transfermechanismus vervollständigen | `VERIFIED` (technisch) | Phase 0 |
 | **2** | Fachliche Vollständigkeit lokal | `ACCEPTED` (lokal 06.12.2026) | Phase 0; Abschluss vor Phase 4/5 |
 | **3** | Stammdaten vervollständigen | `ACCEPTED` (lokal 06.12.2026) | fachliche Entscheidungen aus Phase 2 |
-| **4** | Vollständige Staging-Synchronisation | `IN_PROGRESS` (Tabellenersatz `VERIFIED` 12.12.2026; Social-V2-Code+Schema auf Staging `VERIFIED` 17.12.2026; CRM-Import PO-manuell offen) | Phase 1 technisch + CRM via regulärem Import; Phase 3 lokal ACCEPTED |
+| **4** | Vollständige Staging-Synchronisation | `IN_PROGRESS` (technisch vollständig nachgewiesen; Tabellenersatz `VERIFIED` 12.12.2026; CRM-Import `VERIFIED` 26.12.2026; zur PO-Abnahme bereit; nicht ACCEPTED) | Phase 1 technisch + CRM via regulärem Import; Phase 3 lokal ACCEPTED |
 | **Pre-UAT** | WP-PRE-UAT-01…04 (neu 08.12.2026, PO-08) | `VERIFIED` lokal (#306–#311); Staging-Nachweis in Phase 5 | Phase 3 lokal ACCEPTED; Feature-Branches; Merge nur mit PO-GO; **vor** Staging-Funktionsabnahme |
-| **5** | Technische und fachliche Staging-Abnahme | `IN_PROGRESS` (Deploy `abe16017` / 90 Migrationen; AT-11 Erteilung/Abschluss nachgezogen; Reopen `ACTUAL_BUG`; CRM/UI-STALE `OPEN`; kein ACCEPTED) | Phase 4 (+ Pre-UAT); Social-V2 #318; DISPO-UX-02 #321; #324; #326 |
+| **5** | Technische und fachliche Staging-Abnahme | `IN_PROGRESS` (Deploy `abe16017` / 90 Migrationen; CRM `VERIFIED`; AT-11 Reopen `ACTUAL_BUG`; UI-STALE `OPEN`; kein ACCEPTED) | Phase 4 (+ Pre-UAT); Social-V2 #318; DISPO-UX-02 #321; #324; #326 |
 | **6** | Mitarbeiter-UAT vorbereiten | `OPEN` (Checkliste 26.12. konzeptionell; keine Benutzer, keine Tests) | Phase 5; **Pre-UAT-01…04**; PO-02 Bereinigungs-GO; PO-04 Preise |
 | **7** | Mitarbeiter-UAT und Fehlerbehebung | `OPEN` | Phase 6 |
 | **8** | Produktionsvorbereitung | `OPEN` | Phase 7 ACCEPTED |
@@ -337,11 +337,11 @@ Acceptance-Gate Phase 3:
 
 - [x] Fehlende Spotproduktionspreise 2027 der acht Inventare gelistet und lokal gepflegt; Sparse-Spotzellen bewusst nicht buchbar (keine Null-/Schätzbefüllung)
 - [x] Für den lokalen Go-live-Kern vorgesehene Preise gepflegt (Staging-Transfer = Phase 4)
-- [ ] CRM-Importdatei und Datenqualität vor Staging-Import geprüft (operatives Gate; nicht Teil der lokalen Phase-3-Freigabe)
+- [x] CRM-Importdatei und Datenqualität vor Staging-Import geprüft (operatives Gate; Apply 26.12.2026 mit 3499 gültigen Zeilen, 0 Fehler; nicht Teil der lokalen Phase-3-Freigabe)
 
 ### Phase 4 – Vollständige Staging-Synchronisation
 
-**Status:** `IN_PROGRESS` (operativer Staging-Cutover 12.12.2026 **PASS**; fachlicher Tabellenersatz **`VERIFIED`**; S7-PO-04 operativ bereinigt; CRM-Import PO-manuell offen; MDT-Apply weiter STOP; UI-STALE-01 nicht reproduziert)
+**Status:** `IN_PROGRESS` (technisch vollständig nachgewiesen und zur PO-Abnahme bereit; operativer Staging-Cutover 12.12.2026 **PASS**; fachlicher Tabellenersatz **`VERIFIED`**; CRM-Import **`VERIFIED`** 26.12.2026; S7-PO-04 operativ bereinigt; MDT-Apply weiter STOP; **nicht** ACCEPTED)
 
 MDT-Vertrag im Code: Paketschema **2.1.0**, Processing **2.2.0** (Historie 2.0.0/2.1.0 Processing bleibt in älteren Docs; aktueller Code ist maßgeblich).
 
@@ -351,7 +351,7 @@ Acceptance-Gate:
 
 - [x] **Initiale Staging-Befüllung per bereinigtem Clone (PO-08/PO-GO Cutover 12.12.2026)**: Gates A–J PASS; Bericht [`po-go-phase4-staging-cutover-2026-12-12`](../readiness/artifacts/po-go-phase4-staging-cutover-2026-12-12/00-abschlussbericht-A-L.md); Tabellenersatz **`VERIFIED`**
 - [ ] Geprüfter Stammdatentransfer (Schema 2.1.0 / Processing 2.2.0) mit Backup/Dry-Run/Report – **seit PO-08 nur noch für spätere inkrementelle Änderungen**; Apply nur mit gesondertem PO-GO
-- [ ] CRM-Stammdaten über **regulären CRM-Import** (PO-CRM-IMPORT-PATH-1); Importfunktion unverändert
+- [x] CRM-Stammdaten über **regulären CRM-Import** (PO-CRM-IMPORT-PATH-1); Import 5 `applied` 26.12.2026; 3500 Accounts; Nachprüfung [`07-crm-import-nachpruefung.md`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/07-crm-import-nachpruefung.md); Importfunktion unverändert
 - [x] Bewegungsdaten nicht übernommen (PO-02); Staging Calc/Dispo weiter 0/0 nach Cutover
 - [x] Vorgezogene Staging-Testdatenbereinigung (bestehender Testbestand Calc/Dispo) mit Backup/Dry-Run/PO-GO – **PO-02 Nachtrag 07.12.2026**; Nachweis unter `artifacts/po-go-p4-testdata-cleanup-2026-12-07/`
 - [x] Staging-Schutzziele (Admin, CRM, Stammdaten/Preise; Nummernkreise Preserve; Indexierungsschutz D-08) – technischer Smoke PASS; volle Phase-5-Abnahme offen
@@ -388,7 +388,7 @@ Acceptance-Gate Pre-UAT:
 | Merge #319 Logos + Migration-87-Vertrag | `VERIFIED` | main `214c45b2`; kein Staging-Redeploy in diesem Auftrag |
 | Merge #320 Final Closure Doku + Booster-Regression | `VERIFIED` | main `0cb07324`; Phase-5-Arbeitspaket Closure erledigt, nicht ACCEPTED |
 | DISPO-UX-02 PERIOD-01…06 + UX-02…08 | `VERIFIED` | PR #321 MERGED `f2b6a7bc`; FINAL-01…03; Pre-Merge-CI `51071985998`; Post-Merge-CI `51082832909`; Staging 88 Migrationen; Bericht [`po-go-dispo-ux-02-final-2026-12-22`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/00-abschlussbericht-A-L.md) |
-| PO-Stammdaten Schutz (Logos/Influencer/Social/Policies) | `VERIFIED` | 26.12. nach Hotfix und Cleanup: Logos SHA256, Influencer 10, Social 47, Booster 13, Policies 23, CRM 3486 unverändert |
+| PO-Stammdaten Schutz (Logos/Influencer/Social/Policies) | `VERIFIED` | 26.12. nach CRM-Import: Logos SHA256, Influencer 10, Social 47, Booster 13, Policies 23 unverändert; CRM 3500 nur durch Import 5 |
 | Social-V2 Engine S4 / Booster-Zero / Legacy | `VERIFIED` | Unit 6/6 |
 | Social-V2 Calculator/Dispo Kernworkflow | `VERIFIED` | Browser Kern + Isolat Standardpreis/Dispo PASS |
 | Social-Standardpreise (Admin-Listen) | `VERIFIED` | Isolatkopie; unabhängige Influencer-Revisionen; Override |
@@ -402,7 +402,7 @@ Acceptance-Gate Pre-UAT:
 | FINAL-PROD-01 Calc-Flight OA/Social/Free | `VERIFIED` | Wizard-Felder sichtbar; gemischte Flights 01.–28.03.2027 live |
 | PRO-005 / AT-11 Spot-Override und Sonstiges | `IN_PROGRESS` | Erteilung und Abschluss auf Restore nachgewiesen; Reopen der Begründung `ACTUAL_BUG`; Korrektur vorbereitet, nicht gemerged |
 | Kalkulations-Hotfix Positionszuordnung | `VERIFIED` | #326 MERGED `abe16017`; gemischte Speicherung nach Hotfix vollständig abgeschlossen |
-| CRM-Import | `OPEN` | Nur PO-manuell; 26.12. weiter 3486 / 3 Imports, letzter Apply 02.12. |
+| CRM-Import | `VERIFIED` | PO-manuell 26.12.2026; Import 5 `applied`; 3500 Accounts; 14 neu / 15 neue Version / 3470 unverändert; 0 Konflikte; Nachweis [`07-crm-import-nachpruefung.md`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/07-crm-import-nachpruefung.md) |
 | Testdatenbereinigung Closure | `VERIFIED` | FINALPROD entfernt; Rest K-48, K-50, neu K-51 und `DA-2026-00028-03` inventarisiert, nicht gelöscht |
 | Phase-5-Freigabevorlage | `VERIFIED` | genau eine Vorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md); formale PO-Abnahme `OPEN` |
 | Phase-6-Checkliste | `IMPLEMENTED` | konzeptionell [`05-phase-6-uat-checkliste.md`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/05-phase-6-uat-checkliste.md); Phase 6 nicht freigegeben |
@@ -410,7 +410,7 @@ Acceptance-Gate Pre-UAT:
 Acceptance-Gate:
 
 - [x] Technische Checks (HTTPS, `APP_DEBUG=false`, `MAIL_MAILER=log`, robots Disallow, X-Robots-Tag, kein Basic Auth) – Staging 17.12.2026; 26.12.2026 auf `abe16017` erneut bestätigt
-- [ ] Fachliche Gesamt-Abnahme Phase 5 (CRM, AT-11 inkl. Reopen-Korrektur, formale PO-Abnahme) – `OPEN`; Vorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
+- [ ] Fachliche Gesamt-Abnahme Phase 5 (AT-11 inkl. Reopen-Korrektur, formale PO-Abnahme) – `OPEN`; CRM technisch `VERIFIED`; Vorlage [`01-phase5-freigabevorlage.md`](../readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
 - [x] Bekannte Blocker/Openings dokumentiert (kein Soft-PASS)
 - [ ] Phase-6-Freigabe – **nicht erteilt**
 
@@ -471,9 +471,9 @@ Acceptance-Gate:
 | 5 | Operativer Inhalts-Apply Staging (MDT; eigenes PO-GO; Konflikte + Ebene C) – **für Erstbefüllung durch Clone ersetzt (PO-08), nicht ausgeführt; bleibt für spätere Deltas** | 1/4 | `OPEN` (Erstbefüllung: ersetzt) |
 | 6 | Operativer Preisstatus-Apply (MDT; nach Inhalts-Apply + Backup B) – **für Erstbefüllung ersetzt (PO-08); S7-PO-04 operativ 25./26.12. Option 1, kein MDT-Apply** | 1/4 | `OPEN` (Erstbefüllung: ersetzt; S7 operativ `VERIFIED`) |
 | 7 | **PO-Entscheidungen D-01…D-08 + SWF/SOC/CALC/DISPO (PO-09)** | Pre-UAT/4 | `ACCEPTED` 08.12.2026 |
-| 8 | **WP-P4-INITIAL-CLONE + operativer Staging-Cutover** | 4 | `VERIFIED` Tabellenersatz 12.12.2026; Phase 4 weiter `IN_PROGRESS` (CRM) |
+| 8 | **WP-P4-INITIAL-CLONE + operativer Staging-Cutover** | 4 | `VERIFIED` Tabellenersatz 12.12.2026; Phase 4 technisch vollständig nachgewiesen, PO-Abnahme offen |
 | 8b | **Merge-GO für Pre-UAT-Feature-PRs** #306–#311 (bedingt nach Gates) | Pre-UAT | `VERIFIED` MERGED 09.12.2026 |
-| 9 | Regulärer CRM-Import Staging (PO-CRM-IMPORT-PATH-1) = WP-PRE-UAT-03 | 4/Pre-UAT | `OPEN` |
+| 9 | Regulärer CRM-Import Staging (PO-CRM-IMPORT-PATH-1) | 4 | `VERIFIED` 26.12.2026; Import 5; PO-Abnahme Phase 4 offen |
 | 10 | Staging-Sicherheitscheckliste ohne Basic Auth (PO-03) inkl. Indexierungsschutz = WP-PRE-UAT-02 | Pre-UAT/5 | `VERIFIED` 17.12. und 26.12. auf `abe16017` |
 | 11 | Erneute UAT-Bereinigung falls neue Phase-5-Testvorgänge (PO-02) | 6 | `OPEN` |
 
@@ -484,7 +484,7 @@ Acceptance-Gate:
 | ID | Risiko / Blocker | Schwere | Status | Bemerkung |
 |---|---|---|---|---|
 | GLB-01 | Transfer Apply 2.0.0 + Status-Phase: Code `VERIFIED` (PR #281); fachlich/operativ nicht `ACCEPTED`; Inhalts- und Status-Apply offen | hoch | teilweise entschärft | Operativer Apply = eigenes GO; Stop-Gates G5/Ebene C, Provenienz, Runbook-Exklusivität |
-| GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Weg geklärt | Regulärer Import (PO-CRM-IMPORT-PATH-1); operativ Phase 4 `OPEN`; kein eigener Transfer |
+| GLB-02 | CRM-Stammdaten auf Staging/Prod | hoch | Staging `VERIFIED` | Regulärer Import 26.12.2026 nachgewiesen; Produktion weiter eigener Schritt; kein eigener Transfer |
 | GLB-03 | Social / Events / Barter fachlich unvollständig | hoch | lokal entschärft | Lokal `ACCEPTED` 06.12.2026 inkl. S4; Staging-Transfer offen; BAR-07 REP weiter aus |
 | GLB-04 | Contest lokal nicht buchbar (Zuordnung) | mittel | lokal entschärft | Apply PASS 02.12.2026; in READY-Matrix enthalten |
 | GLB-05 | Produktionspreise 2027 lückenhaft | hoch | lokal entschärft | 8/8 Spotproduktion 2027 aktiv lokal; Staging-Transfer offen |
@@ -525,7 +525,7 @@ Noch offen bzw. nachzureichen:
 5. ~~Zeitpunkt Staging-Testdatenbereinigung~~ – Bestand in Phase 4 vorgezogen (07.12.2026); erneute UAT-Bereinigung falls Phase-5-Neuanlage.
 6. Explizite Go-live-Freigabe (Phase 9).
 7. G1 Proof-Max-Age, G3 Schutzbegriff, G6 HMAC-Rotation (siehe §16.9-Tabelle) – **weiterhin offen**, nicht erledigt.
-8. Operative Phase-4-Schritte (Deployment, Inhalts-Apply, Status-Apply, CRM-Import) – je **eigenes PO-GO**; Testdatenbereinigung Bestand freigegeben.
+8. Operative Phase-4-Schritte: Deployment und CRM-Import erledigt; MDT-Inhalts-/Status-Apply weiter nur mit eigenem PO-GO, für die Erstbefüllung durch Clone ersetzt.
 9. **PO-08-Folgeentscheidungen (08.12.2026, alle offen):** D-01 Variante A/B; **D-02 CRM `include`/`exclude` (ID-Kollision, Empfehlung `exclude`)**; **D-03 OA-TKP-Status beim Clone (S7-PO-04 nicht behoben; Empfehlung A mit Risikoakzeptanz)**; D-04 CRM-PII/Mail; D-05 Preislisten direkt `active`; D-06 `social_price_lists`-Drift entfernen; D-07 Benutzerhandhabung; D-08 Indexierungsschutz-Weg; Inhalt WP-PRE-UAT-01…04 bestätigen. Details: [`07-po-entscheidungen-und-risiken`](../readiness/artifacts/po-go-p4-initial-clone-2026-12-08/07-po-entscheidungen-und-risiken.md).
 
 **Erledigt / abgelöst (02.12.2026):** CRM-Transfer Implementierungs-GO (PO-CRM-IMPORT-PATH-1); Spot-Festpreis Method-Key vs Settlement (**P2-PO-01** = Settlement / BL-P4-02d); Events Free Position (**P2-PO-03**); Barter keine eigene Engine (**P2-PO-04**); **BAR-01…07** inkl. **BAR-04 Variante A** (Meridian manuell; keine Tool-Fakturierung).
@@ -582,7 +582,7 @@ Noch offen bzw. nachzureichen:
 
 ## 10. Aktuelle Phase und nächster freigegebener Arbeitsschritt
 
-- **Aktuelle Phase:** **Phase 4 – Staging-Synchronisation** (`IN_PROGRESS`; Tabellenersatz **`VERIFIED`**; CRM-Import offen; MDT weiter STOP)
+- **Aktuelle Phase:** **Phase 4 – Staging-Synchronisation** (`IN_PROGRESS`; technisch vollständig nachgewiesen; CRM-Import **`VERIFIED`**; zur PO-Abnahme bereit; MDT weiter STOP; nicht ACCEPTED)
 - **Phase 1:** technisch `VERIFIED`; inkrementelle MDT-Applies weiter `OPEN`/STOP
 - **Phase 2:** lokal `ACCEPTED` (06.12.2026)
 - **Phase 3:** lokal `ACCEPTED` (06.12.2026; kein CRM-Import)
@@ -610,7 +610,8 @@ Noch offen bzw. nachzureichen:
 - **Kalkulations-Hotfix #326 (26.12.2026):** MERGED `abe16017`; stabile Positionszuordnung; Pre-Merge-CI `51928890937`; Post-Merge-CI `51937344611`; lokal + Staging deployed; gemischte Abnahme PASS; FINALPROD-Testdaten bereinigt; Bericht [`po-go-calc-position-identity-hotfix-2026-12-26`](../readiness/artifacts/po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md)
 - **Phase-4/5-Konsolidierung (26.12.2026):** Release `abe16017` lesend bestätigt; kein Redeploy; AT-Matrix, CRM-Anleitung, Restbewegungen inkl. K-50, Phase-6-Checkliste; Bericht [`po-go-phase45-abschluss-uat-vorbereitung-2026-12-26`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/00-abschlussbericht-A-L.md)
 - **AT-11-Zusatznachweis (26.12.2026):** Restore-Kopie; Sonderfreigabe erteilt; Override-Auftrag ohne Admin-Override abgeschlossen; Save/Reopen `ACTUAL_BUG`; Korrektur-PR #328 vorbereitet, nicht gemerged; kein Deployment
-- **Empfohlener nächster PO-Arbeitsschritt:** Reopen-Korrektur prüfen; CRM-Import nur PO-manuell; Restbewegungen K-48/K-50/K-51/`DA-2026-00028-03` entscheiden; Docs-PR #327 erst nach erfolgreichem AT-11 und grüner CI mergen; Phase 4/5 nicht ACCEPTED; Phase 6 nicht freigeben
+- **CRM-Import-Nachprüfung (26.12.2026):** PO-Import 5 `applied`; 3500 Accounts; Bestandsschutz außerhalb CRM unverändert; Phase 4 technisch vollständig nachgewiesen und zur PO-Abnahme bereit; Bericht [`07-crm-import-nachpruefung.md`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/07-crm-import-nachpruefung.md)
+- **Empfohlener nächster PO-Arbeitsschritt:** Phase 4 anhand der CRM-Nachprüfung bewerten; Reopen-Korrektur prüfen; Restbewegungen K-48/K-50/K-51/`DA-2026-00028-03` entscheiden; Docs-PR #327 erst nach erfolgreichem AT-11 und grüner CI mergen; Phase 4/5 nicht ACCEPTED; Phase 6 nicht freigeben
 
 ---
 
@@ -618,6 +619,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.29` | 2026-12-26 | **CRM-Import-Nachprüfung:** PO-Import 5 `applied`; 3486→3500; 14/15/3470; 0 Konflikte; Bestandsschutz VERIFIED; Phase 4 technisch vollständig nachgewiesen und zur PO-Abnahme bereit; Phase 4/5 nicht ACCEPTED; kein Phase-6; STOP |
 | `1.9.28` | 2026-12-26 | **AT-11-Zusatznachweis:** Restore-Kopie; Sonderfreigabe erteilt; Override-Abschluss ohne Admin-Override; Save/Reopen `ACTUAL_BUG`; Korrektur vorbereitet; CRM unverändert; Rest inkl. K-51; #327 nicht gemerged; Phase 4/5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.27` | 2026-12-26 | **Phase-4/5-Konsolidierung:** Release `abe16017` lesend bestätigt; einzige Freigabevorlage bleibt UX-02-Pfad; AT-11-Zusatz NEEDS_SUPPLEMENT; CRM weiter PO-manuell; Restbewegungen inkl. K-50 inventarisiert; Phase-6-Checkliste konzeptionell; Phase 4/5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.26` | 2026-12-26 | **Kalkulations-Hotfix #326:** stabile Positionszuordnung; Merge `abe16017`; CI `51928890937`/`51937344611`; lokal + Staging 90 Migrationen; gemischte Abnahme PASS; AT-11/PRO-005 VERIFIED; FINALPROD bereinigt; genau eine Phase-5-Freigabevorlage; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
