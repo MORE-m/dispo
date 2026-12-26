@@ -1,0 +1,186 @@
+# PO-GO Phase 4/5 – konsolidierter Abschlussbericht A–L
+
+**Datum:** 2026-12-26  
+**Release:** `abe1601774bf2749b9ca117a33c74b54849569b5`  
+**Staging:** `https://staging.dispo.more-marketing.de` · DB `spn26jz7_dispo_staging`  
+**Masterplan:** `1.9.27`  
+**Einzige Freigabevorlage:** [`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)  
+**Phase 4 / 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
+**Phase 6:** **nicht** freigegeben  
+
+Keine neue allgemeine Readiness. Keine Wiederholung vollständig nachgewiesener Testserien. Kein Deployment.
+
+Operative Berichte vom 26.12.2026, unverändert referenziert:
+
+- [`../po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md`](../po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md)
+- Lesender Ist-Stand [`01-readonly-iststand.md`](01-readonly-iststand.md)
+
+---
+
+## A. Finaler Repository- und Release-Stand
+
+| Item | Wert |
+|---|---|
+| `origin/main` | `abe1601774bf2749b9ca117a33c74b54849569b5` |
+| PR #324 | MERGED `a9ae8ebd0d951a9002f3a1ebede5e324df5b6657` |
+| PR #326 | MERGED · Feature-HEAD `19ab19e1043c1fbf8a1d89f8f07f628817d609bb` · Merge `abe16017` |
+| Pre-Merge-CI `51928890937` | SUCCESS · `ci` / `mysql` / `e2e-spt008` |
+| Post-Merge-CI `51937344611` | SUCCESS · `ci` / `mysql` / `e2e-spt008` |
+| PR #325 | Dependabot · nicht Teil dieses Auftrags |
+| Lokal `dispo-main` | `abe16017` · Login 200 |
+| Staging `RELEASE_SHA.txt` | `abe16017` |
+| Frontend/Backend | Manifest SHA256 lokal = Staging `73b1c9bfc680ae6650db968d625c74d7c3a31bcb08f3043c9346d00ffb3cd2c1` |
+| HTTPS `/login` | 200 · App-Login |
+| HTTP→HTTPS | 301 |
+| `APP_DEBUG` | false |
+| `MAIL_MAILER` | log |
+| robots / noindex | `Disallow: /` · `X-Robots-Tag: noindex, nofollow` |
+
+Der finale Release ist aktiv. Kein erneutes Deployment.
+
+---
+
+## B. Lokaler und Staging-Migrationsstand
+
+| Umgebung | Migrationen | Letzte Migration |
+|---|---:|---|
+| Lokal `dispo_mat_core` | 90 | `2026_12_25_150000_pro_005_production_override_and_other` |
+| Staging | 90 | dieselbe |
+| Restore-Kopien Hotfix | 90 | dieselbe |
+
+Keine neue Migration in #326.
+
+---
+
+## C. Hotfix-Nachweise
+
+Der zuvor unterbrochene gemischte Staging-Workflow wurde nach dem Hotfix vollständig abgeschlossen.
+
+| Schritt | Ergebnis |
+|---|---|
+| Ursache | Payload-IDs und Array-Index-Zuordnung; HTTP 409 trotz passender Fingerprints |
+| Korrektur | stabile Zuordnung über `client_key` / `id`; #326 |
+| Live gemischt Radio/OA/Social | PASS · `K-2026-00049` · 12.000 / 5.600 / 100 · Summe 17.700 |
+| Save/Reopen | PASS · Beträge unverändert |
+| Auto-Gesamtzeitraum | PASS · 01.–28.03.2027 |
+| Rechnung per Ende | PASS · März 2027, Quelle auto |
+| Calc→Dispo | PASS · `DA-2026-00049-01` · OA-Liste 7/2027 Rev 2 |
+| Distinct `client_key` / positionsrichtige Pins | PASS |
+
+Der Mischvorgang wurde danach im FINALPROD-Cleanup entfernt. Der Nachweis bleibt in Screenshots und DB-Protokoll des Hotfix-Berichts. Schreibfrei bestätigt: K-49 ist nicht mehr im Live-Bestand.
+
+Bereits erfolgreiche, vom Hotfix unberührte Läufe wurden nicht wiederholt: S7 56+25=81, PRO-005-Oberfläche, DISPO-UX-02, AT-09, AT-20.
+
+---
+
+## D. Vollständige AT-01…21-Matrix
+
+Siehe [`02-at-01-21-traceability.md`](02-at-01-21-traceability.md).
+
+| AT | Status |
+|---|---|
+| AT-09 | PASS, vorhandener Nachweis erhalten |
+| AT-20 | PASS, vorhandener Nachweis erhalten |
+| AT-11 Katalog | FULLY_EVIDENCED |
+| AT-11 Zusatznachweis Sonderfreigabe erteilt + Override-Abschluss | `NEEDS_SUPPLEMENT`, kein Soft-PASS |
+| Übrige AT-Fälle | vorhandene gültige Nachweise weiterverwendet |
+| Katalogzählung | 21 FULLY_EVIDENCED · 0 ACTUAL_BUG |
+
+Unterscheidung:
+
+- Produktfehler: keiner neu
+- Fehlender Nachweis: AT-11 Sonderfreigabe-Erteilung und Override-Abschluss
+- Konfiguration: S7 operativ erledigt; CRM ist Phase 4, kein AT
+- Nicht reproduziert: UI-STALE-01
+
+---
+
+## E. S7-Endstand
+
+Schreibfrei 26.12.2026, lokal und Staging gleich:
+
+| Liste | Jahr | Rev | Status | Items |
+|---:|---:|---:|---|---:|
+| 4 | 2026 | 1 | archived | 41 |
+| 5 | 2027 | 1 | archived | 41 |
+| 6 | 2026 | 2 | active | 6 |
+| 7 | 2027 | 2 | active | 6 |
+
+`assertActivatable` Liste 6 und 7: PASS n=6 lokal und Staging.  
+Historische 41-Item-Revisionen erhalten. Keine erneute Preislistenbereinigung. Kein MDT-Apply.
+
+Die am 25.12. dokumentierte lokale Abweichung ist überholt.
+
+---
+
+## F. Bestandsschutz und Restore-Nachweise
+
+Unverändert: 14 Logos SHA256 lokal=Staging, Influencer 10 mit Zuordnungen 11/10, Social 47, Booster 13, Policies 23, Preislisten 17/1074, CRM 3486, Users 3, historische Kalkulationen K-23/K-27/K-28.
+
+Backups auf dem Staging-Host und lokale Restore-Kopien: [`01-readonly-iststand.md`](01-readonly-iststand.md).  
+Restore-Freigeber und ursprünglicher Fehler `email_verified_at`: [`06-restore-freigeber-email-verified-at.md`](06-restore-freigeber-email-verified-at.md).
+
+---
+
+## G. CRM-Import-Anleitung und aktueller Status
+
+Aktuell: 3486 Accounts · 3 Imports · letzter Apply 02.12.2026 · 0 Konflikte · 0 provisional.  
+Anleitung und Nachprüfkriterien: [`03-crm-import-anleitung.md`](03-crm-import-anleitung.md).  
+Kein Import durch Cursor. Phase 4 bleibt offen.
+
+---
+
+## H. Liste der zu bereinigenden Testbewegungen
+
+Aktuell Calc 5 / Dispo 9. Liste: [`04-restbewegungen-bereinigungsliste.md`](04-restbewegungen-bereinigungsliste.md).
+
+Geschützt: K-23, K-27, K-28 und zugehörige Dispos einschließlich `DA-2026-00028-03`.  
+Vorschlag Phase 6: K-48 und neu K-50 mit Dispos bereinigen oder bewusst behalten.  
+Keine Löschung in diesem Auftrag. Nummernkreis `last_seq=50` unverändert.
+
+---
+
+## I. Ausführbare Phase-6-Checkliste
+
+[`05-phase-6-uat-checkliste.md`](05-phase-6-uat-checkliste.md)
+
+Enthält Benutzer, Rollen, Vier-Augen, Testdaten, Mail, Szenarien, Leitfaden, Feedback, Abnahme, Rückfall und den UI-STALE-01-Beobachtungspunkt.  
+Noch keine Benutzer, Einladungen oder Mitarbeitertests.
+
+---
+
+## J. Aktualisierter Masterplan
+
+[`../../../roadmap/GO-LIVE-MASTERPLAN.md`](../../../roadmap/GO-LIVE-MASTERPLAN.md) Version `1.9.27`.
+
+---
+
+## K. Einzige aktualisierte Phase-5-Freigabevorlage
+
+[`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
+
+Keine zweite Freigabevorlage. Historische Berichte 22./25.12. unverändert.
+
+---
+
+## L. Empfehlung vor formaler PO-Freigabe
+
+Phase 4 und Phase 5 sind **technisch weitestgehend VERIFIED**, aber **nicht** freigabereif ohne PO-Handlung.
+
+Vor formaler Freigabe fehlen noch:
+
+1. **CRM-Import durch den PO** und schreibfreie Nachprüfung. Ohne diesen Nachweis kann Phase 4 nicht ACCEPTED werden.
+2. **PO-Entscheidung zu AT-11-Zusatznachweis:** Sonderfreigabe-Erteilung und Override-Abschluss gezielt auf Restore-Kopie nachziehen oder den vorhandenen Dispo-Stand bewusst akzeptieren.
+3. **PO-Bestätigung** von Hotfix, UX-02, Rechnung per Ende Variante B, FINAL-PROD-01, AT-09/11/20, S7 Option 1 und Bestandsschutz anhand der einzigen Freigabevorlage.
+4. **Entscheidung zu Restbewegungen** K-48, K-50 und `DA-2026-00028-03` vor späterer UAT, nicht als Phase-5-Produktblocker.
+5. **UI-STALE-01** als OPEN belassen oder als nicht UAT-blockierend akzeptieren.
+
+Nicht blockierend für die technische Phase-5-Lage: fehlende Mitarbeiterkonten, Mail weiter `log`, Social-Sidebar-Anzeige, nicht wiederholte AT-Replays.
+
+Empfohlener nächster PO-Schritt: Freigabevorlage prüfen; CRM-Import selbst durchführen; AT-11-Zusatz entscheiden. Phase 4 und 5 nicht ACCEPTED durch Cursor. Phase 6 nicht freigeben.
+
+---
+
+## STOP
+
+Kein Deployment. Kein CRM-Import. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Keine Mitarbeitereinladungen. Keine Mitarbeitertests. Keine Produktionsänderungen. Kein MDT-Apply. Phase 4 und Phase 5 nicht ACCEPTED. Phase 6 nicht freigegeben.

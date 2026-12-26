@@ -1,113 +1,149 @@
 # Phase-5-Freigabevorlage – konsolidiert
 
-**Stand:** 2026-12-25  
-**Release:** `f2b6a7bc77167ba15e34e743de02ffb4059d9bc6`  
-**Staging:** `https://staging.dispo.more-marketing.de` · Migrationen **88**  
-**Nachweise:** [`00-abschlussbericht-A-L.md`](00-abschlussbericht-A-L.md) · [`02-readonly-nachpruefung-2026-12-25.md`](02-readonly-nachpruefung-2026-12-25.md)  
+**Stand:** 2026-12-26  
+**Release:** `abe1601774bf2749b9ca117a33c74b54849569b5`  
+**Staging:** `https://staging.dispo.more-marketing.de` · Migrationen **90**  
 **Diese Datei ist die einzige Phase-5-Freigabevorlage.**  
 
+Nachweise:
+
+- Konsolidierter Abschluss [`../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/00-abschlussbericht-A-L.md`](../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/00-abschlussbericht-A-L.md)
+- Lesender Ist-Stand 26.12. [`../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/01-readonly-iststand.md`](../po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/01-readonly-iststand.md)
+- Operativer Hotfix-Bericht 26.12. [`../po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md`](../po-go-calc-position-identity-hotfix-2026-12-26/00-abschlussbericht.md)
+- Historische UX-02-Berichte 22./25.12. in diesem Ordner, unverändert
+
+Phase 4 bleibt `IN_PROGRESS`, bis der PO den CRM-Import nachweist.  
 Phase 5 bleibt `IN_PROGRESS`, bis der PO entscheidet.  
-Diese Vorlage erklärt Phase 5 **nicht** ACCEPTED und gibt Phase 6 **nicht** frei.
+Diese Vorlage erklärt Phase 4 und Phase 5 **nicht** ACCEPTED und gibt Phase 6 **nicht** frei.
 
 ---
 
-## 1. Technischer Stand zur Entscheidung
+## 1. Technisch VERIFIED
 
-| Punkt | Ist |
+| Punkt | Ist 26.12.2026 |
 |---|---|
-| PR #321 | MERGED · Feature-HEAD `39429e41` · Merge `f2b6a7bc` |
-| CI | Pre-Merge `51071985998` SUCCESS · Post-Merge `51082832909` SUCCESS |
-| Lokal | `dispo-main` `f2b6a7bc` · `dispo_mat_core` 88 Migrationen |
-| Staging | `f2b6a7bc` · 88 Migrationen · HTTPS 200 · Debug aus · Mail `log` · noindex |
-| Backup/Restore | Pre-Deploy und Pre-Cleanup vorhanden, SHA256 bestätigt |
-| DISPO-UX-02 inkl. FINAL-01…03 | `VERIFIED` |
-| PO-Stammdaten Logos/Influencer/Social/Booster/Policies/CRM | unverändert geschützt |
+| `origin/main` / lokal / Staging | `abe16017` · Frontend-Manifest SHA256 identisch |
+| PR #324 | MERGED · `a9ae8ebd` · Rechnung per Ende Variante B, FINAL-PROD-01, PRO-005 |
+| PR #326 | MERGED · Feature-HEAD `19ab19e1` · Merge `abe16017` |
+| CI #326 | Pre-Merge `51928890937` SUCCESS · Post-Merge `51937344611` SUCCESS · `ci` / `mysql` / `e2e-spt008` |
+| Migrationen | lokal und Staging **90** · letzte `2026_12_25_150000_pro_005_production_override_and_other` |
+| Host | HTTPS `/login` 200 · HTTP→HTTPS 301 · `APP_DEBUG=false` · `MAIL_MAILER=log` · robots `Disallow: /` · `X-Robots-Tag: noindex, nofollow` · App-Login, kein Basic Auth |
+| Backup/Restore | Host-Dumps Pre-Deploy und Pre-Cleanup sowie lokaler Accept-Dump SHA256 bestätigt; Restore-Kopien lokal vorhanden |
+| S7-PO-04 Option 1 | Listen 6/7 active je 6 Paare; 4/5 archived mit 41 Items; `assertActivatable` PASS; lokal und Staging gleich |
+| Hotfix Positionszuordnung | gemischte Speicherung Radio/OA/Social nach #326 abgeschlossen |
+| PO-Stammdaten | Logos, Influencer, Social, Booster, Policies, CRM unverändert geschützt |
+
+Kein erneutes Deployment: der finale Release `abe16017` ist aktiv.
 
 ---
 
-## 2. AT-09 / AT-11 / AT-20
+## 2. Fachlich zur PO-Abnahme bereit
 
-| AT | Status | Bedeutung für die Abnahme |
+Diese Punkte sind nachgewiesen. Die fachliche Bestätigung bleibt PO-Sache.
+
+| Bereich | Nachweisstand |
+|---|---|
+| DISPO-UX-02 inkl. positionsbezogene Zeiträume, Auto-Gesamtzeitraum, begründete Ausnahmen, Rechnungsempfänger-Pflicht | `VERIFIED` 22.12., nicht wiederholt |
+| Rechnung per Ende Variante B inkl. manueller Anpassung und Jahreswechsel | `VERIFIED` Restore 26.12. |
+| OA-/Social-Calc-Flight-Felder | `VERIFIED` durch FINAL-PROD-01 / #324 |
+| AT-09 | PASS, vorhandener Restore-Nachweis erhalten |
+| AT-20 | PASS, vorhandener Live-Nachweis erhalten |
+| AT-11 Katalog + PRO-005 Oberfläche | Menge 0, Pin, Listenpreis, Override mit Begründung, Typ Sonstiges nachgewiesen |
+| Gemischte Kalkulation, Save/Reopen/Edit, Calc→Dispo, Teilübernahme, Revision | nach Hotfix `VERIFIED` |
+| Historische Preis- und Snapshot-Stabilität | geschützte Vorgänge K-23/K-27/K-28 unverändert |
+| AT-01…21 | siehe Matrix; kein Soft-PASS |
+
+### AT-09 / AT-11 / AT-20
+
+| AT | Status | Bedeutung |
 |---|---|---|
-| AT-09 | PASS | Unter-Mindest-TKP und OA-Festpreis-Sonderfreigabe auf Restore-Kopie nachgewiesen |
-| AT-11 | `NEEDS_SUPPLEMENT` | reguläre Spotproduktion read-only belegt; PRO-005 in der Spot-UI nicht vorhanden |
+| AT-09 | PASS | Unter-Mindest-TKP und OA-Festpreis-Sonderfreigabe auf Restore-Kopie |
+| AT-11 | Katalog PASS | Menge 0, Pin, regulär, Sonstiges, Override mit Begründung. Gesonderte Bewertung von Sonderfreigabe-Erteilung und Override-Abschluss siehe Abschnitt 3 |
 | AT-20 | PASS | Änderung/Download/Export/Kommentar protokolliert; reine Ansicht nicht |
 
-Fehlender AT-11-Nachweis und fehlende PRO-005-Funktion sind getrennt zu entscheiden.
+---
+
+## 3. Tatsächlich noch offene Blocker
+
+| ID | Art | Stand | Folge |
+|---|---|---|---|
+| CRM-Import | Phase-4-Blocker | 3486 Accounts · 3 Imports · letzter Apply 02.12.2026 · 0 Konflikte · kein neuer PO-Import | Phase 4 bleibt offen, bis der PO den regulären Import nachweist |
+| Formale PO-Abnahme Phase 5 | Entscheidung | Vorlage liegt vor, ACCEPTED nicht gesetzt | Phase 5 bleibt `IN_PROGRESS` |
+| Formale PO-Abnahme Phase 4 | Entscheidung | Tabellenersatz `VERIFIED`, CRM offen | Phase 4 bleibt `IN_PROGRESS` |
+
+Kein neuer `ACTUAL_BUG` in AT-01…21. Der frühere Mischspeicher-409 ist mit #326 behoben.
+
+### AT-11 – getrennte Bewertung, kein Soft-PASS
+
+| Teil | Status | Einordnung |
+|---|---|---|
+| Menge 0 speichern/wiederöffnen | PASS | Restore-Kopie |
+| Preislistenpin nach Admin-Preisänderung | PASS | Restore-Kopie, gespeichert bleibt 600 |
+| Regulärer Listenpreis | PASS | Live-Staging |
+| Typ Sonstiges mit freiem Preis | PASS | Live-Staging |
+| Override ohne Begründung | PASS fail-closed | Live-Staging |
+| Override mit Begründung in Calc und Dispo | PASS | Live-Staging, Listenpreis 600 / vereinbart 400 |
+| Sonderfreigabe ausgelöst | PASS | Dispo `DA-2026-00045-01` zeigt Sonderfreigabe erforderlich |
+| Sonderfreigabe durch zweite Person erteilt | `NEEDS_SUPPLEMENT` | Screenshot zeigt weiter das Erteilungsformular; kein eigener „erteilt“-Nachweis |
+| Override-Auftrag bis Abgeschlossen | `NEEDS_SUPPLEMENT` | PRO-005-Dispos standen auf „Beim Disponenten“. FINAL-01 vom 22.12. belegt Produktionsabschluss allgemein, ersetzt den PRO-005-Override-Abschluss nicht |
+
+Das ist ein fehlender Zusatznachweis, kein nachgewiesener Produktfehler.
 
 ---
 
-## 3. Getrennte Restpunkte
-
-### 3.1 Tatsächliche Produktbefunde
-
-| ID | Befund | UAT-Relevanz |
-|---|---|---|
-| FINAL-02 Wizard | OA-/Social-Wizard rendert Calc-Flight-Felder nicht. Gespeicherter Calc-Flight wird übernommen. Ohne Zeitraum bleibt Submit fail-closed. | Kein stiller Fehlabschluss. Erst-Erfassung im OA-/Social-Wizard fehlt. PO entscheidet Akzeptanz oder Folgeauftrag. |
-| AT-11 / PRO-005 | Spotproduktion ohne Typ Sonstiges und ohne reguläre Preisüberschreibung mit Begründung/Sonderfreigabe. Enum und Social-Sonstiges existieren, ersetzen PRO-005 nicht. | Kataloglücke. Kein UX-02-Regressionsfehler. Phase-5-Abnahme nur mit bewusster Teilscope-Akzeptanz oder Folgeauftrag. |
-
-Kein neuer `ACTUAL_BUG` in AT-01…21 außer den oben genannten Katalog-/UI-Lücken.
-
-### 3.2 Fehlende Testnachweise
-
-| ID | Was fehlt | Bewertung |
-|---|---|---|
-| AT-11 PRO-005 | Kein ausführbarer Spot-UI-Lauf für Sonstiges/Überschreibung, weil die UI den Weg nicht anbietet | nicht durch Nachtesten schließbar |
-| Staging-Rollenläufe | Phase 5 lief mit Admin; Vier-Augen-Abschluss auf Restore-Kopie | Mitarbeitertests gehören nach Phase 6 |
-| UI-STALE-01 Ursachenbeweis | Persistenter Stale ohne Reload nie reproduziert; Ursache nicht dauerhaft nachgewiesen | siehe 3.5 |
-
-Die UX-02-Läufe vom 22.12. wurden am 25.12. nicht wiederholt.
-
-### 3.3 Fachliche Konfigurationsaufgaben
-
-| ID | Stand | Operativ |
-|---|---|---|
-| S7-PO-04 | Listen 4/2026 und 5/2027 weiter active mit je 41 Items. Soll: bereinigte Revisionen nur mit 6 Required-Paaren. Isolat Option-1 für 2027 PASS. Staging unverändert. | **keine** operative Freigabe. Calculator AT-08 bleibt nutzbar. MDT-Activate weiter fail-closed. |
-| Booster-Standardlisten | 13 PO-Listen vorhanden; frühere Lücke „0 Standards“ ist durch PO-Pflege überholt, soweit die 13 Listen den Bedarf decken | keine Änderung in diesem Lauf |
-
-S7-PO-04 ist Konfiguration plus PO-GO, kein Rechenfehler.
-
-### 3.4 Offene PO-Entscheidungen
-
-| ID | Stand | Empfehlung |
-|---|---|---|
-| S7-PO-04 | Entscheidung Option 1 / Risikoakzeptanz offen | GO Option 1 für 2026 **und** 2027 erst nach eigenem PO-GO; bis dahin zurückstellen möglich |
-| Rechnung per Ende | Ist manuell, keine Vorbelegung. Varianten A–D offen. Speicherung nur Monatsnummern ohne Jahr. | kurzfristig Variante **C** bestätigen |
-| CRM | Import ausschließlich manuell durch den PO. Staging weiter 3486 / 3 Imports, letzter Apply 02.12. | Phase 4 bleibt offen, bis der PO den Import nachweist |
-| AT-11 / PRO-005 | Teilscope oder Folgeauftrag | für Phase 5 als bekannten Teilscope akzeptieren oder Folgeauftrag vor UAT priorisieren |
-| FINAL-02 Wizard-Felder | akzeptieren oder Folgeauftrag | für Phase 5 akzeptierbar, weil Submit fail-closed bleibt |
-| DA-2026-00028-03 | Rest-Dispo aus geschütztem K-28 nach UX02-Cleanup | vor UAT bereinigen oder bewusst als PO-Bewegung behalten |
-
-### 3.5 Nicht UAT-blockierende Restpunkte
+## 4. Nicht UAT-blockierende Restpunkte
 
 | ID | Befund | Bewertung |
 |---|---|---|
-| UI-STALE-01 | Ursprünglich: UI wirkt veraltet, bis Reload. Phase 5: Preview-Debounce und kurze Unvollständigkeit nach Speichern erwartet. Persistenter Stale ohne Reload nicht reproduziert. Booster-Clear war CDP-Artefakt, kein Produktfehler. Status bleibt OPEN, weil kein Gegenbeweis und kein Fix. | Nicht UAT-blockierend, solange Reload den Stand korrigiert und kein Rechenfehler bleibt. Mitarbeiter-UAT kann das beobachten. |
-| AT-Rest ohne Staging-Replay | AT-01…08, AT-10, AT-12…19, AT-21 früher `FULLY_EVIDENCED` | kein Soft-PASS; kein neuer Staging-Pflichtlauf in diesem Auftrag |
-| Historischer Review-Bericht 18.12. | HEAD `79aa2f1a` | nur Historie |
+| UI-STALE-01 | Persistenter Stale ohne Reload nicht reproduziert. Nicht erneut untersucht. | OPEN als bekanntes Finding. Mitarbeiter-UAT beobachtet Anzeige nach Positionsänderung, Speicherung, Positionswechsel, Preview und ohne Reload |
+| Social-Sidebar „Noch keine Menge“ | Betrag 100,00 € und Dispo-Freeze korrekt | Anzeige, kein Rechenfehler |
+| Staging-Rollenläufe | Phase 5 mit Admin; Vier-Augen auf Restore-Kopie | Mitarbeitertests gehören nach Phase 6 |
+| AT-01…08, AT-10, AT-12…19, AT-21 | früher `FULLY_EVIDENCED`, nicht erneut auf Staging gespielt | kein Soft-PASS; kein neuer Pflichtlauf |
+| Kalkulationskopie | kein Produktpfad | nicht prüfbar, nicht blockierend |
+| Historische Vorlagen 22./25.12. | ältere Releases | nur Historie |
 
 ---
 
-## 4. PO-Entscheidung
+## 5. Noch erforderliche PO-Entscheidungen
+
+| ID | Stand | Empfehlung |
+|---|---|---|
+| CRM-Import | nicht nachgewiesen | PO führt den regulären Staging-Import durch; danach schreibfreie Nachprüfung |
+| AT-11 Zusatznachweis | Sonderfreigabe-Erteilung und Override-Abschluss nicht vollständig belegt | vor formaler Phase-5-Abnahme gezielt auf Restore-Kopie nachziehen **oder** bewusst als ausreichend den vorhandenen Dispo-Stand akzeptieren |
+| Restbewegungen vor UAT | K-23/27/28 geschützt; Rest K-48 und neu K-50 | vor Phase 6 bereinigen oder bewusst behalten; Nummernkreis nicht zurücksetzen |
+| `DA-2026-00028-03` | Rest-Dispo aus geschütztem K-28 | vor UAT bereinigen oder als PO-Bewegung behalten |
+| UI-STALE-01 | OPEN, nicht reproduziert | als nicht UAT-blockierend akzeptieren, Beobachtungspunkt in der UAT |
+| Phase 5 | formal offen | PO setzt ACCEPTED oder belässt `IN_PROGRESS` |
+| Phase 6 | nicht freigegeben | erst nach Phase-5-ACCEPTED und eigener Phase-6-Vorbereitung |
+
+S7-PO-04 Option 1, Rechnung per Ende Variante B und FINAL-PROD-01 sind technisch nachgewiesen. Die frühere lokale S7-Abweichung ist behoben: lokal und Staging führen Listen 6/7 active.
+
+---
+
+## 6. PO-Entscheidung
 
 Der PO setzt die fachliche Abnahme. Nichts davon ist vorausgefüllt.
 
-- [ ] DISPO-UX-02 inkl. FINAL-01…03 auf Staging `f2b6a7bc` fachlich bestätigt
-- [ ] FINAL-02-Finding OA/Social-Wizard ohne Calc-Flight-Felder akzeptiert oder als Folgeauftrag priorisiert
+- [ ] Release `abe16017` lokal und Staging bestätigt
+- [ ] Hotfix #326 und gemischte Speicherung Radio/OA/Social fachlich bestätigt
+- [ ] DISPO-UX-02 inkl. Zeitraum, Ausnahme und Rechnungsempfänger bestätigt
+- [ ] Rechnung per Ende Variante B bestätigt
+- [ ] FINAL-PROD-01 Calc-Flight OA/Social/Free bestätigt
 - [ ] AT-09 PASS bestätigt
 - [ ] AT-20 PASS bestätigt
-- [ ] AT-11/PRO-005 als Teilscope akzeptiert **oder** Folgeauftrag vor UAT
-- [ ] S7-PO-04 entschieden **oder** bewusst zurückgestellt; Staging unverändert bis eigenes GO
-- [ ] Rechnung per Ende: Variante A/B/C/D entschieden; Empfehlung C
-- [ ] UI-STALE-01 weiter OPEN belassen **oder** als nicht UAT-blockierend akzeptiert
+- [ ] AT-11 Katalog/PRO-005 bestätigt
+- [ ] AT-11 Sonderfreigabe-Erteilung und Override-Abschluss nachgezogen **oder** vorhandener Stand bewusst akzeptiert
+- [ ] S7-PO-04 Option 1 bestätigt
+- [ ] UI-STALE-01 weiter OPEN belassen oder als nicht UAT-blockierend akzeptiert
 - [ ] CRM-Import durch den PO nachgewiesen **oder** weiter OPEN; Phase 4 bleibt dann offen
-- [ ] UX02-Testdatenbereinigung bestätigt; Umgang mit `DA-2026-00028-03` entschieden
-- [ ] Bestandsschutz Logos/Influencer/Social/Booster/CRM bestätigt
-- [ ] Phase 5 ACCEPTED **oder** weiter IN_PROGRESS
+- [ ] Umgang mit Restbewegungen K-48, K-50 und `DA-2026-00028-03` entschieden
+- [ ] Bestandsschutz Logos/Influencer/Social/Booster/Policies/CRM/Benutzer bestätigt
+- [ ] Phase 4 ACCEPTED **oder** weiter `IN_PROGRESS`
+- [ ] Phase 5 ACCEPTED **oder** weiter `IN_PROGRESS`
 - [ ] Phase 6 weiterhin **nicht** freigegeben, solange Phase 5 nicht ACCEPTED ist
 
 ---
 
-## 5. STOP
+## 7. STOP
 
-Kein CRM-Import. Keine OA-Preislistenänderung. Keine automatische Fakturierungsregel. Keine Mitarbeiterkonten. Keine Mitarbeitertests. Keine Produktionsänderungen. Kein erneutes Deployment. Keine Änderung an PO-Stammdaten. Phase 5 nicht eigenmächtig ACCEPTED. Phase 6 nicht eigenmächtig freigeben.
+Kein CRM-Import durch Cursor. Keine OA-Preislistenänderung. Keine Testdatenlöschung. Keine Mitarbeiterkonten. Keine Mitarbeitereinladungen. Keine Mitarbeitertests. Keine Produktionsänderungen. Kein MDT-Apply. Kein erneutes Deployment. Phase 4 und Phase 5 nicht eigenmächtig ACCEPTED. Phase 6 nicht eigenmächtig freigeben.
