@@ -33,11 +33,13 @@ Screenshots: `screenshots/`.
 
 ## Automatisierte Nachweise
 
-- SQLite `php artisan test --compact`: 3045 Tests, 2910 passed, 135 skipped, 2 risky.
-- PO-SPOT-INDEX-1 fokussiert auf MariaDB `dispo_test`: 37/37 passed.
-- Lokale volle MySQL-Suite auf MariaDB 10.4: 3041/3045 passed; zwei unveränderte Bestandstests scheitern an MariaDB-Eigenheiten (`COLUMN_DEFAULT='NULL'`, `DROP CHECK`). CI-Gate `mysql` läuft gegen MySQL 8.
-- `e2e-spt008`: 7/7 passed.
-- Pint, PHPStan, `npm run check`, Vitest, `types:check`: passed.
+- SQLite `php artisan test --compact` (früherer lokaler Lauf): 3045 Tests, 2910 passed, 135 skipped, 2 risky.
+- PO-SPOT-INDEX-1 fokussiert SQLite und MariaDB `dispo_test`: 40/40 passed.
+- CI-Run [`52316472014`](https://github.com/MORE-m/dispo/actions/runs/52316472014) auf `6feaaac2`:
+  - `ci` PASS; Pest 2909 passed, 137 skipped, 2 risky; BL-P4-01c 3/3 passed
+  - `mysql` PASS; Pest 3043 passed, 2 skipped, 3 risky
+  - `e2e-spt008` PASS
+- Pint, PHPStan, `npm run check`, Vitest, `types:check`: im CI-Job `ci` enthalten und PASS.
 
 ## Nicht gespeichert / nicht aktiviert
 

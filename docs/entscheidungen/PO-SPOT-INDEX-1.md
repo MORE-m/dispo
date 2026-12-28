@@ -1,10 +1,12 @@
 # PO-SPOT-INDEX-1 – Jahresabhängige und inventarspezifische Spotlängenindex-Verwaltung
 
-**Status:** Verbindliche PO-Entscheidungen SI-01…SI-07; lokal technisch abgenommen, operativ 2027 offen  
+**Status:** Verbindliche PO-Entscheidungen SI-01…SI-07; technisch auf Feature-Branch inkl. PR-CI abgeschlossen, operativ 2027 offen  
 **Stand:** 28.12.2026  
 **Priorität:** P0 – Pre-UAT-/Go-live-Blocker  
 **Branch:** `feat/po-spot-index-1`  
-**Basis:** `main` @ `2d956b20`
+**Basis:** `main` @ `2d956b20`  
+**PR:** [#330](https://github.com/MORE-m/dispo/pull/330) @ `6feaaac2`  
+**CI:** `ci`, `mysql`, `e2e-spt008` PASS (Run `52316472014`)
 
 Die bisherige hartcodierte Staffel in `SpotLengthIndex` wird durch eine administrierbare, jahresabhängige, inventarspezifische und versionierte Lösung ersetzt. Die fachliche Formel und die Abgrenzung zu SWF bleiben erhalten.
 
