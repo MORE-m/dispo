@@ -242,7 +242,7 @@ class CalculationController extends Controller
 
         if ($request->integer('calculation_id') > 0) {
             $existing = Calculation::query()
-                ->with(['positions.planRows', 'positions.timeRanges', 'positions.discounts', 'positions.productionLines.productionPriceList', 'orderDiscounts'])
+                ->with(['positions.planRows', 'positions.timeRanges', 'positions.discounts', 'positions.components', 'positions.priceList', 'positions.productionLines.productionPriceList', 'orderDiscounts'])
                 ->findOrFail($request->integer('calculation_id'));
             $this->authorize('view', $existing);
         } else {
@@ -254,9 +254,11 @@ class CalculationController extends Controller
         FreePositionHttpReleaseGuard::assertPreviewAllowed($payload, $existing);
 
         $totals = $this->writer->preview($payload, $user, $existing)->toArray();
-        $totals['positions'] = $this->attachPreviewPositionIdentities(
-            $totals['positions'] ?? [],
-            $payload['positions'] ?? [],
+        $totals['positions'] = $this->writer->attachSpotLengthIndexMeta(
+            $this->attachPreviewPositionIdentities(
+                $totals['positions'] ?? [],
+                $payload['positions'] ?? [],
+            ),
         );
 
         return response()->json([
@@ -394,7 +396,7 @@ class CalculationController extends Controller
 
         if ($request->integer('calculation_id') > 0) {
             $existing = Calculation::query()
-                ->with(['positions.planRows', 'positions.timeRanges', 'positions.discounts', 'positions.productionLines.productionPriceList', 'orderDiscounts'])
+                ->with(['positions.planRows', 'positions.timeRanges', 'positions.discounts', 'positions.components', 'positions.priceList', 'positions.productionLines.productionPriceList', 'orderDiscounts'])
                 ->findOrFail($request->integer('calculation_id'));
             $this->authorize('update', $existing);
         } else {
@@ -915,6 +917,12 @@ class CalculationController extends Controller
                         'price_list_version' => $position->price_list_version,
                         'price_list_status' => $pinnedList?->status?->value,
                         'expected_price_list_id' => $position->price_list_id,
+                        'length_index' => $position->length_index,
+                        'spot_length_index_schedule_id' => $position->spot_length_index_schedule_id,
+                        'spot_length_index_year' => $position->spot_length_index_year,
+                        'spot_length_index_scope' => $position->spot_length_index_scope,
+                        'spot_length_index_version' => $position->spot_length_index_version,
+                        'expected_spot_length_index_schedule_id' => $position->spot_length_index_schedule_id,
                         'position_discount_percent' => (string) $position->position_discount_percent,
                         'ae_percent' => (string) $position->ae_percent,
                         'plan_rows' => $position->planRows->map(fn (SpotClassicPlanRow $row): array => [

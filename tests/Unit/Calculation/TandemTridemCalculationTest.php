@@ -87,6 +87,7 @@ class TandemTridemCalculationTest extends TestCase
                 new ComponentInput(SpotComponentRole::Reminder, 'Reminder', 10, 2),
             ],
             componentCalculationStrategy: ComponentCalculationStrategy::SharedTotalLength,
+            lengthIndex: 100,
         );
     }
 
@@ -111,6 +112,7 @@ class TandemTridemCalculationTest extends TestCase
                 new ComponentInput(SpotComponentRole::Reminder, 'Reminder', 10, 3),
             ],
             componentCalculationStrategy: ComponentCalculationStrategy::SharedTotalLength,
+            lengthIndex: 95,
         );
     }
 }

@@ -1,0 +1,46 @@
+# PO-SPOT-INDEX-1 – lokale technische Abnahme
+
+Stand: 28.12.2026  
+Branch: `feat/po-spot-index-1`  
+Lokale DB: `dispo_mat_core`  
+Backup vor Migration: `local-backups/po-spot-index-1-20261228-120433/dispo_mat_core.sql`
+
+## Migration lokal
+
+- Aktive Standardstaffel 2026 v1: 1–15 = 110; 16–24 = 105; 25–34 = 100; ab 35 = 95.
+- Keine operative Staffel 2027 angelegt.
+- Kalkulationspositionen 18–21 (`spot_classic`, 30 s, Index 100) sind auf Staffel 1 gepinnt.
+- OA/Social/Free-Position bleiben ohne Staffelpin.
+- 12 ältere Dispo-`spot_classic`-Positionen bleiben ungepinnt, weil `price_lists.year` leer ist oder Länge/Index nicht zweifelsfrei zur Initialstaffel passen. Gespeicherte Indexwerte wurden nicht rekonstruiert.
+
+## Browser
+
+Admin `admin@example.com`:
+
+- Übersicht zeigt Preisjahr 2026 aktiv und 2027 fehlend.
+- Aktive Staffel 2026 ist schreibgeschützt.
+- Kopie als Entwurf v2, Prüfung „Die Staffel ist aktivierbar.“, danach ungenutzter Entwurf gelöscht. Aktive v1 blieb unverändert.
+
+Vertrieb `sales@example.com`:
+
+- `/administration/spotlaengenindex` → HTTP 403.
+- K-2026-00010: `Spotlängenindex: 100 · Preisjahr 2026 · Standardstaffel · Version 1 · Länge 30 s`, Brutto 12.000,00 € bei 40,0000 €/s × 30 s × 1,00 × 10.
+- Längenänderung auf 15 s ohne Speichern: Index 110, Brutto 6.600,00 €.
+- Jahrwechsel auf 2027 ohne Speichern: verständliche Fehlermeldung, Bruttoausgangswert `–`, keine Nullberechnung.
+- Social-Media-Kalkulation K-2026-00014 bleibt ohne Staffel kalkulierbar (334,00 €).
+
+Screenshots: `screenshots/`.
+
+## Automatisierte Nachweise
+
+- SQLite `php artisan test --compact`: 3045 Tests, 2910 passed, 135 skipped, 2 risky.
+- PO-SPOT-INDEX-1 fokussiert auf MariaDB `dispo_test`: 37/37 passed.
+- Lokale volle MySQL-Suite auf MariaDB 10.4: 3041/3045 passed; zwei unveränderte Bestandstests scheitern an MariaDB-Eigenheiten (`COLUMN_DEFAULT='NULL'`, `DROP CHECK`). CI-Gate `mysql` läuft gegen MySQL 8.
+- `e2e-spt008`: 7/7 passed.
+- Pint, PHPStan, `npm run check`, Vitest, `types:check`: passed.
+
+## Nicht gespeichert / nicht aktiviert
+
+- Keine 2027-Staffel aktiviert.
+- Längen- und Jahrwechsel in der Browserprüfung nicht gespeichert.
+- Lokale Backups sind nicht Teil des Pull Requests.

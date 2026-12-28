@@ -6,6 +6,7 @@ use App\Exceptions\FieldSetAssignmentConflictException;
 use App\Exceptions\OaTkpAdminConflictException;
 use App\Exceptions\PriceListAdminConflictException;
 use App\Exceptions\PriceListSelectionConflictException;
+use App\Exceptions\SpotLengthIndexConflictException;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -68,6 +69,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (PriceListSelectionConflictException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 409);
+        });
+
+        $exceptions->render(function (SpotLengthIndexConflictException $exception) {
             return response()->json(['message' => $exception->getMessage()], 409);
         });
 

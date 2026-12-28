@@ -10,6 +10,9 @@ use App\Models\InventoryMediumRule;
 use App\Models\Organization;
 use App\Models\PriceList;
 use App\Models\PriceListItem;
+use App\Models\SpotLengthIndexBand;
+use App\Models\SpotLengthIndexSchedule;
+use App\Services\Calculation\SpotLengthIndex;
 use App\Support\PriceList\PriceListCalendar;
 
 trait CreatesSpotClassicCatalog
@@ -19,6 +22,9 @@ trait CreatesSpotClassicCatalog
      */
     protected function createSpotClassicCatalog(): array
     {
+        $this->ensureOperationalSpotLengthIndex(PriceListCalendar::currentYear());
+        $this->ensureOperationalSpotLengthIndex(PriceListCalendar::currentYear() + 1);
+
         $organization = Organization::factory()->create();
         $medium = AdvertisingMedium::factory()->create();
 
@@ -69,5 +75,50 @@ trait CreatesSpotClassicCatalog
             'hamburg' => $hamburg,
             'rock' => $rock,
         ];
+    }
+
+    protected function ensureOperationalSpotLengthIndex(int $year): void
+    {
+        $existing = SpotLengthIndexSchedule::query()
+            ->where('price_year', $year)
+            ->where('scope_key', 'standard')
+            ->where('status', 'active')
+            ->first();
+        if ($existing !== null) {
+            return;
+        }
+
+        $bands = $year === 2026
+            ? SpotLengthIndex::operational2026Bands()
+            : [
+                // Isolierte Teststaffel, bewusst abweichend von 2026, kein operativer 2027-Wert.
+                ['min_seconds' => 1, 'max_seconds' => 10, 'index_value' => '120.0000'],
+                ['min_seconds' => 11, 'max_seconds' => 20, 'index_value' => '115.5000'],
+                ['min_seconds' => 21, 'max_seconds' => 40, 'index_value' => '108.2500'],
+                ['min_seconds' => 41, 'max_seconds' => null, 'index_value' => '90.0000'],
+            ];
+
+        $schedule = SpotLengthIndexSchedule::query()->create([
+            'price_year' => $year,
+            'scope' => 'standard',
+            'inventory_id' => null,
+            'scope_key' => 'standard',
+            'version_number' => 1,
+            'status' => 'active',
+            'lock_version' => 1,
+            'active_scope_key' => $year.':standard',
+            'activated_at' => now(),
+            'notes' => $year === 2026 ? 'Test: operative Staffel 2026' : 'Isolierte Teststaffel '.$year,
+        ]);
+
+        foreach ($bands as $sort => $band) {
+            SpotLengthIndexBand::query()->create([
+                'spot_length_index_schedule_id' => $schedule->id,
+                'min_seconds' => $band['min_seconds'],
+                'max_seconds' => $band['max_seconds'],
+                'index_value' => $band['index_value'],
+                'sort' => $sort,
+            ]);
+        }
     }
 }

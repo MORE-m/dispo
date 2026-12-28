@@ -1,6 +1,14 @@
 # Fortschritt V1
 
-Stand: 26. November 2026 – **EPIC-03-F Slice 7 + Slice-6b-Hardening auf Feature-Branch (Draft-PR).**
+Stand: 28. Dezember 2026 – **PO-SPOT-INDEX-1 lokal technisch abgenommen auf `feat/po-spot-index-1`.**
+
+Jahresabhängige, inventarspezifische und versionierte Spotlängenindex-Verwaltung.
+Migration seedet nur die unveränderte Standardstaffel 2026. Keine operative
+Staffel 2027 erfunden. Lokale SQLite-Suite, SPT-008 und Browserprüfung sind
+gelaufen. Kein Merge, kein Staging, kein Deploy ohne PO-GO.
+Technischer Abschluss und operativer 2027-Abschluss bleiben getrennt.
+
+Stand davor: 26. November 2026 – **EPIC-03-F Slice 7 + Slice-6b-Hardening auf Feature-Branch (Draft-PR).**
 
 Verarbeitungsvertrag `2.1.0` (Paketschema bleibt `2.0.0`): Backup-Proof v2 mit
 signierter Provenienz, Content-/Status-Apply-Receipts, Preisstatus-Dry-Run und

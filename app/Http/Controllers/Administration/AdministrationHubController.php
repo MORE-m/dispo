@@ -62,6 +62,13 @@ class AdministrationHubController extends Controller
                     'available' => true,
                 ],
                 [
+                    'key' => 'spot-length-indexes',
+                    'title' => 'Spotlängenindex',
+                    'description' => 'Jahresabhängige Standard- und Inventarstaffeln versionieren, prüfen und aktivieren.',
+                    'href' => '/administration/spotlaengenindex',
+                    'available' => true,
+                ],
+                [
                     'key' => 'production-prices',
                     'title' => 'Produktionspreise',
                     'description' => 'Inventarspezifische Spotproduktionspreise je Jahr anlegen, aktivieren und archivieren.',

@@ -446,7 +446,7 @@ Zusätzlich zu `AT-21` (Import) gelten für den Lifecycle-Slice:
 |---|---|---|---|
 | AT-01 | SPT-001–SPT-004, SPT-009, PRI-006 | Mo–Fr, zwei Preiszeiträume mit eigener Spotanzahl | Jeder Zeitraum separat; Summe der Zeitraumssummen; Index und Rundung unverändert |
 | AT-02 | SPT-005–SPT-007 (+ Anzeige SPT-008) | Planer über Mo–Fr, Samstag und Sonntag | Datum bestimmt Tagesgruppe; jede Zelle nutzt richtigen Stundenpreis; ein Preisjahr je Position |
-| AT-03 | SPT-009, SPT-010 | Single-Spots mit 46 s und 100 s | 46 s erzeugt nur Hinweis; beide berechenbar mit Index 95 |
+| AT-03 | SPT-009, SPT-010 | Single-Spots mit 46 s und 100 s | 46 s erzeugt nur Hinweis; beide berechenbar mit dem Index der gültigen Jahresstaffel (2026: 95) |
 | AT-04 | SPT-012–SPT-014 | Hauptspot plus Allonge | Komponenten sichtbar; je Regel einzeln oder über Gesamtlänge gerechnet |
 | AT-05 | SWF-001–SWF-005 | Trailer 20 s, +30 %, Zeitfenster | Sekundenpreis × 20 × 1,30; kein Spotlängenindex |
 | AT-06 | COM-001–COM-004 | 10 % und danach 5 % Positionsrabatt, optional 10 % Auftrag | 14,5 % bzw. 23,05 % effektiv; Grenze gegen kumulierten Nachlass; keine Addition zu 15 % |
@@ -475,6 +475,7 @@ Zusätzlich zu `AT-21` (Import) gelten für den Lifecycle-Slice:
 | AT-29 | STD-007, DSP-007 | Dispoauftrag direkt am Standardangebot | Serverseitig unzulässig; nur aus Kundenkalkulation. **Regression**; vollständiger Produktumfang = **V2** |
 | AT-30 | AUTH-006, AUTH-007 | Nutzer nur Produktmanagement | Standardangebote erlaubt; Kundenkalkulationen/Dispo ohne Extra-Recht verweigert. **Regression**; vollständiger Produktumfang = **V2** |
 | AT-31 | STD-002, STD-008 | Entwurf veröffentlichen, archivieren | Status, Autor, Veröffentlichungszeitpunkt und Audit vollständig. **Regression**; vollständiger Produktumfang = **V2** |
+| AT-SPOT-INDEX-1 | PO-SPOT-INDEX-1, SPT-009, SPT-015 | Staffel 2026, synthetische 2027-Staffel, individuelle Sender-/Kombistaffel, fehlende Staffel, Snapshot nach Versionswechsel | 2026 unverändert; 2027 nur mit gepflegter Staffel; keine stillen Fallbacks; SWF unverändert |
 
 ## Pflichtklassen für Negativtests
 

@@ -126,8 +126,13 @@ class StandardOfferController extends Controller
         $user = $request->user();
         $data = $this->validatedDraftRequest($request, requireTitle: false);
 
+        $totals = $this->calculationWriter->preview($data['payload'], $user, null)->toArray();
+        $totals['positions'] = $this->calculationWriter->attachSpotLengthIndexMeta(
+            is_array($totals['positions'] ?? null) ? $totals['positions'] : [],
+        );
+
         return response()->json([
-            'totals' => $this->calculationWriter->preview($data['payload'], $user, null)->toArray(),
+            'totals' => $totals,
         ]);
     }
 
@@ -340,6 +345,7 @@ class StandardOfferController extends Controller
             'positions.*.total_spot_count' => ['nullable', 'integer', 'min:0'],
             'positions.*.price_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
             'positions.*.expected_price_list_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'positions.*.expected_spot_length_index_schedule_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'positions.*.position_discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'positions.*.ae_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'positions.*.schema_fingerprint' => ['nullable', 'string'],

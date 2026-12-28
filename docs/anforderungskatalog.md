@@ -488,6 +488,8 @@ Ein Standardangebot ist eine versionierte, sender- bzw. kombibezogene Kalkulatio
 
 **SPT-009** Die Indexstaffel gilt initial für alle Sender und Spot-Werbemittel. Ab 100 Sekunden gilt weiterhin Index 95.
 
+**PO-SPOT-INDEX-1 (28.12.2026):** `SPT-009` beschreibt die Initialstaffel 2026. Operativ gilt je Preisjahr eine administrierbare Standardstaffel; individuelle Sender- und Kombistaffeln sind zulässig. Sekundengrenzen sind frei konfigurierbar, Indexwerte dürfen Nachkommastellen haben. Aktivierte Versionen sind unveränderlich. Neue Spotpositionen ohne auflösbare Jahresstaffel sind nicht kalkulierbar. Details: [`PO-SPOT-INDEX-1`](entscheidungen/PO-SPOT-INDEX-1.md).
+
 **SPT-010** Single-Spot maximal 45 Sekunden ist nur ein Hinweis. Längere Single-Spots bleiben plan- und kalkulierbar.
 
 **SPT-011** Werbemittelaufschläge werden prozentual auf den längenbereinigten Spotpreis gerechnet und je Inventar-Werbemittel-Kombination konfiguriert. Initial: Single-Spot +50 %, Erst-/Letztplatzierung +30 %.
@@ -500,7 +502,7 @@ Ein Standardangebot ist eine versionierte, sender- bzw. kombibezogene Kalkulatio
 
 **SPT-014** Admin kann je Kombination für Allonge/Komponenten die Berechnungsart 'einzeln berechnen' oder 'gemeinsame Gesamtlänge' festlegen.
 
-**SPT-015** Jede Spot-Classic-Position besitzt eine frei editierbare tatsächliche Spotlänge in Sekunden. Sie ist kein gesperrter Standardwert. Administrativ gepflegte Standardlängen sind ausschließlich Vorbelegungen und keine Beschränkung. Die Länge ist in der Kalkulation direkt bei jeder Sender- bzw. Kombinationsposition sichtbar, wird in der Preisberechnung verwendet und im Dispo-Snapshot ausgewiesen.
+**SPT-015** Jede Spot-Classic-Position besitzt eine frei editierbare tatsächliche Spotlänge in Sekunden. Sie ist kein gesperrter Standardwert. Administrativ gepflegte Standardlängen sind ausschließlich Vorbelegungen und keine Beschränkung. Die Länge ist in der Kalkulation direkt bei jeder Sender- bzw. Kombinationsposition sichtbar, wird in der Preisberechnung verwendet und im Dispo-Snapshot ausgewiesen. Eine Längenänderung bestimmt den Index aus der an der Position gepinnten Staffel neu (`PO-SPOT-INDEX-1`).
 
 **SPT-016** Klassische Spot-Durchschnittsplanung verwendet Preiszeiträume mit exklusivem Ende und Spotanzahl je Zeitraum (`SPT-001`–`SPT-004`). Der Kalenderplaner bleibt stunden- und datumsbezogen (`SPT-005`–`SPT-008`). Trailer, Allongen und weitere SWF aus der Trailerkalkulation dürfen abweichend konfigurierte Standardlängen und gruppierte Zeitschienen verwenden (`SWF-004`, `SWF-008`).
 

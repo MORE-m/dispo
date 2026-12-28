@@ -1,8 +1,8 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.30` (2026-12-26)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 26.12.2026 Security-PR #329, AT-11 und Phase-4-Abnahme)  
+**Version:** `1.9.31` (2026-12-28)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 28.12.2026 PO-SPOT-INDEX-1 als Pre-UAT-/Go-live-Blocker)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026); PO-GO Hotfix Kalkulationsspeicherung und stabile Positionszuordnung (26.12.2026); PO-GO finaler Phase-4/5-Abschluss und Vorbereitung Mitarbeiter-UAT (26.12.2026); PO-GO AT-11-Zusatznachweis und Abschluss der technischen Phase-5-Arbeiten (26.12.2026); PO-GO CRM-Import-Nachprüfung und Phase-4-Abschluss (26.12.2026); **PO-GO Security-PR #329, AT-11 und Phase-4-Abnahme (26.12.2026)**  
 **Basis-SHA (Dokumentationsstand):** Produktstand main `92c31daa` nach Merge #328; Staging-Code `92c31daa`; Migrationen Staging **90**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `ACCEPTED`; Phase 5 `IN_PROGRESS` (AT-11 `VERIFIED`; kein ACCEPTED)  
 
@@ -429,6 +429,7 @@ Acceptance-Gate:
 - [ ] UAT-Testkatalog
 - [ ] Feedback-/Fehlerprozess
 - [ ] Produktionspreise 2027 vollständig (PO-04)
+- [ ] PO-SPOT-INDEX-1 technisch abgeschlossen und Staffel 2027 operativ aktiviert
 
 ### Phase 7 – Mitarbeiter-UAT und Fehlerbehebung
 
@@ -498,6 +499,7 @@ Acceptance-Gate:
 | GLB-11 | Initial-Clone (PO-08): CRM-Primärschlüsselräume Lokal/Staging unabhängig (0 identische PK+SF-ID; 32 reale Staging-only-Konten; 7 lokale Testkunden) | hoch | offen | D-02; Empfehlung `exclude`; Ersatz per ID nur bei 0 Bewegungsdaten und nie wiederholbar |
 | GLB-12 | Initial-Clone: Ersatz verwaist `configuration_snapshots` (1 Bestand) / FK-Zyklen / fehlendes LiveBookability-Prüfskript | mittel | vorbereitet | Preconditions + eigenes GO C3; Skript in WP-P4-INITIAL-CLONE |
 | GLB-13 | Staging indexierbar (`robots.txt` `Disallow:` leer, kein `X-Robots-Tag`) | mittel | entschärft | D-08 aktiv: `Disallow: /` und `X-Robots-Tag: noindex, nofollow` |
+| GLB-14 | PO-SPOT-INDEX-1 Spotlängenindex 2027 / administrierbare Jahresstaffeln | hoch | technisch lokal abgenommen; Merge/PR-CI offen | Pre-UAT-/Go-live-Blocker. Operative Staffel 2027 nur nach PO-Lieferung; kein erfundener Default |
 | — | „Fehlende Basic Auth“ | — | **kein Blocker mehr** | PO-03 |
 
 ### Transfervertrag §16.9 – Lücken G1–G7 (Klassifikation)
@@ -624,6 +626,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.31` | 2026-12-28 | **PO-SPOT-INDEX-1:** Pre-UAT-/Go-live-Blocker GLB-14; SI-01…SI-07 verbindlich; technischer vs. operativer 2027-Abschluss getrennt; kein Merge/Staging ohne PO-GO |
 | `1.9.30` | 2026-12-26 | **Security #329 / AT-11 / Phase-4-Abnahme:** #329 `15311506`; #328 `92c31daa`; lokal und Staging deployed; AT-11 VERIFIED; Phase 4 ACCEPTED; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |
 | `1.9.29` | 2026-12-26 | **CRM-Import-Nachprüfung:** PO-Import 5 `applied`; 3486→3500; 14/15/3470; 0 Konflikte; Bestandsschutz VERIFIED; Phase 4 technisch vollständig nachgewiesen und zur PO-Abnahme bereit; Phase 4/5 nicht ACCEPTED; kein Phase-6; STOP |
 | `1.9.28` | 2026-12-26 | **AT-11-Zusatznachweis:** Restore-Kopie; Sonderfreigabe erteilt; Override-Abschluss ohne Admin-Override; Save/Reopen `ACTUAL_BUG`; Korrektur vorbereitet; CRM unverändert; Rest inkl. K-51; #327 nicht gemerged; Phase 4/5 weiter IN_PROGRESS; kein Phase-6; STOP |

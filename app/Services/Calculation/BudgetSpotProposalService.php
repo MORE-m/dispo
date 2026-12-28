@@ -29,6 +29,7 @@ final class BudgetSpotProposalService
         private readonly BudgetSpotAllocator $allocator,
         private readonly BudgetProposalFingerprint $fingerprint,
         private readonly BudgetPlanningPayloadNormalizer $elementNormalizer,
+        private readonly SpotLengthIndexResolver $spotLengthIndexes = new SpotLengthIndexResolver,
     ) {}
 
     /**
@@ -606,7 +607,11 @@ final class BudgetSpotProposalService
             totalSpotCount: array_sum($distribution),
             spotMethod: SpotCalculationMethod::Average,
             rows: $rows,
-            lengthIndex: SpotLengthIndex::forSeconds($lengthSeconds),
+            lengthIndex: $this->spotLengthIndexes->resolveActive(
+                (int) $catalog['priceList']->year,
+                (int) $catalog['inventory']->id,
+                (string) $catalog['inventory']->name,
+            )->indexForSeconds($lengthSeconds),
             timeRanges: $timeRanges,
             positionDiscounts: (bool) $catalog['is_discountable'] ? $positionDiscounts : [],
             needsSpotRedistribution: false,

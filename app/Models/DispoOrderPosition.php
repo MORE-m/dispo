@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\LengthIndexCast;
 use App\Enums\CalculationKind;
 use App\Enums\PricingSettlementMode;
 use App\Enums\SpotCalculationMethod;
@@ -37,6 +38,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $derived_component_airings
  * @property int $total_spot_count
  * @property int $length_seconds
+ * @property int|string|null $length_index
+ * @property int|null $spot_length_index_schedule_id
+ * @property int|null $spot_length_index_year
+ * @property string|null $spot_length_index_scope
+ * @property int|null $spot_length_index_version
  * @property int|null $impressions
  * @property string|null $basis_tkp
  * @property string|null $list_tkp_snapshot
@@ -125,6 +131,10 @@ class DispoOrderPosition extends Model
         'price_list_name',
         'average_second_price',
         'length_index',
+        'spot_length_index_schedule_id',
+        'spot_length_index_year',
+        'spot_length_index_scope',
+        'spot_length_index_version',
         'surcharge_percent',
         'position_discount_percent',
         'ae_percent',
@@ -171,6 +181,10 @@ class DispoOrderPosition extends Model
             'kind' => CalculationKind::class,
             'spot_method' => SpotCalculationMethod::class,
             'component_profile' => SpotComponentProfile::class,
+            'length_index' => LengthIndexCast::class,
+            'spot_length_index_schedule_id' => 'integer',
+            'spot_length_index_year' => 'integer',
+            'spot_length_index_version' => 'integer',
             'average_second_price' => 'decimal:4',
             'surcharge_percent' => 'decimal:4',
             'position_discount_percent' => 'decimal:4',

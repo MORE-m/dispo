@@ -28,6 +28,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
             pricingSettlementMode: PricingSettlementMode::FixedPrice,
             fixedPriceNn: '250.00',
         );
@@ -65,6 +66,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
             pricingSettlementMode: PricingSettlementMode::FixedPrice,
             fixedPriceNn: '10000.00',
         );
@@ -104,6 +106,7 @@ class FixedPriceSettlementTest extends TestCase
             'rows' => [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
             'pricingSettlementMode' => PricingSettlementMode::FixedPrice,
             'fixedPriceNn' => '10000.00',
+            'lengthIndex' => 100,
         ];
 
         $off = $engine->calculatePosition(new PositionInput(
@@ -172,6 +175,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
             pricingSettlementMode: PricingSettlementMode::FixedPrice,
             fixedPriceNn: '350.00',
         );
@@ -199,6 +203,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [],
+            lengthIndex: 100,
             pricingSettlementMode: PricingSettlementMode::FixedPrice,
             fixedPriceNn: '100.00',
         );
@@ -225,6 +230,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::FixedPrice,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
             pricingSettlementMode: PricingSettlementMode::FixedPrice,
             fixedPriceNn: '100.00',
         );
@@ -251,6 +257,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
         );
 
         $result = $engine->calculatePosition($position, '0');
@@ -278,6 +285,7 @@ class FixedPriceSettlementTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
             pricingSettlementMode: PricingSettlementMode::FixedPrice,
             fixedPriceNn: '100.00',
         );

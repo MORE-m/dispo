@@ -489,7 +489,7 @@ $hours = PriceListItem::query()
     ->map(fn ($v) => (float) $v)
     ->all();
 $avgSecond = array_sum($hours) / count($hours);
-$lengthIndex = SpotLengthIndex::forSeconds(20);
+$lengthIndex = SpotLengthIndex::forSecondsOperational2026(20);
 $surcharge = (float) DB::table('inventory_medium_rules')
     ->where('inventory_id', $rh->id)
     ->where('advertising_medium_id', $spotClassic->id)

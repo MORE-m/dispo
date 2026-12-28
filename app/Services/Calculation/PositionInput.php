@@ -30,7 +30,7 @@ final readonly class PositionInput
         public int $totalSpotCount,
         public SpotCalculationMethod $spotMethod,
         public array $rows,
-        public ?int $lengthIndex = null,
+        public int|string|null $lengthIndex = null,
         public array $timeRanges = [],
         public array $plannerEntries = [],
         public array $positionDiscounts = [],

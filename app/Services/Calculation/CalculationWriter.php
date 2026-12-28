@@ -88,7 +88,12 @@ final class CalculationWriter
         private readonly SocialMediaWriterPositionResolver $socialPositions = new SocialMediaWriterPositionResolver,
         private readonly SocialMediaEngine $socialEngine = new SocialMediaEngine,
         private readonly SwfScheduleSelectionResolver $swfSchedules = new SwfScheduleSelectionResolver,
+        private readonly SpotLengthIndexBinding $spotLengthIndexes = new SpotLengthIndexBinding(new SpotLengthIndexResolver),
+        private readonly SpotLengthIndexResolver $spotLengthIndexResolver = new SpotLengthIndexResolver,
     ) {}
+
+    /** @var array<int, SpotLengthIndexResolution|null> */
+    private array $spotLengthIndexBindings = [];
 
     /**
      * @param  array<string, mixed>  $payload
@@ -96,6 +101,28 @@ final class CalculationWriter
     public function preview(array $payload, User $user, ?Calculation $existing = null): CalculationTotals
     {
         return $this->totalsFromPayload($payload, $user, $existing);
+    }
+
+    /**
+     * @param  array<int, mixed>  $positions
+     * @return list<array<string, mixed>>
+     */
+    public function attachSpotLengthIndexMeta(array $positions): array
+    {
+        $attached = [];
+        foreach (array_values($positions) as $index => $position) {
+            if (! is_array($position)) {
+                continue;
+            }
+            $resolution = $this->spotLengthIndexBindings[$index] ?? null;
+            if ($resolution !== null) {
+                $position['length_index_meta'] = $resolution->snapshotMeta();
+                $position['expected_spot_length_index_schedule_id'] = $resolution->scheduleId;
+            }
+            $attached[] = $position;
+        }
+
+        return $attached;
     }
 
     /**
@@ -392,6 +419,10 @@ final class CalculationWriter
                     'needs_spot_redistribution' => $item['needs_spot_redistribution'] && $item['time_ranges'] === [],
                     'average_second_price' => $result->averageSecondPrice,
                     'length_index' => $result->lengthIndex,
+                    'spot_length_index_schedule_id' => $this->spotLengthIndexBindings[$index]?->scheduleId,
+                    'spot_length_index_year' => $this->spotLengthIndexBindings[$index]?->priceYear,
+                    'spot_length_index_scope' => $this->spotLengthIndexBindings[$index]?->scope->value,
+                    'spot_length_index_version' => $this->spotLengthIndexBindings[$index]?->versionNumber,
                     'surcharge_percent' => $item['surcharge_percent'],
                     'position_discount_percent' => $item['is_discountable']
                         ? $this->effectivePercentFromDiscounts($item['position_discounts'])
@@ -1251,8 +1282,10 @@ final class CalculationWriter
         }
 
         $lengthSeconds = (int) $item['length_seconds'];
-        $lengthIndex = $this->resolveLengthIndex($lengthSeconds, $existingPosition);
-        $componentInputs = $this->componentInputsFromResolved($item['components']);
+        $binding = $this->spotLengthIndexes->bind($item, $payloadPosition, $existingPosition, $index);
+        $this->spotLengthIndexBindings[$index] = $binding['resolution'];
+        $lengthIndex = $binding['length_index'];
+        $componentInputs = $this->componentInputsFromResolved($item['components'], $binding['component_indexes']);
 
         // BL-P5-02a Review: validierte Positionsrabatte ungefiltert an die Engine übergeben.
         // Medien wendet sie nur bei Träger-is_discountable an; Produktion je Zeilenflag.
@@ -1318,6 +1351,7 @@ final class CalculationWriter
         $oaResults = [];
         $freeResults = [];
         $socialResults = [];
+        $this->spotLengthIndexBindings = [];
         $target = $payload['target_budget_nn'] ?? null;
         $targetString = $target === null || $target === '' ? null : (string) $target;
         $limit = $user->discount_limit_percent === null ? null : (string) $user->discount_limit_percent;
@@ -2016,18 +2050,20 @@ final class CalculationWriter
 
     /**
      * @param  list<array{role: string, label: string, length_seconds: int, sort: int}>  $components
+     * @param  array<int, string|null>  $componentIndexes
      * @return list<ComponentInput>
      */
-    private function componentInputsFromResolved(array $components): array
+    private function componentInputsFromResolved(array $components, array $componentIndexes = []): array
     {
         $inputs = [];
-        foreach ($components as $component) {
+        foreach ($components as $offset => $component) {
             $role = SpotComponentRole::from($component['role']);
             $inputs[] = new ComponentInput(
                 role: $role,
                 label: $component['label'],
                 lengthSeconds: $component['length_seconds'],
                 sort: $component['sort'],
+                lengthIndex: $componentIndexes[$offset] ?? null,
             );
         }
 
@@ -2272,8 +2308,44 @@ final class CalculationWriter
             return true;
         }
 
+        if ($this->hasExplicitPriceYearChange($payload, $calculation)) {
+            return false;
+        }
+
         return $this->normalizePositionsForCompare($payload['positions'])
             === $this->normalizePositionsForCompare($this->payloadFromCalculation($calculation)['positions']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function hasExplicitPriceYearChange(array $payload, Calculation $calculation): bool
+    {
+        $calculation->loadMissing(['positions.priceList']);
+
+        foreach (is_array($payload['positions'] ?? null) ? $payload['positions'] : [] as $position) {
+            if (! is_array($position) || ! PriceListYearSelection::hasExplicitPriceYear($position)) {
+                continue;
+            }
+
+            $existing = null;
+            if (isset($position['id'])) {
+                $existing = $calculation->positions->firstWhere('id', (int) $position['id']);
+            } elseif (isset($position['client_key'])) {
+                $existing = $calculation->positions->firstWhere('client_key', (string) $position['client_key']);
+            }
+
+            if ($existing === null) {
+                continue;
+            }
+
+            $pinnedYear = $existing->priceList?->year;
+            if ($pinnedYear === null || (int) $position['price_year'] !== (int) $pinnedYear) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -2834,6 +2906,11 @@ final class CalculationWriter
                     'needs_spot_redistribution' => (bool) $position->needs_spot_redistribution,
                     'average_second_price' => $position->average_second_price === null ? null : (string) $position->average_second_price,
                     'length_index' => $position->length_index,
+                    'expected_spot_length_index_schedule_id' => $position->spot_length_index_schedule_id,
+                    'spot_length_index_schedule_id' => $position->spot_length_index_schedule_id,
+                    'spot_length_index_year' => $position->spot_length_index_year,
+                    'spot_length_index_scope' => $position->spot_length_index_scope,
+                    'spot_length_index_version' => $position->spot_length_index_version,
                     'price_list_id' => $position->price_list_id,
                     'price_list_version' => $position->price_list_version,
                     'inventory_medium_rule_id' => $position->inventory_medium_rule_id,
@@ -3162,19 +3239,6 @@ final class CalculationWriter
         return $length;
     }
 
-    private function resolveLengthIndex(int $lengthSeconds, ?CalculationPosition $existing): ?int
-    {
-        if ($existing === null) {
-            return null;
-        }
-
-        if ($lengthSeconds === (int) $existing->length_seconds && $existing->length_index !== null) {
-            return $existing->length_index;
-        }
-
-        return null;
-    }
-
     /**
      * @param  array<string, mixed>  $position
      * @return array{mode: PricingSettlementMode, fixed_price_nn: ?string}
@@ -3363,6 +3427,7 @@ final class CalculationWriter
             'positions.discounts',
             'positions.plannerEntries',
             'positions.components',
+            'positions.priceList',
             'positions.productionLines',
             'positions.socialGroups',
             'positions.socialLines',
@@ -3688,6 +3753,7 @@ final class CalculationWriter
         $ids = array_values($inventoryIds);
         sort($ids);
         PriceListYearSelection::lockInventoriesForLiveBinding($ids, $years);
+        $this->spotLengthIndexResolver->lockYears($years);
 
         // PO-CALC-TKP-1D1: OA-TKP-Preislisten inkl. gepinnter Nicht-Current-Jahre sperren.
         if (! $hasOaTkp && $existing !== null) {

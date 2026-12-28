@@ -194,6 +194,7 @@ class LayeredDiscountTest extends TestCase
                 new PlanRowInput(8, DayGroup::MoFr, 0, '4.0000'),
             ])],
             positionDiscounts: $discounts,
+            lengthIndex: 100,
         );
     }
 }

@@ -250,10 +250,10 @@ class PriceListDeliveryImportFeatureTest extends TestCase
     public function test_spot_length_index_unchanged_after_delivery_import_activation_path(): void
     {
         // Keine Engine-Änderung: Index-Tabelle bleibt SPT-009.
-        $this->assertSame(110, SpotLengthIndex::forSeconds(15));
-        $this->assertSame(105, SpotLengthIndex::forSeconds(20));
-        $this->assertSame(100, SpotLengthIndex::forSeconds(30));
-        $this->assertSame(95, SpotLengthIndex::forSeconds(45));
+        $this->assertSame(110, SpotLengthIndex::forSecondsOperational2026(15));
+        $this->assertSame(105, SpotLengthIndex::forSecondsOperational2026(20));
+        $this->assertSame(100, SpotLengthIndex::forSecondsOperational2026(30));
+        $this->assertSame(95, SpotLengthIndex::forSecondsOperational2026(45));
     }
 
     public function test_non_admin_cannot_download_template(): void

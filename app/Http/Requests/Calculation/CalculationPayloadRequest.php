@@ -255,6 +255,7 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.advertising_medium_id' => ['required', 'integer', 'exists:advertising_media,id'],
             'positions.*.price_year' => ['sometimes', 'nullable', 'integer', 'min:2000', 'max:2100'],
             'positions.*.expected_price_list_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'positions.*.expected_spot_length_index_schedule_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'positions.*.price_list_id' => ['prohibited'],
             'positions.*.price_list_version' => ['prohibited'],
             'positions.*.spot_method' => ['nullable', Rule::enum(SpotCalculationMethod::class)],
