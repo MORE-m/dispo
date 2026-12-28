@@ -24,7 +24,9 @@ use App\Support\PriceList\PriceListCalendar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Tests\Concerns\CreatesAllongeAverageCatalog;
 use Tests\Concerns\CreatesBarterSpotCatalog;
+use Tests\Concerns\CreatesContestAverageCatalog;
 use Tests\Concerns\CreatesFreePositionCatalog;
 use Tests\Concerns\CreatesPromoAverageCatalog;
 use Tests\Concerns\CreatesSavedCalculation;
@@ -36,7 +38,9 @@ use Tests\TestCase;
 
 class PoSpotIndex1CalculationTest extends TestCase
 {
+    use CreatesAllongeAverageCatalog;
     use CreatesBarterSpotCatalog;
+    use CreatesContestAverageCatalog;
     use CreatesFreePositionCatalog;
     use CreatesPromoAverageCatalog;
     use CreatesSavedCalculation;
@@ -459,6 +463,38 @@ class PoSpotIndex1CalculationTest extends TestCase
         ]), $promoUser)->toArray();
         $this->assertSame('600.00', $promoPreview['positions'][0]['media_gross']);
         $this->assertSame(100, $promoPreview['positions'][0]['length_index']);
+    }
+
+    public function test_missing_staffel_does_not_block_allonge(): void
+    {
+        SpotLengthIndexSchedule::query()->update([
+            'status' => SpotLengthIndexScheduleStatus::Archived,
+            'active_scope_key' => null,
+        ]);
+
+        $allonge = $this->createAllongeAverageCatalog();
+        $user = User::factory()->role(Role::Sales)->create();
+        $preview = app(CalculationWriter::class)->preview($this->allongePayload([
+            $this->allongePosition($allonge['a'], $allonge['allonge'], 10, ['length_seconds' => 15]),
+        ]), $user)->toArray();
+        $this->assertSame('390.00', $preview['positions'][0]['media_gross']);
+        $this->assertSame(100, $preview['positions'][0]['length_index']);
+    }
+
+    public function test_missing_staffel_does_not_block_contest(): void
+    {
+        SpotLengthIndexSchedule::query()->update([
+            'status' => SpotLengthIndexScheduleStatus::Archived,
+            'active_scope_key' => null,
+        ]);
+
+        $contest = $this->createContestAverageCatalog();
+        $user = User::factory()->role(Role::Sales)->create();
+        $preview = app(CalculationWriter::class)->preview($this->contestPayload([
+            $this->contestPosition($contest['a'], $contest['contest'], 10),
+        ]), $user)->toArray();
+        $this->assertSame('750.00', $preview['positions'][0]['media_gross']);
+        $this->assertSame(100, $preview['positions'][0]['length_index']);
     }
 
     public function test_missing_staffel_does_not_block_social_or_free_position(): void
