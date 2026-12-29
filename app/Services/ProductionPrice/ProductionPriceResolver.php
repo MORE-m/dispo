@@ -53,8 +53,10 @@ final class ProductionPriceResolver
     }
 
     /**
-     * Produktion nur für Medium-Code `spot_classic` (nicht Erst/Letzt/Single trotz kind=spot_classic).
-     * PO-SPOT-SINGLE-1 / Nachzug SURCHARGE-1: Code-Gate, kein reines Kind-Gate.
+     * Produktion optional für alle freigegebenen Werbemittel und Kalkulationsprofile
+     * (PO-PRE-UAT-UX-03 Ergänzung). Medium, Methode und Settlement steuern die
+     * Produktionsfreigabe nicht. Fehlende Produktionspreislisten blockieren die
+     * Media-Kalkulation nur, wenn Spotproduktionszeilen tatsächlich vorhanden sind.
      *
      * @param  list<array<string, mixed>>  $payloadLines  Roh-Payload (nur client_key/production_type/label/quantity/remark/sort werden gelesen)
      * @return list<ProductionLineInput>
@@ -70,22 +72,13 @@ final class ProductionPriceResolver
         int $positionIndex = 0,
         string $mediumCode = 'spot_classic',
     ): array {
+        unset($spotMethod, $kind, $settlement, $mediumCode);
+
         if ($payloadLines === []) {
             return [];
         }
 
         $field = "positions.{$positionIndex}.production_lines";
-
-        // PO-PRE-UAT-UX-03: Settlement Normal und Festpreis bleiben zulässig; Kalender bleibt OUT.
-        if ($kind !== CalculationKind::SpotClassic
-            || $mediumCode !== 'spot_classic'
-            || $spotMethod !== SpotCalculationMethod::Average
-        ) {
-            throw ValidationException::withMessages([
-                $field => 'Produktion ist nur für Werbespot (Spot Classic) mit der Kalkulationsart Durchschnitt möglich. '
-                    .'Bitte die Produktionszeilen entfernen oder die Auswahl ändern.',
-            ]);
-        }
 
         if (count($payloadLines) > self::MAX_LINES_PER_POSITION) {
             throw ValidationException::withMessages([
@@ -316,7 +309,7 @@ final class ProductionPriceResolver
 
         if ($type !== ProductionType::SpotProduction && $type !== ProductionType::Other) {
             throw ValidationException::withMessages([
-                "{$prefix}.production_type" => 'Für Spot-Classic-Produktion sind nur Spotproduktion und Sonstiges zulässig.',
+                "{$prefix}.production_type" => 'Für diese Produktionszeile sind nur Spotproduktion und Sonstiges zulässig.',
             ]);
         }
 

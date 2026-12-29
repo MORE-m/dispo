@@ -10,6 +10,7 @@ use App\Support\PriceList\PriceListCalendar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesAllongeAverageCatalog;
 use Tests\Concerns\CreatesContestAverageCatalog;
+use Tests\Concerns\CreatesProductionPriceLists;
 use Tests\Concerns\CreatesPromoAverageCatalog;
 use Tests\Concerns\CreatesTrailerAverageCatalog;
 use Tests\TestCase;
@@ -21,6 +22,7 @@ class SwfSettlementContractTest extends TestCase
 {
     use CreatesAllongeAverageCatalog;
     use CreatesContestAverageCatalog;
+    use CreatesProductionPriceLists;
     use CreatesPromoAverageCatalog;
     use CreatesTrailerAverageCatalog;
     use RefreshDatabase;
@@ -179,22 +181,28 @@ class SwfSettlementContractTest extends TestCase
         ]))->assertStatus(422);
     }
 
-    public function test_production_still_rejected_with_settlement(): void
+    public function test_production_allowed_with_settlement_when_list_exists(): void
     {
         $catalog = $this->createPromoAverageCatalog();
+        $this->createActiveProductionPriceList($catalog['a'], '55.00');
         $user = User::factory()->role(Role::Sales)->create();
         $base = $this->promoPosition($catalog['a'], $catalog['promo'], 10);
 
-        $this->actingAs($user)->postJson(route('calculations.preview'), $this->promoPayload([
+        $preview = $this->actingAs($user)->postJson(route('calculations.preview'), $this->promoPayload([
             array_merge($base, [
                 'pricing_settlement_mode' => 'fixed_price',
                 'fixed_price_nn' => '450.00',
                 'production_lines' => [[
+                    'client_key' => 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
                     'production_type' => 'spot_production',
                     'quantity' => 1,
                 ]],
             ]),
-        ]))->assertStatus(422);
+        ]));
+        $preview->assertOk();
+        $this->assertSame('450.00', $preview->json('totals.positions.0.media_nn_invest'));
+        $this->assertSame('55.00', $preview->json('totals.positions.0.production_nn_invest'));
+        $this->assertSame('505.00', $preview->json('totals.nn_invest'));
     }
 
     public function test_non_operative_swf_settlement_still_rejected(): void

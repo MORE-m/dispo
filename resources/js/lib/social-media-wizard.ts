@@ -192,13 +192,14 @@ export function socialMediaDraftPatchAfterResolvedMethod(
         return previousIsSocial
             ? {}
             : {
-                  ...emptySocialMediaDraftFields(),
+                  ...emptySocialMediaCoreFields(),
+                  social_booster_model: 'per_line',
                   social_lines: [createEmptySocialLine()],
                   ...clearedForeignFieldsForSocial(priceYear),
               };
     }
 
-    return previousIsSocial ? emptySocialMediaDraftFields() : {};
+    return previousIsSocial ? emptySocialMediaCoreFields() : {};
 }
 
 export function socialMediaDraftPatchOnMethodSelect(

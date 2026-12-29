@@ -95,7 +95,6 @@ final class FreePositionWriterPositionResolver
 
         foreach ([
             'components',
-            'production_lines',
             'plan_rows',
             'time_ranges',
             'planner_entries',

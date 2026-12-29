@@ -311,7 +311,7 @@ describe('oa-tkp-wizard helpers', () => {
         expect(payload).not.toHaveProperty('time_ranges');
         expect(payload).not.toHaveProperty('planner_entries');
         expect(payload).not.toHaveProperty('components');
-        expect(payload).not.toHaveProperty('production_lines');
+        expect(payload.production_lines).toEqual([]);
         expect(draftHasTkpPositions([{ calculation_method_key: 'tkp' }])).toBe(
             true,
         );

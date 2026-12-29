@@ -2934,12 +2934,6 @@ export default function CalculationWizard({
                         ),
                     };
 
-                    if (isSwfLengthMedium(catalog, medium.id)) {
-                        next = {
-                            ...next,
-                            production_lines: [],
-                        };
-                    }
                     if (
                         !mediumSupportsFixedPriceSettlement(catalog, medium.id)
                     ) {
@@ -6167,10 +6161,7 @@ export default function CalculationWizard({
                                             return null;
                                         }
 
-                                        if (
-                                            isFreePosition(position) ||
-                                            isSocialMedia(position)
-                                        ) {
+                                        if (isSocialMedia(position)) {
                                             return null;
                                         }
 

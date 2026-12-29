@@ -85,6 +85,7 @@ describe('free-position-wizard', () => {
             expect(payload.calculation_method_key).toBe('free_position');
             expect(payload.inventory_id).toBe(3);
             expect(payload.advertising_medium_id).toBe(7);
+            expect(payload.production_lines).toEqual([]);
             expect(payload).not.toHaveProperty('media_gross');
         });
 
@@ -117,7 +118,6 @@ describe('free-position-wizard', () => {
                 'components',
                 'component_calculation_strategy',
                 'component_profile',
-                'production_lines',
                 'impressions',
                 'impressions_input',
                 'basis_tkp',
@@ -230,7 +230,6 @@ describe('free-position-wizard', () => {
                 total_spot_count: 0,
                 components: [],
                 component_calculation_strategy: null,
-                production_lines: [],
                 impressions_input: '',
                 basis_tkp: '',
                 oa_platform_allocations: [],

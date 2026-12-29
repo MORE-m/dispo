@@ -649,7 +649,7 @@ Weitere Festpreise, z. B. für Podcast, Online Audio und Events, werden vor Prod
 
 # 13. Produktion und Sonstiges
 
-**PRO-001** Produktion/Sonstiges ist eine optionale Zusatzzeile innerhalb einer Werbemittelposition; mehrere Zeilen sind zulässig.
+**PRO-001** Produktion/Sonstiges ist eine optionale Zusatzzeile innerhalb einer Werbemittelposition; mehrere Zeilen sind zulässig. Nach `PO-PRE-UAT-UX-03` Ergänzung gilt das für alle freigegebenen Werbemittel und Kalkulationsprofile, unabhängig von Sender, Inventar, Kombi, Methode oder Festpreis. Noch nicht freigegebene Werbemittel werden dadurch nicht buchbar. Fehlende Produktionspreislisten sperren die Media-Kalkulation nicht, solange keine Spotproduktionszeile vorhanden ist.
 
 **PRO-002** Jede Zeile besitzt Typ, frei benennbare Bezeichnung, optionalen Mengenwert mit Standard 0, Einzelpreis, Gesamtpreis und Bemerkung.
 
@@ -1089,7 +1089,7 @@ Die folgenden Szenarien bilden die Mindestabnahme. Zusätzlich sind Unit-, Integ
 | AT-08  | Online Audio          | 2 Plattformen, Pre-/In-Stream, Targeting        | Mengen stimmen; finaler TKP additiv; Invest korrekt                         |
 | AT-09  | TKP unter Minimum     | Basis-TKP unterschritten                        | Speichern möglich; Übergabe blockiert; Begründung/Sonderfreigabe nötig      |
 | AT-10  | Social Paket          | Story + Reel + Booster                          | Unterpositionen; Medien-/Boostertrennung; initial kein Rabatt/AE            |
-| AT-11  | Produktion            | Menge Standard 0; regulär und Sonstiges         | Preislistenbezug; Überschreibung nur mit Freigabe                           |
+| AT-11  | Produktion            | Menge Standard 0; regulär und Sonstiges; alle freigegebenen Profile | Preislistenbezug; Überschreibung nur mit Freigabe; Media bleibt ohne Produktion kalkulierbar |
 | AT-12  | Vier Augen            | Ersteller versucht Freigabe                     | Aktion blockiert; anderer Berechtigter möglich                              |
 | AT-13  | Freigabeinvalidierung | Preis nach Freigabe geändert                    | Freigaben zurückgesetzt; Audit mit Ursache                                  |
 | AT-14  | Snapshot              | Admin ändert Feldname/Preis                     | Alter Vorgang unverändert; neuer Vorgang nutzt neue Version                 |

@@ -961,7 +961,10 @@ final class CalculationEngine
      * BL-P5-02a: Produktionszeilen rechnen nach denselben Rabatt-/AE-Regeln wie die Medienleistung,
      * aber nur nach ihren eigenen eingefrorenen Flags (Initial: nicht rabattfähig, nicht AE-fähig).
      * Menge 0 ergibt Brutto 0 und bleibt speicherbar.
+     * Wiederverwendbar für Spot/SWF sowie OA/Free-Adapter.
      *
+     * @param  list<ProductionLineInput>  $productionLines
+     * @param  list<DiscountInput>  $positionDiscounts
      * @param  list<DiscountInput>  $orderDiscounts
      * @return array{
      *     lines: list<ProductionLineResult>,
@@ -973,8 +976,13 @@ final class CalculationEngine
      *     nn: string
      * }
      */
-    private function calculateProduction(PositionInput $position, array $orderDiscounts): array
-    {
+    public function calculateProductionTotals(
+        array $productionLines,
+        array $positionDiscounts,
+        string $positionDiscountPercent,
+        array $orderDiscounts,
+        string $productionAePercent,
+    ): array {
         $totals = [
             'lines' => [],
             'gross' => '0.00',
@@ -985,11 +993,11 @@ final class CalculationEngine
             'nn' => '0.00',
         ];
 
-        if ($position->productionLines === []) {
+        if ($productionLines === []) {
             return $totals;
         }
 
-        $positionDiscounts = $this->resolveDiscountList($position->positionDiscounts, $position->positionDiscountPercent);
+        $positionDiscounts = $this->resolveDiscountList($positionDiscounts, $positionDiscountPercent);
         $appliedPositionPercent = $this->assessor->stackedPercent(
             array_map(fn (DiscountInput $discount): string => $discount->percent, $positionDiscounts),
         );
@@ -1003,7 +1011,7 @@ final class CalculationEngine
             $positionDiscounts,
         );
 
-        foreach ($position->productionLines as $line) {
+        foreach ($productionLines as $line) {
             $gross = Decimal::mul($line->quantity, $line->unitPrice);
 
             $positionSequence = $line->isDiscountable
@@ -1020,10 +1028,10 @@ final class CalculationEngine
                 : $orderSequence[array_key_last($orderSequence)]['remaining'];
 
             $appliedAePercent = $line->isAeEligible
-                ? Decimal::roundPrice($position->productionAePercent)
+                ? Decimal::roundPrice($productionAePercent)
                 : '0';
             $ae = $line->isAeEligible
-                ? Decimal::mul($afterOrder, Decimal::percentFactor($position->productionAePercent))
+                ? Decimal::mul($afterOrder, Decimal::percentFactor($productionAePercent))
                 : '0';
             $nn = Decimal::sub($afterOrder, $ae);
 
@@ -1067,6 +1075,29 @@ final class CalculationEngine
         }
 
         return $totals;
+    }
+
+    /**
+     * @param  list<DiscountInput>  $orderDiscounts
+     * @return array{
+     *     lines: list<ProductionLineResult>,
+     *     gross: string,
+     *     position_discount: string,
+     *     order_discount: string,
+     *     ae: string,
+     *     ae_base: string,
+     *     nn: string
+     * }
+     */
+    private function calculateProduction(PositionInput $position, array $orderDiscounts): array
+    {
+        return $this->calculateProductionTotals(
+            $position->productionLines,
+            $position->positionDiscounts,
+            $position->positionDiscountPercent,
+            $orderDiscounts,
+            $position->productionAePercent,
+        );
     }
 
     /**

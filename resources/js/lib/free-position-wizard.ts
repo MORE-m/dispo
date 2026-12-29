@@ -12,6 +12,10 @@ import {
     formatFixedPriceNnInput,
     parseFixedPriceNnInput,
 } from '@/lib/pricing-settlement';
+import {
+    productionLinesPayload,
+    type ProductionLineDraft,
+} from '@/lib/production-lines';
 
 export const FREE_POSITION_METHOD_KEY = 'free_position';
 
@@ -39,6 +43,7 @@ export type FreePositionPayloadSource = {
     schema_fingerprint?: string | null;
     free_price_input: string;
     position_discounts: FreePositionDiscountPayload[];
+    production_lines?: ProductionLineDraft[];
     dynamic_field_values: Record<
         string,
         string | number | boolean | null | Record<string, string | null>
@@ -56,6 +61,7 @@ export type FreePositionPayloadPosition = {
     position_discount_percent: '0';
     ae_percent: '0';
     position_discounts: FreePositionDiscountPayload[];
+    production_lines: ReturnType<typeof productionLinesPayload>;
     dynamic_field_values: FreePositionPayloadSource['dynamic_field_values'];
 };
 
@@ -81,7 +87,6 @@ function clearedForeignFieldsForFreePosition(priceYear: number) {
         total_spot_count: 0,
         components: [] as never[],
         component_calculation_strategy: null,
-        production_lines: [] as never[],
     };
 }
 
@@ -213,6 +218,7 @@ export function buildFreePositionPayload(
         position_discount_percent: '0',
         ae_percent: '0',
         position_discounts: position.position_discounts,
+        production_lines: productionLinesPayload(position.production_lines),
         dynamic_field_values: position.dynamic_field_values,
     };
 }

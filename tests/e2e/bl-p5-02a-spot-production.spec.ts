@@ -383,7 +383,7 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await expect(page.locator('body')).toContainText('15');
     });
 
-    test('Calendar-Methode mit Produktionszeile: Sperre, Entfernung möglich', async ({
+    test('Calendar-Methode behält Produktionszeile und bleibt kalkulierbar', async ({
         page,
     }) => {
         test.setTimeout(180_000);
@@ -403,15 +403,11 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await page.getByRole('button', { name: '3. Konditionen' }).click();
         await expect(
             page.locator('[data-test="production-unsupported-0"]'),
-        ).toBeVisible({ timeout: 20_000 });
+        ).toHaveCount(0);
         await expect(
             page.locator('[data-test="production-line-0-0"]'),
         ).toBeVisible();
-
-        await page.locator('[data-test="production-remove-0-0"]').click();
-        await expect(
-            page.locator('[data-test="production-line-0-0"]'),
-        ).toHaveCount(0);
+        await waitForPreview(page);
     });
 
     test('PRO-005: Sonstiges mit freiem Preis ohne Listenpreis', async ({

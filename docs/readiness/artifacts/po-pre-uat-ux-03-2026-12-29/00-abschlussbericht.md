@@ -1,7 +1,7 @@
 # PO-PRE-UAT-UX-03 – Abschlussbericht
 
 **Stand:** 29.12.2026  
-**Auftrag:** Fachliche Korrekturen aus dem PO-Staging-Test  
+**Auftrag:** Fachliche Korrekturen aus dem PO-Staging-Test inkl. ergänzender verbindlicher Produktionsfreigabe  
 **Branch:** `feat/po-pre-uat-ux-03`  
 **Basis:** `main` `e8af0211` nach Merge von Docs-only-PR #331  
 **Produktion:** nicht ausgeführt  
@@ -13,11 +13,14 @@
 | Arbeitspaket | Status |
 |---|---|
 | WP-01 Operative Staffel 2027 | **technisch geprüft, fachliche PO-Abnahme offen** – Staffel aktiv und rechnerisch stimmig; GLB-14 bleibt offen |
-| WP-02 Produktionskosten Live-Übersicht | **umgesetzt** – Darstellungsproblem; Serverrechnung enthielt Produktion bereits |
-| WP-03 Produktion bei Festpreis | **umgesetzt** – Gate für Spot Classic × Durchschnitt × Festpreis aufgehoben |
+| WP-02 Produktionskosten Live-Übersicht | **umgesetzt** – Media und Produktion getrennt; Serverrechnung bleibt maßgeblich |
+| WP-03 Produktion bei Festpreis | **umgesetzt** – Media-Festpreis unverändert, Produktion additiv |
 | WP-04 Flugzeitraum / Zeitraum-Ausnahme | **umgesetzt** – Checkbox am Flugzeitraum; Datenfelder bei Ausnahme ausgeblendet |
-| WP-05 Tests und Abnahme | **VERIFIED** – lokal und CI `ci` / `mysql` / `e2e-spt008` PASS |
+| UX03-05 Produktion für alle freigegebenen Profile | **lokal umgesetzt und getestet** – kein pauschales PO-GO; offene Listen-/Preisfragen bleiben ausgewiesen |
+| WP-05 Tests und Abnahme | **lokal VERIFIED** – finale CI der Ergänzung nach Push auf PR #332 |
 | WP-06 Branch, Doku, PR | **PR #332 offen, kein Merge** |
+
+Kein freigegebenes Produktprofil bleibt ohne optionalen Produktionspfad. Spotproduktion ohne vorhandene Preisliste bleibt fail-closed. Online-Audio-, Podcast- und Event-Inventare haben lokal und auf Staging keine Spotproduktionslisten; dort ist der bestehende Sonstiges-Pfad der individuelle Preisweg.
 
 ## 0. Abschlussstatus Docs-only-PR #331
 
@@ -114,34 +117,89 @@ Speichern/Wiederöffnen/Dispo auf dem **aktuell deployten** Staging-Code `ddcd7e
 
 **GLB-14 bleibt offen**, bis der PO die operative Staffel 2027 fachlich abnimmt.
 
+## Bestandsanalyse der Produktionsmechanismen
+
+Wiederverwendet, kein paralleler Mechanismus:
+
+- `ProductionPriceResolver` löst `spot_production` und `other` auf; Medium, Methode und Settlement steuern die Freigabe nicht mehr.
+- Social Media bleibt auf `social_media_production`, `influencer_production`, `external_costs` und `other`.
+- `CalculationWriter` hängt Produktion nach der Media-Rechnung an OA, Free Position und Spot/SWF an.
+- `CalculationEngine::calculateProductionTotals()` bleibt die gemeinsame Produktionsrechnung.
+- `PositionResult::withAddedProduction()` addiert Produktions-N/N, ohne Media-Kennzahlen zu ändern.
+- Live-Übersicht liest `media_nn_invest`, `production_nn_invest` und `production_lines`.
+- Dispo-Mapper schreibt Media-N/N auf die Trägerzeile und Produktion auf S-Zeilen.
+- Standardangebote lehnen Kalkulationen mit Produktionszeilen weiter ab.
+- Spotplanungs-Export SPT-008 bleibt ein Planungs-Export der Trägerpositionen; Rechnungsgrundlage ist der Dispoauftrag mit Träger- und S-Zeilen.
+
 ## WP-02 – Produktionskosten in der rechten Live-Übersicht
 
-Befund: Die Servervorschau lieferte `production_gross`, `production_nn_invest`, `production_lines` und `media_nn_invest` bereits und addierte Produktion in `nn_invest`. Die rechte Übersicht zeigte diese Werte nicht. Es lag ein Darstellungsproblem vor, kein separates Berechnungsproblem.
-
-Soll jetzt:
+Soll:
 
 - Media-N/N und Produktionskosten getrennt
 - einzelne Leistungen mit Bezeichnung, Menge und Betrag
 - Gesamtinvestment aus Server-`nn_invest` ohne zweite Addition
 - Rabatt- und AE-Flags der Produktionsliste unverändert serverseitig
-- Aktualisierung bei Hinzufügen, Ändern, Entfernen, Speichern/Wiederöffnen, mehreren Positionen
+- Aktualisierung bei Hinzufügen, Ändern, Entfernen
 
-Lokale Browser-Abnahme 29.12.2026: Radio Hamburg 2026, 30 s × 10, Produktion 1 × 600,00; Übersicht zeigte `Spotproduktion × 1: 600,00 €`, Produktion N/N 600,00, Media N/N 12.000,00.
+Lokale Browser-Abnahme 29.12.2026, Preisjahr 2026:
 
-## WP-03 – Produktion bei Festpreis
+- Single-Spot Radio Hamburg, 10 × 30 s, Produktion 1 × 600: Media 18.000,00 / Produktion 600,00 / Gesamt 18.600,00
+- Online Audio Pre-Stream 100.000 Impressions, Basis-TKP 50, Sonstiges 80: Final-TKP 50 unverändert, Media 5.000,00 + 80,00 = 5.080,00
+- Podcast In-Stream behielt die Produktionszeile in der Übersicht
+- Event Off-Air 2.500,00 + Sonstiges 80,00 = 2.580,00
+- Social Media Online Facebook zeigte den bestehenden Zusatzkostenpfad und behielt Sonstiges 80,00
 
-Die bisherige Sperre in Frontend-`productionSupported()` und `ProductionPriceResolver` ist für Spot Classic × Durchschnitt × Festpreis aufgehoben. Kalender bleibt OUT.
+## WP-03 / UX03-05 – Produktion optional für alle freigegebenen Profile
 
-Kaufmännischer Vertrag, lokal und in Feature-Tests:
+Kaufmännischer Vertrag:
 
-- Media-Festpreis N/N 5.000,00 bleibt 5.000,00
-- Produktion N/N 600,00
-- Gesamt 5.600,00
-- Payfaktor 41,6667 % aus Mediabrutto 12.000,00 und Media-Festpreis 5.000,00, nicht aus 5.600,00
-- Wechsel auf Festpreis und zurück behält die Produktionszeile
-- Dispo: Trägerzeile 5.000,00, S-Zeile Spotproduktion 600,00, Auftrag 5.600,00
+- Media-Festpreis bleibt Media-Festpreis
+- Produktion wird separat addiert
+- Gesamtinvestment N/N = Media-Festpreis N/N + Produktionskosten N/N
+- Payfaktor und effektiver Media-Rabatt bleiben aus Mediabrutto und Media-Festpreis
+- TKP, Sekundenpreis und Spotlängenindex bleiben medienrein
+- Wechsel Normal ↔ Festpreis und Average ↔ Calendar behält Produktionszeilen
+- Inventar-, Medium- oder Preisjahrwechsel prüft die Produktionsbindung neu; gespeicherte Pins bleiben stabil, solange Inventar und Jahr passen
 
-Sonderfreigaberegeln für abweichende Produktionspreise und Festpreis bleiben in den bestehenden Production-/Approval-Tests.
+Lokales Festpreisbeispiel Spot: Media-Festpreis 5.000,00 + Produktion 600,00 = 5.600,00.
+
+## Produkt- und Methodenmatrix
+
+Statuswerte: **umgesetzt** = Produktionspfad vorhanden; **Feature** = Feature-Test; **Browser** = lokale Wizard-Prüfung; **Liste** = lokale Spotproduktionsliste; **Sonstiges** = individueller Preis ohne Liste.
+
+| Profil | Methoden / Settlement | Ohne Produktion | Eine / mehrere Zeilen | Standardpreis | Individueller Preis | Speichern / Wiederöffnen | Dispo | Gesamtinvestment | Rabatt / AE | Keine Doppelrechnung | Listenlage |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Spot Classic | Average, Calendar, Normal, Festpreis | Feature | Feature, mehrere Zeilen + Dispo | Feature | Feature Override + Begründung | Feature | Feature | Feature | bestehende BLP502a-Tests | Feature | Liste 2026/2027 Inventare 1–6, 9, 10 |
+| Erstplatzierung | Average, Calendar, Festpreis soweit Spot Classic | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| Letztplatzierung | Average, Calendar, Festpreis soweit Spot Classic | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| Single-Spot | Average, Calendar, Festpreis | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare; Browser Single |
+| Tandem | Average, Calendar | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| Tridem | Average, Calendar | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| Jobspot | Average, Calendar | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| Barter | Average, Calendar | Feature | Feature | Feature | bestehender Override-Pfad | über Spot-Pfad | über Spot-Pfad | Feature | bestehende Barter-Regeln | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| SWF Trailer | Average, Calendar, Festpreis | Feature | Feature | Feature | bestehender Override-Pfad | Mediumwechsel behält Zeile | über Spot-Pfad | Feature | bestehend | Feature | Liste der Radio-/Kombi-Inventare |
+| SWF Allonge | Average, Calendar, Festpreis | Feature | Feature | Feature | bestehender Override-Pfad | über SWF-Pfad | über Spot-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| SWF Promo | Average, Calendar, Festpreis | Feature | Feature | Feature | bestehender Override-Pfad | Feature Speichern | über SWF-Pfad | Feature | bestehend | Feature | Liste der Radio-/Kombi-Inventare |
+| SWF Contest | Average, Calendar, Festpreis | Feature | Feature | Feature | bestehender Override-Pfad | über SWF-Pfad | über SWF-Pfad | Feature | bestehend | Feature Preview | Liste der Radio-/Kombi-Inventare |
+| Online Audio | TKP Normal, Festpreis | Feature | Feature | keine OA-Liste | Feature Sonstiges | Feature Writer-Preview | Feature | Feature; TKP unverändert | OA-Regeln unverändert | Feature Dispo | keine Liste Inventar 7; Browser |
+| Podcast | TKP wie OA, In-Stream / Native-Ad | Browser | Browser Sonstiges | keine Podcast-Liste | Browser Sonstiges | nicht separat gespeichert | OA-/Free-Pfad | Browser Übersicht | OA-/Free-Regeln | Browser Übersicht | keine Liste Inventar 8 |
+| Social Media | Social Media | bestehende Social-Tests | bestehender Zusatzkostenpfad | Social-Individualpreise | bestehend | Feature | Feature | Feature 640,00 | Social ohne Rabatt/AE | Feature Dispo 600+40 | Zusatzkosten, keine Spotliste nötig; Browser |
+| Events / Free Position | Free Position Normal | Feature | Feature | keine Event-Liste | Feature Sonstiges | Feature | Feature | Feature | Free-Regeln unverändert | Feature Dispo | keine Liste Inventare 11–14; Browser Off-Air |
+| Noch nicht freigegebene Werbemittel | – | unverändert nicht buchbar | – | – | – | – | – | – | – | – | Produktionsfreigabe öffnet keine Buchbarkeit |
+
+Eine eigene Duplizierfunktion für Kalkulationen existiert nicht. Persistenz ist über Speichern, Wiederöffnen und Bearbeiten nachgewiesen.
+
+Regression: Flugzeitraum-Playwright `playwright.dispo-ux-02-period.config.ts` 10 passed. Spotlängenindex 2026/2027 bleibt durch die bestehenden PO-SPOT-INDEX-1-Tests und die unveränderte Staging-Staffel 2027 abgesichert.
+
+## Offene PO-Entscheidungsbedarfe
+
+Diese Punkte wurden nicht still festgelegt:
+
+1. Darf Spotproduktion ohne vorhandene Produktionspreisliste individuell bepreist werden? Aktuell fail-closed; Sonstiges bleibt der bestehende Individualpreis.
+2. Sollen Online-Audio-, Podcast- und Event-Inventare eigene Produktionspreislisten erhalten? Es wurden keine Preise erfunden.
+3. Freie Preispositionen haben kein eigenes `price_year`. Die Produktionsliste wird derzeit über das aktuelle Kalenderjahr gesucht.
+4. Dürfen Standardangebote künftig Produktionszeilen übernehmen? Bis zu einer neuen Entscheidung bleibt die bestehende Sperre.
+5. Social Media lehnt den Typ `spot_production` weiter ab und nutzt die vorhandenen Zusatzkostentypen.
 
 ## WP-04 – Flugzeitraum und Zeitraum-Ausnahme
 
@@ -151,40 +209,25 @@ Dispo-Ansicht: Zeitraum-Ausnahme sitzt im Bereich Einsatzzeitraum. Operative Flu
 
 ## WP-05 – Tests
 
-Lokal ausgeführt:
+Lokal ausgeführt für die Ergänzung:
 
-- `PoPreUatUx03Test`, `SpotProductionBlP502aTest`, `PoSpotIndex1CalculationTest`, `PoSpotIndex1OnlineAudioRegressionTest`: 68 passed
-- Vitest Summary/Produktion/Kampagnenzeitraum: 19 passed
-- `tsc --noEmit`, Pint, PHPStan auf den geänderten PHP-Dateien: PASS
-- Playwright `playwright.blp502a.config.ts`: 6 passed; `playwright.dispo-ux-02-period.config.ts`: 10 passed
+- `PoPreUatUx03ProductionMatrixTest` plus UX-03-, BLP502a-, Single-, SWF-, OA-, Free- und Social-Regression: 116 passed / 1139 assertions
+- Playwright `playwright.blp502a.config.ts`: 6 passed
+- Playwright `playwright.dispo-ux-02-period.config.ts`: 10 passed
+- Pint und PHPStan auf den geänderten PHP-Dateien: PASS
 
-Verpflichtende CI-Gates auf PR [#332](https://github.com/MORE-m/dispo/pull/332), HEAD `8a7b0454`, Lauf [`52531646593`](https://github.com/MORE-m/dispo/actions/runs/52531646593):
-
-- `ci` PASS
-- `mysql` PASS
-- `e2e-spt008` PASS
-
-Der erste PR-Lauf `52531393511` scheiterte am Canonical-Frontend-Check wegen Formatierung in `wizard.tsx`; der Folgelauf nach Formatkorrektur ist grün.
+Verpflichtende CI-Gates `ci` / `mysql` / `e2e-spt008` für die Ergänzung stehen nach dem Push auf PR [#332](https://github.com/MORE-m/dispo/pull/332) aus. Der erste UX-03-Slice war zuvor mit CI `52531646593` grün.
 
 ## WP-06 – Branch, Screenshots, PR
 
 - Branch: `feat/po-pre-uat-ux-03`
 - PR: [#332](https://github.com/MORE-m/dispo/pull/332)
-- HEAD: `8a7b04546640a768dae9ecdda5674e5b4a0ef576`
 - Kein Merge, kein Deployment
 
-Screenshots unter `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/screenshots/`:
-
-- `live-uebersicht-netto-festpreis-produktion.png`
-- `live-uebersicht-summen-festpreis-produktion.png`
-- `festpreis-mit-produktion.png`
-- `zusammenfassung-festpreis-produktion.png`
-- `dispo-festpreis-produktion.png`
-- `flugzeitraum-checkbox-deaktiviert.png`
-- `flugzeitraum-checkbox-aktiviert.png`
+Screenshots des ersten Slices unter `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/screenshots/` bleiben gültig für Live-Übersicht, Festpreis und Flugzeitraum.
 
 Kein Merge, kein Staging-Deploy, keine Produktionsänderung, keine Mitarbeiter-UAT, keine Staffeländerung 2027.
 
 ## Nächster PO-Schritt
 
-Fachliche Abnahme der operativen Staffel 2027 und Review des UX-03-PR. Merge und Staging erst nach gesondertem PO-GO.
+Review des UX-03-PR nach finaler CI der Ergänzung, Entscheidung der offenen Produktionsfragen und fachliche Abnahme der operativen Staffel 2027. Merge und Staging erst nach gesondertem PO-GO. Erneutes PO-GO erst nach erfolgreicher Umsetzung und finaler CI.

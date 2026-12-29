@@ -14,6 +14,10 @@ import {
     settlementPayloadFields,
     type PricingSettlementMode,
 } from '@/lib/pricing-settlement';
+import {
+    productionLinesPayload,
+    type ProductionLineDraft,
+} from '@/lib/production-lines';
 
 export const OA_TKP_METHOD_KEY = 'tkp';
 
@@ -563,6 +567,7 @@ export type OaTkpPreviewPayloadPosition = {
         custom_label: string | null;
         percent: string;
     }>;
+    production_lines: ReturnType<typeof productionLinesPayload>;
     dynamic_field_values: Record<
         string,
         string | number | boolean | null | Record<string, string | null>
@@ -578,6 +583,7 @@ export function buildOaTkpPositionPayload(
             custom_label: string | null;
             percent: string;
         }>;
+        production_lines?: ProductionLineDraft[];
         dynamic_field_values: Record<
             string,
             string | number | boolean | null | Record<string, string | null>
@@ -621,6 +627,7 @@ export function buildOaTkpPositionPayload(
         position_discount_percent: '0',
         ae_percent: '0',
         position_discounts: isFixed ? [] : position.position_discounts,
+        production_lines: productionLinesPayload(position.production_lines),
         dynamic_field_values: position.dynamic_field_values,
     };
 }

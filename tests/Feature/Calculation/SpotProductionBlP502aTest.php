@@ -423,19 +423,38 @@ class SpotProductionBlP502aTest extends TestCase
         ]))->assertRedirect();
         $calculation = $this->saved();
 
-        // Kalender: blockiert, Zeile bleibt unverändert in der DB.
+        // PO-PRE-UAT-UX-03 Ergänzung: Kalender behält vorhandene Produktion.
         $this->updateFromStored($user, $calculation, function (array $p): array {
             $p['positions'][0]['spot_method'] = 'calendar';
+            $p['positions'][0]['calculation_method_key'] = 'calendar';
             $p['positions'][0]['time_ranges'] = [];
             $p['positions'][0]['plan_rows'] = [];
             $p['positions'][0]['planner_entries'] = [['date' => now()->toDateString(), 'hour' => 8, 'spot_count' => 2]];
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
+        $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('300.00', (string) $calculation->fresh()->positions()->value('production_nn_invest'));
+
+        // Zurück auf Durchschnitt, damit der Festpreisvertrag unverändert geprüft werden kann.
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
+            $p['positions'][0]['spot_method'] = 'average';
+            $p['positions'][0]['calculation_method_key'] = 'average';
+            $p['positions'][0]['planner_entries'] = [];
+            $p['positions'][0]['time_ranges'] = [[
+                'start_hour' => 8,
+                'end_hour_exclusive' => 9,
+                'day_group' => 'mo_fr',
+                'spot_count' => 10,
+                'sort' => 0,
+            ]];
+
+            return $p;
+        })->assertRedirect();
         $this->assertSame(1, CalculationPositionProductionLine::query()->count());
 
         // PO-PRE-UAT-UX-03: Festpreis behält vorhandene Produktion.
-        $this->updateFromStored($user, $calculation, function (array $p): array {
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
             $p['positions'][0]['pricing_settlement_mode'] = 'fixed_price';
             $p['positions'][0]['fixed_price_nn'] = '400.00';
 
@@ -455,7 +474,7 @@ class SpotProductionBlP502aTest extends TestCase
         $this->assertSame(1, CalculationPositionProductionLine::query()->count());
         $this->assertSame('900.00', (string) $calculation->fresh()->nn_invest);
 
-        // Trailer-Medium: blockiert.
+        // Trailer-Medium: Produktion bleibt erhalten und wird neu gebunden.
         $calculation = $calculation->fresh();
         $this->updateFromStored($user, $calculation, function (array $p) use ($calculation, $catalog): array {
             $p['positions'][0]['advertising_medium_id'] = $catalog['trailer']->id;
@@ -465,27 +484,15 @@ class SpotProductionBlP502aTest extends TestCase
             $p['positions'] = $this->withPositionSchemaFingerprints($calculation, $p['positions']);
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
         $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('300.00', (string) $calculation->fresh()->positions()->value('production_nn_invest'));
 
-        // Preview meldet denselben Fehler (Zeile bleibt im Formular, Nutzer kann sie entfernen).
         $preview = $this->preview($user, $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['trailer'], 10, [$this->line('99999999-9999-4999-8999-999999999999', '2')], ['length_seconds' => 20]),
         ]));
-        $preview->assertStatus(422)->assertJsonValidationErrors(['positions.0.production_lines']);
-
-        // Entfernen + Kalender: speicherbar, Zeilen weg.
-        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
-            $p['positions'][0]['spot_method'] = 'calendar';
-            $p['positions'][0]['time_ranges'] = [];
-            $p['positions'][0]['plan_rows'] = [];
-            $p['positions'][0]['planner_entries'] = [['date' => now()->toDateString(), 'hour' => 8, 'spot_count' => 2]];
-            $p['positions'][0]['production_lines'] = [];
-
-            return $p;
-        })->assertRedirect();
-        $this->assertSame(0, CalculationPositionProductionLine::query()->count());
-        $this->assertSame('0.00', (string) $calculation->fresh()->positions()->value('production_gross'));
+        $preview->assertOk();
+        $this->assertSame('300.00', $preview->json('totals.positions.0.production_nn_invest'));
     }
 
     public function test_deleting_carrier_removes_its_lines(): void

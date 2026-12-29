@@ -146,9 +146,9 @@ export function productionLinesPayload(
 }
 
 /**
- * Produktion nur für Medium-Code `spot_classic` × Durchschnitt.
- * Festpreis ist zulässig (PO-PRE-UAT-UX-03); Kalender, Erst/Letzt/Single bleiben OUT.
- * Bestehende Zeilen bleiben bei anderen Auswahlen sichtbar; der Server blockiert, bis sie entfernt sind.
+ * PO-PRE-UAT-UX-03 Ergänzung: Produktion ist bei allen freigegebenen
+ * Werbemitteln und Kalkulationsprofilen optional verfügbar.
+ * Noch nicht freigegebene Medien werden dadurch nicht buchbar.
  */
 export function productionSupported(input: {
     mediumKind: string | null | undefined;
@@ -156,12 +156,7 @@ export function productionSupported(input: {
     methodKey: string | null | undefined;
     settlementMode: string | null | undefined;
 }): boolean {
-    const settlement = input.settlementMode ?? 'normal';
+    void input;
 
-    return (
-        (input.mediumKind ?? 'spot_classic') === 'spot_classic' &&
-        (input.mediumCode ?? 'spot_classic') === 'spot_classic' &&
-        input.methodKey === 'average' &&
-        (settlement === 'normal' || settlement === 'fixed_price')
-    );
+    return true;
 }

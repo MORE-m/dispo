@@ -508,8 +508,8 @@ Benutzer und Zeitpunkt werden im Audit gespeichert (`STA-006`). Completed war in
 Disposition darf operative Felder, Materialstatus, Rechnung-per-Ende,
 verbindlichen OA-Kampagnenzeitraum (operativ, PO-CALC-TKP-1D3d-2b) und Kommentare
 bearbeiten. OA nutzt denselben auftragsbezogenen Materialworkflow wie Spot/SWF
-(Uploads ändern den Status nicht automatisch; keine Spotproduktion für OA;
-PO-CALC-TKP-1D3d-3a). Kaufmännische Werte werden nicht durch die Disposition
+(Uploads ändern den Status nicht automatisch; OA-Produktion ist optional und
+nutzt denselben Zusatzzeilenpfad, PO-PRE-UAT-UX-03 Ergänzung). Kaufmännische Werte werden nicht durch die Disposition
 korrigiert; hierfür ist eine Rückfrage an Vertrieb erforderlich.
 
 ## Benachrichtigungen

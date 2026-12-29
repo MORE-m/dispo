@@ -267,20 +267,23 @@ Spot-Allonge-Komponente. Startwerte bleiben offen. `BL-P5-01` bleibt teilweise.
 **PO-SWF-PROMO-1:** Promo/Moderation nutzt dasselbe SWF-Average ohne Spotlängenindex über
 das eigene Profil `swf_promo` (nicht Trailer/Allonge). Initialwerte der Kombination:
 20 s / +50 % (administrativ änderbar). Kein Confirm-Feld; fehlende oder nicht positive
-Länge/Aufschlag sind fail-closed. Produktion und Settlement bleiben OUT.
+Länge/Aufschlag sind fail-closed. Settlement folgt `PO-SWF-SETTLEMENT-1`.
+Produktion ist optional zulässig (`PO-PRE-UAT-UX-03` Ergänzung).
 `BL-P5-01` bleibt teilweise.
 
 **PO-SWF-CONTEST-1:** Gewinnspiel/Pay-Off (`contest_payoff`, fachlich Gewinnspieldurchgang)
 nutzt dasselbe SWF-Average ohne Spotlängenindex über das eigene Profil `swf_contest`.
 Initialwerte der Kombination: 25 s / +50 % (administrativ änderbar). Kein Confirm-Feld;
-fehlende oder nicht positive Länge/Aufschlag sind fail-closed. Produktion und Settlement
-bleiben OUT. `BL-P5-01` bleibt teilweise.
+fehlende oder nicht positive Länge/Aufschlag sind fail-closed. Settlement folgt
+`PO-SWF-SETTLEMENT-1`. Produktion ist optional zulässig (`PO-PRE-UAT-UX-03` Ergänzung).
+`BL-P5-01` bleibt teilweise.
 
 **PO-SWF-CALENDAR-1:** Die Profile `swf_trailer`, `swf_allonge`, `swf_promo` und
 `swf_contest` unterstützen zusätzlich **Calendar** ohne Spotlängenindex (effektiver
 Index 100). Formel je Slot: Sekundenpreis × Länge × Anzahl × (1 + surcharge/100).
-Average bleibt freigegeben. Settlement, Method-Key `fixed_price`, Produktion und
-Komponenten bleiben OUT. Allonge Confirm gilt auch für Calendar.
+Average bleibt freigegeben. Settlement folgt `PO-SWF-SETTLEMENT-1`; Method-Key
+`fixed_price` und Komponenten bleiben OUT. Produktion ist optional zulässig
+(`PO-PRE-UAT-UX-03` Ergänzung). Allonge Confirm gilt auch für Calendar.
 
 **SWF-SCHEDULE-01 (`SWF-008`):** Für SWF-Average-Positionen dürfen vordefinierte feste Zeitschienen
 (Admin: Name, Beginn, Ende exklusiv, Tagesgruppe, Werbemittel, optional Inventar) als **Vorlage** für den
@@ -362,6 +365,22 @@ Die Menge ist optional und hat Standardwert 0. Reguläre Einzelpreise kommen aus
 der inventar- und typbezogenen Produktionspreisliste. `Sonstiges` kann frei
 bepreist werden. Zusatzzeilen sind initial nicht rabattierbar und nicht AE-fähig.
 
+**PO-PRE-UAT-UX-03 Ergänzung:** Produktion ist bei allen freigegebenen
+Werbemitteln und Kalkulationsprofilen optional, unabhängig von Sender, Inventar,
+Kombi, Methode oder Festpreis. Fehlende Produktionspreislisten sperren die
+Media-Kalkulation nicht, solange keine Spotproduktionszeile vorhanden ist.
+`spot_production` ohne aktive Liste bleibt fail-closed. Preise werden nicht
+erfunden. Social Media nutzt weiter den bestehenden Zusatzkostenpfad.
+
+```text
+Position N/N     = Media- bzw. Leistungs-N/N + Produktions-N/N
+Festpreis N/N gesamt = Media-Festpreis N/N + Produktionskosten N/N
+```
+
+Media-Festpreis, TKP, Sekundenpreis und Spotlängenindex bleiben medienrein.
+Die Dispoübernahme schreibt Media-N/N auf die Trägerzeile und Produktion auf
+S-Zeilen, ohne Doppelberechnung.
+
 ## Rabattreihenfolge
 
 Rabatte einer Ebene werden **nacheinander** angewendet, nicht addiert.
@@ -423,15 +442,16 @@ Festpreis ausgewiesen**, ohne den N/N-Festpreis zu verändern.
 
 ```text
 Mediabrutto     = Ergebnis aus average|calendar (unverändert zur Basis)
-nn_invest       = fixed_price_nn (bei fixed_price; immer verbindlicher N/N-Endbetrag)
+media_nn_invest = fixed_price_nn (bei fixed_price; verbindlicher Media-N/N)
+nn_invest       = media_nn_invest + production_nn_invest
 Ohne AE:
   Netto vor AE  = fixed_price_nn
   AE-Betrag     = 0
 Mit AE (bestehender AE-Satz, typisch 15 %; Satz < 100 %, fail-closed sonst):
   Netto vor AE  = fixed_price_nn ÷ (1 − ae_rate)
   AE-Betrag     = Netto vor AE − fixed_price_nn
-Payfaktor (%)   = nn_invest ÷ Mediabrutto × 100
-Gesamtabschlag  = 1 − (nn_invest ÷ Mediabrutto)   # Mediabrutto → N/N
+Payfaktor (%)   = media_nn_invest ÷ Mediabrutto × 100
+Gesamtabschlag  = 1 − (media_nn_invest ÷ Mediabrutto)   # Mediabrutto → Media-N/N
 Rabatt vor AE   = 1 − (Netto vor AE ÷ Mediabrutto) # Mediabrutto → Netto vor AE
 ```
 

@@ -83,62 +83,60 @@ describe('production-lines', () => {
         );
     });
 
-    it('unterstützt Produktion für Medium-Code spot_classic × Durchschnitt inklusive Festpreis', () => {
-        expect(
-            productionSupported({
+    it('unterstützt Produktion für alle freigegebenen Profile inklusive Festpreis und Kalender', () => {
+        const profiles = [
+            {
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_classic',
                 methodKey: 'average',
                 settlementMode: 'normal',
-            }),
-        ).toBe(true);
-        expect(
-            productionSupported({
+            },
+            {
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_classic',
                 methodKey: 'average',
                 settlementMode: 'fixed_price',
-            }),
-        ).toBe(true);
-        expect(
-            productionSupported({
+            },
+            {
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_single',
                 methodKey: 'average',
                 settlementMode: 'normal',
-            }),
-        ).toBe(false);
-        expect(
-            productionSupported({
+            },
+            {
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_first',
                 methodKey: 'average',
                 settlementMode: 'normal',
-            }),
-        ).toBe(false);
-        expect(
-            productionSupported({
+            },
+            {
                 mediumKind: 'swf_trailer',
                 methodKey: 'average',
                 settlementMode: 'normal',
-            }),
-        ).toBe(false);
-        expect(
-            productionSupported({
+            },
+            {
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_classic',
                 methodKey: 'calendar',
                 settlementMode: 'normal',
-            }),
-        ).toBe(false);
-        expect(
-            productionSupported({
-                mediumKind: 'spot_classic',
-                mediumCode: 'spot_classic',
-                methodKey: 'calendar',
+            },
+            {
+                mediumKind: 'online_audio',
+                mediumCode: 'pre_stream',
+                methodKey: 'tkp',
                 settlementMode: 'fixed_price',
-            }),
-        ).toBe(false);
+            },
+            {
+                mediumKind: 'free_position',
+                mediumCode: 'native_ad',
+                methodKey: 'free_position',
+                settlementMode: 'normal',
+            },
+        ];
+
+        for (const profile of profiles) {
+            expect(productionSupported(profile)).toBe(true);
+        }
     });
 
     it('normalisiert Server-Mengen für die Anzeige', () => {

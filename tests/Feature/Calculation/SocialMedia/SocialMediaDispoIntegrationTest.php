@@ -61,7 +61,7 @@ class SocialMediaDispoIntegrationTest extends TestCase
         $this->assertSame('social_media', $snap->engine_profile_key);
         $this->assertSame('social_media', $snap->calculation_method_key);
         $this->assertSame('500.00', (string) $snap->media_gross);
-        $this->assertSame('640.00', (string) $snap->nn_invest);
+        $this->assertSame('600.00', (string) $snap->nn_invest);
         // Buchungskennzeichen nur wenn Rule vollständig operativ eingefroren ist.
         if ($snap->booking_code !== null) {
             $this->assertSame('US', $snap->booking_code);

@@ -330,8 +330,8 @@ final class DispoOrderSnapshotMapper
             'position_discount_amount' => (string) $position->position_discount_amount,
             'order_discount_amount' => (string) $position->order_discount_amount,
             'ae_amount' => (string) $position->ae_amount,
-            // Free Position hat keine Spotproduktion: nn_invest der Position ist medienrein.
-            'nn_invest' => (string) $position->nn_invest,
+            // Trägerzeile medienrein; Produktions-N/N steht in den eigenen S-Zeilen.
+            'nn_invest' => Decimal::roundMoney(Decimal::sub((string) $position->nn_invest, (string) ($position->production_nn_invest ?? '0.00'))),
             'pricing_settlement_mode' => 'normal',
             'fixed_price_nn' => null,
             'effective_pay_factor_percent' => null,
@@ -360,7 +360,10 @@ final class DispoOrderSnapshotMapper
     private function socialMediaFromCalculationPosition(CalculationPosition $position, int $sort): array
     {
         $base = $this->freePositionFromCalculationPosition($position, $sort);
-        $base['nn_invest'] = (string) $position->nn_invest;
+        $base['nn_invest'] = Decimal::roundMoney(Decimal::sub(
+            (string) $position->nn_invest,
+            (string) ($position->production_nn_invest ?? '0.00'),
+        ));
         $base['production_gross'] = (string) ($position->production_gross ?? '0.00');
         $base['production_nn_invest'] = (string) ($position->production_nn_invest ?? '0.00');
         $base['effective_pay_factor_percent'] = $position->effective_pay_factor_percent === null
@@ -470,8 +473,8 @@ final class DispoOrderSnapshotMapper
             'position_discount_amount' => (string) $position->position_discount_amount,
             'order_discount_amount' => (string) $position->order_discount_amount,
             'ae_amount' => (string) $position->ae_amount,
-            // OA ohne Spotproduktion: nn_invest der Position ist medienrein.
-            'nn_invest' => (string) $position->nn_invest,
+            // Trägerzeile medienrein; Produktions-N/N steht in den eigenen S-Zeilen.
+            'nn_invest' => Decimal::roundMoney(Decimal::sub((string) $position->nn_invest, (string) ($position->production_nn_invest ?? '0.00'))),
             'pricing_settlement_mode' => $position->pricing_settlement_mode->value,
             'fixed_price_nn' => $position->fixed_price_nn === null
                 ? null
@@ -508,20 +511,12 @@ final class DispoOrderSnapshotMapper
     public function productionFromLine(CalculationPosition $carrier, CalculationPositionProductionLine $line, int $sort): array
     {
         $carrierKind = DispoPositionMethodClassifier::classifyPosition($carrier);
-        if ($carrierKind === DispoPositionMethodClassifier::KIND_OA_TKP) {
-            throw ValidationException::withMessages([
-                'position_ids' => 'TKP-Positionen besitzen keine Spotproduktion und können nicht als Produktionszeile übernommen werden.',
-            ]);
-        }
-        if ($carrierKind === DispoPositionMethodClassifier::KIND_FREE_POSITION) {
-            throw ValidationException::withMessages([
-                'position_ids' => 'Freie Preispositionen besitzen keine Spotproduktion und können nicht als Produktionszeile übernommen werden.',
-            ]);
-        }
         DispoPositionMethodClassifier::assertAdoptable($carrier);
 
         $base = match ($carrierKind) {
             DispoPositionMethodClassifier::KIND_SOCIAL_MEDIA => $this->socialMediaFromCalculationPosition($carrier, $sort),
+            DispoPositionMethodClassifier::KIND_OA_TKP => $this->oaTkpPositionFromCalculationPosition($carrier, $sort),
+            DispoPositionMethodClassifier::KIND_FREE_POSITION => $this->freePositionFromCalculationPosition($carrier, $sort),
             default => $this->spotPositionFromCalculationPosition($carrier, $sort),
         };
         $label = trim($line->label) !== ''
