@@ -434,15 +434,29 @@ class SpotProductionBlP502aTest extends TestCase
         })->assertSessionHasErrors('positions.0.production_lines');
         $this->assertSame(1, CalculationPositionProductionLine::query()->count());
 
-        // Festpreis: blockiert.
+        // PO-PRE-UAT-UX-03: Festpreis behält vorhandene Produktion.
         $this->updateFromStored($user, $calculation, function (array $p): array {
             $p['positions'][0]['pricing_settlement_mode'] = 'fixed_price';
             $p['positions'][0]['fixed_price_nn'] = '400.00';
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
+        $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('400.00', (string) $calculation->fresh()->positions()->value('fixed_price_nn'));
+        $this->assertSame('300.00', (string) $calculation->fresh()->positions()->value('production_nn_invest'));
+        $this->assertSame('700.00', (string) $calculation->fresh()->nn_invest);
+
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
+            $p['positions'][0]['pricing_settlement_mode'] = 'normal';
+            $p['positions'][0]['fixed_price_nn'] = null;
+
+            return $p;
+        })->assertRedirect();
+        $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('900.00', (string) $calculation->fresh()->nn_invest);
 
         // Trailer-Medium: blockiert.
+        $calculation = $calculation->fresh();
         $this->updateFromStored($user, $calculation, function (array $p) use ($calculation, $catalog): array {
             $p['positions'][0]['advertising_medium_id'] = $catalog['trailer']->id;
             $p['positions'][0]['length_seconds'] = 20;
@@ -461,7 +475,7 @@ class SpotProductionBlP502aTest extends TestCase
         $preview->assertStatus(422)->assertJsonValidationErrors(['positions.0.production_lines']);
 
         // Entfernen + Kalender: speicherbar, Zeilen weg.
-        $this->updateFromStored($user, $calculation, function (array $p): array {
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
             $p['positions'][0]['spot_method'] = 'calendar';
             $p['positions'][0]['time_ranges'] = [];
             $p['positions'][0]['plan_rows'] = [];

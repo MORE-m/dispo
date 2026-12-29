@@ -76,13 +76,13 @@ final class ProductionPriceResolver
 
         $field = "positions.{$positionIndex}.production_lines";
 
+        // PO-PRE-UAT-UX-03: Settlement Normal und Festpreis bleiben zulässig; Kalender bleibt OUT.
         if ($kind !== CalculationKind::SpotClassic
             || $mediumCode !== 'spot_classic'
             || $spotMethod !== SpotCalculationMethod::Average
-            || $settlement !== PricingSettlementMode::Normal
         ) {
             throw ValidationException::withMessages([
-                $field => 'Produktion ist nur für Werbespot (Spot Classic) mit der Kalkulationsart Durchschnitt (ohne Festpreis) möglich. '
+                $field => 'Produktion ist nur für Werbespot (Spot Classic) mit der Kalkulationsart Durchschnitt möglich. '
                     .'Bitte die Produktionszeilen entfernen oder die Auswahl ändern.',
             ]);
         }

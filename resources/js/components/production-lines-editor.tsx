@@ -105,8 +105,8 @@ export function ProductionLinesEditor({
                     data-test={`production-unsupported-${positionIndex}`}
                 >
                     Produktion ist nur für Spot Classic mit der Kalkulationsart
-                    Durchschnitt (ohne Festpreis) möglich. Entferne die
-                    Produktionszeilen oder ändere die Auswahl.
+                    Durchschnitt möglich. Entferne die Produktionszeilen oder
+                    ändere die Auswahl.
                 </p>
             ) : null}
 

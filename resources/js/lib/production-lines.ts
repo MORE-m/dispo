@@ -146,8 +146,8 @@ export function productionLinesPayload(
 }
 
 /**
- * Produktion nur für Medium-Code `spot_classic` × Durchschnitt (ohne Festpreis).
- * Erst/Letzt/Single haben kind=spot_classic, sind aber produktionsseitig OUT (PO-SPOT-SINGLE-1).
+ * Produktion nur für Medium-Code `spot_classic` × Durchschnitt.
+ * Festpreis ist zulässig (PO-PRE-UAT-UX-03); Kalender, Erst/Letzt/Single bleiben OUT.
  * Bestehende Zeilen bleiben bei anderen Auswahlen sichtbar; der Server blockiert, bis sie entfernt sind.
  */
 export function productionSupported(input: {
@@ -156,10 +156,12 @@ export function productionSupported(input: {
     methodKey: string | null | undefined;
     settlementMode: string | null | undefined;
 }): boolean {
+    const settlement = input.settlementMode ?? 'normal';
+
     return (
         (input.mediumKind ?? 'spot_classic') === 'spot_classic' &&
         (input.mediumCode ?? 'spot_classic') === 'spot_classic' &&
         input.methodKey === 'average' &&
-        (input.settlementMode ?? 'normal') === 'normal'
+        (settlement === 'normal' || settlement === 'fixed_price')
     );
 }

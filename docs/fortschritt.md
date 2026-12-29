@@ -1,6 +1,10 @@
 # Fortschritt V1
 
-Stand: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Merge und Staging-Abnahme: PR #330 gemergt; operative Staffel 2027 weiter offen.**
+Stand: 29. Dezember 2026 – **PO-PRE-UAT-UX-03 auf Feature-Branch: Live-Übersicht Produktion, Festpreis mit Produktion, Flugzeitraum-Ausnahme; Staffel 2027 aktiv, GLB-14 bis PO-Abnahme offen.**
+
+Der PO hat die tatsächliche Spotlängenindexstaffel 2027 auf Staging angelegt und aktiviert. Read-only-Prüfung und unabhängige Referenzrechnungen stimmen. UX-03 korrigiert die fehlende Produktionsanzeige in der rechten Kalkulationsübersicht, erlaubt Produktion bei Festpreis für Spot Classic × Durchschnitt und setzt die Zeitraum-Ausnahme direkt an den Flugzeitraum. Kein Merge, kein Staging-Deploy, keine Änderung der Staffelwerte. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/00-abschlussbericht.md`.
+
+Stand davor: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Merge und Staging-Abnahme: PR #330 gemergt; operative Staffel 2027 weiter offen.**
 
 PR [#330](https://github.com/MORE-m/dispo/pull/330) ist auf `main` gemergt
 (`ddcd7ed0`). Post-Merge-CI `52499669117` PASS. Staging läuft auf dem Merge-SHA

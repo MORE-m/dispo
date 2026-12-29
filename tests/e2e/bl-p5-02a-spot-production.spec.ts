@@ -185,6 +185,15 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await expect(
             page.locator('[data-test="preview-net-total"]').first(),
         ).toBeVisible({ timeout: 20_000 });
+        await expect(
+            page.locator('[data-test="summary-production-nn"]').first(),
+        ).toContainText('540,00');
+        await expect(
+            page.locator('[data-test="summary-position-production-0"]').first(),
+        ).toContainText('Spotproduktion A');
+        await expect(
+            page.locator('[data-test="summary-position-production-1"]').first(),
+        ).toContainText('Spotproduktion B');
 
         await page.locator('[data-test="wizard-save"]').click();
         await expect(page).toHaveURL(/\/kalkulationen\/\d+$/, {

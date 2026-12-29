@@ -129,7 +129,30 @@ test.describe('DISPO-UX-02 PERIOD Browserabnahme', () => {
         await expect(
             page.locator('[data-test="flight-period-start-0"]'),
         ).toHaveValue('');
+        await expect(
+            page.locator('[data-test="flight-period-end-0"]'),
+        ).toBeVisible();
         await screenshot(page, 'calc-new-exception-unchecked.png');
+
+        await exception.click();
+        await expect(
+            page.locator('[data-test="flight-period-start-0"]'),
+        ).toHaveCount(0);
+        await expect(
+            page.locator('[data-test="flight-period-end-0"]'),
+        ).toHaveCount(0);
+        await expect(
+            page.locator('[data-test="period-unknown-reason-0"]'),
+        ).toBeVisible();
+        await screenshot(page, 'calc-new-exception-checked.png');
+
+        await exception.click();
+        await expect(
+            page.locator('[data-test="flight-period-start-0"]'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="period-unknown-reason-0"]'),
+        ).toHaveCount(0);
     });
 
     test('A/T05: drei Positionen ergeben 01.03.–28.03.2027', async ({

@@ -491,6 +491,8 @@ type Totals = {
         nn_invest: string;
         /** BL-P5-02a: nur Anzeige; media_gross bleibt medienrein. */
         production_gross?: string;
+        production_nn_invest?: string;
+        media_nn_invest?: string;
         production_lines?: ProductionLineResult[];
         spot_count: number;
         average_second_price?: string | null;
@@ -2058,15 +2060,19 @@ export default function CalculationWizard({
                       const dynamicFieldValues = {
                           period_open: periodOpenForPayload,
                           position_flight_period:
-                              position.flight_period_start ||
-                              position.flight_period_end
-                                  ? {
-                                        start:
-                                            position.flight_period_start ||
-                                            null,
-                                        end: position.flight_period_end || null,
-                                    }
-                                  : null,
+                              periodUnknown
+                                  ? null
+                                  : position.flight_period_start ||
+                                      position.flight_period_end
+                                    ? {
+                                          start:
+                                              position.flight_period_start ||
+                                              null,
+                                          end:
+                                              position.flight_period_end ||
+                                              null,
+                                      }
+                                    : null,
                           ...Object.fromEntries(
                               customPositionTextFieldsFromSchema(
                                   schemaFieldsForPosition(
@@ -3482,6 +3488,8 @@ export default function CalculationWizard({
                     calculation_method_key: position.calculation_method_key,
                     planner_entries: position.planner_entries,
                     period_open: position.period_open,
+                    period_unknown_exception:
+                        position.period_unknown_exception === true,
                     flight_period_start: position.flight_period_start,
                     flight_period_end: position.flight_period_end,
                     starts_on: position.social_booster?.starts_on || null,
@@ -4098,17 +4106,19 @@ export default function CalculationWizard({
                                         > = {
                                             period_open: position.period_open,
                                             position_flight_period:
-                                                position.flight_period_start ||
-                                                position.flight_period_end
-                                                    ? {
-                                                          start:
-                                                              position.flight_period_start ||
-                                                              null,
-                                                          end:
-                                                              position.flight_period_end ||
-                                                              null,
-                                                      }
-                                                    : null,
+                                                position.period_unknown_exception
+                                                    ? null
+                                                    : position.flight_period_start ||
+                                                        position.flight_period_end
+                                                      ? {
+                                                            start:
+                                                                position.flight_period_start ||
+                                                                null,
+                                                            end:
+                                                                position.flight_period_end ||
+                                                                null,
+                                                        }
+                                                      : null,
                                             ...Object.fromEntries(
                                                 Object.entries(
                                                     position.custom_fields,
@@ -4642,80 +4652,6 @@ export default function CalculationWizard({
                                                                             ) : null}
                                                                         </>
                                                                     ) : null}
-                                                                    <FormField
-                                                                        label="Zeitraum steht ausnahmsweise noch nicht fest"
-                                                                        htmlFor={`period-unknown-${index}`}
-                                                                        hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
-                                                                    >
-                                                                        <Checkbox
-                                                                            id={`period-unknown-${index}`}
-                                                                            data-test={`period-unknown-exception-${index}`}
-                                                                            checked={
-                                                                                position.period_unknown_exception
-                                                                            }
-                                                                            disabled={
-                                                                                !canEdit ||
-                                                                                rulesIntegrityError !==
-                                                                                    null
-                                                                            }
-                                                                            onCheckedChange={(
-                                                                                checked,
-                                                                            ) =>
-                                                                                updatePosition(
-                                                                                    index,
-                                                                                    {
-                                                                                        // REV-01/05: Ausnahme bewusst; period_open steuert der Payload-Builder.
-                                                                                        period_unknown_exception:
-                                                                                            checked ===
-                                                                                            true,
-                                                                                        period_unknown_reason:
-                                                                                            checked ===
-                                                                                            true
-                                                                                                ? position.period_unknown_reason
-                                                                                                : '',
-                                                                                    },
-                                                                                )
-                                                                            }
-                                                                        />
-                                                                    </FormField>
-                                                                    {position.period_unknown_exception ? (
-                                                                        <FormField
-                                                                            label="Begründung zur Ausnahme"
-                                                                            htmlFor={`period-unknown-reason-${index}`}
-                                                                        >
-                                                                            <textarea
-                                                                                id={`period-unknown-reason-${index}`}
-                                                                                data-test={`period-unknown-reason-${index}`}
-                                                                                className={
-                                                                                    formTextareaClass
-                                                                                }
-                                                                                value={
-                                                                                    position.period_unknown_reason
-                                                                                }
-                                                                                disabled={
-                                                                                    !canEdit ||
-                                                                                    rulesIntegrityError !==
-                                                                                        null
-                                                                                }
-                                                                                rows={
-                                                                                    2
-                                                                                }
-                                                                                onChange={(
-                                                                                    event,
-                                                                                ) =>
-                                                                                    updatePosition(
-                                                                                        index,
-                                                                                        {
-                                                                                            period_unknown_reason:
-                                                                                                event
-                                                                                                    .target
-                                                                                                    .value,
-                                                                                        },
-                                                                                    )
-                                                                                }
-                                                                            />
-                                                                        </FormField>
-                                                                    ) : null}
                                                                 </div>
 
                                                                 <CalculationMethodSelector
@@ -4987,106 +4923,290 @@ export default function CalculationWizard({
                                                                 {positionRuntime.isFieldVisible(
                                                                     'position_flight_period',
                                                                 ) ? (
-                                                                    <FormField
-                                                                        label={
-                                                                            (positionFields.find(
-                                                                                (
-                                                                                    field,
-                                                                                ) =>
-                                                                                    field.key ===
+                                                                    <div className="space-y-3">
+                                                                        <FormField
+                                                                            label={
+                                                                                (positionFields.find(
+                                                                                    (
+                                                                                        field,
+                                                                                    ) =>
+                                                                                        field.key ===
+                                                                                        'position_flight_period',
+                                                                                )
+                                                                                    ?.label ??
+                                                                                    'Flugzeitraum') +
+                                                                                (!position.period_unknown_exception &&
+                                                                                positionRuntime.isFieldRequired(
                                                                                     'position_flight_period',
-                                                                            )
-                                                                                ?.label ??
-                                                                                'Flugzeitraum') +
-                                                                            (positionRuntime.isFieldRequired(
-                                                                                'position_flight_period',
-                                                                            )
-                                                                                ? ' *'
-                                                                                : '')
-                                                                        }
-                                                                        htmlFor={`flight-start-${index}`}
-                                                                        hint={
-                                                                            positionFields.find(
-                                                                                (
-                                                                                    field,
-                                                                                ) =>
-                                                                                    field.key ===
-                                                                                    'position_flight_period',
-                                                                            )
-                                                                                ?.help_text ??
-                                                                            undefined
-                                                                        }
-                                                                    >
-                                                                        <div className="grid grid-cols-2 gap-2">
-                                                                            <Input
-                                                                                id={`flight-start-${index}`}
-                                                                                type="date"
-                                                                                value={
-                                                                                    position.flight_period_start
+                                                                                )
+                                                                                    ? ' *'
+                                                                                    : '')
+                                                                            }
+                                                                            htmlFor={`flight-start-${index}`}
+                                                                            hint={
+                                                                                positionFields.find(
+                                                                                    (
+                                                                                        field,
+                                                                                    ) =>
+                                                                                        field.key ===
+                                                                                        'position_flight_period',
+                                                                                )
+                                                                                    ?.help_text ??
+                                                                                undefined
+                                                                            }
+                                                                        >
+                                                                            {!position.period_unknown_exception ? (
+                                                                                <div className="grid grid-cols-2 gap-2">
+                                                                                    <Input
+                                                                                        id={`flight-start-${index}`}
+                                                                                        type="date"
+                                                                                        value={
+                                                                                            position.flight_period_start
+                                                                                        }
+                                                                                        disabled={
+                                                                                            !canEdit ||
+                                                                                            rulesIntegrityError !==
+                                                                                                null
+                                                                                        }
+                                                                                        data-test={`flight-period-start-${index}`}
+                                                                                        onChange={(
+                                                                                            event,
+                                                                                        ) =>
+                                                                                            updatePosition(
+                                                                                                index,
+                                                                                                {
+                                                                                                    flight_period_start:
+                                                                                                        event
+                                                                                                            .target
+                                                                                                            .value,
+                                                                                                    period_open:
+                                                                                                        !(
+                                                                                                            event
+                                                                                                                .target
+                                                                                                                .value &&
+                                                                                                            position.flight_period_end
+                                                                                                        ),
+                                                                                                },
+                                                                                            )
+                                                                                        }
+                                                                                    />
+                                                                                    <Input
+                                                                                        id={`flight-end-${index}`}
+                                                                                        type="date"
+                                                                                        value={
+                                                                                            position.flight_period_end
+                                                                                        }
+                                                                                        disabled={
+                                                                                            !canEdit ||
+                                                                                            rulesIntegrityError !==
+                                                                                                null
+                                                                                        }
+                                                                                        data-test={`flight-period-end-${index}`}
+                                                                                        onChange={(
+                                                                                            event,
+                                                                                        ) =>
+                                                                                            updatePosition(
+                                                                                                index,
+                                                                                                {
+                                                                                                    flight_period_end:
+                                                                                                        event
+                                                                                                            .target
+                                                                                                            .value,
+                                                                                                    period_open:
+                                                                                                        !(
+                                                                                                            position.flight_period_start &&
+                                                                                                            event
+                                                                                                                .target
+                                                                                                                .value
+                                                                                                        ),
+                                                                                                },
+                                                                                            )
+                                                                                        }
+                                                                                    />
+                                                                                </div>
+                                                                            ) : (
+                                                                                <p
+                                                                                    className="text-muted-foreground text-sm"
+                                                                                    data-test={`flight-period-hidden-${index}`}
+                                                                                >
+                                                                                    Flugzeitraum
+                                                                                    ausgeblendet,
+                                                                                    weil der
+                                                                                    Zeitraum
+                                                                                    ausnahmsweise
+                                                                                    noch nicht
+                                                                                    feststeht.
+                                                                                </p>
+                                                                            )}
+                                                                        </FormField>
+                                                                        <FormField
+                                                                            label="Zeitraum steht ausnahmsweise noch nicht fest"
+                                                                            htmlFor={`period-unknown-${index}`}
+                                                                            hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
+                                                                        >
+                                                                            <Checkbox
+                                                                                id={`period-unknown-${index}`}
+                                                                                data-test={`period-unknown-exception-${index}`}
+                                                                                checked={
+                                                                                    position.period_unknown_exception
                                                                                 }
                                                                                 disabled={
                                                                                     !canEdit ||
                                                                                     rulesIntegrityError !==
                                                                                         null
                                                                                 }
-                                                                                data-test={`flight-period-start-${index}`}
-                                                                                onChange={(
-                                                                                    event,
+                                                                                onCheckedChange={(
+                                                                                    checked,
                                                                                 ) =>
                                                                                     updatePosition(
                                                                                         index,
                                                                                         {
-                                                                                            flight_period_start:
-                                                                                                event
-                                                                                                    .target
-                                                                                                    .value,
+                                                                                            // REV-01/05: Ausnahme bewusst; period_open steuert der Payload-Builder.
+                                                                                            period_unknown_exception:
+                                                                                                checked ===
+                                                                                                true,
+                                                                                            period_unknown_reason:
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? position.period_unknown_reason
+                                                                                                    : '',
                                                                                             period_open:
-                                                                                                !(
-                                                                                                    event
-                                                                                                        .target
-                                                                                                        .value &&
-                                                                                                    position.flight_period_end
-                                                                                                ),
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? true
+                                                                                                    : !(
+                                                                                                          position.flight_period_start &&
+                                                                                                          position.flight_period_end
+                                                                                                      ),
                                                                                         },
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <Input
-                                                                                id={`flight-end-${index}`}
-                                                                                type="date"
-                                                                                value={
-                                                                                    position.flight_period_end
+                                                                        </FormField>
+                                                                        {position.period_unknown_exception ? (
+                                                                            <FormField
+                                                                                label="Begründung zur Ausnahme"
+                                                                                htmlFor={`period-unknown-reason-${index}`}
+                                                                            >
+                                                                                <textarea
+                                                                                    id={`period-unknown-reason-${index}`}
+                                                                                    data-test={`period-unknown-reason-${index}`}
+                                                                                    className={
+                                                                                        formTextareaClass
+                                                                                    }
+                                                                                    value={
+                                                                                        position.period_unknown_reason
+                                                                                    }
+                                                                                    disabled={
+                                                                                        !canEdit ||
+                                                                                        rulesIntegrityError !==
+                                                                                            null
+                                                                                    }
+                                                                                    rows={
+                                                                                        2
+                                                                                    }
+                                                                                    onChange={(
+                                                                                        event,
+                                                                                    ) =>
+                                                                                        updatePosition(
+                                                                                            index,
+                                                                                            {
+                                                                                                period_unknown_reason:
+                                                                                                    event
+                                                                                                        .target
+                                                                                                        .value,
+                                                                                            },
+                                                                                        )
+                                                                                    }
+                                                                                />
+                                                                            </FormField>
+                                                                        ) : null}
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="space-y-3">
+                                                                        <FormField
+                                                                            label="Zeitraum steht ausnahmsweise noch nicht fest"
+                                                                            htmlFor={`period-unknown-${index}`}
+                                                                            hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
+                                                                        >
+                                                                            <Checkbox
+                                                                                id={`period-unknown-${index}`}
+                                                                                data-test={`period-unknown-exception-${index}`}
+                                                                                checked={
+                                                                                    position.period_unknown_exception
                                                                                 }
                                                                                 disabled={
                                                                                     !canEdit ||
                                                                                     rulesIntegrityError !==
                                                                                         null
                                                                                 }
-                                                                                data-test={`flight-period-end-${index}`}
-                                                                                onChange={(
-                                                                                    event,
+                                                                                onCheckedChange={(
+                                                                                    checked,
                                                                                 ) =>
                                                                                     updatePosition(
                                                                                         index,
                                                                                         {
-                                                                                            flight_period_end:
-                                                                                                event
-                                                                                                    .target
-                                                                                                    .value,
+                                                                                            period_unknown_exception:
+                                                                                                checked ===
+                                                                                                true,
+                                                                                            period_unknown_reason:
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? position.period_unknown_reason
+                                                                                                    : '',
                                                                                             period_open:
-                                                                                                !(
-                                                                                                    position.flight_period_start &&
-                                                                                                    event
-                                                                                                        .target
-                                                                                                        .value
-                                                                                                ),
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? true
+                                                                                                    : !(
+                                                                                                          position.flight_period_start &&
+                                                                                                          position.flight_period_end
+                                                                                                      ),
                                                                                         },
                                                                                     )
                                                                                 }
                                                                             />
-                                                                        </div>
-                                                                    </FormField>
-                                                                ) : null}
+                                                                        </FormField>
+                                                                        {position.period_unknown_exception ? (
+                                                                            <FormField
+                                                                                label="Begründung zur Ausnahme"
+                                                                                htmlFor={`period-unknown-reason-${index}`}
+                                                                            >
+                                                                                <textarea
+                                                                                    id={`period-unknown-reason-${index}`}
+                                                                                    data-test={`period-unknown-reason-${index}`}
+                                                                                    className={
+                                                                                        formTextareaClass
+                                                                                    }
+                                                                                    value={
+                                                                                        position.period_unknown_reason
+                                                                                    }
+                                                                                    disabled={
+                                                                                        !canEdit ||
+                                                                                        rulesIntegrityError !==
+                                                                                            null
+                                                                                    }
+                                                                                    rows={
+                                                                                        2
+                                                                                    }
+                                                                                    onChange={(
+                                                                                        event,
+                                                                                    ) =>
+                                                                                        updatePosition(
+                                                                                            index,
+                                                                                            {
+                                                                                                period_unknown_reason:
+                                                                                                    event
+                                                                                                        .target
+                                                                                                        .value,
+                                                                                            },
+                                                                                        )
+                                                                                    }
+                                                                                />
+                                                                            </FormField>
+                                                                        ) : null}
+                                                                    </div>
+                                                                )}
 
                                                                 {!isTkpPosition(
                                                                     position,

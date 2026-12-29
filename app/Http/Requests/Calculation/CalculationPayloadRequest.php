@@ -1491,6 +1491,14 @@ class CalculationPayloadRequest extends FormRequest
             if (! is_array($position)) {
                 continue;
             }
+            $exception = filter_var(
+                $position['period_unknown_exception'] ?? false,
+                FILTER_VALIDATE_BOOLEAN,
+            );
+            if ($exception) {
+                continue;
+            }
+
             $flight = $position['dynamic_field_values']['position_flight_period'] ?? null;
             $flightError = $this->periodCompletenessError($flight);
             if ($flightError !== null) {
@@ -1557,8 +1565,41 @@ class CalculationPayloadRequest extends FormRequest
                 is_array($inputPositions) ? $inputPositions : [],
                 $payload['positions'],
             );
+            $payload['positions'] = $this->neutralizeUnknownFlightPeriods($payload['positions']);
         }
 
         return $payload;
+    }
+
+    /**
+     * PO-PRE-UAT-UX-03: ausgeblendete Flugdaten bei Zeitraum-Ausnahme nicht als gesetzten Zeitraum behandeln.
+     *
+     * @param  array<int|string, mixed>  $positions
+     * @return array<int|string, mixed>
+     */
+    private function neutralizeUnknownFlightPeriods(array $positions): array
+    {
+        foreach ($positions as $index => $position) {
+            if (! is_array($position)) {
+                continue;
+            }
+
+            $exception = filter_var(
+                $position['period_unknown_exception'] ?? false,
+                FILTER_VALIDATE_BOOLEAN,
+            );
+            if (! $exception) {
+                continue;
+            }
+
+            $dynamic = is_array($position['dynamic_field_values'] ?? null)
+                ? $position['dynamic_field_values']
+                : [];
+            $dynamic['period_open'] = true;
+            $dynamic['position_flight_period'] = null;
+            $positions[$index]['dynamic_field_values'] = $dynamic;
+        }
+
+        return $positions;
     }
 }

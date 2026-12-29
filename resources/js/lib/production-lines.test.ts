@@ -83,13 +83,21 @@ describe('production-lines', () => {
         );
     });
 
-    it('unterstützt Produktion nur für Medium-Code spot_classic × Durchschnitt ohne Festpreis', () => {
+    it('unterstützt Produktion für Medium-Code spot_classic × Durchschnitt inklusive Festpreis', () => {
         expect(
             productionSupported({
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_classic',
                 methodKey: 'average',
                 settlementMode: 'normal',
+            }),
+        ).toBe(true);
+        expect(
+            productionSupported({
+                mediumKind: 'spot_classic',
+                mediumCode: 'spot_classic',
+                methodKey: 'average',
+                settlementMode: 'fixed_price',
             }),
         ).toBe(true);
         expect(
@@ -127,7 +135,7 @@ describe('production-lines', () => {
             productionSupported({
                 mediumKind: 'spot_classic',
                 mediumCode: 'spot_classic',
-                methodKey: 'average',
+                methodKey: 'calendar',
                 settlementMode: 'fixed_price',
             }),
         ).toBe(false);
