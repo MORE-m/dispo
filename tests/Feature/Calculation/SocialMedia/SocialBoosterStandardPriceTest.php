@@ -303,6 +303,10 @@ class SocialBoosterStandardPriceTest extends TestCase
         $order = app(DispoOrderWriter::class)->createFromCalculation($calc, [(int) $stored->id], $ctx['user'])->order;
         $snap = $order->positions()->where('line_role', 'media')->firstOrFail();
         $this->assertSame('800.00', (string) $snap->media_gross);
-        $this->assertSame($expectedNn, (string) $snap->nn_invest);
+        // Trägerzeile bleibt medienrein; Produktion 200+100+250 steht auf den S-Zeilen.
+        $this->assertSame('950.00', (string) $snap->nn_invest);
+        $productionNn = $order->productionLines()->orderBy('sort')->pluck('nn_invest')->map(fn ($value): string => (string) $value)->all();
+        $this->assertSame(['200.00', '100.00', '250.00'], $productionNn);
+        $this->assertSame($expectedNn, (string) $order->nn_invest);
     }
 }
