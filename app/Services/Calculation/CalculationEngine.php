@@ -17,7 +17,7 @@ use App\Enums\SpotCalculationMethod;
 final class CalculationEngine
 {
     /** BL-P5-01a: Längenindex-Faktor 100 = kein Indexeinfluss (Trailer / SWF-001). */
-    private const NO_LENGTH_INDEX = 100;
+    private const NO_LENGTH_INDEX = '100.0000';
 
     public function __construct(
         private readonly SpecialApprovalAssessor $assessor = new SpecialApprovalAssessor,
@@ -476,24 +476,31 @@ final class CalculationEngine
     /**
      * SPT-009 Spotlängenindex nur für Spot Classic.
      * SWF-Längenprofile (Average + Calendar): nie Index, immer 100 (PO-SWF-CALENDAR-1).
+     * Operative Indexwerte kommen ausschließlich aus der gebundenen Staffel (PO-SPOT-INDEX-1).
      */
-    private function lengthIndexFor(PositionInput $position, int $lengthSeconds): int
+    private function lengthIndexFor(PositionInput $position, int $lengthSeconds): string
     {
         if ($position->usesAverageLengthWithoutIndex()) {
             return self::NO_LENGTH_INDEX;
         }
 
-        return $position->lengthIndex ?? SpotLengthIndex::forSeconds($lengthSeconds);
+        if ($position->lengthIndex === null) {
+            throw new \InvalidArgumentException(
+                'Für indexpflichtige Spotpositionen muss der Spotlängenindex serverseitig aufgelöst sein.',
+            );
+        }
+
+        return LengthIndexValue::normalize($position->lengthIndex);
     }
 
     private function lengthSpotPrice(
         string $secondPrice,
         int $lengthSeconds,
-        int $index,
+        int|string $index,
         string $surchargePercent,
         int $spotCount,
     ): string {
-        $lengthFactor = Decimal::div((string) $index, '100');
+        $lengthFactor = Decimal::div(LengthIndexValue::normalize($index), '100');
         $surchargeFactor = Decimal::add('1', Decimal::percentFactor($surchargePercent));
 
         return Decimal::mulMany([
@@ -539,8 +546,8 @@ final class CalculationEngine
     /**
      * @return array{
      *     strategy: ComponentCalculationStrategy|null,
-     *     position_index: int,
-     *     components: list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int}>
+     *     position_index: string,
+     *     components: list<array{role: string, label: string, length_seconds: int, sort: int, length_index: string}>
      * }
      */
     private function resolveComponentPlan(PositionInput $position): array
@@ -597,7 +604,15 @@ final class CalculationEngine
 
         $components = [];
         foreach ($position->components as $component) {
-            $componentIndex = $position->usesAverageLengthWithoutIndex() ? self::NO_LENGTH_INDEX : ($component->lengthIndex ?? SpotLengthIndex::forSeconds($component->lengthSeconds));
+            if ($position->usesAverageLengthWithoutIndex()) {
+                $componentIndex = self::NO_LENGTH_INDEX;
+            } elseif ($component->lengthIndex !== null) {
+                $componentIndex = LengthIndexValue::normalize($component->lengthIndex);
+            } else {
+                throw new \InvalidArgumentException(
+                    'Für indexpflichtige Spotkomponenten muss der Spotlängenindex serverseitig aufgelöst sein.',
+                );
+            }
             $components[] = [
                 'role' => $component->role->value,
                 'label' => $component->label,
@@ -620,11 +635,11 @@ final class CalculationEngine
     /**
      * @param  array{
      *     strategy: ComponentCalculationStrategy|null,
-     *     position_index: int,
+     *     position_index: int|string,
      *     components: list<array<string, mixed>>
      * }  $resolved
      * @param  array<int, string>  $componentGrosses
-     * @return list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int, media_gross: string}>
+     * @return list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int|string, media_gross: string}>
      */
     private function componentResults(array $resolved, array $componentGrosses): array
     {
@@ -641,7 +656,7 @@ final class CalculationEngine
                     'label' => (string) $component['label'],
                     'length_seconds' => (int) $component['length_seconds'],
                     'sort' => (int) $component['sort'],
-                    'length_index' => (int) $component['length_index'],
+                    'length_index' => LengthIndexValue::expose($component['length_index']) ?? 100,
                     // Gemeinsames Brutto liegt am Positionsbrutto; Komponenten zeigen keine Einzelbeträge.
                     'media_gross' => '',
                 ];
@@ -657,7 +672,7 @@ final class CalculationEngine
                 'label' => (string) $component['label'],
                 'length_seconds' => (int) $component['length_seconds'],
                 'sort' => (int) $component['sort'],
-                'length_index' => (int) $component['length_index'],
+                'length_index' => LengthIndexValue::expose($component['length_index']) ?? 100,
                 'media_gross' => Decimal::roundMoney($componentGrosses[$offset] ?? '0'),
             ];
         }
@@ -793,7 +808,7 @@ final class CalculationEngine
      * @param  list<array{hour: int, day_group: string, spot_count: int, second_price: string, line_gross: string}>  $rowResults
      * @param  list<array{start_hour: int, end_hour_exclusive: int, day_group: string, spot_count: int, average_second_price: string, range_gross: string, hours: list<int>, swf_schedule_id?: int, swf_schedule_name?: string|null, swf_schedule_deviates?: bool}>  $timeRanges
      * @param  list<array{date: string, hour: int, end_hour_exclusive?: int|null, day_group: string, spot_count: int, second_price: string, line_gross: string, swf_schedule_id?: int|null, swf_schedule_name?: string|null, swf_schedule_deviates?: bool}>  $plannerEntries
-     * @param  list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int, media_gross: string}>  $components
+     * @param  list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int|string, media_gross: string}>  $components
      */
     private function finalizePosition(
         PositionInput $position,
@@ -801,7 +816,7 @@ final class CalculationEngine
         array $orderDiscounts,
         string $mediaGrossInternal,
         int $spotCount,
-        int $index,
+        int|string $index,
         array $rowResults,
         string $averageSecondPrice,
         array $timeRanges = [],
@@ -843,7 +858,7 @@ final class CalculationEngine
                 nnInvest: Decimal::roundMoney(Decimal::add($nnInvest, $production['nn'])),
                 effectiveDiscountPercent: $factors['effectiveDiscountPercent'],
                 spotCount: $spotCount,
-                lengthIndex: $index,
+                lengthIndex: LengthIndexValue::expose($index) ?? 100,
                 rows: $rowResults,
                 averageSecondPrice: Decimal::roundPrice($averageSecondPrice),
                 timeRanges: $timeRanges,
@@ -916,7 +931,7 @@ final class CalculationEngine
             nnInvest: Decimal::roundMoney(Decimal::add($nnInternal, $production['nn'])),
             effectiveDiscountPercent: Decimal::roundPrice($effectiveDiscount),
             spotCount: $spotCount,
-            lengthIndex: $index,
+            lengthIndex: LengthIndexValue::expose($index) ?? 100,
             rows: $rowResults,
             averageSecondPrice: Decimal::roundPrice($averageSecondPrice),
             timeRanges: $timeRanges,

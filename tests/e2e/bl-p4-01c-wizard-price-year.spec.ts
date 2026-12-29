@@ -56,8 +56,10 @@ use App\\Enums\\PriceListStatus;
 use App\\Models\\Inventory;
 use App\\Models\\PriceList;
 use App\\Models\\PriceListItem;
+use App\\Support\\E2E\\E2ESpotLengthIndexFixture;
 use App\\Support\\PriceList\\PriceListCalendar;
 $year = PriceListCalendar::currentYear() + 1;
+E2ESpotLengthIndexFixture::ensureStandard($year);
 $version = 'e2e-next';
 foreach (Inventory::query()->where('is_active', true)->get() as $inventory) {
     $existing = PriceList::query()

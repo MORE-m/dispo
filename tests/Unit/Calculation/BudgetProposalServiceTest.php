@@ -74,6 +74,7 @@ class BudgetProposalServiceTest extends TestCase
             totalSpotCount: 0,
             spotMethod: SpotCalculationMethod::Average,
             rows: $rows,
+            lengthIndex: 100,
         );
     }
 }

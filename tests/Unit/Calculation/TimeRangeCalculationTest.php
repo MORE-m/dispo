@@ -7,6 +7,7 @@ use App\Enums\SpotCalculationMethod;
 use App\Services\Calculation\CalculationEngine;
 use App\Services\Calculation\PlanRowInput;
 use App\Services\Calculation\PositionInput;
+use App\Services\Calculation\SpotLengthIndex;
 use App\Services\Calculation\TimeRangeInput;
 use Tests\TestCase;
 
@@ -153,6 +154,7 @@ class TimeRangeCalculationTest extends TestCase
             spotMethod: SpotCalculationMethod::Average,
             rows: $rows,
             timeRanges: $ranges,
+            lengthIndex: SpotLengthIndex::forSecondsOperational2026($lengthSeconds),
         );
     }
 
@@ -174,6 +176,7 @@ class TimeRangeCalculationTest extends TestCase
             totalSpotCount: $totalSpotCount,
             spotMethod: SpotCalculationMethod::Average,
             rows: $rows,
+            lengthIndex: SpotLengthIndex::forSecondsOperational2026($lengthSeconds),
         );
     }
 

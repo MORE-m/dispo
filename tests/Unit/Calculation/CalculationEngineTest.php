@@ -14,11 +14,11 @@ class CalculationEngineTest extends TestCase
 {
     public function test_spt_009_length_index_staffel(): void
     {
-        $this->assertSame(110, SpotLengthIndex::forSeconds(15));
-        $this->assertSame(105, SpotLengthIndex::forSeconds(20));
-        $this->assertSame(100, SpotLengthIndex::forSeconds(30));
-        $this->assertSame(95, SpotLengthIndex::forSeconds(46));
-        $this->assertSame(95, SpotLengthIndex::forSeconds(100));
+        $this->assertSame(110, SpotLengthIndex::forSecondsOperational2026(15));
+        $this->assertSame(105, SpotLengthIndex::forSecondsOperational2026(20));
+        $this->assertSame(100, SpotLengthIndex::forSecondsOperational2026(30));
+        $this->assertSame(95, SpotLengthIndex::forSecondsOperational2026(46));
+        $this->assertSame(95, SpotLengthIndex::forSecondsOperational2026(100));
     }
 
     public function test_com_001_consecutive_discounts_are_nineteen_percent(): void
@@ -54,6 +54,7 @@ class CalculationEngineTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')],
+            lengthIndex: 100,
         );
 
         $totals = $engine->calculate([$eligible, $blocked], '0', null, null);
@@ -81,6 +82,7 @@ class CalculationEngineTest extends TestCase
             totalSpotCount: 5,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(10, DayGroup::MoFr, 0, '0.8000')],
+            lengthIndex: 105,
         );
 
         $totals = $engine->calculate([$hamburg, $rock], '0', '400.00', '5');
@@ -153,10 +155,10 @@ class CalculationEngineTest extends TestCase
         $engine = new CalculationEngine;
         $rows = [new PlanRowInput(8, DayGroup::MoFr, 0, '1.0000')];
         $withSnapshot = $this->position($rows, lengthSeconds: 30, lengthIndex: 110);
-        $withoutSnapshot = $this->position($rows, lengthSeconds: 30, lengthIndex: null);
+        $fresh = $this->position($rows, lengthSeconds: 30, lengthIndex: 100);
 
         $snapshotResult = $engine->calculatePosition($withSnapshot, '0');
-        $freshResult = $engine->calculatePosition($withoutSnapshot, '0');
+        $freshResult = $engine->calculatePosition($fresh, '0');
 
         $this->assertSame(110, $snapshotResult->lengthIndex);
         $this->assertSame(100, $freshResult->lengthIndex);
@@ -189,7 +191,7 @@ class CalculationEngineTest extends TestCase
             totalSpotCount: $totalSpotCount,
             spotMethod: SpotCalculationMethod::Average,
             rows: $rows,
-            lengthIndex: $lengthIndex,
+            lengthIndex: $lengthIndex ?? SpotLengthIndex::forSecondsOperational2026($lengthSeconds),
         );
     }
 }

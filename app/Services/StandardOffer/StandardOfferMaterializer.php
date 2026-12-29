@@ -142,7 +142,7 @@ final class StandardOfferMaterializer
                             'label' => (string) $component['label'],
                             'length_seconds' => (int) $component['length_seconds'],
                             'sort' => (int) $component['sort'],
-                            'length_index' => (int) $component['length_index'],
+                            'length_index' => $component['length_index'],
                             'media_gross' => (string) $component['media_gross'],
                         ];
                     },

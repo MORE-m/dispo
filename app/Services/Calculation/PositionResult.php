@@ -13,7 +13,7 @@ final readonly class PositionResult
      * @param  list<array{date: string, hour: int, end_hour_exclusive?: int|null, day_group: string, spot_count: int, second_price: string, line_gross: string, swf_schedule_id?: int|null, swf_schedule_name?: string|null, swf_schedule_deviates?: bool}>  $plannerEntries
      * @param  list<array{type: string, label: string, percent: string, amount: string, remaining: string}>  $positionDiscounts
      * @param  list<array{type: string, label: string, percent: string, amount: string, remaining: string}>  $orderDiscounts
-     * @param  list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int, media_gross: string}>  $components
+     * @param  list<array{role: string, label: string, length_seconds: int, sort: int, length_index: int|string, media_gross: string}>  $components
      * @param  list<ProductionLineResult>  $productionLines  BL-P5-02a: Produktionszeilen; `nnInvest` enthält deren N/N, `mediaGross` und die Medien-Rabattfelder bleiben medienrein.
      */
     public function __construct(
@@ -26,7 +26,7 @@ final readonly class PositionResult
         public string $nnInvest,
         public string $effectiveDiscountPercent,
         public int $spotCount,
-        public int $lengthIndex,
+        public int|string $lengthIndex,
         public array $rows,
         public ?string $averageSecondPrice = null,
         public array $timeRanges = [],
@@ -55,6 +55,8 @@ final readonly class PositionResult
          * @var array{method: string, tkp?: array<string, mixed>}|null
          */
         public ?array $methodResult = null,
+        /** @var array<string, mixed>|null */
+        public ?array $lengthIndexMeta = null,
     ) {}
 
     /**
@@ -80,7 +82,7 @@ final readonly class PositionResult
             'nn_invest' => $this->nnInvest,
             'effective_discount_percent' => $this->effectiveDiscountPercent,
             'spot_count' => $this->spotCount,
-            'length_index' => $this->lengthIndex,
+            'length_index' => LengthIndexValue::expose($this->lengthIndex),
             'average_second_price' => $this->averageSecondPrice,
             'rows' => $this->rows,
             'time_ranges' => $this->timeRanges,
@@ -104,6 +106,7 @@ final readonly class PositionResult
             ),
             // Additive; bestehende Clients ignorieren unbekannte Keys.
             'method_result' => $this->methodResult,
+            'length_index_meta' => $this->lengthIndexMeta,
         ];
     }
 }

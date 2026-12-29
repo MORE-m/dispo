@@ -45,7 +45,7 @@ class SwfTrailerCalculationTest extends TestCase
 
     public function test_spot_classic_with_same_input_keeps_length_index(): void
     {
-        $spot = $this->trailer(20, '30', 10, '2.0000', profile: EngineProfileRegistry::PROFILE_SPOT_CLASSIC);
+        $spot = $this->trailer(20, '30', 10, '2.0000', lengthIndex: 105, profile: EngineProfileRegistry::PROFILE_SPOT_CLASSIC);
 
         $result = (new CalculationEngine)->calculatePosition($spot, '0');
 

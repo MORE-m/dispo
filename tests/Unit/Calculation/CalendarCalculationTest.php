@@ -83,6 +83,7 @@ class CalendarCalculationTest extends TestCase
             spotMethod: SpotCalculationMethod::Calendar,
             rows: [],
             plannerEntries: $entries,
+            lengthIndex: 100,
         );
     }
 }

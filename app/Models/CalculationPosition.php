@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\LengthIndexCast;
 use App\Enums\CalculationKind;
 use App\Enums\PricingSettlementMode;
 use App\Enums\SpotCalculationMethod;
@@ -57,6 +58,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read Collection<int, CalculationPositionOaPlatformAllocation> $oaPlatformAllocations
  * @property-read Collection<int, CalculationPositionOaTargetingSelection> $oaTargetingSelections
  * @property int $length_seconds
+ * @property int|string|null $length_index
+ * @property int|null $spot_length_index_schedule_id
+ * @property int|null $spot_length_index_year
+ * @property string|null $spot_length_index_scope
+ * @property int|null $spot_length_index_version
  * @property string|null $component_calculation_strategy
  * @property SpotComponentProfile|null $component_profile
  * @property string $position_discount_percent
@@ -115,6 +121,10 @@ class CalculationPosition extends Model
         'needs_spot_redistribution',
         'average_second_price',
         'length_index',
+        'spot_length_index_schedule_id',
+        'spot_length_index_year',
+        'spot_length_index_scope',
+        'spot_length_index_version',
         'surcharge_percent',
         'position_discount_percent',
         'ae_percent',
@@ -147,7 +157,10 @@ class CalculationPosition extends Model
             'spot_method' => SpotCalculationMethod::class,
             'component_profile' => SpotComponentProfile::class,
             'average_second_price' => 'decimal:4',
-            'length_index' => 'integer',
+            'length_index' => LengthIndexCast::class,
+            'spot_length_index_schedule_id' => 'integer',
+            'spot_length_index_year' => 'integer',
+            'spot_length_index_version' => 'integer',
             'surcharge_percent' => 'decimal:4',
             'position_discount_percent' => 'decimal:4',
             'ae_percent' => 'decimal:4',

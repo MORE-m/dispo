@@ -21,7 +21,7 @@ type ComponentResult = {
     label: string;
     length_seconds: number;
     sort?: number;
-    length_index?: number | null;
+    length_index?: number | string | null;
     media_gross?: string | null;
 };
 
@@ -47,7 +47,7 @@ type SpotComponentsSectionProps = {
     unitCount?: number;
     positionMediaGross?: string | null;
     componentResults?: ComponentResult[];
-    lengthIndex?: number | null;
+    lengthIndex?: number | string | null;
     errors?: Record<string, string[]>;
     onChange: (components: SpotComponentDraft[]) => void;
     onDeactivate: () => void;

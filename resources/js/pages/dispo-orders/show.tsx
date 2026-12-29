@@ -192,7 +192,7 @@ type OrderPosition = {
         label: string;
         length_seconds: number;
         sort?: number;
-        length_index?: number | null;
+        length_index?: number | string | null;
         media_gross?: string | null;
     }>;
     total_spot_count: number;

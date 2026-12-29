@@ -30,6 +30,7 @@ final class CatalogResolver
     public function __construct(
         private readonly CalculationMethodFreezeResolver $freezeResolver = new CalculationMethodFreezeResolver,
         private readonly CalculationPositionMethodKeyNormalizer $methodKeyNormalizer = new CalculationPositionMethodKeyNormalizer,
+        private readonly SpotLengthIndexResolver $spotLengthIndexes = new SpotLengthIndexResolver,
     ) {}
 
     /**
@@ -345,6 +346,8 @@ final class CatalogResolver
             ]);
         }
 
+        $this->assertLiveSpotLengthIndexBookable($freeze, $priceList, $inventory);
+
         [$rows, $timeRanges, $plannerEntries, $totalSpotCount, $needsRedistribution] = $this->resolvePlan(
             $position,
             $priceList,
@@ -561,6 +564,8 @@ final class CatalogResolver
             ]);
         }
 
+        $this->assertLiveSpotLengthIndexBookable($freeze, $priceList, $inventory);
+
         [$rows, $timeRanges, $plannerEntries, $totalSpotCount, $needsRedistribution] = $this->resolvePlan(
             $position,
             $priceList,
@@ -683,6 +688,8 @@ final class CatalogResolver
                 ),
             ]);
         }
+
+        $this->assertLiveSpotLengthIndexBookable($freeze, $priceList, $inventory);
 
         [$rows, $timeRanges, $plannerEntries, $totalSpotCount, $needsRedistribution] = $this->resolvePlan(
             $position,
@@ -896,6 +903,24 @@ final class CatalogResolver
     private function livePriceYearFromPayload(array $position): int
     {
         return PriceListYearSelection::resolveYearFromPayload($position);
+    }
+
+    private function assertLiveSpotLengthIndexBookable(
+        CalculationMethodFreezeDescriptor $freeze,
+        PriceList $priceList,
+        Inventory $inventory,
+        string $field = 'positions',
+    ): void {
+        if ($freeze->engineProfileKey !== EngineProfileRegistry::PROFILE_SPOT_CLASSIC) {
+            return;
+        }
+
+        $this->spotLengthIndexes->resolveActive(
+            (int) $priceList->year,
+            (int) $inventory->id,
+            (string) $inventory->name,
+            $field,
+        );
     }
 
     /**
@@ -1694,6 +1719,8 @@ final class CatalogResolver
                 'budget_wish_inventory_ids' => 'Allonge ist für die Budgetplanung nicht freigegeben.',
             ]);
         }
+
+        $this->assertLiveSpotLengthIndexBookable($freeze, $priceList, $inventory, 'budget_wish_inventory_ids');
 
         return [
             'inventory' => $inventory,

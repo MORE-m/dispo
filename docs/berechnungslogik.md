@@ -44,6 +44,8 @@ pflegbaren Preise.
 
 ## Spotlängenindex
 
+Die Initialstaffel 2026 bleibt:
+
 | Tatsächliche Gesamtlänge | Index |
 |---:|---:|
 | 1–15 Sekunden | 110 |
@@ -51,15 +53,26 @@ pflegbaren Preise.
 | 25–34 Sekunden | 100 |
 | ab 35 Sekunden | 95 |
 
-Der Index gilt initial für alle Sender und Spot-Werbemittel. Auch ab 100 Sekunden
-bleibt Index 95 gültig (`SPT-009`).
+`SPT-009` gilt weiter für diese Initialstaffel. Ab `PO-SPOT-INDEX-1` ist die
+operative Quelle nicht mehr hartcodiert, sondern die aktive Staffel des
+gewählten Preisjahres:
 
-**Snapshot-Verhalten (UX-GATE-B):**
+1. aktive individuelle Inventarstaffel,
+2. sonst aktive Standardstaffel desselben Jahres,
+3. sonst kontrollierter Fehler.
 
-- Neue Positionen: Index aus `SpotLengthIndex::forSeconds()` zur aktuellen Länge.
-- Unveränderte bestehende Position: gespeicherter `length_index` der Position
-  (kein Browser-Input).
-- Geänderte Spotlänge: Index neu bestimmen und persistieren.
+Indexfaktor = Indexwert / 100. Nachkommastellen sind zulässig. SWF-Längenprofile
+bleiben ohne Spotlängenindex (Index 100).
+
+**Snapshot-Verhalten (`PO-SPOT-INDEX-1`):**
+
+- Neue Positionen: Index aus der aktiven Staffel des gewählten Preisjahres.
+- Unveränderte bestehende Position: gespeicherter `length_index` und Staffelpin.
+- Geänderte Spotlänge: Index aus der gepinnten Staffel neu bestimmen.
+- Jahr-, Inventar- oder Werbemittelwechsel: kontrollierte Neubindung.
+- Aktivierung einer neuen Staffelversion ändert bestehende Positionen nicht.
+- Historische Positionen ohne eindeutige Staffelzuordnung behalten den
+  gespeicherten Index; eine Längen-Neuindexierung ist dann gesperrt.
 
 ## Preis- und Regel-Snapshot (`PRI-004`, `VER-002`, `PO-PRI-YEAR-1`)
 

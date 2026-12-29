@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\LengthIndexCast;
 use App\Enums\SpotComponentRole;
 use Database\Factories\CalculationPositionComponentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $label
  * @property int $length_seconds
  * @property int $sort
- * @property int|null $length_index
+ * @property int|string|null $length_index
  * @property string|null $media_gross
  */
 class CalculationPositionComponent extends Model
@@ -40,7 +41,7 @@ class CalculationPositionComponent extends Model
             'role' => SpotComponentRole::class,
             'length_seconds' => 'integer',
             'sort' => 'integer',
-            'length_index' => 'integer',
+            'length_index' => LengthIndexCast::class,
             'media_gross' => 'decimal:2',
         ];
     }

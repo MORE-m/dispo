@@ -1,3 +1,4 @@
+/local-backups
 /database/*.sqlite
 /database/*.sqlite-journal
 /database/e2e-spt008-orders.json

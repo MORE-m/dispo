@@ -106,10 +106,11 @@ class SpotComponentCalculationTest extends TestCase
                 new PlannerEntryInput('2026-09-14', 14, 5, DayGroup::MoFr, '3.0000'),
             ],
             components: [
-                new ComponentInput(SpotComponentRole::MainSpot, 'Hauptspot', 20, 0),
-                new ComponentInput(SpotComponentRole::Allonge, 'Allonge', 10, 1),
+                new ComponentInput(SpotComponentRole::MainSpot, 'Hauptspot', 20, 0, 105),
+                new ComponentInput(SpotComponentRole::Allonge, 'Allonge', 10, 1, 110),
             ],
             componentCalculationStrategy: ComponentCalculationStrategy::Individual,
+            lengthIndex: 100,
         );
 
         $result = (new CalculationEngine)->calculatePosition($position, '0');
@@ -148,6 +149,7 @@ class SpotComponentCalculationTest extends TestCase
                 new ComponentInput(SpotComponentRole::Allonge, 'Allonge', 10, 1),
             ],
             componentCalculationStrategy: ComponentCalculationStrategy::SharedTotalLength,
+            lengthIndex: 100,
         );
 
         $result = (new CalculationEngine)->calculatePosition($position, '0');
@@ -171,6 +173,7 @@ class SpotComponentCalculationTest extends TestCase
             totalSpotCount: 10,
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '2.0000')],
+            lengthIndex: 100,
         );
 
         $result = (new CalculationEngine)->calculatePosition($position, '0');
@@ -197,10 +200,11 @@ class SpotComponentCalculationTest extends TestCase
             spotMethod: SpotCalculationMethod::Average,
             rows: [new PlanRowInput(8, DayGroup::MoFr, 0, '2.0000')],
             components: [
-                new ComponentInput(SpotComponentRole::MainSpot, 'Hauptspot', 20, 0),
-                new ComponentInput(SpotComponentRole::Allonge, 'Allonge', 10, 1),
+                new ComponentInput(SpotComponentRole::MainSpot, 'Hauptspot', 20, 0, 105),
+                new ComponentInput(SpotComponentRole::Allonge, 'Allonge', 10, 1, 110),
             ],
             componentCalculationStrategy: $strategy,
+            lengthIndex: 100,
         );
     }
 }

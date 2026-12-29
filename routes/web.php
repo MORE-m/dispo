@@ -27,6 +27,7 @@ use App\Http\Controllers\Administration\SocialBoosterPriceListAdminController;
 use App\Http\Controllers\Administration\SocialPriceListAdminController;
 use App\Http\Controllers\Administration\SocialServiceTypeAdminController;
 use App\Http\Controllers\Administration\SpecialApproveRightAdminController;
+use App\Http\Controllers\Administration\SpotLengthIndexAdminController;
 use App\Http\Controllers\Administration\SwfScheduleAdminController;
 use App\Http\Controllers\Administration\UserAdminController;
 use App\Http\Controllers\AdministrationAccessController;
@@ -312,6 +313,27 @@ Route::middleware(['auth'])->group(function () {
             ->name('administration.price-lists.archive');
         Route::delete('administration/preislisten/{priceList}', [PriceListAdminController::class, 'destroy'])
             ->name('administration.price-lists.destroy');
+
+        Route::get('administration/spotlaengenindex', [SpotLengthIndexAdminController::class, 'index'])
+            ->name('administration.spot-length-indexes.index');
+        Route::get('administration/spotlaengenindex/neu', [SpotLengthIndexAdminController::class, 'create'])
+            ->name('administration.spot-length-indexes.create');
+        Route::post('administration/spotlaengenindex', [SpotLengthIndexAdminController::class, 'store'])
+            ->name('administration.spot-length-indexes.store');
+        Route::get('administration/spotlaengenindex/{spotLengthIndexSchedule}', [SpotLengthIndexAdminController::class, 'show'])
+            ->name('administration.spot-length-indexes.show');
+        Route::put('administration/spotlaengenindex/{spotLengthIndexSchedule}', [SpotLengthIndexAdminController::class, 'update'])
+            ->name('administration.spot-length-indexes.update');
+        Route::post('administration/spotlaengenindex/{spotLengthIndexSchedule}/pruefen', [SpotLengthIndexAdminController::class, 'validateSchedule'])
+            ->name('administration.spot-length-indexes.validate');
+        Route::post('administration/spotlaengenindex/{spotLengthIndexSchedule}/aktivieren', [SpotLengthIndexAdminController::class, 'activate'])
+            ->name('administration.spot-length-indexes.activate');
+        Route::post('administration/spotlaengenindex/{spotLengthIndexSchedule}/deaktivieren', [SpotLengthIndexAdminController::class, 'deactivate'])
+            ->name('administration.spot-length-indexes.deactivate');
+        Route::post('administration/spotlaengenindex/{spotLengthIndexSchedule}/kopieren', [SpotLengthIndexAdminController::class, 'copy'])
+            ->name('administration.spot-length-indexes.copy');
+        Route::delete('administration/spotlaengenindex/{spotLengthIndexSchedule}', [SpotLengthIndexAdminController::class, 'destroy'])
+            ->name('administration.spot-length-indexes.destroy');
 
         // BL-P5-02a: Produktionspreise (Spotproduktion)
         Route::get('administration/produktionspreise', [ProductionPriceListAdminController::class, 'index'])

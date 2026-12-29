@@ -21,6 +21,8 @@ use App\Services\DispoOrder\DispoOrderWriter;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
 use App\Support\Advertising\CanonicalAdvertisingCategories;
 use App\Support\E2E\E2EIsolatedEnvironmentGuard;
+use App\Support\E2E\E2ESpotLengthIndexFixture;
+use App\Support\PriceList\PriceListCalendar;
 use Illuminate\Database\Seeder;
 
 /**
@@ -33,6 +35,7 @@ class E2ECalculationSeeder extends Seeder
     public function run(): void
     {
         E2EIsolatedEnvironmentGuard::assertSafeForE2ESeeding();
+        E2ESpotLengthIndexFixture::ensureStandard(PriceListCalendar::currentYear());
 
         foreach ([
             ['email' => 'sales@example.com', 'name' => 'E2E Vertrieb', 'role' => Role::Sales],

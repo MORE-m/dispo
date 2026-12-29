@@ -160,7 +160,8 @@ Keys kanonisch: `customer_confirmation`, `audio_motif`, `briefing`,
 
 ## Beschlossene Preis-/Regeldefaults
 
-- Spotlängenindex: 1–15 = 110; 16–24 = 105; 25–34 = 100; ab 35 = 95.
+- Spotlängenindex 2026 (Initialstaffel, `SPT-009`): 1–15 = 110; 16–24 = 105; 25–34 = 100; ab 35 = 95. Die Migration `PO-SPOT-INDEX-1` übernimmt diese Staffel unverändert als aktive Standardstaffel 2026.
+- Spotlängenindex ab 2027: **nicht** als Initialdaten erfunden. Operative Pflege und Aktivierung erst nach PO-Lieferung der tatsächlichen Staffel.
 - AE-Standard: 15 Prozent.
 - Single-Spot-Aufschlag initial: +50 Prozent.
 - Erst-/Letztplatzierung initial: +30 Prozent.

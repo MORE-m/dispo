@@ -26,12 +26,14 @@ use App\Services\Calculation\CalculationNumberSequencer;
 use App\Services\Calculation\CalculationWriter;
 use App\Services\Calculation\DayGroupFromDate;
 use App\Services\Calculation\Decimal;
+use App\Services\Calculation\LengthIndexValue;
 use App\Services\Crm\CrmOrderHeaderBinder;
 use App\Services\DynamicField\CalculationDynamicFieldWriter;
 use App\Services\DynamicField\ConfigurationSnapshotCloneService;
 use App\Support\Advertising\SpotComponentProfileContract;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * BL-P4-03d / BL-P4-03e / BL-P4-03f / VER-004 / STD-004 / STD-005 / STD-006.
@@ -1058,12 +1060,21 @@ final class FrozenCalculationPersistenceContract
             $seenSorts[$sortInt] = true;
 
             $lengthIndex = $component['length_index'] ?? null;
-            if (! is_int($lengthIndex) && ! (is_string($lengthIndex) && ctype_digit($lengthIndex))) {
+            if (! is_int($lengthIndex) && ! is_float($lengthIndex) && ! (is_string($lengthIndex) && is_numeric($lengthIndex))) {
                 throw ValidationException::withMessages([
                     'frozen_materialization' => "Eingefrorene Vorlagendaten sind ungültig (Position {$index}: components.{$childIndex}.length_index).",
                 ]);
             }
-            if ((int) $lengthIndex < 0) {
+            try {
+                if (Decimal::cmp(
+                    LengthIndexValue::normalize(is_int($lengthIndex) || is_string($lengthIndex) ? $lengthIndex : (string) $lengthIndex),
+                    '0',
+                ) < 0) {
+                    throw ValidationException::withMessages([
+                        'frozen_materialization' => "Eingefrorene Vorlagendaten sind ungültig (Position {$index}: components.{$childIndex}.length_index).",
+                    ]);
+                }
+            } catch (InvalidArgumentException) {
                 throw ValidationException::withMessages([
                     'frozen_materialization' => "Eingefrorene Vorlagendaten sind ungültig (Position {$index}: components.{$childIndex}.length_index).",
                 ]);
@@ -1438,7 +1449,7 @@ final class FrozenCalculationPersistenceContract
                 'label' => (string) $component['label'],
                 'length_seconds' => (int) $component['length_seconds'],
                 'sort' => (int) $component['sort'],
-                'length_index' => (int) $component['length_index'],
+                'length_index' => $component['length_index'],
                 // Freeze speichert leeren Brutto als ""; Spalte ist nullable.
                 'media_gross' => $mediaGross === '' ? null : (string) $mediaGross,
             ]);

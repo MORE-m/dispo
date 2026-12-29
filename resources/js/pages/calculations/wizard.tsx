@@ -351,6 +351,10 @@ type PositionDraft = {
     original_price_list_version: string | null;
     original_price_list_status: string | null;
     expected_price_list_id: number | null;
+    expected_spot_length_index_schedule_id?: number | null;
+    spot_length_index_year?: number | null;
+    spot_length_index_scope?: string | null;
+    spot_length_index_version?: number | null;
     price_list_version: string | null;
     price_list_status: string | null;
     pricing_settlement_mode: PricingSettlementMode;
@@ -512,11 +516,21 @@ type Totals = {
             label: string;
             length_seconds: number;
             sort?: number;
-            length_index?: number | null;
+            length_index?: number | string | null;
             media_gross?: string | null;
         }>;
         component_calculation_strategy?: string | null;
-        length_index?: number | null;
+        length_index?: number | string | null;
+        length_index_meta?: {
+            spot_length_index_schedule_id?: number | null;
+            spot_length_index_year?: number | null;
+            spot_length_index_scope?: string | null;
+            spot_length_index_scope_label?: string | null;
+            spot_length_index_version?: number | null;
+            spot_length_index_individual?: boolean;
+            spot_length_index_historical_without_schedule?: boolean;
+        } | null;
+        expected_spot_length_index_schedule_id?: number | null;
         position_discounts?: Array<{
             label: string;
             percent: string;
@@ -639,6 +653,12 @@ type SavedCalculation = {
         price_list_version?: string | null;
         price_list_status?: string | null;
         expected_price_list_id?: number | null;
+        expected_spot_length_index_schedule_id?: number | null;
+        spot_length_index_schedule_id?: number | null;
+        spot_length_index_year?: number | null;
+        spot_length_index_scope?: string | null;
+        spot_length_index_version?: number | null;
+        length_index?: number | string | null;
         position_discount_percent: string;
         ae_percent: string;
         plan_rows: PlanRow[];
@@ -1490,6 +1510,16 @@ export default function CalculationWizard({
                             position.inventory_id,
                             pinnedYear,
                         ),
+                    expected_spot_length_index_schedule_id:
+                        position.expected_spot_length_index_schedule_id ??
+                        position.spot_length_index_schedule_id ??
+                        null,
+                    spot_length_index_year:
+                        position.spot_length_index_year ?? null,
+                    spot_length_index_scope:
+                        position.spot_length_index_scope ?? null,
+                    spot_length_index_version:
+                        position.spot_length_index_version ?? null,
                     price_list_version: position.price_list_version ?? null,
                     price_list_status: position.price_list_status ?? null,
                     position_discount_percent: String(
@@ -2177,6 +2207,9 @@ export default function CalculationWizard({
                           price_year: position.price_year,
                           expected_price_list_id:
                               position.expected_price_list_id,
+                          expected_spot_length_index_schedule_id:
+                              position.expected_spot_length_index_schedule_id ??
+                              null,
                           position_discount_percent: '0',
                           ae_percent: '0',
                           time_ranges: timing.time_ranges,
@@ -2334,6 +2367,52 @@ export default function CalculationWizard({
                         positions.filter(hasManualPositionIds),
                     ))),
     });
+    useEffect(() => {
+        if (!totals?.positions) {
+            return;
+        }
+
+        setPositions((current) => {
+            let changed = false;
+            const next = current.map((position, index) => {
+                const meta = totals.positions[index]?.length_index_meta;
+                const scheduleId =
+                    meta?.spot_length_index_schedule_id ??
+                    totals.positions[index]
+                        ?.expected_spot_length_index_schedule_id ??
+                    null;
+                if (
+                    scheduleId ===
+                    (position.expected_spot_length_index_schedule_id ?? null)
+                ) {
+                    return position;
+                }
+                if (scheduleId === null) {
+                    return position;
+                }
+
+                changed = true;
+                return {
+                    ...position,
+                    expected_spot_length_index_schedule_id: scheduleId,
+                    spot_length_index_year:
+                        meta?.spot_length_index_year ??
+                        position.spot_length_index_year ??
+                        null,
+                    spot_length_index_scope:
+                        meta?.spot_length_index_scope ??
+                        position.spot_length_index_scope ??
+                        null,
+                    spot_length_index_version:
+                        meta?.spot_length_index_version ??
+                        position.spot_length_index_version ??
+                        null,
+                };
+            });
+
+            return changed ? next : current;
+        });
+    }, [totals]);
     const hasTkpPositions = draftHasTkpPositions(positions);
     const tkpSaveBlocked = isOaTkpSaveBlocked({
         hasTkpPositions,
@@ -2614,6 +2693,7 @@ export default function CalculationWizard({
                         ...next,
                         schema_fingerprint: null,
                         field_schema: null,
+                        expected_spot_length_index_schedule_id: null,
                     };
                 }
 
@@ -4453,6 +4533,8 @@ export default function CalculationWizard({
                                                                                                             position.inventory_id,
                                                                                                             year,
                                                                                                         ),
+                                                                                                    expected_spot_length_index_schedule_id:
+                                                                                                        null,
                                                                                                     price_list_version:
                                                                                                         option?.version ??
                                                                                                         null,
@@ -5602,6 +5684,63 @@ export default function CalculationWizard({
                                                                                 label="Berechnet"
                                                                                 data-test="preview-loading"
                                                                             />
+                                                                        ) : null}
+                                                                        {displayTotals
+                                                                            ?.positions[
+                                                                            index
+                                                                        ]
+                                                                            ?.length_index_meta &&
+                                                                        !previewLoading ? (
+                                                                            <p
+                                                                                className="text-muted-foreground text-sm"
+                                                                                data-test="spot-length-index-explanation"
+                                                                            >
+                                                                                Spotlängenindex:{' '}
+                                                                                {
+                                                                                    displayTotals
+                                                                                        .positions[
+                                                                                        index
+                                                                                    ]
+                                                                                        .length_index
+                                                                                }
+                                                                                {
+                                                                                    ' · '
+                                                                                }
+                                                                                Preisjahr{' '}
+                                                                                {displayTotals
+                                                                                    .positions[
+                                                                                    index
+                                                                                ]
+                                                                                    .length_index_meta
+                                                                                    ?.spot_length_index_year ??
+                                                                                    position.price_year}
+                                                                                {
+                                                                                    ' · '
+                                                                                }
+                                                                                {displayTotals
+                                                                                    .positions[
+                                                                                    index
+                                                                                ]
+                                                                                    .length_index_meta
+                                                                                    ?.spot_length_index_scope_label ??
+                                                                                    'Staffel'}
+                                                                                {displayTotals
+                                                                                    .positions[
+                                                                                    index
+                                                                                ]
+                                                                                    .length_index_meta
+                                                                                    ?.spot_length_index_version
+                                                                                    ? ` · Version ${displayTotals.positions[index].length_index_meta?.spot_length_index_version}`
+                                                                                    : ''}
+                                                                                {
+                                                                                    ' · '
+                                                                                }
+                                                                                Länge{' '}
+                                                                                {
+                                                                                    position.length_seconds
+                                                                                }{' '}
+                                                                                s
+                                                                            </p>
                                                                         ) : null}
                                                                     </>
                                                                 ) : null}

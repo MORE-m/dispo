@@ -11,6 +11,6 @@ final readonly class ComponentInput
         public string $label,
         public int $lengthSeconds,
         public int $sort = 0,
-        public ?int $lengthIndex = null,
+        public int|string|null $lengthIndex = null,
     ) {}
 }
