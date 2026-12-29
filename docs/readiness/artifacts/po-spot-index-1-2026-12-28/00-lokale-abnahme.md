@@ -1,9 +1,12 @@
 # PO-SPOT-INDEX-1 – lokale technische Abnahme
 
-Stand: 28.12.2026  
+Stand: 29.12.2026  
 Branch: `feat/po-spot-index-1`  
 Lokale DB: `dispo_mat_core`  
-Backup vor Migration: `local-backups/po-spot-index-1-20261228-120433/dispo_mat_core.sql`
+Backup vor Migration: `local-backups/po-spot-index-1-20261228-120433/dispo_mat_core.sql`  
+Backup vor Review-Korrektur: `local-backups/po-spot-index-1-final-review-20261229/dispo_mat_core.sql`
+
+Final Review: [`01-final-review.md`](01-final-review.md). Historischer Pin nur für `spot_classic`.
 
 ## Migration lokal
 

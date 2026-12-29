@@ -1,7 +1,7 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.32` (2026-12-28)  
+**Version:** `1.9.33` (2026-12-29)  
 **Status:** **verbindlich ab 26.11.2026** (Fortschreibung 28.12.2026 PO-SPOT-INDEX-1 als Pre-UAT-/Go-live-Blocker)  
 **Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026); PO-GO Hotfix Kalkulationsspeicherung und stabile Positionszuordnung (26.12.2026); PO-GO finaler Phase-4/5-Abschluss und Vorbereitung Mitarbeiter-UAT (26.12.2026); PO-GO AT-11-Zusatznachweis und Abschluss der technischen Phase-5-Arbeiten (26.12.2026); PO-GO CRM-Import-Nachprüfung und Phase-4-Abschluss (26.12.2026); **PO-GO Security-PR #329, AT-11 und Phase-4-Abnahme (26.12.2026)**  
 **Basis-SHA (Dokumentationsstand):** Produktstand main `92c31daa` nach Merge #328; Staging-Code `92c31daa`; Migrationen Staging **90**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `ACCEPTED`; Phase 5 `IN_PROGRESS` (AT-11 `VERIFIED`; kein ACCEPTED)  
@@ -626,6 +626,7 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.33` | 2026-12-29 | **PO-SPOT-INDEX-1 Final Review:** historischer Backfill nur `spot_classic`; Korrekturmigration für Fehlpins; PR #330 bleibt offen; Merge und operative Staffel 2027 weiter ohne PO-GO |
 | `1.9.32` | 2026-12-28 | **PO-SPOT-INDEX-1 CI:** PR #330 @ `6feaaac2`; `ci`/`mysql`/`e2e-spt008` PASS; technischer Branch-Abschluss; Merge und operative Staffel 2027 weiter offen |
 | `1.9.31` | 2026-12-28 | **PO-SPOT-INDEX-1:** Pre-UAT-/Go-live-Blocker GLB-14; SI-01…SI-07 verbindlich; technischer vs. operativer 2027-Abschluss getrennt; kein Merge/Staging ohne PO-GO |
 | `1.9.30` | 2026-12-26 | **Security #329 / AT-11 / Phase-4-Abnahme:** #329 `15311506`; #328 `92c31daa`; lokal und Staging deployed; AT-11 VERIFIED; Phase 4 ACCEPTED; Phase 5 weiter IN_PROGRESS; kein Phase-6; STOP |

@@ -1,12 +1,12 @@
 # PO-SPOT-INDEX-1 – Jahresabhängige und inventarspezifische Spotlängenindex-Verwaltung
 
-**Status:** Verbindliche PO-Entscheidungen SI-01…SI-07; technisch auf Feature-Branch inkl. PR-CI abgeschlossen, operativ 2027 offen  
-**Stand:** 28.12.2026  
+**Status:** Verbindliche PO-Entscheidungen SI-01…SI-07; Final Review auf Feature-Branch, operativ 2027 offen  
+**Stand:** 29.12.2026  
 **Priorität:** P0 – Pre-UAT-/Go-live-Blocker  
 **Branch:** `feat/po-spot-index-1`  
 **Basis:** `main` @ `2d956b20`  
-**PR:** [#330](https://github.com/MORE-m/dispo/pull/330) @ `6feaaac2`  
-**CI:** `ci`, `mysql`, `e2e-spt008` PASS (Run `52316472014`)
+**PR:** [#330](https://github.com/MORE-m/dispo/pull/330)  
+**CI:** Pflicht-Gates `ci`, `mysql`, `e2e-spt008` für den Review-HEAD; vorheriger PASS-Lauf `52316472014` auf `6feaaac2`
 
 Die bisherige hartcodierte Staffel in `SpotLengthIndex` wird durch eine administrierbare, jahresabhängige, inventarspezifische und versionierte Lösung ersetzt. Die fachliche Formel und die Abgrenzung zu SWF bleiben erhalten.
 
@@ -64,4 +64,4 @@ Eine fehlende operative Staffel 2027 darf nicht durch erfundene Daten ersetzt we
 - Tabellen `spot_length_index_schedules` und `spot_length_index_bands`.
 - Höchstens eine aktive Staffel je Preisjahr und Geltungsbereich über `active_scope_key`.
 - `length_index` als `decimal(8,4)`; JSON gibt ganze Zahlen weiter als Integer aus.
-- Migration seedet ausschließlich die unveränderte Standardstaffel 2026 und pinnt nur zweifelsfrei zuordenbare 2026-Positionen.
+- Migration seedet ausschließlich die unveränderte Standardstaffel 2026 und pinnt nur zweifelsfrei zuordenbare 2026-Positionen mit `engine_profile_key = spot_classic`. SWF und andere nicht indexpflichtige Profile erhalten auch bei gleicher Länge und Index 100 keine Staffelreferenz. Fehlendes Profil wird nicht spekulativ zugeordnet.

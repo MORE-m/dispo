@@ -20,7 +20,11 @@ class PoSpotIndex1MigrationTest extends TestCase
         $this->assertSame(0, SpotLengthIndexSchedule::query()->where('price_year', 2027)->count());
         $this->assertSame(4, SpotLengthIndexBand::query()->count());
 
-        Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]);
+        $guard = 0;
+        while (Schema::hasTable('spot_length_index_schedules') && $guard < 5) {
+            Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]);
+            $guard++;
+        }
         $this->assertFalse(Schema::hasTable('spot_length_index_schedules'));
         $this->assertFalse(Schema::hasColumn('calculation_positions', 'spot_length_index_schedule_id'));
 

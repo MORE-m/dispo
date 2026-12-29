@@ -230,13 +230,20 @@ SQL);
             return;
         }
 
-        $positions = DB::table('calculation_positions')
+        $positionsQuery = DB::table('calculation_positions')
             ->select('calculation_positions.id', 'calculation_positions.length_seconds', 'calculation_positions.length_index', 'price_lists.year')
             ->leftJoin('price_lists', 'price_lists.id', '=', 'calculation_positions.price_list_id')
             ->whereNotNull('calculation_positions.length_index')
             ->where('calculation_positions.length_seconds', '>', 0)
-            ->orderBy('calculation_positions.id')
-            ->get();
+            ->orderBy('calculation_positions.id');
+
+        if (Schema::hasColumn('calculation_positions', 'engine_profile_key')) {
+            $positionsQuery->where('calculation_positions.engine_profile_key', 'spot_classic');
+        } else {
+            return;
+        }
+
+        $positions = $positionsQuery->get();
 
         foreach ($positions as $position) {
             if ((int) $position->year !== 2026) {
@@ -269,13 +276,20 @@ SQL);
             return;
         }
 
-        $dispoRows = DB::table('dispo_order_positions')
+        $dispoQuery = DB::table('dispo_order_positions')
             ->select('dispo_order_positions.id', 'dispo_order_positions.length_seconds', 'dispo_order_positions.length_index', 'price_lists.year')
             ->leftJoin('price_lists', 'price_lists.id', '=', 'dispo_order_positions.price_list_id')
             ->whereNotNull('dispo_order_positions.length_index')
             ->where('dispo_order_positions.length_seconds', '>', 0)
-            ->orderBy('dispo_order_positions.id')
-            ->get();
+            ->orderBy('dispo_order_positions.id');
+
+        if (Schema::hasColumn('dispo_order_positions', 'engine_profile_key')) {
+            $dispoQuery->where('dispo_order_positions.engine_profile_key', 'spot_classic');
+        } else {
+            return;
+        }
+
+        $dispoRows = $dispoQuery->get();
 
         foreach ($dispoRows as $row) {
             if ((int) $row->year !== 2026) {

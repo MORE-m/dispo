@@ -254,6 +254,63 @@ class PoSpotIndex1CalculationTest extends TestCase
 
         $this->assertSame(105, $reopened['positions'][0]['length_index']);
         $this->assertSame('210.00', $reopened['positions'][0]['media_gross']);
+
+        $payload = app(CalculationWriter::class)->payloadFromCalculation($calculation->fresh(['positions.priceList', 'positions.components']));
+        $payload['lock_version'] = $calculation->fresh()->lock_version;
+        $payload['positions'][0]['length_seconds'] = 30;
+
+        try {
+            app(CalculationWriter::class)->update($calculation->fresh(), $payload, $user);
+            $this->fail('Längenänderung ohne eindeutige Staffel muss abgelehnt werden.');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString(
+                'keine historische Staffel eindeutig zugeordnet',
+                (string) collect($exception->errors())->flatten()->first(),
+            );
+        }
+
+        $position->refresh();
+        $this->assertSame(20, $position->length_seconds);
+        $this->assertSame(105, $position->length_index);
+        $this->assertSame('210.00', (string) $position->media_gross);
+        $this->assertNull($position->spot_length_index_schedule_id);
+    }
+
+    public function test_unpinned_dispo_snapshot_reopens_without_repricing(): void
+    {
+        $catalog = $this->createSpotClassicCatalog();
+        $user = User::factory()->role(Role::Sales)->create();
+        $calculation = $this->createSavedCalculation($catalog, [[
+            'inventory_id' => $catalog['hamburg']->id,
+            'length_seconds' => 30,
+            'total_spot_count' => 10,
+        ]], $user);
+        $position = $calculation->positions()->firstOrFail();
+        $order = app(DispoOrderWriter::class)->createFromCalculation($calculation, [$position->id], $user)->order;
+        $dispoPosition = $order->positions()->firstOrFail();
+        $gross = (string) $dispoPosition->media_gross;
+        $index = $dispoPosition->length_index;
+
+        DB::table('dispo_order_positions')->where('id', $dispoPosition->id)->update([
+            'spot_length_index_schedule_id' => null,
+            'spot_length_index_year' => null,
+            'spot_length_index_scope' => null,
+            'spot_length_index_version' => null,
+        ]);
+        SpotLengthIndexSchedule::query()->update([
+            'status' => SpotLengthIndexScheduleStatus::Archived,
+            'active_scope_key' => null,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dispo-orders.show', $order))
+            ->assertOk();
+
+        $dispoPosition->refresh();
+        $this->assertSame($gross, (string) $dispoPosition->media_gross);
+        $this->assertSame($index, $dispoPosition->length_index);
+        $this->assertNull($dispoPosition->spot_length_index_schedule_id);
+        $this->assertSame($gross, (string) $calculation->fresh()->positions()->firstOrFail()->media_gross);
     }
 
     public function test_calendar_and_fixed_price_use_same_year_staffel(): void

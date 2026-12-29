@@ -475,7 +475,7 @@ Zusätzlich zu `AT-21` (Import) gelten für den Lifecycle-Slice:
 | AT-29 | STD-007, DSP-007 | Dispoauftrag direkt am Standardangebot | Serverseitig unzulässig; nur aus Kundenkalkulation. **Regression**; vollständiger Produktumfang = **V2** |
 | AT-30 | AUTH-006, AUTH-007 | Nutzer nur Produktmanagement | Standardangebote erlaubt; Kundenkalkulationen/Dispo ohne Extra-Recht verweigert. **Regression**; vollständiger Produktumfang = **V2** |
 | AT-31 | STD-002, STD-008 | Entwurf veröffentlichen, archivieren | Status, Autor, Veröffentlichungszeitpunkt und Audit vollständig. **Regression**; vollständiger Produktumfang = **V2** |
-| AT-SPOT-INDEX-1 | PO-SPOT-INDEX-1, SPT-009, SPT-015 | Staffel 2026, synthetische 2027-Staffel, individuelle Sender-/Kombistaffel, fehlende Staffel, Snapshot nach Versionswechsel | 2026 unverändert; 2027 nur mit gepflegter Staffel; keine stillen Fallbacks; SWF unverändert |
+| AT-SPOT-INDEX-1 | PO-SPOT-INDEX-1, SPT-009, SPT-015 | Staffel 2026, synthetische 2027-Staffel, individuelle Sender-/Kombistaffel, fehlende Staffel, Snapshot nach Versionswechsel, historischer Pin nur `spot_classic` | 2026 unverändert; 2027 nur mit gepflegter Staffel; keine stillen Fallbacks; SWF unverändert; kein Pin für nicht indexpflichtige Profile |
 
 ## Pflichtklassen für Negativtests
 

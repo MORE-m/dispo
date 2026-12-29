@@ -1,11 +1,12 @@
 # Fortschritt V1
 
-Stand: 28. Dezember 2026 – **PO-SPOT-INDEX-1 technisch auf `feat/po-spot-index-1` abgeschlossen; PR-CI `ci`/`mysql`/`e2e-spt008` PASS.**
+Stand: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Final Review: historischer Backfill nur für `spot_classic`; PR #330 bleibt bis PO-GO offen.**
 
 Jahresabhängige, inventarspezifische und versionierte Spotlängenindex-Verwaltung.
-Migration seedet nur die unveränderte Standardstaffel 2026. Keine operative
-Staffel 2027 erfunden. PR [#330](https://github.com/MORE-m/dispo/pull/330),
-SHA `6feaaac2`. Kein Merge, kein Staging, kein Deploy ohne PO-GO.
+Migration seedet nur die unveränderte Standardstaffel 2026 und pinnt historisch
+ausschließlich indexpflichtige Spot-Classic-Positionen. Keine operative
+Staffel 2027 erfunden. PR [#330](https://github.com/MORE-m/dispo/pull/330).
+Kein Merge, kein Staging, kein Deploy ohne PO-GO.
 Technischer Abschluss und operativer 2027-Abschluss bleiben getrennt.
 
 Stand davor: 26. November 2026 – **EPIC-03-F Slice 7 + Slice-6b-Hardening auf Feature-Branch (Draft-PR).**
