@@ -17,7 +17,7 @@
 | WP-03 Produktion bei Festpreis | **umgesetzt** – Media-Festpreis unverändert, Produktion additiv |
 | WP-04 Flugzeitraum / Zeitraum-Ausnahme | **umgesetzt** – Checkbox am Flugzeitraum; Datenfelder bei Ausnahme ausgeblendet |
 | UX03-05 Produktion für alle freigegebenen Profile | **lokal umgesetzt und getestet** – kein pauschales PO-GO; offene Listen-/Preisfragen bleiben ausgewiesen |
-| WP-05 Tests und Abnahme | **lokal VERIFIED** – finale CI der Ergänzung nach Push auf PR #332 |
+| WP-05 Tests und Abnahme | **VERIFIED** – lokal und CI `ci` / `mysql` / `e2e-spt008` PASS |
 | WP-06 Branch, Doku, PR | **PR #332 offen, kein Merge** |
 
 Kein freigegebenes Produktprofil bleibt ohne optionalen Produktionspfad. Spotproduktion ohne vorhandene Preisliste bleibt fail-closed. Online-Audio-, Podcast- und Event-Inventare haben lokal und auf Staging keine Spotproduktionslisten; dort ist der bestehende Sonstiges-Pfad der individuelle Preisweg.
@@ -216,12 +216,19 @@ Lokal ausgeführt für die Ergänzung:
 - Playwright `playwright.dispo-ux-02-period.config.ts`: 10 passed
 - Pint und PHPStan auf den geänderten PHP-Dateien: PASS
 
-Verpflichtende CI-Gates `ci` / `mysql` / `e2e-spt008` für die Ergänzung stehen nach dem Push auf PR [#332](https://github.com/MORE-m/dispo/pull/332) aus. Der erste UX-03-Slice war zuvor mit CI `52531646593` grün.
+Verpflichtende CI-Gates auf PR [#332](https://github.com/MORE-m/dispo/pull/332), HEAD `c89098ad`, Lauf [`52570098938`](https://github.com/MORE-m/dispo/actions/runs/52570098938):
+
+- `ci` PASS
+- `mysql` PASS
+- `e2e-spt008` PASS
+
+Der erste Ergänzungslauf `52566026130` scheiterte am Social-S4-Dispo-Nachweis, weil die Trägerzeile nach der Produktionstrennung medienrein 950,00 statt 1.500,00 führt. Der Folgelauf nach der Testkorrektur ist grün. Der erste UX-03-Slice war zuvor mit CI `52531646593` grün.
 
 ## WP-06 – Branch, Screenshots, PR
 
 - Branch: `feat/po-pre-uat-ux-03`
 - PR: [#332](https://github.com/MORE-m/dispo/pull/332)
+- Produkt-HEAD der Ergänzung: `c89098ad`
 - Kein Merge, kein Deployment
 
 Screenshots des ersten Slices unter `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/screenshots/` bleiben gültig für Live-Übersicht, Festpreis und Flugzeitraum.
@@ -230,4 +237,4 @@ Kein Merge, kein Staging-Deploy, keine Produktionsänderung, keine Mitarbeiter-U
 
 ## Nächster PO-Schritt
 
-Review des UX-03-PR nach finaler CI der Ergänzung, Entscheidung der offenen Produktionsfragen und fachliche Abnahme der operativen Staffel 2027. Merge und Staging erst nach gesondertem PO-GO. Erneutes PO-GO erst nach erfolgreicher Umsetzung und finaler CI.
+Review des UX-03-PR, Entscheidung der offenen Produktionsfragen und fachliche Abnahme der operativen Staffel 2027. Merge und Staging erst nach gesondertem PO-GO.
