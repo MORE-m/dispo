@@ -16,8 +16,8 @@
 | WP-02 Produktionskosten Live-Übersicht | **umgesetzt** – Darstellungsproblem; Serverrechnung enthielt Produktion bereits |
 | WP-03 Produktion bei Festpreis | **umgesetzt** – Gate für Spot Classic × Durchschnitt × Festpreis aufgehoben |
 | WP-04 Flugzeitraum / Zeitraum-Ausnahme | **umgesetzt** – Checkbox am Flugzeitraum; Datenfelder bei Ausnahme ausgeblendet |
-| WP-05 Tests und Abnahme | **lokal VERIFIED** – Feature-, Unit-, Browser- und lokale UI-Abnahme; CI-Gates nach PR |
-| WP-06 Branch, Doku, PR | **PR erstellt, kein Merge** |
+| WP-05 Tests und Abnahme | **VERIFIED** – lokal und CI `ci` / `mysql` / `e2e-spt008` PASS |
+| WP-06 Branch, Doku, PR | **PR #332 offen, kein Merge** |
 
 ## 0. Abschlussstatus Docs-only-PR #331
 
@@ -25,7 +25,7 @@
 - Titel: `docs(calc): PO-SPOT-INDEX-1 Merge- und Staging-Abschluss`
 - Merge-Commit: `e8af0211a5d930bd328e48835107b0f6da9ece1e`
 - Merge-Zeit: 2026-12-29T13:05:56Z
-- Post-Merge-CI [`52526917300`](https://github.com/MORE-m/dispo/actions/runs/52526917300): zum Dokumentationszeitpunkt noch `in_progress` (`e2e-spt008` SUCCESS; `ci` und `mysql` liefen)
+- Post-Merge-CI [`52526917300`](https://github.com/MORE-m/dispo/actions/runs/52526917300): **SUCCESS** (`ci` / `mysql` / `e2e-spt008`)
 - Staging bleibt auf `ddcd7ed06c0d5c13e600f600ea8869396b083286`; Docs-Merge #331 deployed Staging nicht neu
 
 ## WP-01 – Operative Spotlängenindexstaffel 2027
@@ -158,9 +158,20 @@ Lokal ausgeführt:
 - `tsc --noEmit`, Pint, PHPStan auf den geänderten PHP-Dateien: PASS
 - Playwright `playwright.blp502a.config.ts`: 6 passed; `playwright.dispo-ux-02-period.config.ts`: 10 passed
 
-Verpflichtende CI-Gates `ci`, `mysql`, `e2e-spt008` laufen nach PR-Erstellung.
+Verpflichtende CI-Gates auf PR [#332](https://github.com/MORE-m/dispo/pull/332), HEAD `8a7b0454`, Lauf [`52531646593`](https://github.com/MORE-m/dispo/actions/runs/52531646593):
+
+- `ci` PASS
+- `mysql` PASS
+- `e2e-spt008` PASS
+
+Der erste PR-Lauf `52531393511` scheiterte am Canonical-Frontend-Check wegen Formatierung in `wizard.tsx`; der Folgelauf nach Formatkorrektur ist grün.
 
 ## WP-06 – Branch, Screenshots, PR
+
+- Branch: `feat/po-pre-uat-ux-03`
+- PR: [#332](https://github.com/MORE-m/dispo/pull/332)
+- HEAD: `8a7b04546640a768dae9ecdda5674e5b4a0ef576`
+- Kein Merge, kein Deployment
 
 Screenshots unter `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/screenshots/`:
 
