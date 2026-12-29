@@ -2059,20 +2059,16 @@ export default function CalculationWizard({
                             : true;
                       const dynamicFieldValues = {
                           period_open: periodOpenForPayload,
-                          position_flight_period:
-                              periodUnknown
-                                  ? null
-                                  : position.flight_period_start ||
-                                      position.flight_period_end
-                                    ? {
-                                          start:
-                                              position.flight_period_start ||
-                                              null,
-                                          end:
-                                              position.flight_period_end ||
-                                              null,
-                                      }
-                                    : null,
+                          position_flight_period: periodUnknown
+                              ? null
+                              : position.flight_period_start ||
+                                  position.flight_period_end
+                                ? {
+                                      start:
+                                          position.flight_period_start || null,
+                                      end: position.flight_period_end || null,
+                                  }
+                                : null,
                           ...Object.fromEntries(
                               customPositionTextFieldsFromSchema(
                                   schemaFieldsForPosition(
@@ -5031,10 +5027,12 @@ export default function CalculationWizard({
                                                                                 >
                                                                                     Flugzeitraum
                                                                                     ausgeblendet,
-                                                                                    weil der
+                                                                                    weil
+                                                                                    der
                                                                                     Zeitraum
                                                                                     ausnahmsweise
-                                                                                    noch nicht
+                                                                                    noch
+                                                                                    nicht
                                                                                     feststeht.
                                                                                 </p>
                                                                             )}
