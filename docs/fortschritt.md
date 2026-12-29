@@ -1,6 +1,18 @@
 # Fortschritt V1
 
-Stand: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Final Review: historischer Backfill nur für `spot_classic`; PR #330 bleibt bis PO-GO offen.**
+Stand: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Merge und Staging-Abnahme: PR #330 gemergt; operative Staffel 2027 weiter offen.**
+
+PR [#330](https://github.com/MORE-m/dispo/pull/330) ist auf `main` gemergt
+(`ddcd7ed0`). Post-Merge-CI `52499669117` PASS. Staging läuft auf dem Merge-SHA
+mit 92 Migrationen. Die Standardstaffel 2026 ist unverändert aktiv; eine
+Staffel 2027 wurde nicht angelegt. Staging-Kalkulationen und Dispoaufträge
+wurden nach der Abnahme als Testdaten bereinigt. Mitarbeiter-UAT und Produktion
+bleiben gesperrt. Offen bleiben die MariaDB-Bestandstests
+`SwfTrailerCatalogMigrationTest` und `MasterDataTransferImporterV2PhaseBTest`
+sowie der Live-Login-Test mit einem Verkäuferkonto. Bericht:
+`docs/readiness/artifacts/po-spot-index-1-merge-staging-2026-12-29/00-abschlussbericht.md`.
+
+Stand davor: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Final Review: historischer Backfill nur für `spot_classic`; PR #330 bleibt bis PO-GO offen.**
 
 Jahresabhängige, inventarspezifische und versionierte Spotlängenindex-Verwaltung.
 Migration seedet nur die unveränderte Standardstaffel 2026 und pinnt historisch
