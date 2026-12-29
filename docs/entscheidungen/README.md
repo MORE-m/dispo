@@ -64,4 +64,4 @@ ohne die Entscheidung zu ersetzen.
 | [SEC-NPM-AUDIT-PICOMATCH](SEC-NPM-AUDIT-PICOMATCH-GHSA-fc5q-39xc-vjpf.md) | Befristete Ausnahme GHSA-fc5q-39xc-vjpf (picomatch ReDoS) | **Draft zur PO-/Security-Freigabe** (Ablauf 2026-12-18) |
 | [PO-SPOT-SURCHARGE-1 Auftrag](../readiness/PO-SPOT-SURCHARGE-1-auftrag-2026-10-18.md) | Erst/Letzt auf `main` (PR #160) | umgesetzt |
 | [PO-SPOT-SINGLE-1 Auftrag](../readiness/PO-SPOT-SINGLE-1-auftrag-2026-10-18.md) | Single-Spot +50 % / MAT-003 | auf `main` (PR #161) |
-| [PO-SPOT-INDEX-1](PO-SPOT-INDEX-1.md) | Jahresabhängige, inventarspezifische Spotlängenindex-Staffeln (SI-01…SI-07) | **Verbindlich**; technisch auf PR #330 inkl. CI PASS; operativ 2027 offen |
+| [PO-SPOT-INDEX-1](PO-SPOT-INDEX-1.md) | Jahresabhängige, inventarspezifische Spotlängenindex-Staffeln (SI-01…SI-07) | **Verbindlich**; gemergt und auf Staging abgenommen; operativ 2027 offen |
