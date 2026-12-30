@@ -9,7 +9,7 @@ import { ensureWizardInventorySelected } from './helpers/wizard-inventory';
  * - SPA: 2 × 150,00 = 300,00
  * - SPB: 3 × 80,00 = 240,00
  * - Produktionssumme 540,00 zusätzlich zur Medienrechnung
- * - SPC: ohne Active → fail-closed
+ * - SPC: ohne Active → individuelle Spotproduktion mit bisher vereinbartem Preis
  */
 
 const spotMedium = 'Spot Classic';
@@ -226,12 +226,12 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await expect(page.locator('body')).toContainText('Spotproduktion B');
     });
 
-    test('Inventarwechsel auf SPC ohne Preis: Fehler, keine Teilmutation', async ({
+    test('Inventarwechsel auf SPC ohne Liste: individueller Preis bleibt erhalten', async ({
         page,
     }) => {
         test.setTimeout(180_000);
         await login(page);
-        await openNewCalculationStepTwo(page, 'Produktion E2E Fail GmbH');
+        await openNewCalculationStepTwo(page, 'Produktion E2E Individual GmbH');
 
         await selectSpotInventory(page, 0, 'SPA');
         await fillRange(page, 0, '10');
@@ -245,7 +245,6 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await expect(page).toHaveURL(/\/kalkulationen\/\d+$/, {
             timeout: 30_000,
         });
-        const calcUrl = page.url();
 
         await page.getByRole('button', { name: '2. Werbeelemente' }).click();
         await ensureWizardInventorySelected(page);
@@ -254,19 +253,37 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await page.getByRole('button', { name: '3. Konditionen' }).click();
         await expect(
             page.locator('[data-test="production-error-0"]'),
-        ).toBeVisible({ timeout: 20_000 });
+        ).toHaveCount(0);
+        await expect(
+            page.locator('[data-test="production-price-source-0-0"]'),
+        ).toHaveValue('Individuell vereinbart');
+        await expect(
+            page.locator('[data-test="production-unit-price-0-0"]'),
+        ).toHaveValue(/150/);
+        await expect(
+            page.locator('[data-test="production-total-0-0"]'),
+        ).toHaveValue(/300/);
+        await expect(
+            page.locator('[data-test="production-flags-0-0"]'),
+        ).toHaveValue(/nicht rabattfähig/);
 
         await page.locator('[data-test="wizard-save"]').click();
-        await expect(page).toHaveURL(calcUrl, { timeout: 10_000 });
+        await expect(page.getByText('Kalkulation gespeichert').first()).toBeVisible(
+            { timeout: 30_000 },
+        );
 
         await page.reload();
-        await page.getByRole('button', { name: '2. Werbeelemente' }).click();
-        await ensureWizardInventorySelected(page);
-        // Pin bleibt auf SPA (keine Teilmutation).
+        await page.getByRole('button', { name: '3. Konditionen' }).click();
         await expect(page.locator('body')).toContainText(
-            'Produktion Testsender A',
+            'Produktion Testsender C',
             { timeout: 20_000 },
         );
+        await expect(
+            page.locator('[data-test="production-price-source-0-0"]'),
+        ).toHaveValue('Individuell vereinbart');
+        await expect(
+            page.locator('[data-test="production-total-0-0"]'),
+        ).toHaveValue(/300/);
     });
 
     test('Divergente Flags: Träger ohne Rabatt/AE, Produktion mit Order-Rabatt und AE', async ({

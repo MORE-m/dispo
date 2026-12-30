@@ -222,8 +222,8 @@ Zusätzlich zu `AT-21` (Import) gelten für den Lifecycle-Slice:
   `media_gross`, Free↔Spot/TKP-Cleanup, Preview-Sperre) und
   `free-position-editor.test.tsx`; Feature `FreePositionWizardPropsTest`
   (`free_price` in Edit-Props, Pair ohne Fake planned); Browser-Smoke
-  `po-free-position-native-3.spec.ts` (isoliert Port 8079: Editor ohne
-  Spot/OA-Felder, 5000 + 10 % → N/N 4500, Save/Reload, Update 7000 + AE,
+  `po-free-position-native-3.spec.ts` (isoliert: Editor ohne
+  Spot/OA-Felder, sichtbares Free-Preisjahr, 5000 + 10 % → N/N 4500, Save/Reload, Update 7000 + AE,
   ungültiger Preis); CI-Step in `tests.yml`. Pair weiter planned.
   **NATIVE-4 Dispo/Freeze (13.11.2026):** Unit `DispoPositionMethodClassifierTest`
   (Free AND-only; free×average/spot×free/free×tkp/oa×free inkonsistent;

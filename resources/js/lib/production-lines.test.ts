@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    hydrateIndividualProductionPrices,
     normalizeQuantityForDisplay,
     productionLinesFromSaved,
     productionLinesPayload,
@@ -137,6 +138,33 @@ describe('production-lines', () => {
         for (const profile of profiles) {
             expect(productionSupported(profile)).toBe(true);
         }
+    });
+
+    it('übernimmt den vereinbarten Individualpreis nach fehlender Liste in den Draft', () => {
+        const lines: ProductionLineDraft[] = [
+            {
+                client_key: 'k5',
+                production_type: 'spot_production',
+                label: 'Spotproduktion',
+                quantity: '2',
+                remark: '',
+            },
+        ];
+
+        const hydrated = hydrateIndividualProductionPrices(lines, [
+            {
+                price_source: 'individual',
+                unit_price: '150.00',
+            },
+        ]);
+
+        expect(hydrated[0]?.unit_price).toBe('150.00');
+        expect(hydrateIndividualProductionPrices(hydrated, [
+            {
+                price_source: 'individual',
+                unit_price: '150.00',
+            },
+        ])).toBe(hydrated);
     });
 
     it('normalisiert Server-Mengen für die Anzeige', () => {

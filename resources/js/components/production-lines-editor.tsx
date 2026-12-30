@@ -1,9 +1,10 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { FormField, money } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+    hydrateIndividualProductionPrices,
     newProductionLine,
     productionPriceSourceLabel,
     type ProductionLineDraft,
@@ -50,6 +51,20 @@ export function ProductionLinesEditor({
         (previewLoading || Boolean(error) || Object.keys(fieldErrors).length > 0
             ? lastResultsRef.current
             : results);
+
+    useEffect(() => {
+        if (!canEdit) {
+            return;
+        }
+
+        const hydrated = hydrateIndividualProductionPrices(
+            lines,
+            displayResults,
+        );
+        if (hydrated !== lines) {
+            onChange(hydrated);
+        }
+    }, [canEdit, displayResults, lines, onChange]);
 
     function update(index: number, patch: Partial<ProductionLineDraft>) {
         onChange(
@@ -271,7 +286,12 @@ export function ProductionLinesEditor({
                                     <Input
                                         id={`production-unit-price-${positionIndex}-${index}`}
                                         inputMode="decimal"
-                                        value={line.unit_price ?? ''}
+                                        value={
+                                            (line.unit_price ?? '').trim() !==
+                                            ''
+                                                ? (line.unit_price ?? '')
+                                                : (result?.unit_price ?? '')
+                                        }
                                         disabled={!canEdit}
                                         data-test={`production-unit-price-${positionIndex}-${index}`}
                                         onChange={(event) =>

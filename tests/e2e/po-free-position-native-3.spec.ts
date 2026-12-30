@@ -196,13 +196,17 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         ).toHaveAttribute('placeholder', '0,00 €');
         await expect(page.getByLabel('Preis', { exact: true })).toBeVisible();
 
-        // Ausgeblendet: Länge, Preisjahr, Spot-Planer, TKP/OA, Festpreis.
+        // Ausgeblendet: Länge, Spot-Planer, TKP/OA, Festpreis.
+        // PRO-03: Freie Positionen zeigen ein explizites Preisjahr.
         await expect(
             page.locator('[data-test="position-length-seconds-0"]'),
         ).toHaveCount(0);
         await expect(
             page.locator('[data-test="position-price-year-0"]'),
-        ).toHaveCount(0);
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="position-price-year-0"]'),
+        ).toHaveValue(String(new Date().getFullYear()));
         await expect(page.locator('[data-test="range-spots-0-0"]')).toHaveCount(
             0,
         );
@@ -246,6 +250,9 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         expect(Number(posCol(positionId, 'media_gross'))).toBe(5000);
         expect(Number(posCol(positionId, 'nn_invest'))).toBe(4500);
         expect(Number(posCol(positionId, 'length_seconds'))).toBe(0);
+        expect(Number(posCol(positionId, 'price_year'))).toBe(
+            new Date().getFullYear(),
+        );
         expect(
             Number(
                 sqliteScalar(
@@ -263,6 +270,9 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         await expect(
             page.locator('[data-test="position-free-price-0"]'),
         ).toHaveValue(/^(5\.000(,00)?|5000(\.00)?)$/);
+        await expect(
+            page.locator('[data-test="position-price-year-0"]'),
+        ).toHaveValue(String(new Date().getFullYear()));
         // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
         await expect(
             page.locator(

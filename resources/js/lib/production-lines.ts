@@ -160,6 +160,47 @@ export function productionLinesPayload(
     });
 }
 
+/**
+ * Nach Inventar- oder Jahreswechsel ohne Liste den zuletzt vereinbarten
+ * Serverpreis in den Draft übernehmen, damit die individuelle Eingabe sichtbar
+ * und speicherbar bleibt.
+ */
+export function hydrateIndividualProductionPrices(
+    lines: ProductionLineDraft[],
+    results?: ProductionLineResult[] | null,
+): ProductionLineDraft[] {
+    if (results == null || results.length === 0) {
+        return lines;
+    }
+
+    let changed = false;
+    const next = lines.map((line, index) => {
+        const result = results[index];
+        if (
+            result == null ||
+            result.price_source !== 'individual' ||
+            (line.production_type || 'spot_production') === 'other' ||
+            (line.unit_price ?? '').trim() !== ''
+        ) {
+            return line;
+        }
+
+        const price = (result.unit_price ?? '').trim();
+        if (price === '') {
+            return line;
+        }
+
+        changed = true;
+
+        return {
+            ...line,
+            unit_price: price,
+        };
+    });
+
+    return changed ? next : lines;
+}
+
 export function productionPriceSourceLabel(
     source: string | null | undefined,
 ): string {

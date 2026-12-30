@@ -3503,6 +3503,17 @@ export default function CalculationWizard({
         [positions],
     );
     const displayTotals = canEdit ? totals : null;
+    const lastSuccessfulTotalsRef = useRef<Totals | null>(null);
+    if (totals != null) {
+        lastSuccessfulTotalsRef.current = totals;
+    }
+    const productionPreviewTotals =
+        displayTotals ??
+        (previewLoading ||
+        Boolean(previewError) ||
+        Object.keys(rawPreviewFieldErrors).length > 0
+            ? lastSuccessfulTotalsRef.current
+            : displayTotals);
     const summary = !canEdit && savedSummary ? savedSummary : null;
     const summaryTotals = displayTotals ?? savedDisplayTotals ?? null;
     const hasActiveCatalog =
@@ -6281,7 +6292,7 @@ export default function CalculationWizard({
                                                             []
                                                         }
                                                         results={
-                                                            displayTotals
+                                                            productionPreviewTotals
                                                                 ?.positions[
                                                                 index
                                                             ]?.production_lines
