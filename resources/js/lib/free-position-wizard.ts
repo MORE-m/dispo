@@ -44,6 +44,7 @@ export type FreePositionPayloadSource = {
     free_price_input: string;
     position_discounts: FreePositionDiscountPayload[];
     production_lines?: ProductionLineDraft[];
+    price_year?: number | null;
     dynamic_field_values: Record<
         string,
         string | number | boolean | null | Record<string, string | null>
@@ -62,6 +63,7 @@ export type FreePositionPayloadPosition = {
     ae_percent: '0';
     position_discounts: FreePositionDiscountPayload[];
     production_lines: ReturnType<typeof productionLinesPayload>;
+    price_year: number | null;
     dynamic_field_values: FreePositionPayloadSource['dynamic_field_values'];
 };
 
@@ -69,6 +71,25 @@ export function isFreePosition(
     position: Pick<FreePositionMethodFields, 'calculation_method_key'>,
 ): boolean {
     return position.calculation_method_key === FREE_POSITION_METHOD_KEY;
+}
+
+export function freePositionPriceYearChoices(
+    currentYear: number | undefined,
+    nextYear: number | undefined,
+    selectedYear: number | null | undefined,
+): number[] {
+    const years = new Set<number>();
+    if (typeof currentYear === 'number') {
+        years.add(currentYear);
+    }
+    if (typeof nextYear === 'number') {
+        years.add(nextYear);
+    }
+    if (typeof selectedYear === 'number' && selectedYear > 0) {
+        years.add(selectedYear);
+    }
+
+    return [...years].sort((left, right) => left - right);
 }
 
 export function emptyFreePositionDraftFields(): FreePositionDraftFields {
@@ -219,6 +240,10 @@ export function buildFreePositionPayload(
         ae_percent: '0',
         position_discounts: position.position_discounts,
         production_lines: productionLinesPayload(position.production_lines),
+        price_year:
+            position.price_year && position.price_year > 0
+                ? position.price_year
+                : null,
         dynamic_field_values: position.dynamic_field_values,
     };
 }

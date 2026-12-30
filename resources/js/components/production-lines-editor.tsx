@@ -1,9 +1,11 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { useRef } from 'react';
 import { FormField, money } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
     newProductionLine,
+    productionPriceSourceLabel,
     type ProductionLineDraft,
     type ProductionLineResult,
 } from '@/lib/production-lines';
@@ -39,6 +41,15 @@ export function ProductionLinesEditor({
     }
 
     const prefix = `positions.${positionIndex}.production_lines`;
+    const lastResultsRef = useRef<ProductionLineResult[] | null>(null);
+    if (results != null && results.length > 0) {
+        lastResultsRef.current = results;
+    }
+    const displayResults =
+        results ??
+        (previewLoading || Boolean(error) || Object.keys(fieldErrors).length > 0
+            ? lastResultsRef.current
+            : results);
 
     function update(index: number, patch: Partial<ProductionLineDraft>) {
         onChange(
@@ -57,9 +68,10 @@ export function ProductionLinesEditor({
                 <div>
                     <h4 className="text-sm font-medium">Produktion</h4>
                     <p className="text-muted-foreground text-sm">
-                        Spotproduktion nutzt den Listenpreis. Eine Abweichung
-                        braucht Begründung und Sonderfreigabe. Sonstiges hat
-                        einen freien Preis.
+                        Ist ein Standardpreis hinterlegt, gilt der Listenpreis.
+                        Abweichungen brauchen Begründung und Sonderfreigabe.
+                        Ohne Preisliste kann Spotproduktion individuell
+                        vereinbart werden. Sonstiges bleibt ein freier Preis.
                     </p>
                 </div>
                 {supported && canEdit ? (
@@ -120,7 +132,7 @@ export function ProductionLinesEditor({
             ) : null}
 
             {lines.map((line, index) => {
-                const result = results?.[index];
+                const result = displayResults?.[index];
                 const isOther = line.production_type === 'other';
                 const quantityError =
                     fieldErrors[`${prefix}.${index}.quantity`]?.[0];
@@ -128,21 +140,35 @@ export function ProductionLinesEditor({
                     fieldErrors[`${prefix}.${index}.unit_price`]?.[0];
                 const reasonError =
                     fieldErrors[`${prefix}.${index}.override_reason`]?.[0];
-                const listPrice = result?.list_unit_price ?? result?.unit_price;
+                const confirmationError =
+                    fieldErrors[`${prefix}.${index}.adoption_confirmed`]?.[0];
+                const listPrice = result?.list_unit_price ?? null;
+                const hasListPrice =
+                    !isOther &&
+                    listPrice != null &&
+                    String(listPrice).trim() !== '';
+                const individualWithoutList = !isOther && !hasListPrice;
                 const agreedPrice = line.unit_price ?? result?.unit_price ?? '';
                 const agreedFilled = agreedPrice.trim() !== '';
-                const listKnown =
-                    listPrice != null && String(listPrice).trim() !== '';
                 const pricesDiffer =
+                    hasListPrice &&
                     agreedFilled &&
-                    (!listKnown ||
-                        agreedPrice.trim().replace(',', '.') !==
-                            String(listPrice).trim().replace(',', '.'));
+                    agreedPrice.trim().replace(',', '.') !==
+                        String(listPrice).trim().replace(',', '.');
                 const overriding =
-                    !isOther &&
+                    hasListPrice &&
                     ((line.override_reason ?? '').trim() !== '' ||
                         Boolean(reasonError) ||
                         pricesDiffer);
+                const priceSource =
+                    result?.price_source ??
+                    (isOther || individualWithoutList
+                        ? 'individual'
+                        : overriding
+                          ? 'list_override'
+                          : hasListPrice
+                            ? 'list'
+                            : null);
 
                 return (
                     <div
@@ -233,11 +259,15 @@ export function ProductionLinesEditor({
                         </div>
                         <div className="sm:col-span-2">
                             <FormField
-                                label={isOther ? 'Einzelpreis' : 'Listenpreis'}
+                                label={
+                                    isOther || individualWithoutList
+                                        ? 'Einzelpreis'
+                                        : 'Listenpreis'
+                                }
                                 htmlFor={`production-unit-price-${positionIndex}-${index}`}
                                 error={priceError}
                             >
-                                {isOther ? (
+                                {isOther || individualWithoutList ? (
                                     <Input
                                         id={`production-unit-price-${positionIndex}-${index}`}
                                         inputMode="decimal"
@@ -287,7 +317,43 @@ export function ProductionLinesEditor({
                                 />
                             </FormField>
                         </div>
-                        {!isOther ? (
+                        <div className="sm:col-span-3">
+                            <FormField
+                                label="Preisquelle"
+                                htmlFor={`production-price-source-${positionIndex}-${index}`}
+                            >
+                                <Input
+                                    id={`production-price-source-${positionIndex}-${index}`}
+                                    readOnly
+                                    tabIndex={-1}
+                                    value={productionPriceSourceLabel(
+                                        priceSource,
+                                    )}
+                                    data-test={`production-price-source-${positionIndex}-${index}`}
+                                />
+                            </FormField>
+                        </div>
+                        <div className="sm:col-span-3">
+                            <FormField
+                                label="Rabatt / AE"
+                                htmlFor={`production-flags-${positionIndex}-${index}`}
+                            >
+                                <Input
+                                    id={`production-flags-${positionIndex}-${index}`}
+                                    readOnly
+                                    tabIndex={-1}
+                                    value={
+                                        result
+                                            ? `${result.is_discountable ? 'rabattfähig' : 'nicht rabattfähig'} · ${result.is_ae_eligible ? 'AE-fähig' : 'nicht AE-fähig'}`
+                                            : previewLoading
+                                              ? '…'
+                                              : '–'
+                                    }
+                                    data-test={`production-flags-${positionIndex}-${index}`}
+                                />
+                            </FormField>
+                        </div>
+                        {hasListPrice ? (
                             <div className="sm:col-span-4">
                                 <FormField
                                     label="Vereinbarter Preis"
@@ -313,7 +379,7 @@ export function ProductionLinesEditor({
                                 </FormField>
                             </div>
                         ) : null}
-                        {!isOther && overriding ? (
+                        {hasListPrice && overriding ? (
                             <div className="sm:col-span-8">
                                 <FormField
                                     label="Begründung der Preisabweichung"
@@ -357,6 +423,33 @@ export function ProductionLinesEditor({
                                 </Button>
                             ) : null}
                         </div>
+                        {line.requires_adoption_confirmation ? (
+                            <div className="sm:col-span-12">
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(
+                                            line.adoption_confirmed,
+                                        )}
+                                        disabled={!canEdit}
+                                        data-test={`production-adoption-confirm-${positionIndex}-${index}`}
+                                        onChange={(event) =>
+                                            update(index, {
+                                                adoption_confirmed:
+                                                    event.target.checked,
+                                            })
+                                        }
+                                    />
+                                    Individuell vereinbarten Produktionspreis
+                                    vor Verwendung bestätigen
+                                </label>
+                                {confirmationError ? (
+                                    <p className="text-destructive text-sm">
+                                        {confirmationError}
+                                    </p>
+                                ) : null}
+                            </div>
+                        ) : null}
                         <div className="sm:col-span-12">
                             <FormField
                                 label="Bemerkung"

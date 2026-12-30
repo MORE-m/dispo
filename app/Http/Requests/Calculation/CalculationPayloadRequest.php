@@ -338,8 +338,9 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.position_discounts.*.percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'positions.*.pricing_settlement_mode' => ['sometimes', 'nullable', Rule::enum(PricingSettlementMode::class)],
             'positions.*.fixed_price_nn' => ['sometimes', 'nullable'],
-            // BL-P5-02a: Sales liefert nur Art/Bezeichnung/Menge/Bemerkung/Sortierung; Preis, Flags und
-            // Beträge entstehen ausschließlich serverseitig (Pin/Live-Bindung).
+            // BL-P5-02a / PRO-01: Sales liefert Art/Bezeichnung/Menge/Bemerkung/Sortierung.
+            // Bei Listenpreis kommen Preis und Flags serverseitig; ohne Liste darf Spotproduktion
+            // individuell bepreist werden. Flags und Preisquelle setzt der Server.
             'positions.*.production_lines' => ['sometimes', 'nullable', 'array', 'max:20'],
             'positions.*.production_lines.*' => ['array'],
             'positions.*.production_lines.*.client_key' => ['nullable', 'string', 'max:64'],
@@ -352,6 +353,9 @@ class CalculationPayloadRequest extends FormRequest
             // WP-P2-03: unit_price für Social-Zusatzkosten erlaubt; Spot-Produktion weiter in withValidator verboten.
             'positions.*.production_lines.*.unit_price' => ['sometimes', 'nullable'],
             'positions.*.production_lines.*.override_reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'positions.*.production_lines.*.adoption_confirmed' => ['sometimes', 'boolean'],
+            'positions.*.production_lines.*.price_source' => ['prohibited'],
+            'positions.*.production_lines.*.requires_adoption_confirmation' => ['prohibited'],
             'positions.*.production_lines.*.line_gross' => ['prohibited'],
             'positions.*.production_lines.*.is_discountable' => ['prohibited'],
             'positions.*.production_lines.*.is_ae_eligible' => ['prohibited'],

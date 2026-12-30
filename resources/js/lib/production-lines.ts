@@ -19,6 +19,8 @@ export type ProductionLineDraft = {
     unit_price?: string;
     override_reason?: string;
     sort?: number;
+    requires_adoption_confirmation?: boolean;
+    adoption_confirmed?: boolean;
 };
 
 /** Server-Ergebnis je Zeile (read-only, außer vereinbartem Preis). */
@@ -34,7 +36,10 @@ export type ProductionLineResult = {
     nn_invest?: string;
     is_discountable?: boolean;
     is_ae_eligible?: boolean;
+    production_price_list_id?: number | null;
     production_price_list_version?: string | null;
+    price_source?: string | null;
+    requires_adoption_confirmation?: boolean;
 };
 
 export type SavedProductionLine = {
@@ -47,6 +52,8 @@ export type SavedProductionLine = {
     list_unit_price?: string | null;
     override_reason?: string | null;
     line_gross?: string;
+    price_source?: string | null;
+    requires_adoption_confirmation?: boolean;
 };
 
 export const DEFAULT_PRODUCTION_LABEL = 'Spotproduktion';
@@ -81,6 +88,9 @@ export function productionLinesFromSaved(
         remark: line.remark ?? '',
         unit_price: line.unit_price,
         override_reason: line.override_reason ?? '',
+        requires_adoption_confirmation:
+            line.requires_adoption_confirmation ?? false,
+        adoption_confirmed: !(line.requires_adoption_confirmation ?? false),
     }));
 }
 
@@ -105,6 +115,7 @@ export function productionLinesPayload(
     sort: number;
     unit_price?: string;
     override_reason?: string | null;
+    adoption_confirmed?: boolean;
 }> {
     return (lines ?? []).map((line, sort) => {
         const type = line.production_type || 'spot_production';
@@ -117,6 +128,7 @@ export function productionLinesPayload(
             sort: number;
             unit_price?: string;
             override_reason?: string | null;
+            adoption_confirmed?: boolean;
         } = {
             client_key: line.client_key,
             production_type: type,
@@ -131,18 +143,37 @@ export function productionLinesPayload(
             sort,
         };
 
-        if (type === 'other') {
+        if (type === 'other' || (line.unit_price ?? '').trim() !== '') {
             payload.unit_price = (line.unit_price ?? '').trim();
-        } else if ((line.unit_price ?? '').trim() !== '') {
-            payload.unit_price = (line.unit_price ?? '').trim();
+        }
+        if (type !== 'other' && (line.unit_price ?? '').trim() !== '') {
             payload.override_reason =
                 (line.override_reason ?? '').trim() === ''
                     ? null
                     : (line.override_reason ?? '').trim();
         }
+        if (line.requires_adoption_confirmation) {
+            payload.adoption_confirmed = Boolean(line.adoption_confirmed);
+        }
 
         return payload;
     });
+}
+
+export function productionPriceSourceLabel(
+    source: string | null | undefined,
+): string {
+    if (source === 'list') {
+        return 'Listenpreis';
+    }
+    if (source === 'list_override') {
+        return 'Abweichung vom Listenpreis';
+    }
+    if (source === 'individual') {
+        return 'Individuell vereinbart';
+    }
+
+    return 'Noch nicht aufgelöst';
 }
 
 /**

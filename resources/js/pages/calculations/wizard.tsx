@@ -138,6 +138,7 @@ import {
     freePositionDraftPatchAfterResolvedMethod,
     freePositionDraftPatchOnMethodSelect,
     hydrateFreePositionFromSaved,
+    freePositionPriceYearChoices,
     isFreePosition,
 } from '@/lib/free-position-wizard';
 import SocialMediaEditor from '@/components/social-media-editor';
@@ -623,6 +624,10 @@ type SavedCalculation = {
     order_discount_percent: string;
     ae_enabled?: boolean;
     target_budget_nn: string | null;
+    production_takeover_review?: {
+        notices?: string[];
+        requires_confirmation?: boolean;
+    } | null;
     budget_strategy: string | null;
     budget_proposal_status?: string | null;
     dynamic_field_values?: Record<string, unknown> & {
@@ -1466,8 +1471,17 @@ export default function CalculationWizard({
                     position.calculation_method_name ?? null,
                 );
                 const pinnedYear =
-                    position.price_year ??
-                    defaultPriceYear(catalog, position.inventory_id);
+                    isFreePosition({
+                        calculation_method_key:
+                            position.calculation_method_key ??
+                            position.spot_method ??
+                            null,
+                    }) &&
+                    (position.price_year === null ||
+                        position.price_year === undefined)
+                        ? 0
+                        : (position.price_year ??
+                          defaultPriceYear(catalog, position.inventory_id));
 
                 return {
                     id: position.id,
@@ -3701,6 +3715,22 @@ export default function CalculationWizard({
                 {error ? (
                     <ErrorState message={error} data-test="preview-error" />
                 ) : null}
+                {(calculation?.production_takeover_review?.notices ?? [])
+                    .length > 0 ? (
+                    <StatusBanner
+                        tone="warning"
+                        data-test="production-takeover-review"
+                    >
+                        <ul className="list-disc pl-5">
+                            {(
+                                calculation?.production_takeover_review
+                                    ?.notices ?? []
+                            ).map((notice) => (
+                                <li key={notice}>{notice}</li>
+                            ))}
+                        </ul>
+                    </StatusBanner>
+                ) : null}
 
                 <WizardStepper
                     steps={steps}
@@ -4440,165 +4470,58 @@ export default function CalculationWizard({
                                                                                     }
                                                                                 </p>
                                                                             ) : null}
-                                                                            {/* Spot-/SWF-Preisjahr: nicht im OA-TKP-/Free-Position-Kontext. */}
-                                                                            {shouldShowSpotPriceYearControls(
-                                                                                position,
-                                                                            ) ? (
-                                                                                <FormField
-                                                                                    label="Preisjahr"
-                                                                                    htmlFor={`price-year-${index}`}
-                                                                                    hint={
-                                                                                        priceYearDirty(
+                                                                        </>
+                                                                    ) : null}
+                                                                    {/* Preisjahr: Spot/SWF und Free Position; nicht OA-TKP/Social. */}
+                                                                    {!isSocialMedia(
+                                                                        position,
+                                                                    ) &&
+                                                                    shouldShowSpotPriceYearControls(
+                                                                        position,
+                                                                    ) ? (
+                                                                        <FormField
+                                                                            label="Preisjahr"
+                                                                            htmlFor={`price-year-${index}`}
+                                                                            hint={
+                                                                                isFreePosition(
+                                                                                    position,
+                                                                                )
+                                                                                    ? 'Das Preisjahr gilt für vorhandene Produktionspreislisten und bleibt gespeichert.'
+                                                                                    : priceYearDirty(
                                                                                             position.original_price_year,
                                                                                             position.price_year,
                                                                                         )
-                                                                                            ? 'Nach dem Speichern wird die Position mit der aktiven Preisliste dieses Jahres neu bepreist.'
-                                                                                            : position.price_list_status ===
-                                                                                                'archived'
-                                                                                              ? 'Historische Preisliste (unverändert gepinnt).'
-                                                                                              : undefined
-                                                                                    }
-                                                                                >
-                                                                                    <select
-                                                                                        id={`price-year-${index}`}
-                                                                                        data-test={`position-price-year-${index}`}
-                                                                                        className={
-                                                                                            formSelectClass
-                                                                                        }
-                                                                                        value={
-                                                                                            position.price_year
-                                                                                        }
-                                                                                        disabled={
-                                                                                            !canEdit
-                                                                                        }
-                                                                                        onChange={(
-                                                                                            event,
-                                                                                        ) => {
-                                                                                            const year =
-                                                                                                Number(
-                                                                                                    event
-                                                                                                        .target
-                                                                                                        .value,
-                                                                                                );
-                                                                                            const originalPin: OriginalPriceListPin | null =
-                                                                                                position.original_price_year !==
-                                                                                                null
-                                                                                                    ? {
-                                                                                                          year: position.original_price_year,
-                                                                                                          price_list_id:
-                                                                                                              position.original_price_list_id,
-                                                                                                          version:
-                                                                                                              position.original_price_list_version,
-                                                                                                          status: position.original_price_list_status,
-                                                                                                      }
-                                                                                                    : null;
-
-                                                                                            if (
-                                                                                                originalPin &&
-                                                                                                year ===
-                                                                                                    originalPin.year
-                                                                                            ) {
-                                                                                                updatePosition(
-                                                                                                    index,
-                                                                                                    restoreOriginalPriceListPin(
-                                                                                                        originalPin,
-                                                                                                    ),
-                                                                                                );
-                                                                                                return;
-                                                                                            }
-
-                                                                                            const option =
-                                                                                                resolveDisplayedPriceYearOptions(
-                                                                                                    catalog,
-                                                                                                    position.inventory_id,
-                                                                                                    year,
-                                                                                                    originalPin,
-                                                                                                ).find(
-                                                                                                    (
-                                                                                                        row,
-                                                                                                    ) =>
-                                                                                                        row.year ===
-                                                                                                        year,
-                                                                                                );
-
-                                                                                            updatePosition(
-                                                                                                index,
-                                                                                                {
-                                                                                                    price_year:
-                                                                                                        year,
-                                                                                                    expected_price_list_id:
-                                                                                                        option?.price_list_id ??
-                                                                                                        expectedPriceListIdForYear(
-                                                                                                            catalog,
-                                                                                                            position.inventory_id,
-                                                                                                            year,
-                                                                                                        ),
-                                                                                                    expected_spot_length_index_schedule_id:
-                                                                                                        null,
-                                                                                                    price_list_version:
-                                                                                                        option?.version ??
-                                                                                                        null,
-                                                                                                    price_list_status:
-                                                                                                        option?.status ??
-                                                                                                        null,
-                                                                                                },
-                                                                                            );
-                                                                                        }}
-                                                                                    >
-                                                                                        {resolveDisplayedPriceYearOptions(
-                                                                                            catalog,
-                                                                                            position.inventory_id,
-                                                                                            position.price_year,
-                                                                                            position.original_price_year !==
-                                                                                                null
-                                                                                                ? {
-                                                                                                      year: position.original_price_year,
-                                                                                                      price_list_id:
-                                                                                                          position.original_price_list_id,
-                                                                                                      version:
-                                                                                                          position.original_price_list_version,
-                                                                                                      status: position.original_price_list_status,
-                                                                                                  }
-                                                                                                : null,
-                                                                                        ).map(
-                                                                                            (
-                                                                                                option,
-                                                                                            ) => (
-                                                                                                <option
-                                                                                                    key={
-                                                                                                        option.year
-                                                                                                    }
-                                                                                                    value={
-                                                                                                        option.year
-                                                                                                    }
-                                                                                                    disabled={
-                                                                                                        !option.available &&
-                                                                                                        option.year !==
-                                                                                                            position.original_price_year
-                                                                                                    }
-                                                                                                >
-                                                                                                    {
-                                                                                                        option.year
-                                                                                                    }
-                                                                                                    {option.version
-                                                                                                        ? ` · ${option.version}`
-                                                                                                        : option.available
-                                                                                                          ? ''
-                                                                                                          : ' · keine aktive Liste'}
-                                                                                                    {option.status ===
-                                                                                                    'archived'
-                                                                                                        ? ' · historisch'
-                                                                                                        : ''}
-                                                                                                </option>
-                                                                                            ),
-                                                                                        )}
-                                                                                    </select>
-                                                                                    {!resolveDisplayedPriceYearOptions(
-                                                                                        catalog,
-                                                                                        position.inventory_id,
-                                                                                        position.price_year,
+                                                                                      ? 'Nach dem Speichern wird die Position mit der aktiven Preisliste dieses Jahres neu bepreist.'
+                                                                                      : position.price_list_status ===
+                                                                                          'archived'
+                                                                                        ? 'Historische Preisliste (unverändert gepinnt).'
+                                                                                        : undefined
+                                                                            }
+                                                                        >
+                                                                            <select
+                                                                                id={`price-year-${index}`}
+                                                                                data-test={`position-price-year-${index}`}
+                                                                                className={
+                                                                                    formSelectClass
+                                                                                }
+                                                                                value={
+                                                                                    position.price_year
+                                                                                }
+                                                                                disabled={
+                                                                                    !canEdit
+                                                                                }
+                                                                                onChange={(
+                                                                                    event,
+                                                                                ) => {
+                                                                                    const year =
+                                                                                        Number(
+                                                                                            event
+                                                                                                .target
+                                                                                                .value,
+                                                                                        );
+                                                                                    const originalPin: OriginalPriceListPin | null =
                                                                                         position.original_price_year !==
-                                                                                            null
+                                                                                        null
                                                                                             ? {
                                                                                                   year: position.original_price_year,
                                                                                                   price_list_id:
@@ -4607,40 +4530,187 @@ export default function CalculationWizard({
                                                                                                       position.original_price_list_version,
                                                                                                   status: position.original_price_list_status,
                                                                                               }
-                                                                                            : null,
-                                                                                    ).find(
-                                                                                        (
-                                                                                            option,
-                                                                                        ) =>
-                                                                                            option.year ===
-                                                                                                position.price_year &&
-                                                                                            option.available,
-                                                                                    ) &&
-                                                                                    position.price_list_status !==
-                                                                                        'archived' &&
-                                                                                    !(
-                                                                                        position.original_price_year ===
-                                                                                            position.price_year &&
-                                                                                        position.original_price_list_id !==
-                                                                                            null
-                                                                                    ) ? (
-                                                                                        <p
-                                                                                            className="text-destructive mt-1 text-xs"
-                                                                                            data-test={`position-price-year-missing-${index}`}
+                                                                                            : null;
+
+                                                                                    if (
+                                                                                        originalPin &&
+                                                                                        year ===
+                                                                                            originalPin.year
+                                                                                    ) {
+                                                                                        updatePosition(
+                                                                                            index,
+                                                                                            restoreOriginalPriceListPin(
+                                                                                                originalPin,
+                                                                                            ),
+                                                                                        );
+                                                                                        return;
+                                                                                    }
+
+                                                                                    const option =
+                                                                                        resolveDisplayedPriceYearOptions(
+                                                                                            catalog,
+                                                                                            position.inventory_id,
+                                                                                            year,
+                                                                                            originalPin,
+                                                                                        ).find(
+                                                                                            (
+                                                                                                row,
+                                                                                            ) =>
+                                                                                                row.year ===
+                                                                                                year,
+                                                                                        );
+
+                                                                                    updatePosition(
+                                                                                        index,
+                                                                                        {
+                                                                                            price_year:
+                                                                                                year,
+                                                                                            expected_price_list_id:
+                                                                                                option?.price_list_id ??
+                                                                                                expectedPriceListIdForYear(
+                                                                                                    catalog,
+                                                                                                    position.inventory_id,
+                                                                                                    year,
+                                                                                                ),
+                                                                                            expected_spot_length_index_schedule_id:
+                                                                                                null,
+                                                                                            price_list_version:
+                                                                                                option?.version ??
+                                                                                                null,
+                                                                                            price_list_status:
+                                                                                                option?.status ??
+                                                                                                null,
+                                                                                        },
+                                                                                    );
+                                                                                }}
+                                                                            >
+                                                                                {position.price_year ===
+                                                                                0 ? (
+                                                                                    <option
+                                                                                        value={
+                                                                                            0
+                                                                                        }
+                                                                                    >
+                                                                                        Preisjahr
+                                                                                        fehlt
+                                                                                    </option>
+                                                                                ) : null}
+                                                                                {(isFreePosition(
+                                                                                    position,
+                                                                                )
+                                                                                    ? freePositionPriceYearChoices(
+                                                                                          catalog.current_price_year,
+                                                                                          catalog.next_price_year,
+                                                                                          position.price_year,
+                                                                                      ).map(
+                                                                                          (
+                                                                                              year,
+                                                                                          ) => ({
+                                                                                              year,
+                                                                                              version:
+                                                                                                  null,
+                                                                                              available: true,
+                                                                                              status: null,
+                                                                                          }),
+                                                                                      )
+                                                                                    : resolveDisplayedPriceYearOptions(
+                                                                                          catalog,
+                                                                                          position.inventory_id,
+                                                                                          position.price_year,
+                                                                                          position.original_price_year !==
+                                                                                              null
+                                                                                              ? {
+                                                                                                    year: position.original_price_year,
+                                                                                                    price_list_id:
+                                                                                                        position.original_price_list_id,
+                                                                                                    version:
+                                                                                                        position.original_price_list_version,
+                                                                                                    status: position.original_price_list_status,
+                                                                                                }
+                                                                                              : null,
+                                                                                      )
+                                                                                ).map(
+                                                                                    (
+                                                                                        option,
+                                                                                    ) => (
+                                                                                        <option
+                                                                                            key={
+                                                                                                option.year
+                                                                                            }
+                                                                                            value={
+                                                                                                option.year
+                                                                                            }
+                                                                                            disabled={
+                                                                                                !option.available &&
+                                                                                                option.year !==
+                                                                                                    position.original_price_year
+                                                                                            }
                                                                                         >
-                                                                                            Für
-                                                                                            dieses
-                                                                                            Jahr
-                                                                                            liegt
-                                                                                            keine
-                                                                                            aktive
-                                                                                            Preisliste
-                                                                                            vor.
-                                                                                        </p>
-                                                                                    ) : null}
-                                                                                </FormField>
+                                                                                            {
+                                                                                                option.year
+                                                                                            }
+                                                                                            {option.version
+                                                                                                ? ` · ${option.version}`
+                                                                                                : option.available
+                                                                                                  ? ''
+                                                                                                  : ' · keine aktive Liste'}
+                                                                                            {option.status ===
+                                                                                            'archived'
+                                                                                                ? ' · historisch'
+                                                                                                : ''}
+                                                                                        </option>
+                                                                                    ),
+                                                                                )}
+                                                                            </select>
+                                                                            {!isFreePosition(
+                                                                                position,
+                                                                            ) &&
+                                                                            !resolveDisplayedPriceYearOptions(
+                                                                                catalog,
+                                                                                position.inventory_id,
+                                                                                position.price_year,
+                                                                                position.original_price_year !==
+                                                                                    null
+                                                                                    ? {
+                                                                                          year: position.original_price_year,
+                                                                                          price_list_id:
+                                                                                              position.original_price_list_id,
+                                                                                          version:
+                                                                                              position.original_price_list_version,
+                                                                                          status: position.original_price_list_status,
+                                                                                      }
+                                                                                    : null,
+                                                                            ).find(
+                                                                                (
+                                                                                    option,
+                                                                                ) =>
+                                                                                    option.year ===
+                                                                                        position.price_year &&
+                                                                                    option.available,
+                                                                            ) &&
+                                                                            position.price_list_status !==
+                                                                                'archived' &&
+                                                                            !(
+                                                                                position.original_price_year ===
+                                                                                    position.price_year &&
+                                                                                position.original_price_list_id !==
+                                                                                    null
+                                                                            ) ? (
+                                                                                <p
+                                                                                    className="text-destructive mt-1 text-xs"
+                                                                                    data-test={`position-price-year-missing-${index}`}
+                                                                                >
+                                                                                    Für
+                                                                                    dieses
+                                                                                    Jahr
+                                                                                    liegt
+                                                                                    keine
+                                                                                    aktive
+                                                                                    Preisliste
+                                                                                    vor.
+                                                                                </p>
                                                                             ) : null}
-                                                                        </>
+                                                                        </FormField>
                                                                     ) : null}
                                                                 </div>
 

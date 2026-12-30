@@ -1,8 +1,8 @@
 # PO-PRE-UAT-UX-03 – Fachliche Korrekturen aus dem PO-Staging-Test
 
 **Status:** Verbindliche PO-Entscheidungen für diesen Korrekturauftrag; Umsetzung auf Feature-Branch; kein Merge ohne PO-GO  
-**Stand:** 29.12.2026  
-**Bezug:** PO-SPOT-INDEX-1, PO-BLP502-1, DISPO-UX-02 PERIOD, BL-P4-02d Festpreis, ergänzende Produktionsfreigabe  
+**Stand:** 30.12.2026  
+**Bezug:** PO-SPOT-INDEX-1, PO-BLP502-1, DISPO-UX-02 PERIOD, BL-P4-02d Festpreis, ergänzende Produktionsfreigabe, PRO-01 bis PRO-09  
 
 Dieser Auftrag ändert keine vom PO gepflegte Spotlängenindexstaffel 2027 und erfindet keine Index- oder Produktionswerte.
 
@@ -55,22 +55,33 @@ Kaufmännisch gilt:
 - Media-Festpreis und effektiver Media-Rabatt bleiben unverändert.
 - Produktionskosten beeinflussen TKP, Sekundenpreis, Spotlängenindex und andere rein mediabezogene Kennzahlen nicht.
 - Bestehende Preis-, Rabatt-, AE-, Barter- und Sonderfreigaberegeln bleiben erhalten.
-- Fehlende Produktionspreislisten sperren die Media-Kalkulation nicht, solange keine Spotproduktionszeile vorhanden ist.
+- Fehlende Produktionspreislisten sperren die Media-Kalkulation nicht. Fehlt eine aktive Liste, darf Spotproduktion individuell vereinbart werden.
 - Fehlende Produktionspreise werden nicht erfunden und nicht automatisch auf 0,00 gesetzt.
 - Methoden- oder Settlementwechsel entfernen vorhandene Produktionszeilen nicht stillschweigend.
 - Inventar-, Werbemittel- oder Preisjahrwechsel prüfen Produktionspreisbindungen neu; es gibt keinen stillen Preislisten-Fallback.
 
-Bestehende Preislistenlogik bleibt:
+## UX03-06 – Finale verbindliche Produktionsentscheidungen PRO-01 bis PRO-09
 
-- `spot_production` braucht eine aktive inventar- und jahresbezogene Produktionspreisliste. Fehlt sie und ist eine Spotproduktionszeile vorhanden, bleibt die Auflösung fail-closed.
-- `other` / Sonstiges ist der bestehende individuelle Preispfad ohne Produktionspreisliste.
-- Social-Zusatzkosten bleiben die Typen `social_media_production`, `influencer_production`, `external_costs` und `other`.
+Diese Entscheidungen ersetzen entgegenstehende frühere Einschränkungen, einschließlich der fail-closed-Regel für `spot_production` ohne Preisliste und der bisherigen Sperre für Produktionsleistungen in Standardangeboten.
 
-Offene PO-Entscheidungsbedarfe, die dieser Auftrag nicht still festlegt:
+- **PRO-01:** Verkäufer dürfen Produktionsleistungen auch ohne vorhandene Produktionspreisliste individuell bepreisen. Das gilt ausdrücklich auch für den Typ `spot_production`.
+- **PRO-02:** Für Online Audio, Podcast und Events können optional eigene Produktionspreislisten im Admin angelegt werden. Produktionspreislisten bleiben optional. Operative Preise werden durch diesen Auftrag nicht angelegt oder geschätzt.
+- **PRO-03:** Freie Positionen erhalten ein ausdrücklich ausgewähltes und dauerhaft gespeichertes Preisjahr. Das aktuelle Kalenderjahr darf für neue Positionen als sichtbare Vorauswahl angeboten werden, wird aber beim Wiederöffnen oder Jahreswechsel nicht neu bestimmt. Historische freie Positionen ohne eindeutiges Preisjahr werden nicht spekulativ zugeordnet.
+- **PRO-04:** Standardangebote dürfen Produktionsleistungen enthalten. Bei Übernahme in eine neue Kalkulation werden Standardpreise anhand des Preisjahres neu aufgelöst; individuell vereinbarte Preise müssen bestätigt oder bearbeitet werden. Es gibt keine stillen Preisänderungen und keine stille Teilübernahme ohne Produktion.
+- **PRO-05:** Die bestehenden Social-Media-Produktions- und Zusatzkostenarten bleiben erhalten: Social-Media-Produktion, Influencer-Produktion, Fremdkosten und Sonstiges.
+- **PRO-06:** Individuelle Produktionsleistungen sind bei sämtlichen freigegebenen Werbemitteln möglich.
+- **PRO-07:** Individuell vereinbarte Produktionskosten ohne Preisliste sind nicht rabattfähig.
+- **PRO-08:** Individuell vereinbarte Produktionskosten ohne Preisliste sind nicht AE-fähig.
+- **PRO-09:** Bei Abweichungen von vorhandenen Produktionslistenpreisen bleiben die bestehenden Sonderfreigaberegeln erhalten. Ein Wechsel der Preisquelle darf die Sonderfreigabe bei derselben Produktionsart nicht umgehen.
 
-- Ob Spotproduktion ohne vorhandene Produktionspreisliste individuell bepreist werden darf.
-- Ob für Online-Audio-, Podcast- und Event-Inventare eigene Produktionspreislisten angelegt werden.
-- Ob Freie Preispositionen ohne eigenes `price_year` dauerhaft das aktuelle Kalenderjahr für die Produktionsliste verwenden.
-- Ob Standardangebote künftig Produktionszeilen übernehmen dürfen. Bis zu einer neuen Entscheidung bleibt die bestehende Sperre ohne stille Teilübernahme.
+Preisquellen werden nachvollziehbar unterschieden:
 
-Eine eigene Duplizierfunktion für Kalkulationen existiert im Produkt nicht. Persistenz wird über Speichern, Wiederöffnen und Bearbeiten nachgewiesen.
+- hinterlegter Standardpreis (`list`)
+- Abweichung vom Standardpreis (`list_override`)
+- individuell vereinbarte Produktionsleistung ohne Preisliste (`individual`)
+
+Mehrdeutige oder fehlerhafte aktive Preislisten bleiben fail-closed. Individuelle Preise dürfen Stammdatenfehler nicht umgehen. Fehlende Listen erzeugen keine fiktive Preisliste und keine automatische Nullpreisberechnung.
+
+Social-Zusatzkosten bleiben die Typen `social_media_production`, `influencer_production`, `external_costs` und `other`.
+
+Eine eigene Duplizierfunktion für Kalkulationen existiert im Produkt nicht und ist nicht Bestandteil dieses Auftrags. Persistenz wird über Speichern, Wiederöffnen und Bearbeiten nachgewiesen.

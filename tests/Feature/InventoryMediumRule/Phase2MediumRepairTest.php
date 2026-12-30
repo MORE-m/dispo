@@ -155,6 +155,7 @@ class Phase2MediumRepairTest extends TestCase
                 'advertising_medium_id' => $offAir->id,
                 'calculation_method_key' => 'free_position',
                 'spot_method' => 'free_position',
+                'price_year' => 2026,
                 'free_price' => '1500.00',
                 'position_discount_percent' => '0',
                 'ae_percent' => '0',

@@ -15,6 +15,7 @@ use App\Support\Advertising\AdvertisingMediumLiveBookability;
 use App\Support\Calculation\EngineProfileRegistry;
 use App\Support\Calculation\FreePositionHttpReleaseGuard;
 use App\Support\OnlineAudio\OaTkpCoreMedia;
+use App\Support\PriceList\PriceListCalendar;
 use Database\Seeders\InitialCatalogMatCoreSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -304,6 +305,7 @@ class FreePositionNative5CatalogReleaseTest extends TestCase
             'inventory_id' => (int) $inventory->id,
             'advertising_medium_id' => (int) $native->id,
             'calculation_method_key' => 'free_position',
+            'price_year' => PriceListCalendar::currentYear(),
             'free_price' => '5000.00',
             'position_discount_percent' => '0',
             'ae_percent' => '15',

@@ -362,15 +362,23 @@ Zeilengesamt = Menge × Einzelpreis
 ```
 
 Die Menge ist optional und hat Standardwert 0. Reguläre Einzelpreise kommen aus
-der inventar- und typbezogenen Produktionspreisliste. `Sonstiges` kann frei
-bepreist werden. Zusatzzeilen sind initial nicht rabattierbar und nicht AE-fähig.
+der inventar-, jahres- und typbezogenen Produktionspreisliste. Existiert ein
+Standardpreis, gilt dieser als Ausgangswert. Eine Abweichung speichert
+Listenpreis und vereinbarten Preis getrennt und folgt den bestehenden
+Begründungs- und Sonderfreigaberegeln.
 
-**PO-PRE-UAT-UX-03 Ergänzung:** Produktion ist bei allen freigegebenen
-Werbemitteln und Kalkulationsprofilen optional, unabhängig von Sender, Inventar,
-Kombi, Methode oder Festpreis. Fehlende Produktionspreislisten sperren die
-Media-Kalkulation nicht, solange keine Spotproduktionszeile vorhanden ist.
-`spot_production` ohne aktive Liste bleibt fail-closed. Preise werden nicht
-erfunden. Social Media nutzt weiter den bestehenden Zusatzkostenpfad.
+**PO-PRE-UAT-UX-03 / PRO-01 bis PRO-09:** Produktion ist bei allen freigegebenen
+Werbemitteln und Kalkulationsprofilen optional. Fehlende Produktionspreislisten
+sperren die Media-Kalkulation nicht. Fehlt eine aktive Liste, darf
+`spot_production` individuell vereinbart werden; der Preis muss eingegeben
+werden und wird nicht automatisch auf 0,00 gesetzt. Individuelle Preise ohne
+Liste sind nicht rabattfähig und nicht AE-fähig. Mehrdeutige aktive Listen
+bleiben fail-closed. Preise werden nicht erfunden. Social Media nutzt weiter
+den bestehenden Zusatzkostenpfad.
+
+Freie Positionen speichern ein explizites Preisjahr. Dieses Jahr steuert die
+Auflösung vorhandener Produktionspreislisten. Historische freie Positionen ohne
+Preisjahr bleiben ohne spekulative Jahreszuordnung.
 
 ```text
 Position N/N     = Media- bzw. Leistungs-N/N + Produktions-N/N

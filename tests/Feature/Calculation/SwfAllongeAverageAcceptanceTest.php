@@ -301,7 +301,7 @@ class SwfAllongeAverageAcceptanceTest extends TestCase
         $base = $this->allongePosition($catalog['a'], $catalog['allonge'], 10, ['length_seconds' => 15]);
 
         // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Komponenten bleiben OUT.
-        // PO-PRE-UAT-UX-03: Produktion optional; fehlende Liste bleibt fail-closed.
+        // PO-PRE-UAT-UX-03: Produktion optional; ohne Liste und ohne Preis keine Nullberechnung.
         $settled = $this->actingAs($user)->postJson(route('calculations.preview'), $this->allongePayload([
             array_merge($base, ['pricing_settlement_mode' => 'fixed_price', 'fixed_price_nn' => '300.00']),
         ]));

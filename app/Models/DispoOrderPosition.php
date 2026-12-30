@@ -73,6 +73,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $production_unit_price
  * @property string|null $production_list_unit_price
  * @property string|null $production_override_reason
+ * @property string|null $production_price_source
+ * @property int|null $price_year
  * @property string|null $production_remark
  * @property int|null $production_price_list_id
  * @property string|null $production_price_list_version
@@ -166,6 +168,8 @@ class DispoOrderPosition extends Model
         'production_unit_price',
         'production_list_unit_price',
         'production_override_reason',
+        'production_price_source',
+        'price_year',
         'production_remark',
         'production_price_list_id',
         'production_price_list_version',
@@ -226,6 +230,7 @@ class DispoOrderPosition extends Model
             'production_quantity' => 'decimal:4',
             'production_unit_price' => 'decimal:2',
             'production_list_unit_price' => 'decimal:2',
+            'price_year' => 'integer',
             'production_line_gross' => 'decimal:2',
         ];
     }

@@ -24,5 +24,7 @@ final readonly class ProductionLineInput
         public int $sort = 0,
         public ?string $listUnitPrice = null,
         public ?string $overrideReason = null,
+        public string $priceSource = 'individual',
+        public bool $requiresAdoptionConfirmation = false,
     ) {}
 }

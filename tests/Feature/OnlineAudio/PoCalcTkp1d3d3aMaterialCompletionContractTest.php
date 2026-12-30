@@ -67,10 +67,23 @@ class PoCalcTkp1d3d3aMaterialCompletionContractTest extends TestCase
                     ]],
                 ]),
             ]), $ctx['user']);
-            $this->fail('OA-Spotproduktion ohne aktive Produktionsliste muss fehlschlagen.');
+            $this->fail('OA-Spotproduktion ohne Liste und ohne individuellen Preis muss fehlschlagen.');
         } catch (ValidationException $e) {
-            $this->assertArrayHasKey('positions.0.production_lines', $e->errors());
+            $this->assertArrayHasKey('positions.0.production_lines.0.unit_price', $e->errors());
         }
+
+        $individualSpot = app(CalculationWriter::class)->create($this->payload([
+            $this->oaPosition($ctx, [
+                'production_lines' => [[
+                    'client_key' => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                    'production_type' => 'spot_production',
+                    'quantity' => '1',
+                    'unit_price' => '90.00',
+                ]],
+            ]),
+        ]), $ctx['user']);
+        $this->assertSame('90.00', (string) $individualSpot->positions->firstOrFail()->production_nn_invest);
+        $this->assertSame('individual', (string) $individualSpot->positions->firstOrFail()->productionLines()->firstOrFail()->price_source);
 
         $withOther = app(CalculationWriter::class)->create($this->payload([
             $this->oaPosition($ctx, [

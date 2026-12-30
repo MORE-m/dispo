@@ -33,6 +33,7 @@ final class StandardOfferWriter
         private readonly CalculationWriter $calculations,
         private readonly ConfigurationSnapshotFreezeService $snapshots,
         private readonly AuditLogger $audit,
+        private readonly StandardOfferProductionTakeover $productionTakeover,
     ) {}
 
     /**
@@ -403,6 +404,7 @@ final class StandardOfferWriter
                 'advisor' => $user,
                 'origin_version' => $locked,
             ]);
+            $fresh = $this->productionTakeover->rebind($fresh, $user);
 
             $this->audit->record($fresh, 'standard_offer.adopted', $user, null, [
                 'calculation_id' => $fresh->id,

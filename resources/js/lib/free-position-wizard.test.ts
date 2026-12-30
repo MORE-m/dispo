@@ -18,6 +18,7 @@ const basePosition = {
     inventory_id: 3,
     advertising_medium_id: 7,
     schema_fingerprint: 'fp',
+    price_year: 2026,
     free_price_input: '5000',
     position_discounts: [] as Array<{
         type: string;
@@ -125,7 +126,6 @@ describe('free-position-wizard', () => {
                 'oa_targeting_selections',
                 'expected_oa_tkp_price_list_id',
                 'expected_price_list_id',
-                'price_year',
                 'pricing_settlement_mode',
                 'fixed_price_nn',
                 'fixed_price_nn_input',

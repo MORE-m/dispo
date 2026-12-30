@@ -557,6 +557,9 @@ final class CalculationWriter
             $this->syncProductionLines($position, $result);
         }
 
+        $this->assertProductionAdoptionConfirmed($totals);
+        $this->clearResolvedProductionTakeoverReview($calculation);
+
         $this->syncOrderDiscounts($calculation, $this->orderDiscountInputs($payload));
 
         if (! $isCreate) {
@@ -703,6 +706,7 @@ final class CalculationWriter
             'combination_hint_text' => $item['combination_hint_text'] ?? null,
             'price_list_id' => null,
             'price_list_version' => null,
+            'price_year' => $item['price_year'] ?? null,
             'kind' => $item['freeze']->legacyKind(),
             'spot_method' => $item['freeze']->legacySpotMethod(),
             'length_seconds' => 0,
@@ -2195,9 +2199,10 @@ final class CalculationWriter
         int $index,
         array $payload,
     ): array {
-        $priceYear = isset($item['price_year'])
-            ? (int) $item['price_year']
-            : PriceListCalendar::currentYear();
+        $rawPriceYear = $item['price_year'] ?? null;
+        $priceYear = $rawPriceYear !== null && $rawPriceYear !== ''
+            ? (int) $rawPriceYear
+            : null;
 
         $productionLines = $this->productionPrices->resolveLinesForPosition(
             $this->payloadProductionLines($position, $existing),
@@ -2271,6 +2276,40 @@ final class CalculationWriter
     /**
      * BL-P5-02a: eingefrorene Produktionszeilen synchronisieren (Pin: Preis/Flags/Version aus dem Engine-Input).
      */
+    private function assertProductionAdoptionConfirmed(CalculationTotals $totals): void
+    {
+        foreach ($totals->positions as $positionIndex => $positionResult) {
+            foreach ($positionResult->productionLines as $lineIndex => $line) {
+                if ($line->requiresAdoptionConfirmation) {
+                    throw ValidationException::withMessages([
+                        "positions.{$positionIndex}.production_lines.{$lineIndex}.adoption_confirmed" => 'Individuell vereinbarte Produktionspreise aus der Übernahme müssen bestätigt oder bearbeitet werden.',
+                    ]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Nach bestätigter oder bearbeiteter Übernahme bleiben keine offenen Produktionshinweise.
+     */
+    private function clearResolvedProductionTakeoverReview(Calculation $calculation): void
+    {
+        if ($calculation->production_takeover_review === null) {
+            return;
+        }
+
+        $calculation->load('positions.productionLines');
+        $stillRequired = $calculation->positions->contains(
+            fn (CalculationPosition $position): bool => $position->productionLines->contains(
+                fn (CalculationPositionProductionLine $line): bool => (bool) $line->requires_adoption_confirmation,
+            ),
+        );
+
+        if (! $stillRequired) {
+            $calculation->production_takeover_review = null;
+        }
+    }
+
     private function syncProductionLines(CalculationPosition $position, PositionResult $result): void
     {
         $existing = $position->productionLines()->get()->keyBy('client_key');
@@ -2288,6 +2327,8 @@ final class CalculationWriter
                 'unit_price' => $line->unitPrice,
                 'list_unit_price' => $line->listUnitPrice,
                 'override_reason' => $line->overrideReason,
+                'price_source' => $line->priceSource,
+                'requires_adoption_confirmation' => $line->requiresAdoptionConfirmation,
                 'line_gross' => $line->lineGross,
                 'remark' => $line->remark,
                 'production_price_list_id' => $line->productionPriceListId,
@@ -2428,6 +2469,19 @@ final class CalculationWriter
 
         if ($this->hasExplicitPriceYearChange($payload, $calculation)) {
             return false;
+        }
+
+        if ($calculation->production_takeover_review !== null) {
+            return false;
+        }
+
+        $calculation->loadMissing('positions.productionLines');
+        foreach ($calculation->positions as $position) {
+            foreach ($position->productionLines as $line) {
+                if ((bool) $line->requires_adoption_confirmation) {
+                    return false;
+                }
+            }
         }
 
         return $this->normalizePositionsForCompare($payload['positions'])
@@ -2873,6 +2927,7 @@ final class CalculationWriter
             'calculation_method_key' => $position->calculation_method_key,
             'engine_profile_key' => $position->engine_profile_key,
             'free_price' => Decimal::roundMoney((string) $position->media_gross),
+            'price_year' => $position->price_year,
         ];
     }
 

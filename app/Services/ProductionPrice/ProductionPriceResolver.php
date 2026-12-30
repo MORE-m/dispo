@@ -5,6 +5,7 @@ namespace App\Services\ProductionPrice;
 use App\Enums\CalculationKind;
 use App\Enums\PriceListStatus;
 use App\Enums\PricingSettlementMode;
+use App\Enums\ProductionPriceSource;
 use App\Enums\ProductionType;
 use App\Enums\SpotCalculationMethod;
 use App\Models\CalculationPosition;
@@ -20,8 +21,9 @@ use Illuminate\Validation\ValidationException;
  * BL-P5-02a / PO-BLP502-1 Auflösungs- und Pin-Vertrag.
  *
  * Preis und Flags kommen ausschließlich aus der Pin- bzw. Live-Auflösung – nie aus dem Sales-Payload.
- * Mit Zusatzzeilen gilt fail-closed (fehlende/mehrdeutige Active-Liste blockiert, auch bei Menge 0);
- * ohne Zusatzzeilen wird nichts aufgelöst und die Spot-Kalkulation bleibt unberührt.
+ * Mit Zusatzzeilen gilt fail-closed bei mehrdeutigen oder fehlerhaften Active-Listen.
+ * Fehlt eine Active-Liste, darf Spotproduktion individuell bepreist werden (PRO-01).
+ * Ohne Zusatzzeilen wird nichts aufgelöst und die Media-Kalkulation bleibt unberührt.
  */
 final class ProductionPriceResolver
 {
@@ -65,7 +67,7 @@ final class ProductionPriceResolver
         array $payloadLines,
         ?CalculationPosition $existing,
         Inventory $inventory,
-        int $priceYear,
+        ?int $priceYear,
         SpotCalculationMethod $spotMethod,
         CalculationKind $kind,
         PricingSettlementMode $settlement,
@@ -113,40 +115,62 @@ final class ProductionPriceResolver
             $storedLine = $stored[$clientKey] ?? null;
 
             if ($type === ProductionType::Other) {
-                $agreed = $this->parseMoney($raw['unit_price'] ?? ($storedLine?->unit_price), $linePrefix, true);
-                $inputs[] = new ProductionLineInput(
-                    clientKey: $clientKey,
-                    productionType: $type->value,
-                    label: $label,
-                    quantity: $quantity,
-                    unitPrice: $agreed,
-                    isDiscountable: false,
-                    isAeEligible: false,
-                    remark: $remark,
-                    productionPriceListId: null,
-                    productionPriceListVersion: '',
-                    sort: $sort,
-                    listUnitPrice: null,
-                    overrideReason: null,
+                $inputs[] = $this->individualInput(
+                    $raw,
+                    $storedLine,
+                    $clientKey,
+                    $type,
+                    $label,
+                    $quantity,
+                    $remark,
+                    $sort,
+                    $linePrefix,
+                    'Für Sonstiges ist ein Einzelpreis erforderlich.',
+                    $this->adoptionConfirmed($raw, $storedLine),
                 );
 
                 continue;
             }
 
-            $pin = $this->pinnedValues($storedLine, $inventory, $type, $priceYear);
+            $pin = $this->pinnedValues($storedLine, $existing, $inventory, $type, $priceYear);
             $rebound = $storedLine !== null && $pin === null;
+            $list = null;
+
+            if ($pin === null || ($pin['list_id'] ?? null) === null) {
+                if ($priceYear !== null) {
+                    $cacheKey = $type->value;
+                    if (! array_key_exists($cacheKey, $liveCache)) {
+                        $liveCache[$cacheKey] = $this->findActive((int) $inventory->id, $type, $priceYear);
+                    }
+                    $list = $liveCache[$cacheKey];
+                }
+            }
+
+            $useIndividual = ($pin !== null && ($pin['list_id'] ?? null) === null)
+                || ($pin === null && $list === null);
+
+            if ($useIndividual) {
+                $inputs[] = $this->individualInput(
+                    $raw,
+                    $storedLine,
+                    $clientKey,
+                    $type,
+                    $label,
+                    $quantity,
+                    $remark,
+                    $sort,
+                    $linePrefix,
+                    'Für die individuelle Produktionsleistung ist ein Einzelpreis erforderlich.',
+                    $this->adoptionConfirmed($raw, $storedLine),
+                );
+
+                continue;
+            }
 
             if ($pin === null) {
-                $cacheKey = $type->value;
-                if (! array_key_exists($cacheKey, $liveCache)) {
-                    $liveCache[$cacheKey] = $this->findActive((int) $inventory->id, $type, $priceYear);
-                }
-                $list = $liveCache[$cacheKey];
-
                 if ($list === null) {
                     throw ValidationException::withMessages([
-                        $field => "Für {$inventory->name} ist kein aktiver Produktionspreis ({$type->label()}) für {$priceYear} hinterlegt. "
-                            .'Bitte die Zeile entfernen oder die Administration informieren.',
+                        $field => 'Die aktive Produktionsliste konnte nicht aufgelöst werden.',
                     ]);
                 }
 
@@ -180,6 +204,10 @@ final class ProductionPriceResolver
                 $reason = null;
             }
 
+            $source = Decimal::cmp($agreed, $listPrice, 2) === 0
+                ? ProductionPriceSource::List->value
+                : ProductionPriceSource::ListOverride->value;
+
             $inputs[] = new ProductionLineInput(
                 clientKey: $clientKey,
                 productionType: $type->value,
@@ -194,6 +222,8 @@ final class ProductionPriceResolver
                 sort: $sort,
                 listUnitPrice: $listPrice,
                 overrideReason: $reason,
+                priceSource: $source,
+                requiresAdoptionConfirmation: false,
             );
         }
 
@@ -252,21 +282,49 @@ final class ProductionPriceResolver
     /**
      * Pin gilt nur bei gleichem Inventar, gleicher Art und gleichem Preisjahr (sonst Rebind).
      *
-     * @return array{unit_price: string, list_unit_price: string, override_reason: string|null, is_discountable: bool, is_ae_eligible: bool, list_id: int|null, version: string}|null
+     * @return array{unit_price: string, list_unit_price: string|null, override_reason: string|null, is_discountable: bool, is_ae_eligible: bool, list_id: int|null, version: string}|null
      */
     private function pinnedValues(
         ?CalculationPositionProductionLine $stored,
+        ?CalculationPosition $existing,
         Inventory $inventory,
         ProductionType $type,
-        int $priceYear,
+        ?int $priceYear,
     ): ?array {
         if ($stored === null) {
             return null;
         }
 
+        $storedType = (string) ($stored->getAttributes()['production_type'] ?? '');
+        if ($storedType !== $type->value) {
+            return null;
+        }
+
+        if ($existing !== null && (int) $existing->inventory_id !== (int) $inventory->id) {
+            return null;
+        }
+
+        if ($stored->production_price_list_id === null) {
+            $storedYear = $this->storedPriceYear($existing);
+            if ($priceYear !== null && $storedYear !== null && $storedYear !== $priceYear) {
+                return null;
+            }
+
+            return [
+                'unit_price' => $this->money($stored->unit_price),
+                'list_unit_price' => null,
+                'override_reason' => null,
+                'is_discountable' => false,
+                'is_ae_eligible' => false,
+                'list_id' => null,
+                'version' => '',
+            ];
+        }
+
         $list = $stored->productionPriceList;
         if ($list === null
             || (int) $list->inventory_id !== (int) $inventory->id
+            || $priceYear === null
             || (int) $list->year !== $priceYear
         ) {
             return null;
@@ -274,8 +332,7 @@ final class ProductionPriceResolver
 
         // Roh-Attribute: vermeidet Enum-Ein-Fall-Narrowing; bei Folgetypen bleibt Rebind korrekt.
         $listType = (string) ($list->getAttributes()['production_type'] ?? '');
-        $storedType = (string) ($stored->getAttributes()['production_type'] ?? '');
-        if ($listType !== $type->value || $storedType !== $type->value) {
+        if ($listType !== $type->value) {
             return null;
         }
 
@@ -291,7 +348,7 @@ final class ProductionPriceResolver
                 : null,
             'is_discountable' => (bool) $stored->is_discountable,
             'is_ae_eligible' => (bool) $stored->is_ae_eligible,
-            'list_id' => $stored->production_price_list_id === null ? null : (int) $stored->production_price_list_id,
+            'list_id' => (int) $list->id,
             'version' => (string) $stored->production_price_list_version,
         ];
     }
@@ -316,12 +373,89 @@ final class ProductionPriceResolver
         return $type;
     }
 
-    private function parseMoney(mixed $raw, string $prefix, bool $required): string
+    /**
+     * @param  array<string, mixed>  $raw
+     */
+    private function individualInput(
+        array $raw,
+        ?CalculationPositionProductionLine $storedLine,
+        string $clientKey,
+        ProductionType $type,
+        string $label,
+        string $quantity,
+        ?string $remark,
+        int $sort,
+        string $linePrefix,
+        string $missingPriceMessage,
+        bool $adoptionConfirmed = true,
+    ): ProductionLineInput {
+        $agreed = $this->parseMoney(
+            $raw['unit_price'] ?? ($storedLine?->unit_price),
+            $linePrefix,
+            true,
+            $missingPriceMessage,
+        );
+
+        $needsConfirmation = $storedLine !== null
+            && (bool) $storedLine->requires_adoption_confirmation
+            && ! $adoptionConfirmed;
+
+        return new ProductionLineInput(
+            clientKey: $clientKey,
+            productionType: $type->value,
+            label: $label,
+            quantity: $quantity,
+            unitPrice: $agreed,
+            isDiscountable: false,
+            isAeEligible: false,
+            remark: $remark,
+            productionPriceListId: null,
+            productionPriceListVersion: '',
+            sort: $sort,
+            listUnitPrice: null,
+            overrideReason: null,
+            priceSource: ProductionPriceSource::Individual->value,
+            requiresAdoptionConfirmation: $needsConfirmation,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $raw
+     */
+    private function adoptionConfirmed(array $raw, ?CalculationPositionProductionLine $storedLine): bool
+    {
+        if ($storedLine === null || ! (bool) $storedLine->requires_adoption_confirmation) {
+            return true;
+        }
+
+        return filter_var($raw['adoption_confirmed'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function storedPriceYear(?CalculationPosition $existing): ?int
+    {
+        if ($existing === null) {
+            return null;
+        }
+
+        if ($existing->price_year !== null) {
+            return (int) $existing->price_year;
+        }
+
+        if ($existing->oa_tkp_price_list_year !== null) {
+            return (int) $existing->oa_tkp_price_list_year;
+        }
+
+        $existing->loadMissing('priceList');
+
+        return $existing->priceList !== null ? (int) $existing->priceList->year : null;
+    }
+
+    private function parseMoney(mixed $raw, string $prefix, bool $required, string $missingMessage = 'Der Einzelpreis ist ungültig.'): string
     {
         if ($raw === null || $raw === '') {
             if ($required) {
                 throw ValidationException::withMessages([
-                    "{$prefix}.unit_price" => 'Für Sonstiges ist ein Einzelpreis erforderlich.',
+                    "{$prefix}.unit_price" => $missingMessage,
                 ]);
             }
 

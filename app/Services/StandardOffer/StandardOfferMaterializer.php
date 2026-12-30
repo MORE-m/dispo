@@ -9,6 +9,7 @@ use App\Enums\SpotComponentProfile;
 use App\Models\ConfigurationSnapshot;
 use App\Models\User;
 use App\Services\Calculation\CalculationWriter;
+use App\Services\Calculation\ProductionLineResult;
 use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Adopt hydratisiert über denselben Vertrag (nicht über CalculationWriter::create()).
  * Altstände ohne materialization_version bleiben lesbar (implizit Version 1).
- * Neue Freezes schreiben Version 4 (Calendar-fähig; Average-Varianten unverändert).
+ * Neue Freezes schreiben Version 5 (Produktion in Standardangeboten; Calendar bleibt v4-lesbar).
  * Freeze und Hydrate bleiben zwei gepflegte Seiten.
  */
 final class StandardOfferMaterializer
@@ -160,6 +161,12 @@ final class StandardOfferMaterializer
                 'is_discountable' => (bool) $item['is_discountable'],
                 'is_ae_eligible' => (bool) $item['is_ae_eligible'],
                 'media_gross' => $result->mediaGross,
+                'production_gross' => $result->productionGross,
+                'production_nn_invest' => $result->productionNnInvest,
+                'production_lines' => array_map(
+                    static fn (ProductionLineResult $line): array => $line->toArray(),
+                    $result->productionLines,
+                ),
                 'position_discount_amount' => $result->positionDiscountAmount,
                 'order_discount_amount' => $result->orderDiscountAmount,
                 'ae_amount' => $result->aeAmount,

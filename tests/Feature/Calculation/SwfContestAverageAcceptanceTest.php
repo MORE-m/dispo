@@ -158,7 +158,7 @@ class SwfContestAverageAcceptanceTest extends TestCase
         ]))->assertStatus(422);
 
         // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Komponenten bleiben OUT.
-        // PO-PRE-UAT-UX-03: Produktion optional; fehlende Liste bleibt fail-closed.
+        // PO-PRE-UAT-UX-03: Produktion optional; ohne Liste und ohne Preis keine Nullberechnung.
         $settled = $this->actingAs($user)->postJson(route('calculations.preview'), $this->contestPayload([
             array_merge($base, ['pricing_settlement_mode' => 'fixed_price', 'fixed_price_nn' => '500.00']),
         ]));

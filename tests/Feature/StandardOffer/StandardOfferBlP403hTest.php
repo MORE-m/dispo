@@ -50,9 +50,9 @@ class StandardOfferBlP403hTest extends TestCase
 
     public function test_write_version_remains_four(): void
     {
-        $this->assertSame(4, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
-        $this->assertSame(4, StandardOfferMaterializer::MATERIALIZATION_VERSION);
-        $this->assertSame([1, 2, 3, 4], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
+        $this->assertSame(5, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
+        $this->assertSame(5, StandardOfferMaterializer::MATERIALIZATION_VERSION);
+        $this->assertSame([1, 2, 3, 4, 5], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
     }
 
     public function test_shared_total_length_draft_preview_publish_adopt_reload_parity(): void
@@ -642,7 +642,7 @@ class StandardOfferBlP403hTest extends TestCase
         $this->assertCount(2, $draft->draft_payload['positions'][0]['planner_entries']);
 
         $published = $this->writer()->publish($draft, (int) $draft->lock_version, $pm);
-        $this->assertSame(4, (int) ($published->frozen_materialization['materialization_version'] ?? 0));
+        $this->assertSame(5, (int) ($published->frozen_materialization['materialization_version'] ?? 0));
         $frozenPos = $published->frozen_materialization['positions'][0];
         $this->assertSame('calendar', $frozenPos['spot_method']);
         $this->assertSame($strategy->value, $frozenPos['component_calculation_strategy']);

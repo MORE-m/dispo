@@ -92,6 +92,7 @@ final class StandardOfferFieldClassification
         'effective_total_discount_percent',
         'dynamic_field_values',
         'price_year',
+        'production_lines',
     ];
 
     public function isStripHeaderKey(string $key): bool

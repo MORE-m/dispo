@@ -17,6 +17,7 @@ use App\Models\CalculationPosition;
 use App\Models\CalculationPositionComponent;
 use App\Models\CalculationPositionDiscount;
 use App\Models\CalculationPositionPlannerEntry;
+use App\Models\CalculationPositionProductionLine;
 use App\Models\CalculationPositionTimeRange;
 use App\Models\ConfigurationSnapshot;
 use App\Models\SpotClassicPlanRow;
@@ -123,12 +124,12 @@ final class FrozenCalculationPersistenceContract
      *
      * @var list<int>
      */
-    public const SUPPORTED_VERSIONS = [1, 2, 3, 4];
+    public const SUPPORTED_VERSIONS = [1, 2, 3, 4, 5];
 
     public const LEGACY_IMPLICIT_VERSION = 1;
 
-    /** Aktuelle Freeze-Schreibversion (Calendar×normal/Festpreis inkl. Allonge/Tandem/Tridem, Average-Varianten). */
-    public const CURRENT_WRITE_VERSION = 4;
+    /** Aktuelle Freeze-Schreibversion (Calendar×normal/Festpreis inkl. Allonge/Tandem/Tridem, Average-Varianten, Produktion). */
+    public const CURRENT_WRITE_VERSION = 5;
 
     /**
      * Kindliste muss als Array-Schlüssel vorhanden sein (auch `[]` erlaubt).
@@ -285,6 +286,7 @@ final class FrozenCalculationPersistenceContract
             'positions.plannerEntries',
             'positions.components',
             'positions.discounts',
+            'positions.productionLines',
             'orderDiscounts',
         ]) ?? $calculation;
     }
@@ -1382,7 +1384,8 @@ final class FrozenCalculationPersistenceContract
 
             $position = new CalculationPosition;
             $position->fill([
-                'client_key' => (string) ($frozenPosition['client_key'] ?? (string) Str::uuid()),
+                // client_key ist global eindeutig; jede Übernahme klont die Vorlage neu.
+                'client_key' => (string) Str::uuid(),
                 'inventory_id' => (int) $frozenPosition['inventory_id'],
                 'inventory_name' => $frozenPosition['inventory_name'] ?? null,
                 'inventory_code' => $frozenPosition['inventory_code'] ?? null,
@@ -1411,6 +1414,8 @@ final class FrozenCalculationPersistenceContract
                 'is_ae_eligible' => (bool) ($frozenPosition['is_ae_eligible'] ?? true),
                 'price_list_version' => $frozenPosition['price_list_version'] ?? null,
                 'media_gross' => $frozenPosition['media_gross'] ?? '0',
+                'production_gross' => $frozenPosition['production_gross'] ?? '0',
+                'production_nn_invest' => $frozenPosition['production_nn_invest'] ?? '0',
                 'position_discount_amount' => $frozenPosition['position_discount_amount'] ?? '0',
                 'order_discount_amount' => $frozenPosition['order_discount_amount'] ?? '0',
                 'ae_amount' => $frozenPosition['ae_amount'] ?? '0',
@@ -1433,6 +1438,54 @@ final class FrozenCalculationPersistenceContract
             $this->persistPlanRows($position, $frozenPosition['plan_rows'] ?? []);
             $this->persistPlannerEntries($position, $frozenPosition['planner_entries'] ?? []);
             $this->persistPositionDiscounts($position, $frozenPosition['position_discounts'] ?? []);
+            $this->persistProductionLines($position, $frozenPosition['production_lines'] ?? []);
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>|mixed  $lines
+     */
+    private function persistProductionLines(CalculationPosition $position, mixed $lines): void
+    {
+        if (! is_array($lines) || $lines === []) {
+            return;
+        }
+
+        foreach ($lines as $line) {
+            if (! is_array($line)) {
+                continue;
+            }
+
+            $model = new CalculationPositionProductionLine;
+            $model->fill([
+                'client_key' => $line['client_key'] ?? null,
+                'production_type' => (string) ($line['production_type'] ?? 'spot_production'),
+                'label' => (string) ($line['label'] ?? 'Spotproduktion'),
+                'quantity' => (string) ($line['quantity'] ?? '0'),
+                'unit_price' => (string) ($line['unit_price'] ?? '0'),
+                'list_unit_price' => $line['list_unit_price'] ?? null,
+                'override_reason' => $line['override_reason'] ?? null,
+                'price_source' => $line['price_source'] ?? null,
+                'requires_adoption_confirmation' => false,
+                'line_gross' => (string) ($line['line_gross'] ?? '0'),
+                'remark' => $line['remark'] ?? null,
+                'production_price_list_id' => $line['production_price_list_id'] ?? null,
+                'production_price_list_version' => (string) ($line['production_price_list_version'] ?? ''),
+                'is_discountable' => (bool) ($line['is_discountable'] ?? false),
+                'is_ae_eligible' => (bool) ($line['is_ae_eligible'] ?? false),
+                'ae_percent' => (string) ($line['ae_percent'] ?? '0'),
+                'position_discount_percent' => (string) ($line['position_discount_percent'] ?? '0'),
+                'position_discounts_snapshot' => is_array($line['position_discounts'] ?? null)
+                    ? $line['position_discounts']
+                    : [],
+                'position_discount_amount' => (string) ($line['position_discount_amount'] ?? '0'),
+                'order_discount_amount' => (string) ($line['order_discount_amount'] ?? '0'),
+                'ae_amount' => (string) ($line['ae_amount'] ?? '0'),
+                'nn_invest' => (string) ($line['nn_invest'] ?? '0'),
+                'sort' => (int) ($line['sort'] ?? 0),
+            ]);
+            $model->calculationPosition()->associate($position);
+            $model->save();
         }
     }
 

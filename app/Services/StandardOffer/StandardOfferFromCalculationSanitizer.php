@@ -145,11 +145,6 @@ final class StandardOfferFromCalculationSanitizer
                 ? (string) $position['spot_method']
                 : SpotCalculationMethod::Average->value;
 
-            // BL-P5-02a Review: Produktionszeilen (auch Menge 0) blockieren From-Calc vollständig.
-            if ($this->hasProductionLines($position)) {
-                $errors["positions.{$index}.production_lines"] = "{$label}: Kalkulationen mit Produktionszeilen können nicht als Standardangebot übernommen werden (keine stille Teilübernahme).";
-            }
-
             if ($method === SpotCalculationMethod::Average->value) {
                 $hasAverage = true;
                 $this->assertCompatibleAveragePosition($position, (int) $index, $label, $errors);
@@ -315,6 +310,8 @@ final class StandardOfferFromCalculationSanitizer
             }
         }
 
+        $safe['production_lines'] = $this->sanitizeProductionLines($position['production_lines'] ?? []);
+
         $reviewKeys = [];
         $posDyn = [];
         $rawPosDyn = is_array($position['dynamic_field_values'] ?? null)
@@ -413,22 +410,33 @@ final class StandardOfferFromCalculationSanitizer
     }
 
     /**
-     * @param  array<string, mixed>  $position
+     * @return list<array<string, mixed>>
      */
-    private function hasProductionLines(array $position): bool
+    private function sanitizeProductionLines(mixed $lines): array
     {
-        $lines = $position['production_lines'] ?? null;
         if (! is_array($lines) || $lines === []) {
-            return false;
+            return [];
         }
 
+        $safe = [];
         foreach ($lines as $line) {
-            if (is_array($line)) {
-                return true;
+            if (! is_array($line)) {
+                continue;
             }
+
+            $safe[] = [
+                'client_key' => $line['client_key'] ?? null,
+                'production_type' => $line['production_type'] ?? 'spot_production',
+                'label' => $line['label'] ?? null,
+                'quantity' => $line['quantity'] ?? '0',
+                'remark' => $line['remark'] ?? null,
+                'sort' => $line['sort'] ?? 0,
+                'unit_price' => $line['unit_price'] ?? null,
+                'override_reason' => $line['override_reason'] ?? null,
+            ];
         }
 
-        return false;
+        return $safe;
     }
 
     private function hasNonEmptyValue(mixed $value): bool

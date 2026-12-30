@@ -34,6 +34,8 @@ final readonly class ProductionLineResult
         public int $sort = 0,
         public ?string $listUnitPrice = null,
         public ?string $overrideReason = null,
+        public string $priceSource = 'individual',
+        public bool $requiresAdoptionConfirmation = false,
     ) {}
 
     /**
@@ -63,6 +65,8 @@ final readonly class ProductionLineResult
             'sort' => $this->sort,
             'list_unit_price' => $this->listUnitPrice,
             'override_reason' => $this->overrideReason,
+            'price_source' => $this->priceSource,
+            'requires_adoption_confirmation' => $this->requiresAdoptionConfirmation,
         ];
     }
 }

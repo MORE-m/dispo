@@ -109,7 +109,6 @@ final class FreePositionWriterPositionResolver
         foreach ([
             'basis_tkp',
             'impressions',
-            'price_year',
             'expected_price_list_id',
             'expected_oa_tkp_price_list_id',
             'component_calculation_strategy',
@@ -229,6 +228,7 @@ final class FreePositionWriterPositionResolver
         }
 
         $freePrice = $this->resolveFreePrice($position, $existing, $prefix);
+        $priceYear = $this->resolvePriceYear($position, $existing, $prefix);
         $positionDiscounts = $this->positionDiscountInputs($position);
         $aePercent = $this->resolveAePercent($payload, $position, $isAeEligible, $existing);
 
@@ -245,6 +245,7 @@ final class FreePositionWriterPositionResolver
 
         return [
             'is_free_position' => true,
+            'price_year' => $priceYear,
             'freeze' => $freeze,
             'inventory' => $inventory,
             'medium' => $medium,
@@ -277,6 +278,39 @@ final class FreePositionWriterPositionResolver
             'surcharge_percent' => '0',
             'rule' => $rule,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $position
+     */
+    private function resolvePriceYear(array $position, ?CalculationPosition $existing, string $prefix): ?int
+    {
+        $raw = $position['price_year'] ?? null;
+        $hasPayloadYear = $raw !== null && $raw !== '';
+
+        if ($hasPayloadYear) {
+            if (! is_numeric($raw)) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.price_year" => 'Das Preisjahr ist ungültig.',
+                ]);
+            }
+            $year = (int) $raw;
+            if ($year < 2000 || $year > 2100) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.price_year" => 'Das Preisjahr ist ungültig.',
+                ]);
+            }
+
+            return $year;
+        }
+
+        if ($existing !== null) {
+            return $existing->price_year !== null ? (int) $existing->price_year : null;
+        }
+
+        throw ValidationException::withMessages([
+            "{$prefix}.price_year" => 'Für freie Positionen ist ein Preisjahr erforderlich.',
+        ]);
     }
 
     private function assertPairReleased(string $prefix): void

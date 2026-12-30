@@ -55,9 +55,9 @@ class StandardOfferBlP403kTest extends TestCase
 
     public function test_write_version_remains_four(): void
     {
-        $this->assertSame(4, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
-        $this->assertSame(4, StandardOfferMaterializer::MATERIALIZATION_VERSION);
-        $this->assertSame([1, 2, 3, 4], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
+        $this->assertSame(5, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
+        $this->assertSame(5, StandardOfferMaterializer::MATERIALIZATION_VERSION);
+        $this->assertSame([1, 2, 3, 4, 5], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
     }
 
     public function test_four_combinations_calendar_tandem_tridem_normal_fixed_price(): void
@@ -147,7 +147,7 @@ class StandardOfferBlP403kTest extends TestCase
             $published = $this->writer()->publish($draft, (int) $draft->lock_version, $pm);
             $this->assertSame(StandardOfferVersionStatus::Published, $published->status);
             $frozen = $published->frozen_materialization;
-            $this->assertSame(4, (int) ($frozen['materialization_version'] ?? 0));
+            $this->assertSame(5, (int) ($frozen['materialization_version'] ?? 0));
             $this->assertSame($case['media'], (string) ($frozen['media_gross'] ?? ''));
             $this->assertSame($case['nn_invest'], (string) ($frozen['nn_invest'] ?? ''));
             $frozenPos = $frozen['positions'][0];

@@ -49,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nn_invest
  * @property bool $requires_special_approval
  * @property array<int, array<string, mixed>>|null $special_approval_reasons
+ * @property array<string, mixed>|null $production_takeover_review
  * @property string|null $personal_discount_limit_percent
  * @property int $lock_version
  * @property int|null $configuration_snapshot_id
@@ -95,6 +96,7 @@ class Calculation extends Model
         'nn_invest',
         'requires_special_approval',
         'special_approval_reasons',
+        'production_takeover_review',
         'personal_discount_limit_percent',
         'lock_version',
         'configuration_snapshot_id',
@@ -122,6 +124,7 @@ class Calculation extends Model
             'nn_invest' => 'decimal:2',
             'requires_special_approval' => 'boolean',
             'special_approval_reasons' => 'array',
+            'production_takeover_review' => 'array',
             'personal_discount_limit_percent' => 'decimal:4',
             'lock_version' => 'integer',
         ];

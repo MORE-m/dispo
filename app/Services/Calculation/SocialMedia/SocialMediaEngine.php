@@ -152,6 +152,7 @@ final class SocialMediaEngine
                 aeAmount: '0.00',
                 nnInvest: $lineGross,
                 sort: (int) ($row['sort'] ?? (($index + 1) * 10)),
+                priceSource: 'individual',
             );
 
             $gross = Decimal::roundMoney(Decimal::add($gross, $lineGross));

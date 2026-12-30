@@ -1049,6 +1049,8 @@ final class CalculationEngine
                 productionPriceListVersion: $line->productionPriceListVersion,
                 listUnitPrice: $line->listUnitPrice,
                 overrideReason: $line->overrideReason,
+                priceSource: $line->priceSource,
+                requiresAdoptionConfirmation: $line->requiresAdoptionConfirmation,
                 positionDiscountAmount: Decimal::roundMoney(Decimal::sub($gross, $afterPosition)),
                 afterPositionDiscount: Decimal::roundMoney($afterPosition),
                 orderDiscountAmount: Decimal::roundMoney(Decimal::sub($afterPosition, $afterOrder)),
