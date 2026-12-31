@@ -54,7 +54,7 @@ class PoCalcTkp1d3d3aMaterialCompletionContractTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function oa_writer_rejects_production_lines_and_handoff_has_no_production_role(): void
+    public function oa_writer_accepts_optional_production_and_handoff_without_lines_has_no_production_role(): void
     {
         $ctx = $this->seedContext();
 
@@ -67,10 +67,37 @@ class PoCalcTkp1d3d3aMaterialCompletionContractTest extends TestCase
                     ]],
                 ]),
             ]), $ctx['user']);
-            $this->fail('OA mit production_lines muss fehlschlagen.');
+            $this->fail('OA-Spotproduktion ohne Liste und ohne individuellen Preis muss fehlschlagen.');
         } catch (ValidationException $e) {
-            $this->assertArrayHasKey('positions.0.production_lines', $e->errors());
+            $this->assertArrayHasKey('positions.0.production_lines.0.unit_price', $e->errors());
         }
+
+        $individualSpot = app(CalculationWriter::class)->create($this->payload([
+            $this->oaPosition($ctx, [
+                'production_lines' => [[
+                    'client_key' => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                    'production_type' => 'spot_production',
+                    'quantity' => '1',
+                    'unit_price' => '90.00',
+                ]],
+            ]),
+        ]), $ctx['user']);
+        $this->assertSame('90.00', (string) $individualSpot->positions->firstOrFail()->production_nn_invest);
+        $this->assertSame('individual', (string) $individualSpot->positions->firstOrFail()->productionLines()->firstOrFail()->price_source);
+
+        $withOther = app(CalculationWriter::class)->create($this->payload([
+            $this->oaPosition($ctx, [
+                'production_lines' => [[
+                    'client_key' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                    'production_type' => 'other',
+                    'label' => 'Sonstiges',
+                    'quantity' => '1',
+                    'unit_price' => '80.00',
+                ]],
+            ]),
+        ]), $ctx['user']);
+        $this->assertSame(1, $withOther->positions->firstOrFail()->productionLines()->count());
+        $this->assertSame('80.00', (string) $withOther->positions->firstOrFail()->production_nn_invest);
 
         $calc = app(CalculationWriter::class)->create($this->payload([
             $this->oaPosition($ctx, [

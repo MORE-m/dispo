@@ -222,8 +222,8 @@ Zusätzlich zu `AT-21` (Import) gelten für den Lifecycle-Slice:
   `media_gross`, Free↔Spot/TKP-Cleanup, Preview-Sperre) und
   `free-position-editor.test.tsx`; Feature `FreePositionWizardPropsTest`
   (`free_price` in Edit-Props, Pair ohne Fake planned); Browser-Smoke
-  `po-free-position-native-3.spec.ts` (isoliert Port 8079: Editor ohne
-  Spot/OA-Felder, 5000 + 10 % → N/N 4500, Save/Reload, Update 7000 + AE,
+  `po-free-position-native-3.spec.ts` (isoliert: Editor ohne
+  Spot/OA-Felder, sichtbares Free-Preisjahr, 5000 + 10 % → N/N 4500, Save/Reload, Update 7000 + AE,
   ungültiger Preis); CI-Step in `tests.yml`. Pair weiter planned.
   **NATIVE-4 Dispo/Freeze (13.11.2026):** Unit `DispoPositionMethodClassifierTest`
   (Free AND-only; free×average/spot×free/free×tkp/oa×free inkonsistent;
@@ -454,7 +454,7 @@ Zusätzlich zu `AT-21` (Import) gelten für den Lifecycle-Slice:
 | AT-08 | OA-005–OA-009 | Zwei Plattformen, Pre-/In-Stream und Targeting | Detailmengen ergeben Gesamtmenge; Targeting additiv; Invest korrekt (**V1 / 4j-KORR:** Plattformteil = Future; Abnahme ohne Plattformauswahl nach KORR-3/4) |
 | AT-09 | OA-001–OA-003 | Unter effektivem Mindest-TKP (D4c-4b: Final-TKP gegen Grundminimum plus Targeting-Mindestaufschläge); OA-003 Festpreis zusätzlich immer Sonderfreigabe | Speichern möglich; Sonderfreigabe vor Disposition. Normal-TKP V1 released (D4d). **OA-003 ABGESCHLOSSEN (12.11.2026).** **NATIVE-5** operativ (15.11.2026). **V1 Budget:** Spot-only; OA-Budget = **V2** (PO-OA-BUDGET-V2, kein V1-Blocker). **Future:** Plattform / OA-005/006. **V2:** Standardangebote (PO-STD-V2); OA-/Free-/Mixed-Budget; fail-closed OA-TKP in Standardangeboten und Budget bleibt |
 | AT-10 | SOC-001–SOC-006 | Paket aus Story, Reel und Booster | Unterpositionen und Medien-/Boostertrennung; initial kein Rabatt/AE |
-| AT-11 | PRO-001–PRO-007 | Produktion mit Menge 0, regulär und Sonstiges | Preislistenbezug; reguläre Überschreibung nur mit Begründung/Freigabe |
+| AT-11 | PRO-001–PRO-007, PRO-01–PRO-09 | Produktion mit Menge 0; Listenpreis, Listenabweichung, individueller Preis ohne Liste; alle freigegebenen Profile; Standardangebote mit Produktion | Preislistenbezug; Überschreibung nur mit Begründung/Freigabe; individuelle Preise ohne Liste nicht rabatt-/AE-fähig; Free-Position-Preisjahr bleibt gespeichert; Media bleibt kalkulierbar |
 | AT-12 | AUTH-004, AUTH-005 | Ersteller versucht eigene Freigabe | Server blockiert; andere berechtigte Person kann freigeben |
 | AT-13 | APR-004 | PO-AT13-CC-1: aktive CC archivieren bei `at_disposition` (Preis-Edit am genehmigten Dispo weiter außerhalb) | Status `draft`; voller Freigabezyklus erneut; Approval-Historie bleibt; Audit mit Akteur/Ursache/`approval_request_id` |
 | AT-14 | VER-001–VER-007 | Admin ändert Feldname und Preis | Alter Vorgang unverändert; neuer Vorgang verwendet neue Version |

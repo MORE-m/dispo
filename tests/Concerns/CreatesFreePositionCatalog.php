@@ -91,6 +91,7 @@ trait CreatesFreePositionCatalog
             'inventory_id' => (int) $ctx['inventory']->id,
             'advertising_medium_id' => (int) $ctx['medium']->id,
             'calculation_method_key' => 'free_position',
+            'price_year' => PriceListCalendar::currentYear(),
             'free_price' => '5000.00',
             'position_discount_percent' => '0',
             'ae_percent' => '15',

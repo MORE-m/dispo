@@ -165,4 +165,26 @@ describe('calculation-campaign-period', () => {
             end: '2026-03-18',
         });
     });
+
+    it('ignoriert ausgeblendete Flugdaten bei Zeitraum-Ausnahme', () => {
+        const period = deriveCampaignPeriod([
+            {
+                calculation_method_key: 'average',
+                period_unknown_exception: true,
+                flight_period_start: '2026-03-01',
+                flight_period_end: '2026-03-14',
+            },
+            {
+                calculation_method_key: 'average',
+                flight_period_start: '2026-03-08',
+                flight_period_end: '2026-03-18',
+            },
+        ]);
+
+        expect(period).toMatchObject({
+            start: '2026-03-08',
+            end: '2026-03-18',
+            status: 'partial',
+        });
+    });
 });

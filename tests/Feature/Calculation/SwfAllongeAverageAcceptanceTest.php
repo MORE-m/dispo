@@ -15,6 +15,7 @@ use App\Support\PriceList\PriceListCalendar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\Concerns\CreatesAllongeAverageCatalog;
+use Tests\Concerns\CreatesProductionPriceLists;
 use Tests\TestCase;
 
 /**
@@ -26,6 +27,7 @@ use Tests\TestCase;
 class SwfAllongeAverageAcceptanceTest extends TestCase
 {
     use CreatesAllongeAverageCatalog;
+    use CreatesProductionPriceLists;
     use RefreshDatabase;
 
     public function test_unconfirmed_legacy_30_0_is_fail_closed_and_does_not_block_other_inventory(): void
@@ -292,13 +294,14 @@ class SwfAllongeAverageAcceptanceTest extends TestCase
         $this->assertSame('390.00', (string) Calculation::query()->firstOrFail()->media_gross);
     }
 
-    public function test_settlement_allowed_production_and_components_rejected(): void
+    public function test_settlement_allowed_production_optional_and_components_rejected(): void
     {
         $catalog = $this->createAllongeAverageCatalog();
         $user = User::factory()->role(Role::Sales)->create();
         $base = $this->allongePosition($catalog['a'], $catalog['allonge'], 10, ['length_seconds' => 15]);
 
-        // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Produktion/Komponenten bleiben OUT.
+        // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Komponenten bleiben OUT.
+        // PO-PRE-UAT-UX-03: Produktion optional; ohne Liste und ohne Preis keine Nullberechnung.
         $settled = $this->actingAs($user)->postJson(route('calculations.preview'), $this->allongePayload([
             array_merge($base, ['pricing_settlement_mode' => 'fixed_price', 'fixed_price_nn' => '300.00']),
         ]));
@@ -320,5 +323,17 @@ class SwfAllongeAverageAcceptanceTest extends TestCase
                 'quantity' => 1,
             ]]]),
         ]))->assertStatus(422);
+
+        $this->createActiveProductionPriceList($catalog['a'], '33.00');
+        $withProduction = $this->actingAs($user)->postJson(route('calculations.preview'), $this->allongePayload([
+            array_merge($base, ['production_lines' => [[
+                'client_key' => 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                'production_type' => 'spot_production',
+                'quantity' => 1,
+            ]]]),
+        ]));
+        $withProduction->assertOk();
+        $this->assertSame('33.00', $withProduction->json('totals.positions.0.production_nn_invest'));
+        $this->assertSame('423.00', $withProduction->json('totals.nn_invest'));
     }
 }

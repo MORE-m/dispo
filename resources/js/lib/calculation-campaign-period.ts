@@ -16,6 +16,7 @@ export type PositionCampaignPeriodInput = {
         spot_count?: number | '' | null;
     }>;
     period_open?: boolean;
+    period_unknown_exception?: boolean;
     flight_period_start?: string;
     flight_period_end?: string;
     starts_on?: string | null;
@@ -81,6 +82,11 @@ export function derivePositionCampaignPeriod(
     const endOn = normalizeDate(position.ends_on);
     if (startOn && endOn && endOn >= startOn) {
         return { start: startOn, end: endOn };
+    }
+
+    // PO-PRE-UAT-UX-03: ausgeblendete Flugdaten bei Ausnahme zählen nicht als festgelegter Zeitraum.
+    if (position.period_unknown_exception === true) {
+        return null;
     }
 
     const flightStart = normalizeDate(position.flight_period_start);

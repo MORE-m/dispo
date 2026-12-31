@@ -550,7 +550,7 @@ final class OaTkpWriterPositionResolver
      */
     private function assertNoUnsupportedFields(array $position, string $prefix): void
     {
-        foreach (['components', 'production_lines'] as $key) {
+        foreach (['components'] as $key) {
             if (isset($position[$key]) && is_array($position[$key]) && $position[$key] !== []) {
                 throw ValidationException::withMessages([
                     "{$prefix}.{$key}" => 'Dieses Feld wird für TKP-Positionen nicht unterstützt.',

@@ -725,6 +725,7 @@ class CalculationController extends Controller
                 'nn_invest' => (string) $calculation->nn_invest,
                 'target_budget_nn' => $calculation->target_budget_nn === null ? null : (string) $calculation->target_budget_nn,
                 'requires_special_approval' => $calculation->requires_special_approval,
+                'production_takeover_review' => $calculation->production_takeover_review,
                 'positions' => $calculation->positions->map(fn (CalculationPosition $position): array => [
                     'inventory_name' => InventoryIdentity::displayName($position),
                     'inventory_code' => InventoryIdentity::displayCode($position),
@@ -870,6 +871,7 @@ class CalculationController extends Controller
                 'order_discount_percent' => (string) $calculation->order_discount_percent,
                 'ae_enabled' => (bool) $calculation->ae_enabled,
                 'target_budget_nn' => $calculation->target_budget_nn === null ? null : (string) $calculation->target_budget_nn,
+                'production_takeover_review' => $calculation->production_takeover_review,
                 'budget_strategy' => $calculation->budget_strategy?->value,
                 'budget_proposal_status' => $calculation->budget_proposal_status?->value,
                 'dynamic_field_values' => $this->dynamicFields->headerValuesForPayload($calculation),
@@ -884,6 +886,7 @@ class CalculationController extends Controller
                     $position->loadMissing('priceList');
                     $pinnedList = $position->priceList;
                     $isOa = OaTkpWriterPositionResolver::isStoredOaTkp($position);
+                    $isFree = FreePositionWriterPositionResolver::isStored($position);
                     $oaReload = $oaReloadByPositionId[(int) $position->id] ?? [];
 
                     $base = [
@@ -913,7 +916,9 @@ class CalculationController extends Controller
                         'needs_spot_redistribution' => (bool) $position->needs_spot_redistribution,
                         'price_year' => $isOa
                             ? ($oaReload['price_year'] ?? $position->oa_tkp_price_list_year)
-                            : ($pinnedList !== null ? (int) $pinnedList->year : null),
+                            : ($isFree
+                                ? ($position->price_year !== null ? (int) $position->price_year : null)
+                                : ($pinnedList !== null ? (int) $pinnedList->year : null)),
                         'price_list_version' => $position->price_list_version,
                         'price_list_status' => $pinnedList?->status?->value,
                         'expected_price_list_id' => $position->price_list_id,
@@ -967,6 +972,8 @@ class CalculationController extends Controller
                             'unit_price' => (string) $line->unit_price,
                             'list_unit_price' => $line->list_unit_price === null ? null : (string) $line->list_unit_price,
                             'override_reason' => $line->override_reason,
+                            'price_source' => $line->price_source,
+                            'requires_adoption_confirmation' => (bool) $line->requires_adoption_confirmation,
                             'line_gross' => (string) $line->line_gross,
                             'nn_invest' => (string) $line->nn_invest,
                             'is_discountable' => (bool) $line->is_discountable,

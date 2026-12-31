@@ -1,6 +1,18 @@
 # Fortschritt V1
 
-Stand: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Merge und Staging-Abnahme: PR #330 gemergt; operative Staffel 2027 weiter offen.**
+Stand: 30. Dezember 2026 – **PO-PRE-UAT-UX-03 Finale Erweiterung: PRO-01 bis PRO-09 auf Feature-Branch; individuelle Produktionspreise ohne Liste, Free-Position-Preisjahr, Standardangebote mit Produktion; Staffel 2027 unverändert, GLB-14 bis PO-Abnahme offen.**
+
+Der PO hat die offenen Produktionsfragen verbindlich entschieden. Verkäufer dürfen Spotproduktion auch ohne Preisliste individuell bepreisen. Individuelle Preise ohne Liste sind nicht rabatt- und nicht AE-fähig. Freie Positionen speichern ein explizites Preisjahr. Standardangebote dürfen Produktionsleistungen enthalten; die Übernahme löst Listenpreise neu auf und verlangt Bestätigung individueller Übernahmepreise. Admin kann optionale Produktionspreislisten für geeignete Inventare einschließlich Online Audio, Podcast und Events anlegen. Bestehende operative Preise 2026/2027 wurden nicht überschrieben oder ergänzt. PR [#332](https://github.com/MORE-m/dispo/pull/332) bleibt offen. Kein Merge, kein Staging-Deploy, keine Änderung der Staffelwerte. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md`.
+
+Stand davor: 29. Dezember 2026 – **PO-PRE-UAT-UX-03 Ergänzung auf Feature-Branch: Produktion optional für alle freigegebenen Profile; Live-Übersicht, Festpreis additiv, Flugzeitraum-Ausnahme; Staffel 2027 unverändert, GLB-14 bis PO-Abnahme offen.**
+
+Die ergänzende PO-Entscheidung hebt die frühere Produktionsbeschränkung auf Spot Classic × Durchschnitt auf. Produktion nutzt weiter `production_lines`; Social Media behält den Zusatzkostenpfad. Fehlende Listen sperren die Media-Kalkulation nicht. Spotproduktion ohne Liste blieb damals fail-closed; Sonstiges war der individuelle Preispfad. Diese Einschränkung ist durch PRO-01 abgelöst. PR [#332](https://github.com/MORE-m/dispo/pull/332), damalige CI `52570098938` PASS. Kein Merge, kein Staging-Deploy. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/00-abschlussbericht.md`.
+
+Stand davor: 29. Dezember 2026 – **PO-PRE-UAT-UX-03 auf Feature-Branch: Live-Übersicht Produktion, Festpreis mit Produktion, Flugzeitraum-Ausnahme; Staffel 2027 aktiv, GLB-14 bis PO-Abnahme offen.**
+
+Der PO hat die tatsächliche Spotlängenindexstaffel 2027 auf Staging angelegt und aktiviert. Read-only-Prüfung und unabhängige Referenzrechnungen stimmen. UX-03 korrigiert die fehlende Produktionsanzeige in der rechten Kalkulationsübersicht, erlaubt Produktion bei Festpreis für Spot Classic × Durchschnitt und setzt die Zeitraum-Ausnahme direkt an den Flugzeitraum. PR [#332](https://github.com/MORE-m/dispo/pull/332), CI `52531646593` PASS. Kein Merge, kein Staging-Deploy, keine Änderung der Staffelwerte. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-29/00-abschlussbericht.md`.
+
+Stand davor: 29. Dezember 2026 – **PO-SPOT-INDEX-1 Merge und Staging-Abnahme: PR #330 gemergt; operative Staffel 2027 weiter offen.**
 
 PR [#330](https://github.com/MORE-m/dispo/pull/330) ist auf `main` gemergt
 (`ddcd7ed0`). Post-Merge-CI `52499669117` PASS. Staging läuft auf dem Merge-SHA

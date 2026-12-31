@@ -18,6 +18,7 @@ const basePosition = {
     inventory_id: 3,
     advertising_medium_id: 7,
     schema_fingerprint: 'fp',
+    price_year: 2026,
     free_price_input: '5000',
     position_discounts: [] as Array<{
         type: string;
@@ -85,6 +86,7 @@ describe('free-position-wizard', () => {
             expect(payload.calculation_method_key).toBe('free_position');
             expect(payload.inventory_id).toBe(3);
             expect(payload.advertising_medium_id).toBe(7);
+            expect(payload.production_lines).toEqual([]);
             expect(payload).not.toHaveProperty('media_gross');
         });
 
@@ -117,7 +119,6 @@ describe('free-position-wizard', () => {
                 'components',
                 'component_calculation_strategy',
                 'component_profile',
-                'production_lines',
                 'impressions',
                 'impressions_input',
                 'basis_tkp',
@@ -125,7 +126,6 @@ describe('free-position-wizard', () => {
                 'oa_targeting_selections',
                 'expected_oa_tkp_price_list_id',
                 'expected_price_list_id',
-                'price_year',
                 'pricing_settlement_mode',
                 'fixed_price_nn',
                 'fixed_price_nn_input',
@@ -230,7 +230,6 @@ describe('free-position-wizard', () => {
                 total_spot_count: 0,
                 components: [],
                 component_calculation_strategy: null,
-                production_lines: [],
                 impressions_input: '',
                 basis_tkp: '',
                 oa_platform_allocations: [],

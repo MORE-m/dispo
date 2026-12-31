@@ -218,6 +218,144 @@ describe('CalculationSummaryPanel', () => {
         );
     });
 
+    it('zeigt Produktionsleistungen getrennt und zählt sie nicht doppelt zum N/N', () => {
+        render(
+            <CalculationSummaryPanel
+                totals={{
+                    media_gross: '5000.00',
+                    position_discount_total: '0.00',
+                    order_discount_total: '0.00',
+                    ae_total: '0.00',
+                    nn_invest: '5600.00',
+                    positions: [
+                        {
+                            media_gross: '5000.00',
+                            after_position_discount: '5000.00',
+                            media_nn_invest: '5000.00',
+                            production_gross: '600.00',
+                            production_nn_invest: '600.00',
+                            nn_invest: '5600.00',
+                            production_lines: [
+                                {
+                                    client_key: 'p1',
+                                    label: 'Spotproduktion',
+                                    quantity: '1.0000',
+                                    nn_invest: '600.00',
+                                },
+                            ],
+                        },
+                    ],
+                }}
+                positions={[
+                    {
+                        inventory_id: 1,
+                        total_spot_count: 10,
+                        length_seconds: 30,
+                    },
+                ]}
+                inventories={[
+                    { id: 1, name: 'Radio Hamburg', logo_path: null },
+                ]}
+            />,
+        );
+
+        expect(
+            screen.getByTestId('summary-position-production-line-0-0'),
+        ).toHaveTextContent('Spotproduktion × 1');
+        expect(
+            screen.getByTestId('summary-position-production-line-0-0'),
+        ).toHaveTextContent('600,00');
+        expect(screen.getByTestId('summary-media-nn')).toHaveTextContent(
+            '5.000,00',
+        );
+        expect(screen.getByTestId('summary-production-nn')).toHaveTextContent(
+            '600,00',
+        );
+        expect(screen.getByTestId('preview-net-total')).toHaveTextContent(
+            '5.600,00',
+        );
+        expect(screen.getByTestId('preview-net-total')).not.toHaveTextContent(
+            '6.200,00',
+        );
+    });
+
+    it('zeigt mehrere Produktionszeilen und Positionen getrennt', () => {
+        render(
+            <CalculationSummaryPanel
+                totals={{
+                    media_gross: '900.00',
+                    position_discount_total: '0.00',
+                    order_discount_total: '0.00',
+                    ae_total: '0.00',
+                    nn_invest: '1440.00',
+                    positions: [
+                        {
+                            client_key: 'a',
+                            media_gross: '600.00',
+                            after_position_discount: '600.00',
+                            media_nn_invest: '600.00',
+                            production_nn_invest: '300.00',
+                            nn_invest: '900.00',
+                            production_lines: [
+                                {
+                                    label: 'Spotproduktion A',
+                                    quantity: '2',
+                                    nn_invest: '300.00',
+                                },
+                            ],
+                        },
+                        {
+                            client_key: 'b',
+                            media_gross: '300.00',
+                            after_position_discount: '300.00',
+                            media_nn_invest: '300.00',
+                            production_nn_invest: '240.00',
+                            nn_invest: '540.00',
+                            production_lines: [
+                                {
+                                    label: 'Spotproduktion B',
+                                    quantity: '3',
+                                    nn_invest: '240.00',
+                                },
+                            ],
+                        },
+                    ],
+                }}
+                positions={[
+                    {
+                        client_key: 'a',
+                        inventory_id: 1,
+                        total_spot_count: 10,
+                        length_seconds: 30,
+                    },
+                    {
+                        client_key: 'b',
+                        inventory_id: 2,
+                        total_spot_count: 5,
+                        length_seconds: 30,
+                    },
+                ]}
+                inventories={[
+                    { id: 1, name: 'Sender A', logo_path: null },
+                    { id: 2, name: 'Sender B', logo_path: null },
+                ]}
+            />,
+        );
+
+        expect(
+            screen.getByTestId('summary-position-production-0'),
+        ).toHaveTextContent('Spotproduktion A × 2');
+        expect(
+            screen.getByTestId('summary-position-production-1'),
+        ).toHaveTextContent('Spotproduktion B × 3');
+        expect(screen.getByTestId('summary-production-nn')).toHaveTextContent(
+            '540,00',
+        );
+        expect(screen.getByTestId('preview-net-total')).toHaveTextContent(
+            '1.440,00',
+        );
+    });
+
     it('zeigt den eingefrorenen Inventarnamen statt des aktuellen Live-Namens', () => {
         render(
             <CalculationSummaryPanel

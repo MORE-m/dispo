@@ -22,7 +22,6 @@ use App\Services\StandardOffer\StandardOfferWriter;
 use App\Support\PriceList\PriceListCalendar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
-use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreatesProductionPriceLists;
 use Tests\Concerns\CreatesTrailerAverageCatalog;
@@ -281,9 +280,9 @@ class SpotProductionBlP502aTest extends TestCase
         $withLines = $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['spot'], 10, [$this->line('66666666-6666-4666-8666-666666666666', '0')]),
         ]);
-        // Menge 0 ändert nichts: fehlende Konfiguration blockiert fail-closed.
-        $this->preview($user, $withLines)->assertStatus(422)->assertJsonValidationErrors(['positions.0.production_lines']);
-        $this->actingAs($user)->post(route('calculations.store'), $withLines)->assertSessionHasErrors('positions.0.production_lines');
+        // Ohne Liste und ohne individuellen Preis: keine automatische Nullpreisberechnung.
+        $this->preview($user, $withLines)->assertStatus(422)->assertJsonValidationErrors(['positions.0.production_lines.0.unit_price']);
+        $this->actingAs($user)->post(route('calculations.store'), $withLines)->assertSessionHasErrors('positions.0.production_lines.0.unit_price');
         $this->assertSame(0, Calculation::query()->count());
 
         // Nur archivierte/Entwurfsliste zählt nicht als aktiv.
@@ -291,9 +290,25 @@ class SpotProductionBlP502aTest extends TestCase
         ProductionPriceList::factory()->draft()->create(['inventory_id' => $catalog['a']->id, 'unit_price' => '98.00']);
         $this->preview($user, $withLines)->assertStatus(422);
 
-        // Anderes Preisjahr hilft nicht.
+        // Anderes Preisjahr hilft nicht als stiller Fallback.
         $this->createActiveProductionPriceList($catalog['a'], '150.00', year: PriceListCalendar::currentYear() + 1);
         $this->preview($user, $withLines)->assertStatus(422);
+
+        $individual = $this->trailerPayload([
+            $this->spotPosition($catalog['a'], $catalog['spot'], 10, [[
+                'client_key' => '66666666-6666-4666-8666-666666666666',
+                'production_type' => 'spot_production',
+                'quantity' => '1',
+                'unit_price' => '80.00',
+            ]]),
+        ]);
+        $individualPreview = $this->preview($user, $individual);
+        $individualPreview->assertOk();
+        $this->assertSame('80.00', $individualPreview->json('totals.positions.0.production_nn_invest'));
+        $this->assertSame('individual', $individualPreview->json('totals.positions.0.production_lines.0.price_source'));
+        $this->assertFalse((bool) $individualPreview->json('totals.positions.0.production_lines.0.is_discountable'));
+        $this->assertFalse((bool) $individualPreview->json('totals.positions.0.production_lines.0.is_ae_eligible'));
+        $this->assertFalse((bool) $individualPreview->json('totals.requires_special_approval'));
     }
 
     public function test_ambiguous_active_lists_fail_closed_even_at_quantity_zero(): void
@@ -379,38 +394,33 @@ class SpotProductionBlP502aTest extends TestCase
         $this->assertSame('160.00', (string) $line->line_gross);
     }
 
-    public function test_inventory_change_to_target_without_price_blocks_without_partial_mutation(): void
+    public function test_inventory_change_to_target_without_list_keeps_agreed_price_as_individual(): void
     {
         $catalog = $this->createTrailerAverageCatalog();
-        $listA = $this->createActiveProductionPriceList($catalog['a'], '150.00');
+        $this->createActiveProductionPriceList($catalog['a'], '150.00');
         $user = $this->sales();
         $this->actingAs($user)->post(route('calculations.store'), $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['spot'], 10, [$this->line('88888888-8888-4888-8888-888888888888', '2')]),
         ]))->assertRedirect();
         $calculation = $this->saved();
-        $before = [
-            'lock' => $calculation->lock_version,
-            'nn' => (string) $calculation->nn_invest,
-            'inventory' => (int) $calculation->positions()->value('inventory_id'),
-            'line' => CalculationPositionProductionLine::query()->first()->only(['unit_price', 'quantity', 'production_price_list_id']),
-        ];
 
         $this->updateFromStored($user, $calculation, function (array $p) use ($catalog): array {
             $p['positions'][0]['inventory_id'] = $catalog['b']->id;
             $p['positions'][0]['production_lines'][0]['quantity'] = '9';
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
 
-        $fresh = $calculation->fresh();
-        $this->assertSame($before['lock'], $fresh->lock_version);
-        $this->assertSame($before['nn'], (string) $fresh->nn_invest);
-        $this->assertSame($before['inventory'], (int) $fresh->positions()->value('inventory_id'));
-        $this->assertSame(
-            $before['line'],
-            CalculationPositionProductionLine::query()->first()->only(['unit_price', 'quantity', 'production_price_list_id']),
-        );
-        $this->assertSame($listA->id, CalculationPositionProductionLine::query()->value('production_price_list_id'));
+        $fresh = $calculation->fresh(['positions.productionLines']);
+        $line = $fresh->positions[0]->productionLines->firstOrFail();
+        $this->assertSame($catalog['b']->id, (int) $fresh->positions[0]->inventory_id);
+        $this->assertSame('150.00', (string) $line->unit_price);
+        $this->assertSame('9.0000', (string) $line->quantity);
+        $this->assertNull($line->production_price_list_id);
+        $this->assertSame('individual', (string) $line->price_source);
+        $this->assertFalse((bool) $line->is_discountable);
+        $this->assertFalse((bool) $line->is_ae_eligible);
+        $this->assertSame('1350.00', (string) $line->line_gross);
     }
 
     public function test_unsupported_method_blocks_but_keeps_lines_until_removed(): void
@@ -423,26 +433,59 @@ class SpotProductionBlP502aTest extends TestCase
         ]))->assertRedirect();
         $calculation = $this->saved();
 
-        // Kalender: blockiert, Zeile bleibt unverändert in der DB.
+        // PO-PRE-UAT-UX-03 Ergänzung: Kalender behält vorhandene Produktion.
         $this->updateFromStored($user, $calculation, function (array $p): array {
             $p['positions'][0]['spot_method'] = 'calendar';
+            $p['positions'][0]['calculation_method_key'] = 'calendar';
             $p['positions'][0]['time_ranges'] = [];
             $p['positions'][0]['plan_rows'] = [];
             $p['positions'][0]['planner_entries'] = [['date' => now()->toDateString(), 'hour' => 8, 'spot_count' => 2]];
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
+        $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('300.00', (string) $calculation->fresh()->positions()->value('production_nn_invest'));
+
+        // Zurück auf Durchschnitt, damit der Festpreisvertrag unverändert geprüft werden kann.
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
+            $p['positions'][0]['spot_method'] = 'average';
+            $p['positions'][0]['calculation_method_key'] = 'average';
+            $p['positions'][0]['planner_entries'] = [];
+            $p['positions'][0]['time_ranges'] = [[
+                'start_hour' => 8,
+                'end_hour_exclusive' => 9,
+                'day_group' => 'mo_fr',
+                'spot_count' => 10,
+                'sort' => 0,
+            ]];
+
+            return $p;
+        })->assertRedirect();
         $this->assertSame(1, CalculationPositionProductionLine::query()->count());
 
-        // Festpreis: blockiert.
-        $this->updateFromStored($user, $calculation, function (array $p): array {
+        // PO-PRE-UAT-UX-03: Festpreis behält vorhandene Produktion.
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
             $p['positions'][0]['pricing_settlement_mode'] = 'fixed_price';
             $p['positions'][0]['fixed_price_nn'] = '400.00';
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
+        $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('400.00', (string) $calculation->fresh()->positions()->value('fixed_price_nn'));
+        $this->assertSame('300.00', (string) $calculation->fresh()->positions()->value('production_nn_invest'));
+        $this->assertSame('700.00', (string) $calculation->fresh()->nn_invest);
 
-        // Trailer-Medium: blockiert.
+        $this->updateFromStored($user, $calculation->fresh(), function (array $p): array {
+            $p['positions'][0]['pricing_settlement_mode'] = 'normal';
+            $p['positions'][0]['fixed_price_nn'] = null;
+
+            return $p;
+        })->assertRedirect();
+        $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('900.00', (string) $calculation->fresh()->nn_invest);
+
+        // Trailer-Medium: Produktion bleibt erhalten und wird neu gebunden.
+        $calculation = $calculation->fresh();
         $this->updateFromStored($user, $calculation, function (array $p) use ($calculation, $catalog): array {
             $p['positions'][0]['advertising_medium_id'] = $catalog['trailer']->id;
             $p['positions'][0]['length_seconds'] = 20;
@@ -451,27 +494,15 @@ class SpotProductionBlP502aTest extends TestCase
             $p['positions'] = $this->withPositionSchemaFingerprints($calculation, $p['positions']);
 
             return $p;
-        })->assertSessionHasErrors('positions.0.production_lines');
+        })->assertRedirect();
         $this->assertSame(1, CalculationPositionProductionLine::query()->count());
+        $this->assertSame('300.00', (string) $calculation->fresh()->positions()->value('production_nn_invest'));
 
-        // Preview meldet denselben Fehler (Zeile bleibt im Formular, Nutzer kann sie entfernen).
         $preview = $this->preview($user, $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['trailer'], 10, [$this->line('99999999-9999-4999-8999-999999999999', '2')], ['length_seconds' => 20]),
         ]));
-        $preview->assertStatus(422)->assertJsonValidationErrors(['positions.0.production_lines']);
-
-        // Entfernen + Kalender: speicherbar, Zeilen weg.
-        $this->updateFromStored($user, $calculation, function (array $p): array {
-            $p['positions'][0]['spot_method'] = 'calendar';
-            $p['positions'][0]['time_ranges'] = [];
-            $p['positions'][0]['plan_rows'] = [];
-            $p['positions'][0]['planner_entries'] = [['date' => now()->toDateString(), 'hour' => 8, 'spot_count' => 2]];
-            $p['positions'][0]['production_lines'] = [];
-
-            return $p;
-        })->assertRedirect();
-        $this->assertSame(0, CalculationPositionProductionLine::query()->count());
-        $this->assertSame('0.00', (string) $calculation->fresh()->positions()->value('production_gross'));
+        $preview->assertOk();
+        $this->assertSame('300.00', $preview->json('totals.positions.0.production_nn_invest'));
     }
 
     public function test_deleting_carrier_removes_its_lines(): void
@@ -1080,7 +1111,7 @@ class SpotProductionBlP502aTest extends TestCase
         $this->assertSame('229.50', $previewOn->json('totals.positions.0.production_lines.0.nn_invest'));
     }
 
-    public function test_review_from_calc_rejects_production_lines_including_qty_zero(): void
+    public function test_review_from_calc_accepts_production_lines_including_qty_zero(): void
     {
         $catalog = $this->createTrailerAverageCatalog();
         $this->createActiveProductionPriceList($catalog['a'], '150.00');
@@ -1099,20 +1130,13 @@ class SpotProductionBlP502aTest extends TestCase
         $this->from(route('calculations.edit', $calcWith))
             ->actingAs($user)
             ->post(route('standard-offers.from-calculation', $calcWith))
-            ->assertRedirect(route('calculations.edit', $calcWith))
-            ->assertSessionHasErrors('positions.0.production_lines');
-        $this->assertSame($offersBefore, StandardOffer::query()->count());
+            ->assertRedirect();
+        $this->assertSame($offersBefore + 1, StandardOffer::query()->count());
 
-        try {
-            app(StandardOfferWriter::class)
-                ->createFromCalculation($calcWith, $user);
-            $this->fail('Expected ValidationException for production source');
-        } catch (ValidationException $e) {
-            $this->assertArrayHasKey('positions.0.production_lines', $e->errors());
-        }
-        $this->assertSame($offersBefore, StandardOffer::query()->count());
+        $offer = app(StandardOfferWriter::class)->createFromCalculation($calcWith, $user);
+        $offer->load('draftVersion');
+        $this->assertNotEmpty($offer->draftVersion?->draft_payload['positions'][0]['production_lines'] ?? []);
 
-        // Menge 0 zählt als vorhandene Produktionszeile.
         $qtyZero = $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['spot'], 10, [
                 $this->line('aaaaaaaa-dddd-4ddd-8ddd-dddddddddddd', '0'),
@@ -1123,10 +1147,8 @@ class SpotProductionBlP502aTest extends TestCase
         $this->from(route('calculations.edit', $calcZero))
             ->actingAs($user)
             ->post(route('standard-offers.from-calculation', $calcZero))
-            ->assertSessionHasErrors('positions.0.production_lines');
-        $this->assertSame($offersBefore, StandardOffer::query()->count());
+            ->assertRedirect();
 
-        // Gemischt: nur ein Träger mit Produktion → komplette Ablehnung.
         $mixed = $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['spot'], 10, [
                 $this->line('bbbbbbbb-eeee-4eee-8eee-eeeeeeeeeeee', '1'),
@@ -1138,10 +1160,8 @@ class SpotProductionBlP502aTest extends TestCase
         $this->from(route('calculations.edit', $calcMixed))
             ->actingAs($user)
             ->post(route('standard-offers.from-calculation', $calcMixed))
-            ->assertSessionHasErrors();
-        $this->assertSame($offersBefore, StandardOffer::query()->count());
+            ->assertRedirect();
 
-        // Ohne Produktion: bisheriger Flow bleibt erfolgreich.
         $without = $this->trailerPayload([
             $this->spotPosition($catalog['a'], $catalog['spot'], 10),
         ]);
@@ -1150,7 +1170,7 @@ class SpotProductionBlP502aTest extends TestCase
         $this->actingAs($user)
             ->post(route('standard-offers.from-calculation', $calcWithout))
             ->assertRedirect();
-        $this->assertSame($offersBefore + 1, StandardOffer::query()->count());
+        $this->assertSame($offersBefore + 5, StandardOffer::query()->count());
     }
 
     public function test_review_preview_save_reload_qty_change_dispo_with_divergent_flags(): void

@@ -11,10 +11,7 @@ use Tests\Concerns\CreatesSpotSingleCatalog;
 use Tests\TestCase;
 
 /**
- * PO-SPOT-SINGLE-1: Produktion bleibt OUT für Single (und Erst/Letzt-Leak schließen).
- *
- * Finding aus SURCHARGE-1: kind=spot_classic allein würde Erst/Letzt/Single für Produktion
- * freischalten. Guard: mediumCode === spot_classic.
+ * PO-PRE-UAT-UX-03 Ergänzung: Produktion ist für Single sowie Erst-/Letztplatzierung zulässig.
  */
 class SpotSingleProductionOutTest extends TestCase
 {
@@ -74,7 +71,7 @@ class SpotSingleProductionOutTest extends TestCase
         ], $overrides);
     }
 
-    public function test_single_rejects_production_lines(): void
+    public function test_single_accepts_production_lines(): void
     {
         $catalog = $this->createSpotSingleCatalog();
         $this->createActiveProductionPriceList($catalog['hamburg'], '150.00');
@@ -83,15 +80,15 @@ class SpotSingleProductionOutTest extends TestCase
             $this->averageWithProduction($catalog['hamburg']->id, $catalog['single']->id),
         ]);
 
-        $this->actingAs($user)->postJson(route('calculations.preview'), $payload)
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['positions.0.production_lines']);
-        $this->actingAs($user)->post(route('calculations.store'), $payload)
-            ->assertSessionHasErrors('positions.0.production_lines');
-        $this->assertSame(0, Calculation::query()->count());
+        $preview = $this->actingAs($user)->postJson(route('calculations.preview'), $payload);
+        $preview->assertOk();
+        $this->assertSame('150.00', $preview->json('totals.positions.0.production_gross'));
+        $this->assertSame('450.00', $preview->json('totals.positions.0.media_gross'));
+        $this->actingAs($user)->post(route('calculations.store'), $payload)->assertRedirect();
+        $this->assertSame(1, Calculation::query()->count());
     }
 
-    public function test_first_and_last_also_reject_production_lines_finding(): void
+    public function test_first_and_last_also_accept_production_lines(): void
     {
         $catalog = $this->createSpotSingleCatalog();
         $this->createActiveProductionPriceList($catalog['hamburg'], '150.00');
@@ -101,9 +98,9 @@ class SpotSingleProductionOutTest extends TestCase
             $payload = $this->payload([
                 $this->averageWithProduction($catalog['hamburg']->id, $medium->id),
             ]);
-            $this->actingAs($user)->postJson(route('calculations.preview'), $payload)
-                ->assertStatus(422)
-                ->assertJsonValidationErrors(['positions.0.production_lines']);
+            $preview = $this->actingAs($user)->postJson(route('calculations.preview'), $payload);
+            $preview->assertOk();
+            $this->assertSame('150.00', $preview->json('totals.positions.0.production_gross'));
         }
     }
 

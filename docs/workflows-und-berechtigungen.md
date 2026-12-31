@@ -140,6 +140,12 @@ Ein Dispoauftrag entsteht nur aus der Kundenkalkulation (`DSP-007`).
 - Draft-PR; **kein** Merge/Deploy.
 - Dok: `docs/entscheidungen/PO-BLP403K-1-calendar-tandem-tridem.md`.
 
+### PO-PRE-UAT-UX-03 / PRO-04 – Produktion in Standardangeboten
+
+Standardangebote dürfen Produktionsleistungen enthalten. Beim Anlegen aus einer Kalkulation, beim Speichern, Wiederöffnen und Übernehmen bleiben Produktionszeilen erhalten. Bei der Übernahme in eine neue Kalkulation werden vorhandene Listenpreise anhand des Preisjahres neu aufgelöst. Geänderte oder fehlende Preise werden angezeigt. Individuell vereinbarte Übernahmepreise müssen bestätigt oder bearbeitet werden. Es gibt keine stille Preisänderung, keine stille Teilübernahme ohne Produktion und keine unbemerkte Übernahme veralteter Sonderfreigaben. Freeze-Version 5 schreibt Produktionszeilen mit; ältere Freeze-Versionen bleiben hydratisierbar.
+
+Verkäufer dürfen Produktionsleistungen auch ohne vorhandene Preisliste individuell bepreisen. Individuelle Preise ohne Liste sind serverseitig nicht rabatt- und nicht AE-fähig. Listenabweichungen behalten Begründung und Sonderfreigabe. Admin darf optionale Produktionspreislisten für geeignete Inventare einschließlich Online Audio, Podcast und Events anlegen. Bestehende operative Preise werden dadurch nicht automatisch erzeugt.
+
 ### Slice BL-P4-03e – Festpreis in Average-Vorlagen
 
 - N/N-Festpreis (02d-Semantik) in Spot-Classic-Average-Standardangeboten.
@@ -192,8 +198,11 @@ Mindestens folgende Fälle lösen eine kaufmännische Sonderfreigabe aus:
   (`basis + Σ Listenaufschläge` &lt; `Preislisten-Min + Σ Mindestaufschläge`;
   Gleichheit zulässig; FD-D4c-4b / Reason `oa_tkp_basis_below_minimum`),
 - Online-Audio-Festpreis (noch nicht implementiert),
-- überschreibender regulärer Produktionspreis (**BL-P5-02a:** Überschreibung
-  serverseitig ausgeschlossen; Sonderfreigabe-Auslöser bleibt Folgeslice),
+- überschreibender regulärer Produktionspreis: Listenpreis und vereinbarter Preis
+  werden getrennt gespeichert; die Abweichung erfordert Begründung und
+  kaufmännische Sonderfreigabe. Individuelle Preise ohne vorhandene
+  Produktionspreisliste lösen allein wegen der fehlenden Liste keine
+  Sonderfreigabe aus,
 - weitere administrativ definierte Freigaberegel.
 
 ## Freigabereihenfolge (Slice)
@@ -508,8 +517,8 @@ Benutzer und Zeitpunkt werden im Audit gespeichert (`STA-006`). Completed war in
 Disposition darf operative Felder, Materialstatus, Rechnung-per-Ende,
 verbindlichen OA-Kampagnenzeitraum (operativ, PO-CALC-TKP-1D3d-2b) und Kommentare
 bearbeiten. OA nutzt denselben auftragsbezogenen Materialworkflow wie Spot/SWF
-(Uploads ändern den Status nicht automatisch; keine Spotproduktion für OA;
-PO-CALC-TKP-1D3d-3a). Kaufmännische Werte werden nicht durch die Disposition
+(Uploads ändern den Status nicht automatisch; OA-Produktion ist optional und
+nutzt denselben Zusatzzeilenpfad, PO-PRE-UAT-UX-03 Ergänzung). Kaufmännische Werte werden nicht durch die Disposition
 korrigiert; hierfür ist eine Rückfrage an Vertrieb erforderlich.
 
 ## Benachrichtigungen

@@ -338,8 +338,9 @@ class CalculationPayloadRequest extends FormRequest
             'positions.*.position_discounts.*.percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'positions.*.pricing_settlement_mode' => ['sometimes', 'nullable', Rule::enum(PricingSettlementMode::class)],
             'positions.*.fixed_price_nn' => ['sometimes', 'nullable'],
-            // BL-P5-02a: Sales liefert nur Art/Bezeichnung/Menge/Bemerkung/Sortierung; Preis, Flags und
-            // Beträge entstehen ausschließlich serverseitig (Pin/Live-Bindung).
+            // BL-P5-02a / PRO-01: Sales liefert Art/Bezeichnung/Menge/Bemerkung/Sortierung.
+            // Bei Listenpreis kommen Preis und Flags serverseitig; ohne Liste darf Spotproduktion
+            // individuell bepreist werden. Flags und Preisquelle setzt der Server.
             'positions.*.production_lines' => ['sometimes', 'nullable', 'array', 'max:20'],
             'positions.*.production_lines.*' => ['array'],
             'positions.*.production_lines.*.client_key' => ['nullable', 'string', 'max:64'],
@@ -352,6 +353,9 @@ class CalculationPayloadRequest extends FormRequest
             // WP-P2-03: unit_price für Social-Zusatzkosten erlaubt; Spot-Produktion weiter in withValidator verboten.
             'positions.*.production_lines.*.unit_price' => ['sometimes', 'nullable'],
             'positions.*.production_lines.*.override_reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'positions.*.production_lines.*.adoption_confirmed' => ['sometimes', 'boolean'],
+            'positions.*.production_lines.*.price_source' => ['prohibited'],
+            'positions.*.production_lines.*.requires_adoption_confirmation' => ['prohibited'],
             'positions.*.production_lines.*.line_gross' => ['prohibited'],
             'positions.*.production_lines.*.is_discountable' => ['prohibited'],
             'positions.*.production_lines.*.is_ae_eligible' => ['prohibited'],
@@ -1491,6 +1495,14 @@ class CalculationPayloadRequest extends FormRequest
             if (! is_array($position)) {
                 continue;
             }
+            $exception = filter_var(
+                $position['period_unknown_exception'] ?? false,
+                FILTER_VALIDATE_BOOLEAN,
+            );
+            if ($exception) {
+                continue;
+            }
+
             $flight = $position['dynamic_field_values']['position_flight_period'] ?? null;
             $flightError = $this->periodCompletenessError($flight);
             if ($flightError !== null) {
@@ -1557,8 +1569,41 @@ class CalculationPayloadRequest extends FormRequest
                 is_array($inputPositions) ? $inputPositions : [],
                 $payload['positions'],
             );
+            $payload['positions'] = $this->neutralizeUnknownFlightPeriods($payload['positions']);
         }
 
         return $payload;
+    }
+
+    /**
+     * PO-PRE-UAT-UX-03: ausgeblendete Flugdaten bei Zeitraum-Ausnahme nicht als gesetzten Zeitraum behandeln.
+     *
+     * @param  array<int|string, mixed>  $positions
+     * @return array<int|string, mixed>
+     */
+    private function neutralizeUnknownFlightPeriods(array $positions): array
+    {
+        foreach ($positions as $index => $position) {
+            if (! is_array($position)) {
+                continue;
+            }
+
+            $exception = filter_var(
+                $position['period_unknown_exception'] ?? false,
+                FILTER_VALIDATE_BOOLEAN,
+            );
+            if (! $exception) {
+                continue;
+            }
+
+            $dynamic = is_array($position['dynamic_field_values'] ?? null)
+                ? $position['dynamic_field_values']
+                : [];
+            $dynamic['period_open'] = true;
+            $dynamic['position_flight_period'] = null;
+            $positions[$index]['dynamic_field_values'] = $dynamic;
+        }
+
+        return $positions;
     }
 }

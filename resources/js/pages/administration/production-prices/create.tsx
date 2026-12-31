@@ -42,7 +42,7 @@ export default function ProductionPriceListCreate({
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <PageHeader
                     title="Produktionspreis-Entwurf anlegen"
-                    description="Inventar, Produktionsart und Jahr bleiben nach dem Anlegen unveränderlich."
+                    description="Optional für alle geeigneten Inventare, einschließlich Online Audio, Podcast und Events. Inventar, Produktionsart und Jahr bleiben nach dem Anlegen unveränderlich."
                     actions={
                         <Button variant="outline" asChild>
                             <Link href="/administration/produktionspreise">

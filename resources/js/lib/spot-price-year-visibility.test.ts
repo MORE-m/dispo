@@ -23,11 +23,11 @@ describe('shouldShowSpotPriceYearControls', () => {
         ).toBe(false);
     });
 
-    it('blendet Spot-Preisjahr bei Free Position / Native aus', () => {
+    it('zeigt Preisjahr bei Free Position für die Produktionslistenauflösung', () => {
         expect(
             shouldShowSpotPriceYearControls({
                 calculation_method_key: 'free_position',
             }),
-        ).toBe(false);
+        ).toBe(true);
     });
 });

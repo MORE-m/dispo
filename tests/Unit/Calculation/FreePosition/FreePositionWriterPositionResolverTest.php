@@ -99,14 +99,13 @@ class FreePositionWriterPositionResolverTest extends TestCase
             'plan_rows' => [['hour' => 8]],
             'basis_tkp' => '10',
             'impressions' => 5,
-            'price_year' => 2026,
             'expected_oa_tkp_price_list_id' => 3,
             'total_spot_count' => 2,
             'pricing_settlement_mode' => 'fixed_price',
             'fixed_price_nn' => '100.00',
         ]);
         foreach ([
-            'plan_rows', 'basis_tkp', 'impressions', 'price_year',
+            'plan_rows', 'basis_tkp', 'impressions',
             'expected_oa_tkp_price_list_id', 'total_spot_count', 'pricing_settlement_mode', 'fixed_price_nn',
         ] as $field) {
             $this->assertArrayHasKey($field, $violations);

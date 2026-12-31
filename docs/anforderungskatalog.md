@@ -649,19 +649,19 @@ Weitere Festpreise, z. B. für Podcast, Online Audio und Events, werden vor Prod
 
 # 13. Produktion und Sonstiges
 
-**PRO-001** Produktion/Sonstiges ist eine optionale Zusatzzeile innerhalb einer Werbemittelposition; mehrere Zeilen sind zulässig.
+**PRO-001** Produktion/Sonstiges ist eine optionale Zusatzzeile innerhalb einer Werbemittelposition; mehrere Zeilen sind zulässig. Nach `PO-PRE-UAT-UX-03` gilt das für alle freigegebenen Werbemittel und Kalkulationsprofile, unabhängig von Sender, Inventar, Kombi, Methode oder Festpreis. Noch nicht freigegebene Werbemittel werden dadurch nicht buchbar. Fehlende Produktionspreislisten sperren die Media-Kalkulation nicht. Fehlt eine aktive Liste, darf Spotproduktion individuell vereinbart werden (PRO-01).
 
 **PRO-002** Jede Zeile besitzt Typ, frei benennbare Bezeichnung, optionalen Mengenwert mit Standard 0, Einzelpreis, Gesamtpreis und Bemerkung.
 
 **PRO-003** Typen umfassen mindestens Spotproduktion, Influencer-Produktion, Social-Media-Produktion, Fremdkosten und Sonstiges.
 
-**PRO-004** Reguläre Produktionspreise stammen aus einer inventar- und typbezogenen Produktionspreisliste und sind für Vertrieb grundsätzlich gesperrt.
+**PRO-004** Reguläre Produktionspreise stammen aus einer inventar-, jahres- und typbezogenen Produktionspreisliste. Existiert ein Standardpreis, wird er als Ausgangswert angeboten. Vertrieb darf vom Listenpreis abweichen; Listenpreis und vereinbarter Preis werden getrennt gespeichert.
 
-**PRO-005** Bei Typ Sonstiges darf Vertrieb einen Preis frei eingeben. Eine Überschreibung eines regulären Produktionspreises erfordert Begründung und kaufmännische Sonderfreigabe.
+**PRO-005** Fehlt eine aktive Produktionspreisliste, darf Vertrieb Spotproduktion und sonstige Produktionsleistungen individuell bepreisen. Sonstiges bleibt ein freier Preis. Eine Überschreibung eines vorhandenen Listenpreises erfordert Begründung und kaufmännische Sonderfreigabe. Ein Wechsel der Preisquelle darf diese Sonderfreigabe bei derselben Produktionsart nicht umgehen.
 
 **PRO-006** Produktion/Sonstiges verwendet immer Buchungskennzeichen Spotproduktion/Sonstige (S) und erscheint im Dispoauftrag als eigene Zeile.
 
-**PRO-007** Produktion/Sonstiges ist initial nicht rabattierbar und nicht AE-fähig. Admin kann die Eigenschaften je Preisposition ändern.
+**PRO-007** Listenpreise folgen den Rabatt- und AE-Flags der Produktionspreisliste; Admin kann diese Eigenschaften je Preisposition ändern. Individuell vereinbarte Produktionskosten ohne Preisliste sind immer nicht rabattfähig und nicht AE-fähig. Die Flags setzt der Server verbindlich.
 
 # 14. Rabatt, AE, Festpreis und Payfaktor
 
@@ -1089,7 +1089,7 @@ Die folgenden Szenarien bilden die Mindestabnahme. Zusätzlich sind Unit-, Integ
 | AT-08  | Online Audio          | 2 Plattformen, Pre-/In-Stream, Targeting        | Mengen stimmen; finaler TKP additiv; Invest korrekt                         |
 | AT-09  | TKP unter Minimum     | Basis-TKP unterschritten                        | Speichern möglich; Übergabe blockiert; Begründung/Sonderfreigabe nötig      |
 | AT-10  | Social Paket          | Story + Reel + Booster                          | Unterpositionen; Medien-/Boostertrennung; initial kein Rabatt/AE            |
-| AT-11  | Produktion            | Menge Standard 0; regulär und Sonstiges         | Preislistenbezug; Überschreibung nur mit Freigabe                           |
+| AT-11  | Produktion            | Menge Standard 0; Listenpreis, Listenabweichung und individueller Preis ohne Liste; alle freigegebenen Profile | Preislistenbezug; Überschreibung nur mit Freigabe; individuelle Preise ohne Liste nicht rabatt-/AE-fähig; Media bleibt kalkulierbar |
 | AT-12  | Vier Augen            | Ersteller versucht Freigabe                     | Aktion blockiert; anderer Berechtigter möglich                              |
 | AT-13  | Freigabeinvalidierung | Preis nach Freigabe geändert                    | Freigaben zurückgesetzt; Audit mit Ursache                                  |
 | AT-14  | Snapshot              | Admin ändert Feldname/Preis                     | Alter Vorgang unverändert; neuer Vorgang nutzt neue Version                 |

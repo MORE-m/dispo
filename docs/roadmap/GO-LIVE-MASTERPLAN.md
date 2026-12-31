@@ -1,10 +1,10 @@
 # Go-live Masterplan
 
 **Dokument-ID:** `GO-LIVE-MASTERPLAN`  
-**Version:** `1.9.34` (2026-12-29)  
-**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 29.12.2026 PO-SPOT-INDEX-1 Merge und Staging-Abnahme)  
-**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026); PO-GO Hotfix Kalkulationsspeicherung und stabile Positionszuordnung (26.12.2026); PO-GO finaler Phase-4/5-Abschluss und Vorbereitung Mitarbeiter-UAT (26.12.2026); PO-GO AT-11-Zusatznachweis und Abschluss der technischen Phase-5-Arbeiten (26.12.2026); PO-GO CRM-Import-Nachprüfung und Phase-4-Abschluss (26.12.2026); **PO-GO Security-PR #329, AT-11 und Phase-4-Abnahme (26.12.2026)**  
-**Basis-SHA (Dokumentationsstand):** Produktstand main `ddcd7ed0` nach Merge #330; Staging-Code `ddcd7ed0`; Migrationen Staging **92**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `ACCEPTED`; Phase 5 `IN_PROGRESS` (AT-11 `VERIFIED`; kein ACCEPTED); PO-SPOT-INDEX-1 technisch und auf Staging abgenommen, operativ 2027 offen  
+**Version:** `1.9.37` (2026-12-30)  
+**Status:** **verbindlich ab 26.11.2026** (Fortschreibung 30.12.2026 PO-PRE-UAT-UX-03 Finale Erweiterung)  
+**Quelle:** PO-MASTER-AUDIT; CRM-Pfad PO-CRM-IMPORT-PATH-1; WP-P2-01; P2-PO-01…05; BAR-01…07 / BAR-04-A; WP-P2-03 Social S01–S07; WP-P2-06 / PO-GO Sondersendung C; WP-P2-07 BAR-07 + lokale Fachabnahme; PO-GO P2/P3 lokale Abnahme 06.12.2026; PO-02 Nachtrag Testdatenbereinigung Phase 4; PO-GO P4 Medienreparatur/Generalprobe 08.12.2026; PO-08 initiale Staging-Befüllung per bereinigtem Clone 08.12.2026; PO-09 Pre-UAT Completion + Merge #306–#311 (09.12.2026); PO-09 Acceptance Closure (10./12.12.2026); PO-GO Merge #313 + lokales finales Release; PO-GO Phase-4 operativer Staging-Cutover (12.12.2026); PO-GO Phase-5 Final Closure (17.12.2026); PO-GO DISPO-UX-02 PERIOD/UX (18.12.2026); PO-GO DISPO-UX-02 Finalisierung, Merge und Staging (22.12.2026); PO-GO DISPO-UX-02 Abschlussdokumentation und Phase-5-Freigabevorlage (25.12.2026); PO-GO finale Produktkorrekturen vor Mitarbeiter-UAT (25.12.2026); PO-GO Hotfix Kalkulationsspeicherung und stabile Positionszuordnung (26.12.2026); PO-GO finaler Phase-4/5-Abschluss und Vorbereitung Mitarbeiter-UAT (26.12.2026); PO-GO AT-11-Zusatznachweis und Abschluss der technischen Phase-5-Arbeiten (26.12.2026); PO-GO CRM-Import-Nachprüfung und Phase-4-Abschluss (26.12.2026); **PO-GO Security-PR #329, AT-11 und Phase-4-Abnahme (26.12.2026)**; PO-SPOT-INDEX-1 Merge/Staging (29.12.2026); **PO-PRE-UAT-UX-03 Feature-Branch inkl. Produktionsfreigabe für alle Profile (29.12.2026)**; **PO-PRE-UAT-UX-03 Finale Erweiterung PRO-01 bis PRO-09 (30.12.2026)**  
+**Basis-SHA (Dokumentationsstand):** Produktstand main `e8af0211` nach Docs-Merge #331; Staging-Code `ddcd7ed0`; Migrationen Staging **92**; Phase 2/3 lokal `ACCEPTED`; Phase 4 `ACCEPTED`; Phase 5 `IN_PROGRESS` (AT-11 `VERIFIED`; kein ACCEPTED); PO-SPOT-INDEX-1 technisch und auf Staging abgenommen; Staffel 2027 auf Staging aktiv, fachliche PO-Abnahme offen; PO-PRE-UAT-UX-03 inkl. finaler Produktionsentscheidungen auf Feature-Branch  
 
 
 **Führendes Dokument:** dieses File ersetzt widersprechende frühere Go-live-Abgrenzungen für den weiteren Projektverlauf. Historische Entscheidungen bleiben erhalten und werden nicht rückwirkend gelöscht.
@@ -430,7 +430,7 @@ Acceptance-Gate:
 - [ ] UAT-Testkatalog
 - [ ] Feedback-/Fehlerprozess
 - [ ] Produktionspreise 2027 vollständig (PO-04)
-- [ ] PO-SPOT-INDEX-1 technisch abgeschlossen und Staffel 2027 operativ aktiviert – technisch/Staging **erledigt** 29.12.2026; operative Staffel 2027 weiter offen
+- [ ] PO-SPOT-INDEX-1 technisch abgeschlossen und Staffel 2027 operativ aktiviert – technisch/Staging **erledigt** 29.12.2026; Staffel 2027 auf Staging aktiv; fachliche PO-Abnahme weiter offen
 
 ### Phase 7 – Mitarbeiter-UAT und Fehlerbehebung
 
@@ -500,7 +500,7 @@ Acceptance-Gate:
 | GLB-11 | Initial-Clone (PO-08): CRM-Primärschlüsselräume Lokal/Staging unabhängig (0 identische PK+SF-ID; 32 reale Staging-only-Konten; 7 lokale Testkunden) | hoch | offen | D-02; Empfehlung `exclude`; Ersatz per ID nur bei 0 Bewegungsdaten und nie wiederholbar |
 | GLB-12 | Initial-Clone: Ersatz verwaist `configuration_snapshots` (1 Bestand) / FK-Zyklen / fehlendes LiveBookability-Prüfskript | mittel | vorbereitet | Preconditions + eigenes GO C3; Skript in WP-P4-INITIAL-CLONE |
 | GLB-13 | Staging indexierbar (`robots.txt` `Disallow:` leer, kein `X-Robots-Tag`) | mittel | entschärft | D-08 aktiv: `Disallow: /` und `X-Robots-Tag: noindex, nofollow` |
-| GLB-14 | PO-SPOT-INDEX-1 Spotlängenindex 2027 / administrierbare Jahresstaffeln | hoch | technisch gemergt und auf Staging abgenommen; operative Staffel 2027 offen | Pre-UAT-/Go-live-Blocker bleibt bis Pflege, Aktivierung und fachlicher Abnahme der tatsächlichen Staffel 2027; kein erfundener Default |
+| GLB-14 | PO-SPOT-INDEX-1 Spotlängenindex 2027 / administrierbare Jahresstaffeln | hoch | Staffel 2027 auf Staging aktiv und operativ geprüft; fachliche PO-Abnahme offen | Pre-UAT-/Go-live-Blocker bleibt bis zur fachlichen PO-Abnahme der tatsächlichen Staffel 2027; keine Wertänderung durch UX-03 |
 | — | „Fehlende Basic Auth“ | — | **kein Blocker mehr** | PO-03 |
 
 ### Transfervertrag §16.9 – Lücken G1–G7 (Klassifikation)
@@ -620,8 +620,10 @@ Noch offen bzw. nachzureichen:
 - **Security #329 (26.12.2026):** MERGED `15311506`; Carbon 3.17.0; Pre-Merge-CI `51955781530`; Post-Merge-CI `51963396832`
 - **AT-11-Korrektur #328 (26.12.2026):** MERGED `92c31daa`; Save/Reopen/Edit nachgewiesen; Pre-Merge-CI `51963470079`; Post-Merge-CI `51973362862`; lokal und Staging deployed; AT-11 `VERIFIED`; Bericht [`at-11-reopen-final/00-nachweis.md`](../readiness/artifacts/po-go-phase45-abschluss-uat-vorbereitung-2026-12-26/at-11-reopen-final/00-nachweis.md)
 - **PO-SPOT-INDEX-1 Merge/Staging (29.12.2026):** PR #330 gemergt `ddcd7ed0`; Post-Merge-CI `52499669117` PASS; Staging migriert auf 92; Standardstaffel 2026 unverändert; keine Staffel 2027; Staging-Testdaten Calc/Dispo bereinigt; Bericht [`artifacts/po-spot-index-1-merge-staging-2026-12-29/00-abschlussbericht.md`](../readiness/artifacts/po-spot-index-1-merge-staging-2026-12-29/00-abschlussbericht.md)
-- **Weiter offen nach PO-SPOT-INDEX-1:** GLB-14 operativ bis Staffel 2027; Live-Login-Test mit Verkäuferkonto; MariaDB-Bestandstests `SwfTrailerCatalogMigrationTest` und `MasterDataTransferImporterV2PhaseBTest`
-- **Empfohlener nächster PO-Arbeitsschritt:** operative Staffel 2027 liefern und Aktivierung freigeben; Mitarbeiter-UAT und Produktion weiter nicht starten; Phase 6 nicht ohne gesonderte PO-Freigabe beginnen
+- **Weiter offen nach PO-SPOT-INDEX-1:** GLB-14 bis zur fachlichen PO-Abnahme der aktiven Staffel 2027; Live-Login-Test mit Verkäuferkonto; MariaDB-Bestandstests `SwfTrailerCatalogMigrationTest` und `MasterDataTransferImporterV2PhaseBTest`
+- **PO-PRE-UAT-UX-03 (29.12.2026):** PR [#332](https://github.com/MORE-m/dispo/pull/332) auf `feat/po-pre-uat-ux-03`; ergänzende Produktionsfreigabe für alle freigegebenen Profile; Staffel 2027 nur gelesen; kein Merge ohne PO-GO; Bericht [`artifacts/po-pre-uat-ux-03-2026-12-29/00-abschlussbericht.md`](../readiness/artifacts/po-pre-uat-ux-03-2026-12-29/00-abschlussbericht.md)
+- **PO-PRE-UAT-UX-03 Finale Erweiterung (30.12.2026):** PRO-01 bis PRO-09 umgesetzt auf demselben Feature-Branch; individuelle Produktionspreise ohne Liste, Free-Position-Preisjahr, Standardangebote mit Produktion; Staffel 2027 unverändert; kein Merge ohne PO-GO; Bericht [`artifacts/po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md`](../readiness/artifacts/po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md)
+- **Empfohlener nächster PO-Arbeitsschritt:** Review des UX-03-PR nach finaler CI der Finalerweiterung; fachliche Abnahme der operativen Staffel 2027; Merge/Staging nur mit gesondertem PO-GO; Mitarbeiter-UAT und Produktion weiter nicht starten; Phase 6 nicht ohne gesonderte PO-Freigabe beginnen
 
 ---
 
@@ -629,6 +631,9 @@ Noch offen bzw. nachzureichen:
 
 | Version | Datum | Änderung |
 |---|---|---|
+| `1.9.37` | 2026-12-30 | **PO-PRE-UAT-UX-03 Finale Erweiterung:** PRO-01 bis PRO-09; individuelle Produktionspreise ohne Liste; optionale Listen für OA/Podcast/Events; Free-Position-Preisjahr; Standardangebote mit Produktion; Staffel 2027 unverändert; kein Merge/Deploy ohne PO-GO |
+| `1.9.36` | 2026-12-29 | **PO-PRE-UAT-UX-03 Ergänzung:** Produktion optional für alle freigegebenen Profile; frühere Spot-Classic-×-Durchschnitt-Beschränkung abgelöst; offene PO-Fragen zu Listen/Individualpreis/Standardangeboten; Staffel 2027 unverändert; kein Merge/Deploy ohne PO-GO |
+| `1.9.35` | 2026-12-29 | **PO-PRE-UAT-UX-03:** Feature-Branch; Live-Übersicht Produktion, Festpreis mit Produktion, Flugzeitraum-Ausnahme; Staffel 2027 auf Staging aktiv und operativ geprüft, GLB-14 bis PO-Abnahme offen; kein Merge/Deploy ohne PO-GO |
 | `1.9.34` | 2026-12-29 | **PO-SPOT-INDEX-1 Merge/Staging:** PR #330 gemergt `ddcd7ed0`; Staging-Abnahme PASS; Testdaten Calc/Dispo bereinigt; operative Staffel 2027, Live-Login-Test mit Verkäuferkonto und Mitarbeiter-UAT weiter ohne PO-GO |
 | `1.9.33` | 2026-12-29 | **PO-SPOT-INDEX-1 Final Review:** historischer Backfill nur `spot_classic`; Korrekturmigration für Fehlpins; PR #330 bleibt offen; Merge und operative Staffel 2027 weiter ohne PO-GO |
 | `1.9.32` | 2026-12-28 | **PO-SPOT-INDEX-1 CI:** PR #330 @ `6feaaac2`; `ci`/`mysql`/`e2e-spt008` PASS; technischer Branch-Abschluss; Merge und operative Staffel 2027 weiter offen |

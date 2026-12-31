@@ -53,9 +53,9 @@ class StandardOfferBlP403gTest extends TestCase
 
     public function test_write_version_is_four(): void
     {
-        $this->assertSame(4, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
-        $this->assertSame(4, StandardOfferMaterializer::MATERIALIZATION_VERSION);
-        $this->assertSame([1, 2, 3, 4], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
+        $this->assertSame(5, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
+        $this->assertSame(5, StandardOfferMaterializer::MATERIALIZATION_VERSION);
+        $this->assertSame([1, 2, 3, 4, 5], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
     }
 
     public function test_calendar_draft_publish_adopt_reload_parity(): void
@@ -80,7 +80,7 @@ class StandardOfferBlP403gTest extends TestCase
 
         $published = $this->writer()->publish($draft, (int) $draft->lock_version, $pm);
         $this->assertSame(StandardOfferVersionStatus::Published, $published->status);
-        $this->assertSame(4, (int) ($published->frozen_materialization['materialization_version'] ?? 0));
+        $this->assertSame(5, (int) ($published->frozen_materialization['materialization_version'] ?? 0));
 
         $frozen = $published->frozen_materialization['positions'][0];
         $this->assertSame('calendar', $frozen['spot_method']);
@@ -551,7 +551,7 @@ class StandardOfferBlP403gTest extends TestCase
         $this->assertSame('2026-03-02', $draft->draft_payload['positions'][0]['planner_entries'][0]['date']);
 
         $published = $this->writer()->publish($draft, (int) $draft->lock_version, $pm);
-        $this->assertSame(4, (int) $published->frozen_materialization['materialization_version']);
+        $this->assertSame(5, (int) $published->frozen_materialization['materialization_version']);
     }
 
     public function test_v4_incomplete_and_unknown_version_fail_closed_without_partial_create(): void
@@ -626,7 +626,7 @@ class StandardOfferBlP403gTest extends TestCase
             (int) $offer->draftVersion->lock_version,
             $pm,
         );
-        $this->assertSame(4, (int) $published->frozen_materialization['materialization_version']);
+        $this->assertSame(5, (int) $published->frozen_materialization['materialization_version']);
         $this->assertSame([], $published->frozen_materialization['positions'][0]['planner_entries'] ?? []);
         $adopted = $this->writer()->adopt($published, 'Average Kunde', null, null, $sales);
         $this->assertSame('average', $adopted->positions->first()->spot_method?->value

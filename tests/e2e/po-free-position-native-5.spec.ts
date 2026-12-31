@@ -318,7 +318,10 @@ test.describe('NATIVE-5 Free-Position Release Browser Smoke', () => {
         ).toHaveCount(0);
         await expect(
             page.locator('[data-test="position-price-year-0"]'),
-        ).toHaveCount(0);
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="position-price-year-0"]'),
+        ).toHaveValue(String(new Date().getFullYear()));
         await expect(page.locator('[data-test="range-spots-0-0"]')).toHaveCount(
             0,
         );

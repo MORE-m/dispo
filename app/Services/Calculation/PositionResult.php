@@ -68,6 +68,58 @@ final readonly class PositionResult
     }
 
     /**
+     * Ergänzt eine medienreine Position um Produktionskosten. TKP, Sekundenpreis,
+     * Längenindex und Media-Festpreis bleiben unverändert.
+     *
+     * @param  list<ProductionLineResult>  $productionLines
+     */
+    public function withAddedProduction(
+        string $productionGross,
+        string $productionNnInvest,
+        array $productionLines,
+        string $productionPositionDiscountAmount = '0.00',
+        string $productionOrderDiscountAmount = '0.00',
+        string $productionAeAmount = '0.00',
+        string $productionAeEligibleBase = '0.00',
+    ): self {
+        return new self(
+            mediaGross: $this->mediaGross,
+            positionDiscountAmount: $this->positionDiscountAmount,
+            afterPositionDiscount: $this->afterPositionDiscount,
+            orderDiscountAmount: $this->orderDiscountAmount,
+            afterOrderDiscount: $this->afterOrderDiscount,
+            aeAmount: $this->aeAmount,
+            nnInvest: Decimal::roundMoney(Decimal::add($this->nnInvest, $productionNnInvest)),
+            effectiveDiscountPercent: $this->effectiveDiscountPercent,
+            spotCount: $this->spotCount,
+            lengthIndex: $this->lengthIndex,
+            rows: $this->rows,
+            averageSecondPrice: $this->averageSecondPrice,
+            timeRanges: $this->timeRanges,
+            plannerEntries: $this->plannerEntries,
+            positionDiscounts: $this->positionDiscounts,
+            orderDiscounts: $this->orderDiscounts,
+            needsSpotRedistribution: $this->needsSpotRedistribution,
+            legacyTotalSpotCount: $this->legacyTotalSpotCount,
+            components: $this->components,
+            componentCalculationStrategy: $this->componentCalculationStrategy,
+            pricingSettlementMode: $this->pricingSettlementMode,
+            fixedPriceNn: $this->fixedPriceNn,
+            effectivePayFactorPercent: $this->effectivePayFactorPercent,
+            effectiveDiscountBeforeAePercent: $this->effectiveDiscountBeforeAePercent,
+            productionGross: $productionGross,
+            productionNnInvest: $productionNnInvest,
+            productionLines: $productionLines,
+            productionPositionDiscountAmount: $productionPositionDiscountAmount,
+            productionOrderDiscountAmount: $productionOrderDiscountAmount,
+            productionAeAmount: $productionAeAmount,
+            productionAeEligibleBase: $productionAeEligibleBase,
+            methodResult: $this->methodResult,
+            lengthIndexMeta: $this->lengthIndexMeta,
+        );
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array

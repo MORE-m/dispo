@@ -41,7 +41,7 @@ final readonly class PositionInput
         public ?string $fixedPriceNn = null,
         /** BL-P5-01a / PO-ALLONGE-1 / PO-SWF-PROMO-1 / PO-SWF-CALENDAR-1: SWF ohne Spotlängenindex (Index fest 100). */
         public ?string $engineProfileKey = null,
-        /** BL-P5-02a: gepinnte Produktionszeilen (nur Spot Classic × Durchschnitt). */
+        /** BL-P5-02a / PO-PRE-UAT-UX-03: gepinnte Produktionszeilen für freigegebene Profile. */
         public array $productionLines = [],
         /** BL-P5-02a: AE-Satz für AE-fähige Produktionszeilen (0 ohne Auftrags-AE). */
         public string $productionAePercent = '0',

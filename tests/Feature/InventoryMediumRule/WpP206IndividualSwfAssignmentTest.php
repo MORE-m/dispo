@@ -394,6 +394,7 @@ class WpP206IndividualSwfAssignmentTest extends TestCase
                 'advertising_medium_id' => $medium->id,
                 'calculation_method_key' => 'free_position',
                 'spot_method' => 'free_position',
+                'price_year' => 2026,
                 'free_price' => '1250.00',
                 'position_discount_percent' => '0',
                 'ae_percent' => '0',

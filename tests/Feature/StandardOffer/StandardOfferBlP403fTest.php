@@ -445,9 +445,9 @@ class StandardOfferBlP403fTest extends TestCase
 
     public function test_write_version_is_four(): void
     {
-        $this->assertSame(4, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
-        $this->assertSame(4, StandardOfferMaterializer::MATERIALIZATION_VERSION);
-        $this->assertSame([1, 2, 3, 4], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
+        $this->assertSame(5, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
+        $this->assertSame(5, StandardOfferMaterializer::MATERIALIZATION_VERSION);
+        $this->assertSame([1, 2, 3, 4, 5], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
     }
 
     /**

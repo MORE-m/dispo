@@ -138,6 +138,7 @@ import {
     freePositionDraftPatchAfterResolvedMethod,
     freePositionDraftPatchOnMethodSelect,
     hydrateFreePositionFromSaved,
+    freePositionPriceYearChoices,
     isFreePosition,
 } from '@/lib/free-position-wizard';
 import SocialMediaEditor from '@/components/social-media-editor';
@@ -491,6 +492,8 @@ type Totals = {
         nn_invest: string;
         /** BL-P5-02a: nur Anzeige; media_gross bleibt medienrein. */
         production_gross?: string;
+        production_nn_invest?: string;
+        media_nn_invest?: string;
         production_lines?: ProductionLineResult[];
         spot_count: number;
         average_second_price?: string | null;
@@ -621,6 +624,10 @@ type SavedCalculation = {
     order_discount_percent: string;
     ae_enabled?: boolean;
     target_budget_nn: string | null;
+    production_takeover_review?: {
+        notices?: string[];
+        requires_confirmation?: boolean;
+    } | null;
     budget_strategy: string | null;
     budget_proposal_status?: string | null;
     dynamic_field_values?: Record<string, unknown> & {
@@ -1464,8 +1471,17 @@ export default function CalculationWizard({
                     position.calculation_method_name ?? null,
                 );
                 const pinnedYear =
-                    position.price_year ??
-                    defaultPriceYear(catalog, position.inventory_id);
+                    isFreePosition({
+                        calculation_method_key:
+                            position.calculation_method_key ??
+                            position.spot_method ??
+                            null,
+                    }) &&
+                    (position.price_year === null ||
+                        position.price_year === undefined)
+                        ? 0
+                        : (position.price_year ??
+                          defaultPriceYear(catalog, position.inventory_id));
 
                 return {
                     id: position.id,
@@ -2057,16 +2073,16 @@ export default function CalculationWizard({
                             : true;
                       const dynamicFieldValues = {
                           period_open: periodOpenForPayload,
-                          position_flight_period:
-                              position.flight_period_start ||
-                              position.flight_period_end
-                                  ? {
-                                        start:
-                                            position.flight_period_start ||
-                                            null,
-                                        end: position.flight_period_end || null,
-                                    }
-                                  : null,
+                          position_flight_period: periodUnknown
+                              ? null
+                              : position.flight_period_start ||
+                                  position.flight_period_end
+                                ? {
+                                      start:
+                                          position.flight_period_start || null,
+                                      end: position.flight_period_end || null,
+                                  }
+                                : null,
                           ...Object.fromEntries(
                               customPositionTextFieldsFromSchema(
                                   schemaFieldsForPosition(
@@ -2932,12 +2948,6 @@ export default function CalculationWizard({
                         ),
                     };
 
-                    if (isSwfLengthMedium(catalog, medium.id)) {
-                        next = {
-                            ...next,
-                            production_lines: [],
-                        };
-                    }
                     if (
                         !mediumSupportsFixedPriceSettlement(catalog, medium.id)
                     ) {
@@ -3482,6 +3492,8 @@ export default function CalculationWizard({
                     calculation_method_key: position.calculation_method_key,
                     planner_entries: position.planner_entries,
                     period_open: position.period_open,
+                    period_unknown_exception:
+                        position.period_unknown_exception === true,
                     flight_period_start: position.flight_period_start,
                     flight_period_end: position.flight_period_end,
                     starts_on: position.social_booster?.starts_on || null,
@@ -3491,6 +3503,17 @@ export default function CalculationWizard({
         [positions],
     );
     const displayTotals = canEdit ? totals : null;
+    const lastSuccessfulTotalsRef = useRef<Totals | null>(null);
+    if (totals != null) {
+        lastSuccessfulTotalsRef.current = totals;
+    }
+    const productionPreviewTotals =
+        displayTotals ??
+        (previewLoading ||
+        Boolean(previewError) ||
+        Object.keys(rawPreviewFieldErrors).length > 0
+            ? lastSuccessfulTotalsRef.current
+            : displayTotals);
     const summary = !canEdit && savedSummary ? savedSummary : null;
     const summaryTotals = displayTotals ?? savedDisplayTotals ?? null;
     const hasActiveCatalog =
@@ -3702,6 +3725,22 @@ export default function CalculationWizard({
                 ) : null}
                 {error ? (
                     <ErrorState message={error} data-test="preview-error" />
+                ) : null}
+                {(calculation?.production_takeover_review?.notices ?? [])
+                    .length > 0 ? (
+                    <StatusBanner
+                        tone="warning"
+                        data-test="production-takeover-review"
+                    >
+                        <ul className="list-disc pl-5">
+                            {(
+                                calculation?.production_takeover_review
+                                    ?.notices ?? []
+                            ).map((notice) => (
+                                <li key={notice}>{notice}</li>
+                            ))}
+                        </ul>
+                    </StatusBanner>
                 ) : null}
 
                 <WizardStepper
@@ -4098,17 +4137,19 @@ export default function CalculationWizard({
                                         > = {
                                             period_open: position.period_open,
                                             position_flight_period:
-                                                position.flight_period_start ||
-                                                position.flight_period_end
-                                                    ? {
-                                                          start:
-                                                              position.flight_period_start ||
-                                                              null,
-                                                          end:
-                                                              position.flight_period_end ||
-                                                              null,
-                                                      }
-                                                    : null,
+                                                position.period_unknown_exception
+                                                    ? null
+                                                    : position.flight_period_start ||
+                                                        position.flight_period_end
+                                                      ? {
+                                                            start:
+                                                                position.flight_period_start ||
+                                                                null,
+                                                            end:
+                                                                position.flight_period_end ||
+                                                                null,
+                                                        }
+                                                      : null,
                                             ...Object.fromEntries(
                                                 Object.entries(
                                                     position.custom_fields,
@@ -4440,165 +4481,58 @@ export default function CalculationWizard({
                                                                                     }
                                                                                 </p>
                                                                             ) : null}
-                                                                            {/* Spot-/SWF-Preisjahr: nicht im OA-TKP-/Free-Position-Kontext. */}
-                                                                            {shouldShowSpotPriceYearControls(
-                                                                                position,
-                                                                            ) ? (
-                                                                                <FormField
-                                                                                    label="Preisjahr"
-                                                                                    htmlFor={`price-year-${index}`}
-                                                                                    hint={
-                                                                                        priceYearDirty(
+                                                                        </>
+                                                                    ) : null}
+                                                                    {/* Preisjahr: Spot/SWF und Free Position; nicht OA-TKP/Social. */}
+                                                                    {!isSocialMedia(
+                                                                        position,
+                                                                    ) &&
+                                                                    shouldShowSpotPriceYearControls(
+                                                                        position,
+                                                                    ) ? (
+                                                                        <FormField
+                                                                            label="Preisjahr"
+                                                                            htmlFor={`price-year-${index}`}
+                                                                            hint={
+                                                                                isFreePosition(
+                                                                                    position,
+                                                                                )
+                                                                                    ? 'Das Preisjahr gilt für vorhandene Produktionspreislisten und bleibt gespeichert.'
+                                                                                    : priceYearDirty(
                                                                                             position.original_price_year,
                                                                                             position.price_year,
                                                                                         )
-                                                                                            ? 'Nach dem Speichern wird die Position mit der aktiven Preisliste dieses Jahres neu bepreist.'
-                                                                                            : position.price_list_status ===
-                                                                                                'archived'
-                                                                                              ? 'Historische Preisliste (unverändert gepinnt).'
-                                                                                              : undefined
-                                                                                    }
-                                                                                >
-                                                                                    <select
-                                                                                        id={`price-year-${index}`}
-                                                                                        data-test={`position-price-year-${index}`}
-                                                                                        className={
-                                                                                            formSelectClass
-                                                                                        }
-                                                                                        value={
-                                                                                            position.price_year
-                                                                                        }
-                                                                                        disabled={
-                                                                                            !canEdit
-                                                                                        }
-                                                                                        onChange={(
-                                                                                            event,
-                                                                                        ) => {
-                                                                                            const year =
-                                                                                                Number(
-                                                                                                    event
-                                                                                                        .target
-                                                                                                        .value,
-                                                                                                );
-                                                                                            const originalPin: OriginalPriceListPin | null =
-                                                                                                position.original_price_year !==
-                                                                                                null
-                                                                                                    ? {
-                                                                                                          year: position.original_price_year,
-                                                                                                          price_list_id:
-                                                                                                              position.original_price_list_id,
-                                                                                                          version:
-                                                                                                              position.original_price_list_version,
-                                                                                                          status: position.original_price_list_status,
-                                                                                                      }
-                                                                                                    : null;
-
-                                                                                            if (
-                                                                                                originalPin &&
-                                                                                                year ===
-                                                                                                    originalPin.year
-                                                                                            ) {
-                                                                                                updatePosition(
-                                                                                                    index,
-                                                                                                    restoreOriginalPriceListPin(
-                                                                                                        originalPin,
-                                                                                                    ),
-                                                                                                );
-                                                                                                return;
-                                                                                            }
-
-                                                                                            const option =
-                                                                                                resolveDisplayedPriceYearOptions(
-                                                                                                    catalog,
-                                                                                                    position.inventory_id,
-                                                                                                    year,
-                                                                                                    originalPin,
-                                                                                                ).find(
-                                                                                                    (
-                                                                                                        row,
-                                                                                                    ) =>
-                                                                                                        row.year ===
-                                                                                                        year,
-                                                                                                );
-
-                                                                                            updatePosition(
-                                                                                                index,
-                                                                                                {
-                                                                                                    price_year:
-                                                                                                        year,
-                                                                                                    expected_price_list_id:
-                                                                                                        option?.price_list_id ??
-                                                                                                        expectedPriceListIdForYear(
-                                                                                                            catalog,
-                                                                                                            position.inventory_id,
-                                                                                                            year,
-                                                                                                        ),
-                                                                                                    expected_spot_length_index_schedule_id:
-                                                                                                        null,
-                                                                                                    price_list_version:
-                                                                                                        option?.version ??
-                                                                                                        null,
-                                                                                                    price_list_status:
-                                                                                                        option?.status ??
-                                                                                                        null,
-                                                                                                },
-                                                                                            );
-                                                                                        }}
-                                                                                    >
-                                                                                        {resolveDisplayedPriceYearOptions(
-                                                                                            catalog,
-                                                                                            position.inventory_id,
-                                                                                            position.price_year,
-                                                                                            position.original_price_year !==
-                                                                                                null
-                                                                                                ? {
-                                                                                                      year: position.original_price_year,
-                                                                                                      price_list_id:
-                                                                                                          position.original_price_list_id,
-                                                                                                      version:
-                                                                                                          position.original_price_list_version,
-                                                                                                      status: position.original_price_list_status,
-                                                                                                  }
-                                                                                                : null,
-                                                                                        ).map(
-                                                                                            (
-                                                                                                option,
-                                                                                            ) => (
-                                                                                                <option
-                                                                                                    key={
-                                                                                                        option.year
-                                                                                                    }
-                                                                                                    value={
-                                                                                                        option.year
-                                                                                                    }
-                                                                                                    disabled={
-                                                                                                        !option.available &&
-                                                                                                        option.year !==
-                                                                                                            position.original_price_year
-                                                                                                    }
-                                                                                                >
-                                                                                                    {
-                                                                                                        option.year
-                                                                                                    }
-                                                                                                    {option.version
-                                                                                                        ? ` · ${option.version}`
-                                                                                                        : option.available
-                                                                                                          ? ''
-                                                                                                          : ' · keine aktive Liste'}
-                                                                                                    {option.status ===
-                                                                                                    'archived'
-                                                                                                        ? ' · historisch'
-                                                                                                        : ''}
-                                                                                                </option>
-                                                                                            ),
-                                                                                        )}
-                                                                                    </select>
-                                                                                    {!resolveDisplayedPriceYearOptions(
-                                                                                        catalog,
-                                                                                        position.inventory_id,
-                                                                                        position.price_year,
+                                                                                      ? 'Nach dem Speichern wird die Position mit der aktiven Preisliste dieses Jahres neu bepreist.'
+                                                                                      : position.price_list_status ===
+                                                                                          'archived'
+                                                                                        ? 'Historische Preisliste (unverändert gepinnt).'
+                                                                                        : undefined
+                                                                            }
+                                                                        >
+                                                                            <select
+                                                                                id={`price-year-${index}`}
+                                                                                data-test={`position-price-year-${index}`}
+                                                                                className={
+                                                                                    formSelectClass
+                                                                                }
+                                                                                value={
+                                                                                    position.price_year
+                                                                                }
+                                                                                disabled={
+                                                                                    !canEdit
+                                                                                }
+                                                                                onChange={(
+                                                                                    event,
+                                                                                ) => {
+                                                                                    const year =
+                                                                                        Number(
+                                                                                            event
+                                                                                                .target
+                                                                                                .value,
+                                                                                        );
+                                                                                    const originalPin: OriginalPriceListPin | null =
                                                                                         position.original_price_year !==
-                                                                                            null
+                                                                                        null
                                                                                             ? {
                                                                                                   year: position.original_price_year,
                                                                                                   price_list_id:
@@ -4607,113 +4541,186 @@ export default function CalculationWizard({
                                                                                                       position.original_price_list_version,
                                                                                                   status: position.original_price_list_status,
                                                                                               }
-                                                                                            : null,
-                                                                                    ).find(
-                                                                                        (
-                                                                                            option,
-                                                                                        ) =>
-                                                                                            option.year ===
-                                                                                                position.price_year &&
-                                                                                            option.available,
-                                                                                    ) &&
-                                                                                    position.price_list_status !==
-                                                                                        'archived' &&
-                                                                                    !(
-                                                                                        position.original_price_year ===
-                                                                                            position.price_year &&
-                                                                                        position.original_price_list_id !==
-                                                                                            null
-                                                                                    ) ? (
-                                                                                        <p
-                                                                                            className="text-destructive mt-1 text-xs"
-                                                                                            data-test={`position-price-year-missing-${index}`}
-                                                                                        >
-                                                                                            Für
-                                                                                            dieses
-                                                                                            Jahr
-                                                                                            liegt
-                                                                                            keine
-                                                                                            aktive
-                                                                                            Preisliste
-                                                                                            vor.
-                                                                                        </p>
-                                                                                    ) : null}
-                                                                                </FormField>
-                                                                            ) : null}
-                                                                        </>
-                                                                    ) : null}
-                                                                    <FormField
-                                                                        label="Zeitraum steht ausnahmsweise noch nicht fest"
-                                                                        htmlFor={`period-unknown-${index}`}
-                                                                        hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
-                                                                    >
-                                                                        <Checkbox
-                                                                            id={`period-unknown-${index}`}
-                                                                            data-test={`period-unknown-exception-${index}`}
-                                                                            checked={
-                                                                                position.period_unknown_exception
-                                                                            }
-                                                                            disabled={
-                                                                                !canEdit ||
-                                                                                rulesIntegrityError !==
-                                                                                    null
-                                                                            }
-                                                                            onCheckedChange={(
-                                                                                checked,
-                                                                            ) =>
-                                                                                updatePosition(
-                                                                                    index,
-                                                                                    {
-                                                                                        // REV-01/05: Ausnahme bewusst; period_open steuert der Payload-Builder.
-                                                                                        period_unknown_exception:
-                                                                                            checked ===
-                                                                                            true,
-                                                                                        period_unknown_reason:
-                                                                                            checked ===
-                                                                                            true
-                                                                                                ? position.period_unknown_reason
-                                                                                                : '',
-                                                                                    },
-                                                                                )
-                                                                            }
-                                                                        />
-                                                                    </FormField>
-                                                                    {position.period_unknown_exception ? (
-                                                                        <FormField
-                                                                            label="Begründung zur Ausnahme"
-                                                                            htmlFor={`period-unknown-reason-${index}`}
-                                                                        >
-                                                                            <textarea
-                                                                                id={`period-unknown-reason-${index}`}
-                                                                                data-test={`period-unknown-reason-${index}`}
-                                                                                className={
-                                                                                    formTextareaClass
-                                                                                }
-                                                                                value={
-                                                                                    position.period_unknown_reason
-                                                                                }
-                                                                                disabled={
-                                                                                    !canEdit ||
-                                                                                    rulesIntegrityError !==
-                                                                                        null
-                                                                                }
-                                                                                rows={
-                                                                                    2
-                                                                                }
-                                                                                onChange={(
-                                                                                    event,
-                                                                                ) =>
+                                                                                            : null;
+
+                                                                                    if (
+                                                                                        originalPin &&
+                                                                                        year ===
+                                                                                            originalPin.year
+                                                                                    ) {
+                                                                                        updatePosition(
+                                                                                            index,
+                                                                                            restoreOriginalPriceListPin(
+                                                                                                originalPin,
+                                                                                            ),
+                                                                                        );
+                                                                                        return;
+                                                                                    }
+
+                                                                                    const option =
+                                                                                        resolveDisplayedPriceYearOptions(
+                                                                                            catalog,
+                                                                                            position.inventory_id,
+                                                                                            year,
+                                                                                            originalPin,
+                                                                                        ).find(
+                                                                                            (
+                                                                                                row,
+                                                                                            ) =>
+                                                                                                row.year ===
+                                                                                                year,
+                                                                                        );
+
                                                                                     updatePosition(
                                                                                         index,
                                                                                         {
-                                                                                            period_unknown_reason:
-                                                                                                event
-                                                                                                    .target
-                                                                                                    .value,
+                                                                                            price_year:
+                                                                                                year,
+                                                                                            expected_price_list_id:
+                                                                                                option?.price_list_id ??
+                                                                                                expectedPriceListIdForYear(
+                                                                                                    catalog,
+                                                                                                    position.inventory_id,
+                                                                                                    year,
+                                                                                                ),
+                                                                                            expected_spot_length_index_schedule_id:
+                                                                                                null,
+                                                                                            price_list_version:
+                                                                                                option?.version ??
+                                                                                                null,
+                                                                                            price_list_status:
+                                                                                                option?.status ??
+                                                                                                null,
                                                                                         },
-                                                                                    )
-                                                                                }
-                                                                            />
+                                                                                    );
+                                                                                }}
+                                                                            >
+                                                                                {position.price_year ===
+                                                                                0 ? (
+                                                                                    <option
+                                                                                        value={
+                                                                                            0
+                                                                                        }
+                                                                                    >
+                                                                                        Preisjahr
+                                                                                        fehlt
+                                                                                    </option>
+                                                                                ) : null}
+                                                                                {(isFreePosition(
+                                                                                    position,
+                                                                                )
+                                                                                    ? freePositionPriceYearChoices(
+                                                                                          catalog.current_price_year,
+                                                                                          catalog.next_price_year,
+                                                                                          position.price_year,
+                                                                                      ).map(
+                                                                                          (
+                                                                                              year,
+                                                                                          ) => ({
+                                                                                              year,
+                                                                                              version:
+                                                                                                  null,
+                                                                                              available: true,
+                                                                                              status: null,
+                                                                                          }),
+                                                                                      )
+                                                                                    : resolveDisplayedPriceYearOptions(
+                                                                                          catalog,
+                                                                                          position.inventory_id,
+                                                                                          position.price_year,
+                                                                                          position.original_price_year !==
+                                                                                              null
+                                                                                              ? {
+                                                                                                    year: position.original_price_year,
+                                                                                                    price_list_id:
+                                                                                                        position.original_price_list_id,
+                                                                                                    version:
+                                                                                                        position.original_price_list_version,
+                                                                                                    status: position.original_price_list_status,
+                                                                                                }
+                                                                                              : null,
+                                                                                      )
+                                                                                ).map(
+                                                                                    (
+                                                                                        option,
+                                                                                    ) => (
+                                                                                        <option
+                                                                                            key={
+                                                                                                option.year
+                                                                                            }
+                                                                                            value={
+                                                                                                option.year
+                                                                                            }
+                                                                                            disabled={
+                                                                                                !option.available &&
+                                                                                                option.year !==
+                                                                                                    position.original_price_year
+                                                                                            }
+                                                                                        >
+                                                                                            {
+                                                                                                option.year
+                                                                                            }
+                                                                                            {option.version
+                                                                                                ? ` · ${option.version}`
+                                                                                                : option.available
+                                                                                                  ? ''
+                                                                                                  : ' · keine aktive Liste'}
+                                                                                            {option.status ===
+                                                                                            'archived'
+                                                                                                ? ' · historisch'
+                                                                                                : ''}
+                                                                                        </option>
+                                                                                    ),
+                                                                                )}
+                                                                            </select>
+                                                                            {!isFreePosition(
+                                                                                position,
+                                                                            ) &&
+                                                                            !resolveDisplayedPriceYearOptions(
+                                                                                catalog,
+                                                                                position.inventory_id,
+                                                                                position.price_year,
+                                                                                position.original_price_year !==
+                                                                                    null
+                                                                                    ? {
+                                                                                          year: position.original_price_year,
+                                                                                          price_list_id:
+                                                                                              position.original_price_list_id,
+                                                                                          version:
+                                                                                              position.original_price_list_version,
+                                                                                          status: position.original_price_list_status,
+                                                                                      }
+                                                                                    : null,
+                                                                            ).find(
+                                                                                (
+                                                                                    option,
+                                                                                ) =>
+                                                                                    option.year ===
+                                                                                        position.price_year &&
+                                                                                    option.available,
+                                                                            ) &&
+                                                                            position.price_list_status !==
+                                                                                'archived' &&
+                                                                            !(
+                                                                                position.original_price_year ===
+                                                                                    position.price_year &&
+                                                                                position.original_price_list_id !==
+                                                                                    null
+                                                                            ) ? (
+                                                                                <p
+                                                                                    className="text-destructive mt-1 text-xs"
+                                                                                    data-test={`position-price-year-missing-${index}`}
+                                                                                >
+                                                                                    Für
+                                                                                    dieses
+                                                                                    Jahr
+                                                                                    liegt
+                                                                                    keine
+                                                                                    aktive
+                                                                                    Preisliste
+                                                                                    vor.
+                                                                                </p>
+                                                                            ) : null}
                                                                         </FormField>
                                                                     ) : null}
                                                                 </div>
@@ -4987,106 +4994,292 @@ export default function CalculationWizard({
                                                                 {positionRuntime.isFieldVisible(
                                                                     'position_flight_period',
                                                                 ) ? (
-                                                                    <FormField
-                                                                        label={
-                                                                            (positionFields.find(
-                                                                                (
-                                                                                    field,
-                                                                                ) =>
-                                                                                    field.key ===
+                                                                    <div className="space-y-3">
+                                                                        <FormField
+                                                                            label={
+                                                                                (positionFields.find(
+                                                                                    (
+                                                                                        field,
+                                                                                    ) =>
+                                                                                        field.key ===
+                                                                                        'position_flight_period',
+                                                                                )
+                                                                                    ?.label ??
+                                                                                    'Flugzeitraum') +
+                                                                                (!position.period_unknown_exception &&
+                                                                                positionRuntime.isFieldRequired(
                                                                                     'position_flight_period',
-                                                                            )
-                                                                                ?.label ??
-                                                                                'Flugzeitraum') +
-                                                                            (positionRuntime.isFieldRequired(
-                                                                                'position_flight_period',
-                                                                            )
-                                                                                ? ' *'
-                                                                                : '')
-                                                                        }
-                                                                        htmlFor={`flight-start-${index}`}
-                                                                        hint={
-                                                                            positionFields.find(
-                                                                                (
-                                                                                    field,
-                                                                                ) =>
-                                                                                    field.key ===
-                                                                                    'position_flight_period',
-                                                                            )
-                                                                                ?.help_text ??
-                                                                            undefined
-                                                                        }
-                                                                    >
-                                                                        <div className="grid grid-cols-2 gap-2">
-                                                                            <Input
-                                                                                id={`flight-start-${index}`}
-                                                                                type="date"
-                                                                                value={
-                                                                                    position.flight_period_start
+                                                                                )
+                                                                                    ? ' *'
+                                                                                    : '')
+                                                                            }
+                                                                            htmlFor={`flight-start-${index}`}
+                                                                            hint={
+                                                                                positionFields.find(
+                                                                                    (
+                                                                                        field,
+                                                                                    ) =>
+                                                                                        field.key ===
+                                                                                        'position_flight_period',
+                                                                                )
+                                                                                    ?.help_text ??
+                                                                                undefined
+                                                                            }
+                                                                        >
+                                                                            {!position.period_unknown_exception ? (
+                                                                                <div className="grid grid-cols-2 gap-2">
+                                                                                    <Input
+                                                                                        id={`flight-start-${index}`}
+                                                                                        type="date"
+                                                                                        value={
+                                                                                            position.flight_period_start
+                                                                                        }
+                                                                                        disabled={
+                                                                                            !canEdit ||
+                                                                                            rulesIntegrityError !==
+                                                                                                null
+                                                                                        }
+                                                                                        data-test={`flight-period-start-${index}`}
+                                                                                        onChange={(
+                                                                                            event,
+                                                                                        ) =>
+                                                                                            updatePosition(
+                                                                                                index,
+                                                                                                {
+                                                                                                    flight_period_start:
+                                                                                                        event
+                                                                                                            .target
+                                                                                                            .value,
+                                                                                                    period_open:
+                                                                                                        !(
+                                                                                                            event
+                                                                                                                .target
+                                                                                                                .value &&
+                                                                                                            position.flight_period_end
+                                                                                                        ),
+                                                                                                },
+                                                                                            )
+                                                                                        }
+                                                                                    />
+                                                                                    <Input
+                                                                                        id={`flight-end-${index}`}
+                                                                                        type="date"
+                                                                                        value={
+                                                                                            position.flight_period_end
+                                                                                        }
+                                                                                        disabled={
+                                                                                            !canEdit ||
+                                                                                            rulesIntegrityError !==
+                                                                                                null
+                                                                                        }
+                                                                                        data-test={`flight-period-end-${index}`}
+                                                                                        onChange={(
+                                                                                            event,
+                                                                                        ) =>
+                                                                                            updatePosition(
+                                                                                                index,
+                                                                                                {
+                                                                                                    flight_period_end:
+                                                                                                        event
+                                                                                                            .target
+                                                                                                            .value,
+                                                                                                    period_open:
+                                                                                                        !(
+                                                                                                            position.flight_period_start &&
+                                                                                                            event
+                                                                                                                .target
+                                                                                                                .value
+                                                                                                        ),
+                                                                                                },
+                                                                                            )
+                                                                                        }
+                                                                                    />
+                                                                                </div>
+                                                                            ) : (
+                                                                                <p
+                                                                                    className="text-muted-foreground text-sm"
+                                                                                    data-test={`flight-period-hidden-${index}`}
+                                                                                >
+                                                                                    Flugzeitraum
+                                                                                    ausgeblendet,
+                                                                                    weil
+                                                                                    der
+                                                                                    Zeitraum
+                                                                                    ausnahmsweise
+                                                                                    noch
+                                                                                    nicht
+                                                                                    feststeht.
+                                                                                </p>
+                                                                            )}
+                                                                        </FormField>
+                                                                        <FormField
+                                                                            label="Zeitraum steht ausnahmsweise noch nicht fest"
+                                                                            htmlFor={`period-unknown-${index}`}
+                                                                            hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
+                                                                        >
+                                                                            <Checkbox
+                                                                                id={`period-unknown-${index}`}
+                                                                                data-test={`period-unknown-exception-${index}`}
+                                                                                checked={
+                                                                                    position.period_unknown_exception
                                                                                 }
                                                                                 disabled={
                                                                                     !canEdit ||
                                                                                     rulesIntegrityError !==
                                                                                         null
                                                                                 }
-                                                                                data-test={`flight-period-start-${index}`}
-                                                                                onChange={(
-                                                                                    event,
+                                                                                onCheckedChange={(
+                                                                                    checked,
                                                                                 ) =>
                                                                                     updatePosition(
                                                                                         index,
                                                                                         {
-                                                                                            flight_period_start:
-                                                                                                event
-                                                                                                    .target
-                                                                                                    .value,
+                                                                                            // REV-01/05: Ausnahme bewusst; period_open steuert der Payload-Builder.
+                                                                                            period_unknown_exception:
+                                                                                                checked ===
+                                                                                                true,
+                                                                                            period_unknown_reason:
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? position.period_unknown_reason
+                                                                                                    : '',
                                                                                             period_open:
-                                                                                                !(
-                                                                                                    event
-                                                                                                        .target
-                                                                                                        .value &&
-                                                                                                    position.flight_period_end
-                                                                                                ),
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? true
+                                                                                                    : !(
+                                                                                                          position.flight_period_start &&
+                                                                                                          position.flight_period_end
+                                                                                                      ),
                                                                                         },
                                                                                     )
                                                                                 }
                                                                             />
-                                                                            <Input
-                                                                                id={`flight-end-${index}`}
-                                                                                type="date"
-                                                                                value={
-                                                                                    position.flight_period_end
+                                                                        </FormField>
+                                                                        {position.period_unknown_exception ? (
+                                                                            <FormField
+                                                                                label="Begründung zur Ausnahme"
+                                                                                htmlFor={`period-unknown-reason-${index}`}
+                                                                            >
+                                                                                <textarea
+                                                                                    id={`period-unknown-reason-${index}`}
+                                                                                    data-test={`period-unknown-reason-${index}`}
+                                                                                    className={
+                                                                                        formTextareaClass
+                                                                                    }
+                                                                                    value={
+                                                                                        position.period_unknown_reason
+                                                                                    }
+                                                                                    disabled={
+                                                                                        !canEdit ||
+                                                                                        rulesIntegrityError !==
+                                                                                            null
+                                                                                    }
+                                                                                    rows={
+                                                                                        2
+                                                                                    }
+                                                                                    onChange={(
+                                                                                        event,
+                                                                                    ) =>
+                                                                                        updatePosition(
+                                                                                            index,
+                                                                                            {
+                                                                                                period_unknown_reason:
+                                                                                                    event
+                                                                                                        .target
+                                                                                                        .value,
+                                                                                            },
+                                                                                        )
+                                                                                    }
+                                                                                />
+                                                                            </FormField>
+                                                                        ) : null}
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="space-y-3">
+                                                                        <FormField
+                                                                            label="Zeitraum steht ausnahmsweise noch nicht fest"
+                                                                            htmlFor={`period-unknown-${index}`}
+                                                                            hint="Nur in Ausnahmefällen. Standard: konkreten Einsatzzeitraum setzen. Nicht vorausgewählt (CALC-UX-01)."
+                                                                        >
+                                                                            <Checkbox
+                                                                                id={`period-unknown-${index}`}
+                                                                                data-test={`period-unknown-exception-${index}`}
+                                                                                checked={
+                                                                                    position.period_unknown_exception
                                                                                 }
                                                                                 disabled={
                                                                                     !canEdit ||
                                                                                     rulesIntegrityError !==
                                                                                         null
                                                                                 }
-                                                                                data-test={`flight-period-end-${index}`}
-                                                                                onChange={(
-                                                                                    event,
+                                                                                onCheckedChange={(
+                                                                                    checked,
                                                                                 ) =>
                                                                                     updatePosition(
                                                                                         index,
                                                                                         {
-                                                                                            flight_period_end:
-                                                                                                event
-                                                                                                    .target
-                                                                                                    .value,
+                                                                                            period_unknown_exception:
+                                                                                                checked ===
+                                                                                                true,
+                                                                                            period_unknown_reason:
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? position.period_unknown_reason
+                                                                                                    : '',
                                                                                             period_open:
-                                                                                                !(
-                                                                                                    position.flight_period_start &&
-                                                                                                    event
-                                                                                                        .target
-                                                                                                        .value
-                                                                                                ),
+                                                                                                checked ===
+                                                                                                true
+                                                                                                    ? true
+                                                                                                    : !(
+                                                                                                          position.flight_period_start &&
+                                                                                                          position.flight_period_end
+                                                                                                      ),
                                                                                         },
                                                                                     )
                                                                                 }
                                                                             />
-                                                                        </div>
-                                                                    </FormField>
-                                                                ) : null}
+                                                                        </FormField>
+                                                                        {position.period_unknown_exception ? (
+                                                                            <FormField
+                                                                                label="Begründung zur Ausnahme"
+                                                                                htmlFor={`period-unknown-reason-${index}`}
+                                                                            >
+                                                                                <textarea
+                                                                                    id={`period-unknown-reason-${index}`}
+                                                                                    data-test={`period-unknown-reason-${index}`}
+                                                                                    className={
+                                                                                        formTextareaClass
+                                                                                    }
+                                                                                    value={
+                                                                                        position.period_unknown_reason
+                                                                                    }
+                                                                                    disabled={
+                                                                                        !canEdit ||
+                                                                                        rulesIntegrityError !==
+                                                                                            null
+                                                                                    }
+                                                                                    rows={
+                                                                                        2
+                                                                                    }
+                                                                                    onChange={(
+                                                                                        event,
+                                                                                    ) =>
+                                                                                        updatePosition(
+                                                                                            index,
+                                                                                            {
+                                                                                                period_unknown_reason:
+                                                                                                    event
+                                                                                                        .target
+                                                                                                        .value,
+                                                                                            },
+                                                                                        )
+                                                                                    }
+                                                                                />
+                                                                            </FormField>
+                                                                        ) : null}
+                                                                    </div>
+                                                                )}
 
                                                                 {!isTkpPosition(
                                                                     position,
@@ -6049,10 +6242,7 @@ export default function CalculationWizard({
                                             return null;
                                         }
 
-                                        if (
-                                            isFreePosition(position) ||
-                                            isSocialMedia(position)
-                                        ) {
+                                        if (isSocialMedia(position)) {
                                             return null;
                                         }
 
@@ -6102,7 +6292,7 @@ export default function CalculationWizard({
                                                             []
                                                         }
                                                         results={
-                                                            displayTotals
+                                                            productionPreviewTotals
                                                                 ?.positions[
                                                                 index
                                                             ]?.production_lines

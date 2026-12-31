@@ -11,6 +11,7 @@ use App\Services\Calculation\CalculationWriter;
 use App\Services\DispoOrder\DispoOrderWriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesContestAverageCatalog;
+use Tests\Concerns\CreatesProductionPriceLists;
 use Tests\TestCase;
 
 /**
@@ -21,6 +22,7 @@ use Tests\TestCase;
 class SwfContestAverageAcceptanceTest extends TestCase
 {
     use CreatesContestAverageCatalog;
+    use CreatesProductionPriceLists;
     use RefreshDatabase;
 
     public function test_happy_path_preview_save_reload_dispo_with_25_and_50(): void
@@ -155,7 +157,8 @@ class SwfContestAverageAcceptanceTest extends TestCase
             $this->contestPosition($catalog['c'], $catalog['contest'], 10, ['length_seconds' => 25]),
         ]))->assertStatus(422);
 
-        // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Produktion/Komponenten bleiben OUT.
+        // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Komponenten bleiben OUT.
+        // PO-PRE-UAT-UX-03: Produktion optional; ohne Liste und ohne Preis keine Nullberechnung.
         $settled = $this->actingAs($user)->postJson(route('calculations.preview'), $this->contestPayload([
             array_merge($base, ['pricing_settlement_mode' => 'fixed_price', 'fixed_price_nn' => '500.00']),
         ]));
@@ -169,6 +172,18 @@ class SwfContestAverageAcceptanceTest extends TestCase
                 'quantity' => 1,
             ]]]),
         ]))->assertStatus(422);
+
+        $this->createActiveProductionPriceList($catalog['a'], '44.00');
+        $withProduction = $this->actingAs($user)->postJson(route('calculations.preview'), $this->contestPayload([
+            array_merge($base, ['production_lines' => [[
+                'client_key' => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                'production_type' => 'spot_production',
+                'quantity' => 1,
+            ]]]),
+        ]));
+        $withProduction->assertOk();
+        $this->assertSame('44.00', $withProduction->json('totals.positions.0.production_nn_invest'));
+        $this->assertSame('794.00', $withProduction->json('totals.nn_invest'));
 
         $this->actingAs($user)->postJson(route('calculations.preview'), $this->contestPayload([
             array_merge($base, ['components' => [

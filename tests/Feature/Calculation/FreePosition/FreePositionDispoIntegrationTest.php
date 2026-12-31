@@ -438,7 +438,7 @@ class FreePositionDispoIntegrationTest extends TestCase
     }
 
     #[Test]
-    public function production_line_for_free_carrier_is_rejected(): void
+    public function production_line_for_free_carrier_is_mapped_as_s_line(): void
     {
         $ctx = $this->releasedFreeContext();
         $calc = $this->createCalc($ctx, [$this->freePosition($ctx)]);
@@ -447,16 +447,24 @@ class FreePositionDispoIntegrationTest extends TestCase
 
         $line = new CalculationPositionProductionLine;
         $line->label = 'Produktion';
+        $line->production_type = 'other';
+        $line->quantity = '1';
+        $line->unit_price = '40.00';
+        $line->line_gross = '40.00';
+        $line->nn_invest = '40.00';
+        $line->ae_percent = '0';
+        $line->position_discount_percent = '0';
+        $line->position_discount_amount = '0.00';
+        $line->order_discount_amount = '0.00';
+        $line->ae_amount = '0.00';
+        $line->is_discountable = false;
+        $line->is_ae_eligible = false;
 
-        try {
-            app(DispoOrderSnapshotMapper::class)->productionFromLine($carrier, $line, 1);
-            $this->fail('Free Position darf keine Produktionszeile erhalten.');
-        } catch (ValidationException $exception) {
-            $this->assertStringContainsString(
-                'Freie Preispositionen besitzen keine Spotproduktion',
-                (string) ($exception->errors()['position_ids'][0] ?? ''),
-            );
-        }
+        $mapped = app(DispoOrderSnapshotMapper::class)->productionFromLine($carrier, $line, 1);
+        $this->assertSame(DispoOrderPosition::LINE_ROLE_PRODUCTION, $mapped['line_role']);
+        $this->assertSame('S', $mapped['booking_code']);
+        $this->assertSame('40.00', $mapped['nn_invest']);
+        $this->assertSame('Produktion', $mapped['advertising_medium_name']);
     }
 
     /**

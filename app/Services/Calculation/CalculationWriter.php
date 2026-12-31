@@ -394,10 +394,20 @@ final class CalculationWriter
             $position = $existing ?? new CalculationPosition;
             if ($isOa) {
                 $this->fillOaTkpPosition($position, $item, $oaResults[$index], $clientKey, $index);
+                $position->forceFill([
+                    'production_gross' => $result->productionGross,
+                    'production_nn_invest' => $result->productionNnInvest,
+                    'nn_invest' => $result->nnInvest,
+                ]);
             } elseif ($isSocial) {
                 $this->fillSocialMediaPosition($position, $item, $socialResults[$index], $clientKey, $index);
             } elseif ($isFree) {
                 $this->fillFreePositionPosition($position, $item, $freeResults[$index], $clientKey, $index);
+                $position->forceFill([
+                    'production_gross' => $result->productionGross,
+                    'production_nn_invest' => $result->productionNnInvest,
+                    'nn_invest' => $result->nnInvest,
+                ]);
             } else {
                 $position->fill([
                     'client_key' => $clientKey,
@@ -484,18 +494,19 @@ final class CalculationWriter
             $this->stampPersistedIdentityOntoPayload($payload, $payloadPosition, $position, (int) $index);
 
             if ($isOa) {
-                // PO-CALC-TKP-1D1: kein Plan-/Komponenten-/Produktionspfad; Reste entfernen.
+                // PO-CALC-TKP-1D1: kein Plan-/Komponentenpfad; Produktionszeilen danach synchronisieren.
                 $this->deleteSpotChildren($position);
                 $this->syncOaPlatformAllocations($position, $oaResults[$index]->platformAllocations);
                 $this->syncOaTargetingSelections($position, $oaResults[$index]->targetings);
                 // OA003-2: Fixed normalisiert position_discounts auf [] (keine stale Kinder).
                 $this->syncPositionDiscounts($position, $item['position_discounts']);
+                $this->syncProductionLines($position, $result);
 
                 continue;
             }
 
             if ($isFree) {
-                // NATIVE-2: kein Plan-/Komponenten-/Produktionspfad; Spot- und OA-Reste entfernen.
+                // NATIVE-2: kein Plan-/Komponentenpfad; Produktionszeilen bleiben optional zulässig.
                 $this->deleteSpotChildren($position);
                 $this->deleteSocialChildren($position);
                 $position->oaPlatformAllocations()->delete();
@@ -503,6 +514,7 @@ final class CalculationWriter
                 $position->unsetRelation('oaPlatformAllocations');
                 $position->unsetRelation('oaTargetingSelections');
                 $this->syncPositionDiscounts($position, $item['position_discounts']);
+                $this->syncProductionLines($position, $result);
 
                 continue;
             }
@@ -544,6 +556,9 @@ final class CalculationWriter
             $this->syncPositionDiscounts($position, $item['position_discounts']);
             $this->syncProductionLines($position, $result);
         }
+
+        $this->assertProductionAdoptionConfirmed($totals);
+        $this->clearResolvedProductionTakeoverReview($calculation);
 
         $this->syncOrderDiscounts($calculation, $this->orderDiscountInputs($payload));
 
@@ -691,6 +706,7 @@ final class CalculationWriter
             'combination_hint_text' => $item['combination_hint_text'] ?? null,
             'price_list_id' => null,
             'price_list_version' => null,
+            'price_year' => $item['price_year'] ?? null,
             'kind' => $item['freeze']->legacyKind(),
             'spot_method' => $item['freeze']->legacySpotMethod(),
             'length_seconds' => 0,
@@ -1434,15 +1450,24 @@ final class CalculationWriter
                 $freeInput = $item['free_input'];
                 $free = $this->freeEngine->calculatePosition($freeInput, $orderDiscounts, $orderPercent, $aeEnabled);
                 $freeResults[(int) $index] = $free;
-                $positions[] = $this->positionResultFromFree($free);
+                $freeResult = $this->withResolvedProduction(
+                    $this->positionResultFromFree($free),
+                    $item,
+                    $orderDiscounts,
+                );
+                $positions[] = $freeResult;
 
                 $mediaGross = Decimal::roundMoney(Decimal::add($mediaGross, $free->mediaGross));
                 $positionDiscountTotal = Decimal::roundMoney(Decimal::add($positionDiscountTotal, $free->positionDiscountAmount));
                 $orderDiscountTotal = Decimal::roundMoney(Decimal::add($orderDiscountTotal, $free->orderDiscountAmount));
                 $aeTotal = Decimal::roundMoney(Decimal::add($aeTotal, $free->aeAmount));
-                $nnInvest = Decimal::roundMoney(Decimal::add($nnInvest, $free->nnInvest));
+                $nnInvest = Decimal::roundMoney(Decimal::add($nnInvest, $freeResult->nnInvest));
                 $afterPositionTotal = Decimal::roundMoney(Decimal::add($afterPositionTotal, $free->afterPositionDiscount));
                 $afterOrderTotal = Decimal::roundMoney(Decimal::add($afterOrderTotal, $free->afterOrderDiscount));
+                $positionDiscountTotal = Decimal::roundMoney(Decimal::add($positionDiscountTotal, $freeResult->productionPositionDiscountAmount));
+                $orderDiscountTotal = Decimal::roundMoney(Decimal::add($orderDiscountTotal, $freeResult->productionOrderDiscountAmount));
+                $aeTotal = Decimal::roundMoney(Decimal::add($aeTotal, $freeResult->productionAeAmount));
+                $aeEligibleBase = Decimal::add($aeEligibleBase, $freeResult->productionAeEligibleBase);
                 $orderDiscountBreakdownBase = Decimal::roundMoney(
                     Decimal::add($orderDiscountBreakdownBase, $free->afterPositionDiscount),
                 );
@@ -1464,6 +1489,11 @@ final class CalculationWriter
                     $freePositionKey,
                     $freeInput->inventoryName,
                 ));
+                $reasons = array_merge($reasons, $this->specialApproval->productionOverrideReasonsFromResults(
+                    $freeResult->productionLines,
+                    $freePositionKey,
+                    $freeInput->inventoryName,
+                ));
 
                 continue;
             }
@@ -1477,15 +1507,24 @@ final class CalculationWriter
 
             $oa = $this->calculateOaPositionResult($item, $orderDiscounts, $orderPercent, $aeEnabled);
             $oaResults[(int) $index] = $oa;
-            $positions[] = $this->positionResultFromOa($oa);
+            $oaResult = $this->withResolvedProduction(
+                $this->positionResultFromOa($oa),
+                $item,
+                $orderDiscounts,
+            );
+            $positions[] = $oaResult;
 
             $mediaGross = Decimal::roundMoney(Decimal::add($mediaGross, $oa->mediaGross));
             $positionDiscountTotal = Decimal::roundMoney(Decimal::add($positionDiscountTotal, $oa->positionDiscountAmount));
             $orderDiscountTotal = Decimal::roundMoney(Decimal::add($orderDiscountTotal, $oa->orderDiscountAmount));
             $aeTotal = Decimal::roundMoney(Decimal::add($aeTotal, $oa->aeAmount));
-            $nnInvest = Decimal::roundMoney(Decimal::add($nnInvest, $oa->nnInvest));
+            $nnInvest = Decimal::roundMoney(Decimal::add($nnInvest, $oaResult->nnInvest));
             $afterPositionTotal = Decimal::roundMoney(Decimal::add($afterPositionTotal, $oa->afterPositionDiscount));
             $afterOrderTotal = Decimal::roundMoney(Decimal::add($afterOrderTotal, $oa->afterOrderDiscount));
+            $positionDiscountTotal = Decimal::roundMoney(Decimal::add($positionDiscountTotal, $oaResult->productionPositionDiscountAmount));
+            $orderDiscountTotal = Decimal::roundMoney(Decimal::add($orderDiscountTotal, $oaResult->productionOrderDiscountAmount));
+            $aeTotal = Decimal::roundMoney(Decimal::add($aeTotal, $oaResult->productionAeAmount));
+            $aeEligibleBase = Decimal::add($aeEligibleBase, $oaResult->productionAeEligibleBase);
             if ($oa->pricingSettlementMode !== PricingSettlementMode::FixedPrice) {
                 $orderDiscountBreakdownBase = Decimal::roundMoney(
                     Decimal::add($orderDiscountBreakdownBase, $oa->afterPositionDiscount),
@@ -1503,6 +1542,11 @@ final class CalculationWriter
             $reasons = array_merge(
                 $reasons,
                 $this->oaPreviewSpecialApprovalReasons($oa, $limit, $positionKey, $payloadPosition),
+                $this->specialApproval->productionOverrideReasonsFromResults(
+                    $oaResult->productionLines,
+                    $positionKey,
+                    $oa->inventoryName,
+                ),
             );
         }
 
@@ -1795,7 +1839,13 @@ final class CalculationWriter
             // PO-CALC-TKP-1D1: Dispatch über Methode/Freeze (kein Medium-Code-Branching).
             if (OaTkpWriterPositionResolver::isOaTkpRequest($position, $existingPosition)) {
                 $resolved[] = $this->withPayloadIdentity(
-                    $this->oaTkpPositions->resolve($position, $existingPosition, (int) $index, $payload),
+                    $this->attachProductionToResolved(
+                        $this->oaTkpPositions->resolve($position, $existingPosition, (int) $index, $payload),
+                        $position,
+                        $existingPosition,
+                        (int) $index,
+                        $payload,
+                    ),
                     $position,
                 );
 
@@ -1815,7 +1865,13 @@ final class CalculationWriter
             // NATIVE-2: Freie Preisposition (nach OA, vor Spot); kein Medium-Code-Branching.
             if (FreePositionWriterPositionResolver::isFreePositionRequest($position, $existingPosition)) {
                 $resolved[] = $this->withPayloadIdentity(
-                    $this->freePositions->resolve($position, $existingPosition, (int) $index, $payload),
+                    $this->attachProductionToResolved(
+                        $this->freePositions->resolve($position, $existingPosition, (int) $index, $payload),
+                        $position,
+                        $existingPosition,
+                        (int) $index,
+                        $payload,
+                    ),
                     $position,
                 );
 
@@ -2131,6 +2187,73 @@ final class CalculationWriter
     }
 
     /**
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>  $position
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function attachProductionToResolved(
+        array $item,
+        array $position,
+        ?CalculationPosition $existing,
+        int $index,
+        array $payload,
+    ): array {
+        $rawPriceYear = $item['price_year'] ?? null;
+        $priceYear = $rawPriceYear !== null && $rawPriceYear !== ''
+            ? (int) $rawPriceYear
+            : null;
+
+        $productionLines = $this->productionPrices->resolveLinesForPosition(
+            $this->payloadProductionLines($position, $existing),
+            $existing,
+            $item['inventory'],
+            $priceYear,
+            $item['spot_method'],
+            $item['freeze']->legacyKind(),
+            $item['pricing_settlement_mode'] ?? PricingSettlementMode::Normal,
+            $index,
+            (string) $item['medium']->code,
+        );
+
+        $item['production_lines'] = $productionLines;
+        $item['production_ae_percent'] = $productionLines === []
+            ? '0'
+            : $this->resolveAePercent($payload, $position, true, $existing);
+
+        return $item;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @param  list<DiscountInput>  $orderDiscounts
+     */
+    private function withResolvedProduction(PositionResult $media, array $item, array $orderDiscounts): PositionResult
+    {
+        $production = $this->engine->calculateProductionTotals(
+            $item['production_lines'] ?? [],
+            $item['position_discounts'] ?? [],
+            '0',
+            $orderDiscounts,
+            (string) ($item['production_ae_percent'] ?? '0'),
+        );
+
+        if ($production['lines'] === []) {
+            return $media;
+        }
+
+        return $media->withAddedProduction(
+            $production['gross'],
+            $production['nn'],
+            $production['lines'],
+            $production['position_discount'],
+            $production['order_discount'],
+            $production['ae'],
+            $production['ae_base'],
+        );
+    }
+
+    /**
      * BL-P5-02a: Produktionszeilen aus dem Payload; ohne `production_lines`-Schlüssel bleiben gespeicherte Zeilen erhalten.
      *
      * @param  array<string, mixed>  $position
@@ -2153,6 +2276,40 @@ final class CalculationWriter
     /**
      * BL-P5-02a: eingefrorene Produktionszeilen synchronisieren (Pin: Preis/Flags/Version aus dem Engine-Input).
      */
+    private function assertProductionAdoptionConfirmed(CalculationTotals $totals): void
+    {
+        foreach ($totals->positions as $positionIndex => $positionResult) {
+            foreach ($positionResult->productionLines as $lineIndex => $line) {
+                if ($line->requiresAdoptionConfirmation) {
+                    throw ValidationException::withMessages([
+                        "positions.{$positionIndex}.production_lines.{$lineIndex}.adoption_confirmed" => 'Individuell vereinbarte Produktionspreise aus der Übernahme müssen bestätigt oder bearbeitet werden.',
+                    ]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Nach bestätigter oder bearbeiteter Übernahme bleiben keine offenen Produktionshinweise.
+     */
+    private function clearResolvedProductionTakeoverReview(Calculation $calculation): void
+    {
+        if ($calculation->production_takeover_review === null) {
+            return;
+        }
+
+        $calculation->load('positions.productionLines');
+        $stillRequired = $calculation->positions->contains(
+            fn (CalculationPosition $position): bool => $position->productionLines->contains(
+                fn (CalculationPositionProductionLine $line): bool => (bool) $line->requires_adoption_confirmation,
+            ),
+        );
+
+        if (! $stillRequired) {
+            $calculation->production_takeover_review = null;
+        }
+    }
+
     private function syncProductionLines(CalculationPosition $position, PositionResult $result): void
     {
         $existing = $position->productionLines()->get()->keyBy('client_key');
@@ -2170,6 +2327,8 @@ final class CalculationWriter
                 'unit_price' => $line->unitPrice,
                 'list_unit_price' => $line->listUnitPrice,
                 'override_reason' => $line->overrideReason,
+                'price_source' => $line->priceSource,
+                'requires_adoption_confirmation' => $line->requiresAdoptionConfirmation,
                 'line_gross' => $line->lineGross,
                 'remark' => $line->remark,
                 'production_price_list_id' => $line->productionPriceListId,
@@ -2310,6 +2469,19 @@ final class CalculationWriter
 
         if ($this->hasExplicitPriceYearChange($payload, $calculation)) {
             return false;
+        }
+
+        if ($calculation->production_takeover_review !== null) {
+            return false;
+        }
+
+        $calculation->loadMissing('positions.productionLines');
+        foreach ($calculation->positions as $position) {
+            foreach ($position->productionLines as $line) {
+                if ((bool) $line->requires_adoption_confirmation) {
+                    return false;
+                }
+            }
         }
 
         return $this->normalizePositionsForCompare($payload['positions'])
@@ -2755,6 +2927,7 @@ final class CalculationWriter
             'calculation_method_key' => $position->calculation_method_key,
             'engine_profile_key' => $position->engine_profile_key,
             'free_price' => Decimal::roundMoney((string) $position->media_gross),
+            'price_year' => $position->price_year,
         ];
     }
 

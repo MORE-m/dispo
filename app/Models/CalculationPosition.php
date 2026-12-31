@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool|null $below_minimum_tkp
  * @property int|null $oa_tkp_price_list_id
  * @property string|null $oa_tkp_price_list_version
+ * @property int|null $price_year
  * @property int|null $oa_tkp_price_list_year
  * @property int|null $oa_tkp_price_list_revision
  * @property bool $needs_spot_redistribution
@@ -100,6 +101,7 @@ class CalculationPosition extends Model
         'planning_responsibility_label',
         'combination_hint_text',
         'price_list_id',
+        'price_year',
         'oa_tkp_price_list_id',
         'oa_tkp_price_list_version',
         'oa_tkp_price_list_year',
@@ -170,6 +172,7 @@ class CalculationPosition extends Model
             'needs_spot_redistribution' => 'boolean',
             'impressions' => 'integer',
             'below_minimum_tkp' => 'boolean',
+            'price_year' => 'integer',
             'oa_tkp_price_list_year' => 'integer',
             'oa_tkp_price_list_revision' => 'integer',
             'media_gross' => 'decimal:2',

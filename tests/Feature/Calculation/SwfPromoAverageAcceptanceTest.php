@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Calculation\CalculationWriter;
 use App\Services\DispoOrder\DispoOrderWriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesProductionPriceLists;
 use Tests\Concerns\CreatesPromoAverageCatalog;
 use Tests\TestCase;
 
@@ -20,6 +21,7 @@ use Tests\TestCase;
  */
 class SwfPromoAverageAcceptanceTest extends TestCase
 {
+    use CreatesProductionPriceLists;
     use CreatesPromoAverageCatalog;
     use RefreshDatabase;
 
@@ -137,7 +139,8 @@ class SwfPromoAverageAcceptanceTest extends TestCase
             $this->promoPosition($catalog['c'], $catalog['promo'], 10, ['length_seconds' => 20]),
         ]))->assertStatus(422);
 
-        // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Produktion/Komponenten bleiben OUT.
+        // PO-SWF-SETTLEMENT-1: Settlement freigegeben; Komponenten bleiben OUT.
+        // PO-PRE-UAT-UX-03: Produktion optional; ohne Liste und ohne Preis keine Nullberechnung.
         $settled = $this->actingAs($user)->postJson(route('calculations.preview'), $this->promoPayload([
             array_merge($base, ['pricing_settlement_mode' => 'fixed_price', 'fixed_price_nn' => '450.00']),
         ]));
@@ -151,6 +154,34 @@ class SwfPromoAverageAcceptanceTest extends TestCase
                 'quantity' => 1,
             ]]]),
         ]))->assertStatus(422);
+
+        $this->createActiveProductionPriceList($catalog['a'], '55.00');
+        $withProduction = $this->actingAs($user)->postJson(route('calculations.preview'), $this->promoPayload([
+            array_merge($base, ['production_lines' => [[
+                'client_key' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                'production_type' => 'spot_production',
+                'quantity' => 1,
+            ]]]),
+        ]));
+        $withProduction->assertOk();
+        $this->assertSame('55.00', $withProduction->json('totals.positions.0.production_nn_invest'));
+        $this->assertSame('655.00', $withProduction->json('totals.nn_invest'));
+
+        $settledWithProduction = $this->actingAs($user)->postJson(route('calculations.preview'), $this->promoPayload([
+            array_merge($base, [
+                'pricing_settlement_mode' => 'fixed_price',
+                'fixed_price_nn' => '450.00',
+                'production_lines' => [[
+                    'client_key' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab',
+                    'production_type' => 'spot_production',
+                    'quantity' => 1,
+                ]],
+            ]),
+        ]));
+        $settledWithProduction->assertOk();
+        $this->assertSame('450.00', $settledWithProduction->json('totals.positions.0.media_nn_invest'));
+        $this->assertSame('55.00', $settledWithProduction->json('totals.positions.0.production_nn_invest'));
+        $this->assertSame('505.00', $settledWithProduction->json('totals.nn_invest'));
 
         $this->actingAs($user)->postJson(route('calculations.preview'), $this->promoPayload([
             array_merge($base, ['components' => [

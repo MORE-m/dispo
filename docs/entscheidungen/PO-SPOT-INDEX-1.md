@@ -1,14 +1,15 @@
 # PO-SPOT-INDEX-1 – Jahresabhängige und inventarspezifische Spotlängenindex-Verwaltung
 
-**Status:** Verbindliche PO-Entscheidungen SI-01…SI-07; Merge und Staging-Abnahme erledigt; operativ 2027 offen  
+**Status:** Verbindliche PO-Entscheidungen SI-01…SI-07; Merge und Staging-Abnahme erledigt; Staffel 2027 auf Staging aktiv; fachliche PO-Abnahme offen  
 **Stand:** 29.12.2026  
-**Priorität:** P0 – Pre-UAT-/Go-live-Blocker bis operativer Staffel 2027  
+**Priorität:** P0 – Pre-UAT-/Go-live-Blocker bis fachlicher PO-Abnahme der Staffel 2027  
 **Branch:** gemergt nach `main`  
 **Merge-SHA:** `ddcd7ed06c0d5c13e600f600ea8869396b083286`  
 **PR:** [#330](https://github.com/MORE-m/dispo/pull/330)  
 **CI:** Post-Merge `52499669117` PASS (`ci` / `mysql` / `e2e-spt008`)  
 **Staging:** `ddcd7ed0`, 92 Migrationen; Bericht `docs/readiness/artifacts/po-spot-index-1-merge-staging-2026-12-29/00-abschlussbericht.md`  
-**Weiter offen:** operative Staffel 2027; Live-Login-Test mit Verkäuferkonto; MariaDB-Bestandstests `SwfTrailerCatalogMigrationTest` und `MasterDataTransferImporterV2PhaseBTest`
+**Staffel 2027:** Standard v1 aktiv, vom PO angelegt; UX-03 hat die Werte nur gelesen. GLB-14 schließt erst nach fachlicher PO-Abnahme.  
+**Weiter offen:** fachliche PO-Abnahme der Staffel 2027; Live-Login-Test mit Verkäuferkonto; MariaDB-Bestandstests `SwfTrailerCatalogMigrationTest` und `MasterDataTransferImporterV2PhaseBTest`
 
 Die bisherige hartcodierte Staffel in `SpotLengthIndex` wird durch eine administrierbare, jahresabhängige, inventarspezifische und versionierte Lösung ersetzt. Die fachliche Formel und die Abgrenzung zu SWF bleiben erhalten.
 
@@ -51,7 +52,7 @@ Nicht indexpflichtig bleiben SWF-Trailer, SWF-Allonge als eigenständiges Medium
 ## Abschlussarten
 
 **Technischer Abschluss:** Funktionalität implementiert, getestet, gemergt und auf Staging technisch sowie fachlich abgenommen.  
-**Operativer Abschluss:** Tatsächliche Indexstaffel 2027 vom PO geliefert, im Admin gepflegt, validiert, aktiviert und fachlich abgenommen.
+**Operativer Abschluss:** Tatsächliche Indexstaffel 2027 vom PO geliefert, im Admin gepflegt, validiert, aktiviert und fachlich abgenommen. Stand 29.12.2026: Staffel 2027 ist auf Staging aktiv und operativ geprüft; die fachliche PO-Abnahme steht aus.
 
 Eine fehlende operative Staffel 2027 darf nicht durch erfundene Daten ersetzt werden. Isolierte Teststaffeln 2027 sind ausschließlich in automatisierten Tests zulässig.
 

@@ -3,6 +3,10 @@ import { LogoSlot } from '@/components/logo-slot';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatTkpDisplay } from '@/lib/oa-tkp-wizard';
 import { formatHour, formatInclusiveEnd } from '@/lib/pricing-time';
+import {
+    normalizeQuantityForDisplay,
+    type ProductionLineResult,
+} from '@/lib/production-lines';
 import { cn } from '@/lib/utils';
 
 type SummaryRange = {
@@ -29,6 +33,10 @@ type SummaryPosition = {
     media_gross?: string;
     after_position_discount?: string;
     nn_invest?: string;
+    media_nn_invest?: string;
+    production_gross?: string;
+    production_nn_invest?: string;
+    production_lines?: ProductionLineResult[];
     time_ranges?: SummaryRange[];
     position_discounts?: SummaryDiscount[];
     method_result?: {
@@ -93,6 +101,15 @@ function hasAmount(value: string | undefined): boolean {
     return Number(value ?? 0) !== 0;
 }
 
+function sumServerMoney(values: Array<string | undefined>): string {
+    const cents = values.reduce(
+        (total, value) => total + Math.round(Number(value ?? 0) * 100),
+        0,
+    );
+
+    return (cents / 100).toFixed(2);
+}
+
 export function CalculationSummaryPanel({
     totals,
     loading,
@@ -128,6 +145,17 @@ export function CalculationSummaryPanel({
     const orderDiscounts = totals?.order_discounts ?? [];
     const hasOrderDiscounts =
         orderDiscounts.length > 0 || hasAmount(totals?.order_discount_total);
+    const productionNnTotal = sumServerMoney(
+        (totals?.positions ?? []).map(
+            (position) => position.production_nn_invest,
+        ),
+    );
+    const mediaNnTotal = sumServerMoney(
+        (totals?.positions ?? []).map(
+            (position) => position.media_nn_invest ?? position.nn_invest,
+        ),
+    );
+    const hasProduction = hasAmount(productionNnTotal);
 
     return (
         <Card
@@ -170,6 +198,11 @@ export function CalculationSummaryPanel({
                                     total?.after_position_discount ??
                                     total?.media_gross ??
                                     null;
+                                const productionLines =
+                                    total?.production_lines ?? [];
+                                const showProduction =
+                                    productionLines.length > 0 ||
+                                    hasAmount(total?.production_nn_invest);
 
                                 return (
                                     <li
@@ -286,6 +319,53 @@ export function CalculationSummaryPanel({
                                                 ) : null}
                                             </div>
                                         ) : null}
+                                        {showProduction ? (
+                                            <div
+                                                className="text-muted-foreground mt-2 space-y-0.5 text-xs"
+                                                data-test={`summary-position-production-${index}`}
+                                            >
+                                                <p className="text-foreground font-medium">
+                                                    Produktion
+                                                </p>
+                                                {productionLines.map(
+                                                    (line, lineIndex) => (
+                                                        <p
+                                                            key={`${line.client_key ?? line.label}-${lineIndex}`}
+                                                            data-test={`summary-position-production-line-${index}-${lineIndex}`}
+                                                        >
+                                                            {line.label ??
+                                                                'Produktion'}{' '}
+                                                            ×{' '}
+                                                            {normalizeQuantityForDisplay(
+                                                                line.quantity ??
+                                                                    '0',
+                                                            )}
+                                                            {line.nn_invest
+                                                                ? `: ${money(line.nn_invest)}`
+                                                                : line.line_gross
+                                                                  ? `: ${money(line.line_gross)}`
+                                                                  : ''}
+                                                        </p>
+                                                    ),
+                                                )}
+                                                {total?.production_nn_invest ? (
+                                                    <p>
+                                                        Produktion N/N:{' '}
+                                                        {money(
+                                                            total.production_nn_invest,
+                                                        )}
+                                                    </p>
+                                                ) : null}
+                                                {total?.media_nn_invest ? (
+                                                    <p>
+                                                        Media N/N:{' '}
+                                                        {money(
+                                                            total.media_nn_invest,
+                                                        )}
+                                                    </p>
+                                                ) : null}
+                                            </div>
+                                        ) : null}
                                         {ranges.length > 0 ? (
                                             <details className="mt-2">
                                                 <summary className="text-muted-foreground cursor-pointer text-xs">
@@ -388,6 +468,20 @@ export function CalculationSummaryPanel({
                                     muted
                                     data-test="summary-ae-deduction"
                                 />
+                            ) : null}
+                            {hasProduction ? (
+                                <>
+                                    <SummaryRow
+                                        label="Media N/N"
+                                        value={money(mediaNnTotal)}
+                                        data-test="summary-media-nn"
+                                    />
+                                    <SummaryRow
+                                        label="Produktionskosten"
+                                        value={money(productionNnTotal)}
+                                        data-test="summary-production-nn"
+                                    />
+                                </>
                             ) : null}
                             <div className="border-border/60 border-t pt-3">
                                 <SummaryRow

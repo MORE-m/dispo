@@ -54,9 +54,9 @@ class StandardOfferBlP403iTest extends TestCase
 
     public function test_write_version_remains_four(): void
     {
-        $this->assertSame(4, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
-        $this->assertSame(4, StandardOfferMaterializer::MATERIALIZATION_VERSION);
-        $this->assertSame([1, 2, 3, 4], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
+        $this->assertSame(5, FrozenCalculationPersistenceContract::CURRENT_WRITE_VERSION);
+        $this->assertSame(5, StandardOfferMaterializer::MATERIALIZATION_VERSION);
+        $this->assertSame([1, 2, 3, 4, 5], FrozenCalculationPersistenceContract::SUPPORTED_VERSIONS);
     }
 
     public function test_draft_preview_publish_adopt_reload_fixture_parity(): void
@@ -86,7 +86,7 @@ class StandardOfferBlP403iTest extends TestCase
 
         $published = $this->writer()->publish($draft, (int) $draft->lock_version, $pm);
         $this->assertSame(StandardOfferVersionStatus::Published, $published->status);
-        $this->assertSame(4, (int) ($published->frozen_materialization['materialization_version'] ?? 0));
+        $this->assertSame(5, (int) ($published->frozen_materialization['materialization_version'] ?? 0));
         $frozen = $published->frozen_materialization;
         $this->assertSame('600.00', (string) ($frozen['media_gross'] ?? ''));
         $this->assertSame('500.00', (string) ($frozen['nn_invest'] ?? ''));

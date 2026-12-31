@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ProductionPrice;
 
+use App\Enums\InventoryType;
 use App\Enums\PriceListStatus;
 use App\Enums\ProductionType;
 use App\Enums\Role;
@@ -32,7 +33,20 @@ class ProductionPriceListAdminLifecycleTest extends TestCase
         $this->actingAs($admin)
             ->get(route('administration.production-prices.create'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('administration/production-prices/create'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('administration/production-prices/create')
+                ->has('inventories'));
+
+        $onlineAudio = Inventory::factory()->create(['type' => InventoryType::Kombi, 'name' => 'Online Audio Test']);
+        $this->actingAs($admin)
+            ->post(route('administration.production-prices.store'), [
+                'inventory_id' => $onlineAudio->id,
+                'year' => 2027,
+                'name' => 'OA Produktion optional',
+                'unit_price' => '10.00',
+            ])
+            ->assertRedirect();
+        $this->assertSame($onlineAudio->id, ProductionPriceList::query()->where('name', 'OA Produktion optional')->value('inventory_id'));
 
         $this->actingAs($admin)
             ->get(route('administration.production-prices.show', $list))

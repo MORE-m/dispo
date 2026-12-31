@@ -68,7 +68,7 @@ export default function ProductionPriceListIndex({
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <PageHeader
                     title="Produktionspreise"
-                    description="Inventarspezifische Spotproduktionspreise. Höchstens eine aktive Version je Inventar und Kalenderjahr."
+                    description="Optionale inventarspezifische Spotproduktionspreise für Radiosender, Kombis, Online Audio, Podcast, Events und weitere geeignete Inventare. Höchstens eine aktive Version je Inventar und Kalenderjahr."
                     actions={
                         <div className="flex flex-wrap gap-2">
                             <Button variant="outline" asChild>
