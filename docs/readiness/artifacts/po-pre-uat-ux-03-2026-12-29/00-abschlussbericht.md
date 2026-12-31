@@ -193,6 +193,8 @@ Regression: Flugzeitraum-Playwright `playwright.dispo-ux-02-period.config.ts` 10
 
 ## Offene PO-Entscheidungsbedarfe
 
+> **Historisch (Stand 29.12.2026).** Die nachfolgenden fünf Punkte sind durch die verbindlichen Entscheidungen PRO-01 bis PRO-09 vom 30.12.2026 abgelöst. Aktueller Stand: [`../po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md`](../po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md) und der Final-Gate-Bericht vom 31.12.2026. Dieser Abschnitt bleibt als damaliger Entscheidungsbedarf erhalten.
+
 Diese Punkte wurden nicht still festgelegt:
 
 1. Darf Spotproduktion ohne vorhandene Produktionspreisliste individuell bepreist werden? Aktuell fail-closed; Sonstiges bleibt der bestehende Individualpreis.

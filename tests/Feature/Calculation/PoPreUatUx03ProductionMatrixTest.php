@@ -3,11 +3,15 @@
 namespace Tests\Feature\Calculation;
 
 use App\Enums\ComponentCalculationStrategy;
+use App\Enums\DayGroup;
+use App\Enums\PriceListStatus;
 use App\Enums\Role;
 use App\Models\AdvertisingMedium;
 use App\Models\Calculation;
 use App\Models\Inventory;
 use App\Models\InventoryMediumRule;
+use App\Models\PriceList;
+use App\Models\PriceListItem;
 use App\Models\ProductionPriceList;
 use App\Models\StandardOffer;
 use App\Models\User;
@@ -105,6 +109,65 @@ class PoPreUatUx03ProductionMatrixTest extends TestCase
         $this->assertSame('600.00', (string) $order->positions->first()->nn_invest);
         $this->assertCount(2, $order->productionLines);
         $this->assertSame('1050.00', (string) $order->nn_invest);
+        $year = PriceListCalendar::currentYear();
+        foreach ($order->productionLines as $productionLine) {
+            $this->assertSame($year, (int) $productionLine->price_year);
+        }
+    }
+
+    public function test_spot_dispo_production_lines_keep_used_price_year_for_list_and_individual(): void
+    {
+        $catalog = $this->createSpotClassicCatalog();
+        $this->createActiveProductionPriceList($catalog['hamburg'], '600.00');
+        $user = $this->sales();
+        $year = PriceListCalendar::currentYear();
+
+        $this->actingAs($user)->post(route('calculations.store'), $this->withLiveSchemaFingerprint([
+            'planning_mode' => 'manual',
+            'order_discount_percent' => '0',
+            'positions' => [[
+                'inventory_id' => $catalog['hamburg']->id,
+                'advertising_medium_id' => $catalog['medium']->id,
+                'spot_method' => 'average',
+                'length_seconds' => 30,
+                'position_discount_percent' => '0',
+                'ae_percent' => '0',
+                'time_ranges' => [[
+                    'start_hour' => 8,
+                    'end_hour_exclusive' => 9,
+                    'day_group' => 'mo_fr',
+                    'spot_count' => 10,
+                    'sort' => 0,
+                ]],
+                'production_lines' => [
+                    $this->spotLine('a1111111-1111-4111-8111-111111111111', '1', 'Listenproduktion'),
+                    [
+                        'client_key' => 'a1111111-1111-4111-8111-111111111112',
+                        'production_type' => 'other',
+                        'label' => 'Sonstiges',
+                        'quantity' => '1',
+                        'unit_price' => '40.00',
+                    ],
+                ],
+            ]],
+        ]))->assertRedirect();
+
+        $calculation = Calculation::query()->latest('id')->firstOrFail()->load('positions.productionLines');
+        $this->assertNull($calculation->positions[0]->price_year);
+        $this->assertSame($year, (int) $calculation->positions[0]->priceList?->year);
+
+        $order = app(DispoOrderWriter::class)->createFromCalculation(
+            $calculation,
+            $calculation->positions->pluck('id')->all(),
+            $user,
+        )->order->fresh(['positions', 'productionLines']);
+
+        $this->assertCount(2, $order->productionLines);
+        foreach ($order->productionLines as $productionLine) {
+            $this->assertSame($year, (int) $productionLine->price_year);
+        }
+        $this->assertSame('list', (string) $order->productionLines->firstWhere('production_label', 'Listenproduktion')?->production_price_source);
+        $this->assertSame('individual', (string) $order->productionLines->firstWhere('production_label', 'Sonstiges')?->production_price_source);
     }
 
     public function test_trailer_calendar_and_festpreis_keep_production_additive(): void
@@ -856,7 +919,57 @@ class PoPreUatUx03ProductionMatrixTest extends TestCase
         $this->assertSame('2585.00', (string) $order->nn_invest);
         $this->assertSame('individual', (string) $order->productionLines->first()->production_price_source);
         $this->assertSame($year, (int) $order->positions->first()->price_year);
+        $this->assertSame($year, (int) $order->productionLines->first()->price_year);
         $this->assertSame(0, ProductionPriceList::query()->where('inventory_id', $podcast->id)->count());
+    }
+
+    public function test_legacy_free_position_without_price_year_can_be_saved_after_explicit_year_choice(): void
+    {
+        $free = $this->seedFreeContext();
+        $user = $free['user'];
+        $year = PriceListCalendar::currentYear();
+
+        $this->actingAs($user)->post(route('calculations.store'), $this->withLiveSchemaFingerprint([
+            'planning_mode' => 'manual',
+            'order_discount_percent' => '0',
+            'positions' => [$this->freePosition($free, [
+                'price_year' => $year,
+                'production_lines' => [$this->otherLine('d2111111-1111-4111-8111-111111111111', '1', '40.00')],
+            ])],
+        ]))->assertRedirect();
+
+        $calculation = Calculation::query()->latest('id')->firstOrFail()->load('positions');
+        $calculation->positions[0]->forceFill(['price_year' => null])->save();
+
+        $reopenMissing = $this->actingAs($user)->get(route('calculations.edit', $calculation));
+        $reopenMissing->assertOk();
+        $reopenMissing->assertInertia(fn ($page) => $page->where('calculation.positions.0.price_year', null));
+
+        $writer = app(CalculationWriter::class);
+        $payload = $writer->payloadFromCalculation($calculation->fresh(['positions.productionLines']));
+        $payload['lock_version'] = $calculation->fresh()->lock_version;
+        $payload['positions'][0]['price_year'] = 0;
+        try {
+            $writer->update($calculation->fresh(), $payload, $user);
+            $this->fail('Speichern einer historischen freien Position mit Preisjahr 0 muss scheitern.');
+        } catch (ValidationException $exception) {
+            $this->assertTrue(
+                collect($exception->errors())->keys()->contains(
+                    fn (string $key): bool => str_contains($key, 'price_year'),
+                ),
+            );
+        }
+
+        $payload['positions'][0]['price_year'] = $year;
+        $payload['lock_version'] = $calculation->fresh()->lock_version;
+        $writer->update($calculation->fresh(), $payload, $user);
+
+        $saved = $calculation->fresh('positions');
+        $this->assertSame($year, (int) $saved->positions[0]->price_year);
+
+        $reopen = $this->actingAs($user)->get(route('calculations.edit', $saved));
+        $reopen->assertOk();
+        $reopen->assertInertia(fn ($page) => $page->where('calculation.positions.0.price_year', $year));
     }
 
     public function test_standard_offer_adopt_re_resolves_list_price_and_requires_confirmation_for_individual(): void
@@ -938,6 +1051,92 @@ class PoPreUatUx03ProductionMatrixTest extends TestCase
         $saved = $adopted->fresh('positions.productionLines');
         $this->assertFalse((bool) $saved->positions[0]->productionLines->firstWhere('label', 'Individuelle Produktion')?->requires_adoption_confirmation);
         $this->assertNull($saved->production_takeover_review);
+    }
+
+    public function test_standard_offer_year_change_re_resolves_list_price_and_keeps_individual_confirmation(): void
+    {
+        $catalog = $this->createSpotClassicCatalog();
+        $current = PriceListCalendar::currentYear();
+        $next = PriceListCalendar::nextYear();
+        $this->createActiveProductionPriceList($catalog['hamburg'], '150.00', year: $current);
+        $this->createActiveProductionPriceList($catalog['hamburg'], '210.00', year: $next);
+        $nextList = $this->createActiveMediaPriceListForYear($catalog['hamburg']->id, $next);
+        $sales = $this->sales();
+        $pm = User::factory()->role(Role::ProductManagement)->create();
+
+        $this->actingAs($sales)->post(route('calculations.store'), $this->withLiveSchemaFingerprint([
+            'planning_mode' => 'manual',
+            'order_discount_percent' => '0',
+            'positions' => [[
+                'inventory_id' => $catalog['hamburg']->id,
+                'advertising_medium_id' => $catalog['medium']->id,
+                'spot_method' => 'average',
+                'length_seconds' => 30,
+                'position_discount_percent' => '0',
+                'ae_percent' => '0',
+                'time_ranges' => [[
+                    'start_hour' => 8,
+                    'end_hour_exclusive' => 9,
+                    'day_group' => 'mo_fr',
+                    'spot_count' => 10,
+                    'sort' => 0,
+                ]],
+                'production_lines' => [
+                    $this->spotLine('f4111111-1111-4111-8111-111111111111', '1', 'Listenproduktion'),
+                    [
+                        'client_key' => 'f4111111-1111-4111-8111-111111111112',
+                        'production_type' => 'other',
+                        'label' => 'Individuelle Produktion',
+                        'quantity' => '1',
+                        'unit_price' => '40.00',
+                    ],
+                ],
+            ]],
+        ]))->assertRedirect();
+
+        $calculation = Calculation::query()->latest('id')->firstOrFail();
+        $offer = app(StandardOfferWriter::class)->createFromCalculation($calculation, $sales);
+        $draft = $offer->draftVersion;
+        $this->assertNotNull($draft);
+        if ((bool) ($draft->proposal_review['review_required'] ?? false)) {
+            $draft = app(StandardOfferWriter::class)->acknowledgeProposalReview($draft, (int) $draft->lock_version, $pm);
+        }
+        $published = app(StandardOfferWriter::class)->publish($draft, (int) $draft->lock_version, $pm);
+
+        $adopted = app(StandardOfferWriter::class)->adopt($published->fresh(), 'Jahreswechsel Kunde', null, null, $sales);
+        $adopted->load('positions.productionLines');
+        $this->assertSame('150.00', (string) $adopted->positions[0]->productionLines->firstWhere('label', 'Listenproduktion')?->unit_price);
+        $this->assertTrue((bool) $adopted->positions[0]->productionLines->firstWhere('label', 'Individuelle Produktion')?->requires_adoption_confirmation);
+        $this->assertNotEmpty($adopted->production_takeover_review['notices'] ?? []);
+
+        $payload = app(CalculationWriter::class)->payloadFromCalculation($adopted);
+        $payload['lock_version'] = $adopted->lock_version;
+        foreach ($payload['positions'][0]['production_lines'] as $index => $line) {
+            $payload['positions'][0]['production_lines'][$index]['adoption_confirmed'] = true;
+        }
+        app(CalculationWriter::class)->update($adopted, $payload, $sales);
+
+        $confirmed = $adopted->fresh(['positions.productionLines', 'positions.priceList']);
+        $payload = app(CalculationWriter::class)->payloadFromCalculation($confirmed);
+        $payload['lock_version'] = $confirmed->lock_version;
+        $payload['positions'][0]['price_year'] = $next;
+        $payload['positions'][0]['expected_price_list_id'] = $nextList->id;
+
+        $preview = $this->actingAs($sales)->postJson(route('calculations.preview'), array_merge($payload, [
+            'calculation_id' => $confirmed->id,
+        ]));
+        $preview->assertOk();
+        $this->assertSame('210.00', $preview->json('totals.positions.0.production_lines.0.unit_price'));
+        $this->assertSame('list', $preview->json('totals.positions.0.production_lines.0.price_source'));
+        $this->assertSame('40.00', $preview->json('totals.positions.0.production_lines.1.unit_price'));
+        $this->assertSame('individual', $preview->json('totals.positions.0.production_lines.1.price_source'));
+
+        app(CalculationWriter::class)->update($confirmed, $payload, $sales);
+        $updated = $confirmed->fresh('positions.productionLines');
+        $this->assertSame($next, (int) $updated->positions[0]->priceList?->year);
+        $this->assertSame('210.00', (string) $updated->positions[0]->productionLines->firstWhere('label', 'Listenproduktion')?->unit_price);
+        $this->assertSame('40.00', (string) $updated->positions[0]->productionLines->firstWhere('label', 'Individuelle Produktion')?->unit_price);
+        $this->assertFalse((bool) $updated->positions[0]->productionLines->firstWhere('label', 'Individuelle Produktion')?->requires_adoption_confirmation);
     }
 
     public function test_standard_offer_can_be_adopted_twice_with_production(): void
@@ -1105,6 +1304,30 @@ class PoPreUatUx03ProductionMatrixTest extends TestCase
     private function sales(): User
     {
         return User::factory()->role(Role::Sales)->create();
+    }
+
+    private function createActiveMediaPriceListForYear(int $inventoryId, int $year): PriceList
+    {
+        $list = PriceList::factory()->create([
+            'inventory_id' => $inventoryId,
+            'status' => PriceListStatus::Active,
+            'year' => $year,
+            'version' => $year.'-'.$inventoryId,
+            'valid_from' => now()->toDateString(),
+        ]);
+
+        foreach (range(0, 23) as $hour) {
+            foreach ([DayGroup::MoFr, DayGroup::Sa, DayGroup::So] as $group) {
+                PriceListItem::factory()->create([
+                    'price_list_id' => $list->id,
+                    'hour' => $hour,
+                    'day_group' => $group,
+                    'second_price' => '1.0000',
+                ]);
+            }
+        }
+
+        return $list;
     }
 
     /**

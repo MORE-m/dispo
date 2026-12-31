@@ -10,6 +10,8 @@
 **Staffel 2027:** nur gelesen, nicht verändert  
 **Merge / Staging:** nicht ausgeführt, kein GO  
 
+> **Historische Kennzeichnung 31.12.2026:** Aussagen in diesem Bericht zu fehlender finaler CI, offenen PO-Entscheidungen und `NOT TESTED`-Resten beschreiben den Stand vom 30.12.2026. Unabhängig verifiziert danach: PR #332 HEAD `a425ffff1617849b31a92b7cce7e5491334cf2ea`, CI-Lauf `52780719817` (`ci` / `mysql` / `e2e-spt008` PASS). Der damalige Playwright-Fehler BL-P5-02a gilt nach Folgelauf 6/6 PASS als behoben. Die letzten technischen Korrekturen vor dem Final Gate stehen in [`../po-pre-uat-ux-03-2026-12-31/00-pre-merge.md`](../po-pre-uat-ux-03-2026-12-31/00-pre-merge.md).  
+
 Statuswerte: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**.
 
 ## 1. Umsetzung PRO-01 bis PRO-09
@@ -210,6 +212,8 @@ Vollständige lokale Pest-Suite nach den letzten Editor-, Übernahme- und `clien
 
 CI `ci` / `mysql` / `e2e-spt008` auf dem finalen PR-HEAD: **NOT TESTED**, solange der finale Commit noch nicht gepusht ist.
 
+> **Historisch.** Nach dem Push wurde HEAD `a425ffff` mit CI-Lauf `52780719817` unabhängig als PASS bestätigt.
+
 ## 10. Finaler PR-HEAD und CI-Nachweise
 
 - Branch: `feat/po-pre-uat-ux-03`
@@ -217,6 +221,7 @@ CI `ci` / `mysql` / `e2e-spt008` auf dem finalen PR-HEAD: **NOT TESTED**, solang
 - Letzte zuvor verifizierte CI: `52587616220` (`ci` / `mysql` / `e2e-spt008` PASS)
 - Finaler HEAD dieser Erweiterung: noch nicht committed
 - Finale CI dieser Erweiterung: **NOT TESTED**
+- **Historisch 31.12.2026:** späterer verifizierter HEAD `a425ffff1617849b31a92b7cce7e5491334cf2ea`, CI `52780719817` PASS. Der Final-Gate-HEAD nach der S-Zeilen-Preisjahrkorrektur ist gesondert zu dokumentieren.
 
 ## 11. Verbleibende Risiken und Blocker
 

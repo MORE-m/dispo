@@ -580,7 +580,36 @@ final class DispoOrderSnapshotMapper
             'production_price_list_id' => $line->production_price_list_id,
             'production_price_list_version' => $line->production_price_list_version,
             'production_line_gross' => (string) $line->line_gross,
+            // PRO-03 / UX-03: S-Zeile trägt das tatsächlich verwendete Produktionspreisjahr.
+            'price_year' => $this->usedProductionPriceYear($carrier, $line),
         ]);
+    }
+
+    /**
+     * Tatsächlich verwendetes Preisjahr der Produktionszeile – ohne Neuberechnung.
+     * Listenbindung: Jahr der gepinnten Produktionsliste. Sonst Trägerjahr aus
+     * gespeichertem Free-Position-Jahr, OA-Listenjahr oder Media-Preislistenjahr.
+     */
+    private function usedProductionPriceYear(
+        CalculationPosition $carrier,
+        CalculationPositionProductionLine $line,
+    ): ?int {
+        $line->loadMissing('productionPriceList');
+        if ($line->productionPriceList !== null) {
+            return (int) $line->productionPriceList->year;
+        }
+
+        if ($carrier->price_year !== null) {
+            return (int) $carrier->price_year;
+        }
+
+        if ($carrier->oa_tkp_price_list_year !== null) {
+            return (int) $carrier->oa_tkp_price_list_year;
+        }
+
+        $carrier->loadMissing('priceList');
+
+        return $carrier->priceList !== null ? (int) $carrier->priceList->year : null;
     }
 
     /**
