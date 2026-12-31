@@ -69,4 +69,6 @@ Playwright `playwright.dispo-ux-02-period.config.ts`: **10/10 PASS**.
 
 ## 7. Noch offen vor Merge
 
+> **Historische Kennzeichnung 31.12.2026:** Dieser Abschnitt beschreibt den Stand unmittelbar vor den letzten CI-Läufen. Danach: finaler PR-HEAD `8da3a6763697df6fc2d518911dc9ee738130f77d`, Pre-Merge-CI `52939370239` PASS, Merge `578d6bbcd03921b86c4aee4a7626a171b2665657`, Post-Merge-CI `52955772710` PASS. Siehe [`00-abschlussbericht.md`](00-abschlussbericht.md).
+
 Die drei Pflicht-CI-Gates müssen auf dem endgültigen HEAD nach diesem Commit erfolgreich laufen. Merge und Staging folgen erst danach.

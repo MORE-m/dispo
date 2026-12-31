@@ -1,8 +1,16 @@
 # Fortschritt V1
 
-Stand: 30. Dezember 2026 – **PO-PRE-UAT-UX-03 Finale Erweiterung: PRO-01 bis PRO-09 auf Feature-Branch; individuelle Produktionspreise ohne Liste, Free-Position-Preisjahr, Standardangebote mit Produktion; Staffel 2027 unverändert, GLB-14 bis PO-Abnahme offen.**
+Stand: 31. Dezember 2026 – **PO-PHASE5-FINAL: Dokumentationsabschluss nach UX-03-Merge und Staging; einzige Phase-5-Freigabevorlage fortgeschrieben; Phase 5 weiter IN_PROGRESS, GLB-14 offen.**
 
-Der PO hat die offenen Produktionsfragen verbindlich entschieden. Verkäufer dürfen Spotproduktion auch ohne Preisliste individuell bepreisen. Individuelle Preise ohne Liste sind nicht rabatt- und nicht AE-fähig. Freie Positionen speichern ein explizites Preisjahr. Standardangebote dürfen Produktionsleistungen enthalten; die Übernahme löst Listenpreise neu auf und verlangt Bestätigung individueller Übernahmepreise. Admin kann optionale Produktionspreislisten für geeignete Inventare einschließlich Online Audio, Podcast und Events anlegen. Bestehende operative Preise 2026/2027 wurden nicht überschrieben oder ergänzt. PR [#332](https://github.com/MORE-m/dispo/pull/332) bleibt offen. Kein Merge, kein Staging-Deploy, keine Änderung der Staffelwerte. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md`.
+Der technische Abschluss von PO-PRE-UAT-UX-03 ist akzeptiert. PR [#332](https://github.com/MORE-m/dispo/pull/332) ist gemergt (`578d6bbc`). Pre-Merge-CI `52939370239` und Post-Merge-CI `52955772710` PASS. Staging läuft mit 93 Migrationen. Staffel 2027 bleibt unverändert aktiv; die fachliche PO-Abnahme steht aus. Die einzige Phase-5-Freigabevorlage ist aktualisiert. Kein Staging-Redeploy, keine Testdatenlöschung, keine Mitarbeiter-UAT. Bericht: `docs/readiness/artifacts/po-phase5-final-2026-12-31/00-abschlussbericht.md`. Freigabevorlage: `docs/readiness/artifacts/po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`.
+
+Stand davor: 31. Dezember 2026 – **PO-PRE-UAT-UX-03 Final Gate, Merge und Staging: PR #332 gemergt; Staging 93 Migrationen; Staffeln 2026/2027 unverändert.**
+
+UX-03 einschließlich PRO-01 bis PRO-09 ist auf Staging abgenommen. Staffel 2027 nur gelesen. GLB-14 bleibt offen. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md`.
+
+Stand davor: 30. Dezember 2026 – **PO-PRE-UAT-UX-03 Finale Erweiterung: PRO-01 bis PRO-09 auf Feature-Branch; individuelle Produktionspreise ohne Liste, Free-Position-Preisjahr, Standardangebote mit Produktion; Staffel 2027 unverändert, GLB-14 bis PO-Abnahme offen.**
+
+Der PO hat die offenen Produktionsfragen verbindlich entschieden. Verkäufer dürfen Spotproduktion auch ohne Preisliste individuell bepreisen. Individuelle Preise ohne Liste sind nicht rabatt- und nicht AE-fähig. Freie Positionen speichern ein explizites Preisjahr. Standardangebote dürfen Produktionsleistungen enthalten; die Übernahme löst Listenpreise neu auf und verlangt Bestätigung individueller Übernahmepreise. Admin kann optionale Produktionspreislisten für geeignete Inventare einschließlich Online Audio, Podcast und Events anlegen. Bestehende operative Preise 2026/2027 wurden nicht überschrieben oder ergänzt. Damals blieb PR [#332](https://github.com/MORE-m/dispo/pull/332) offen. **Historisch:** Merge und Staging folgten am 31.12.2026. Bericht: `docs/readiness/artifacts/po-pre-uat-ux-03-2026-12-30/00-abschlussbericht.md`.
 
 Stand davor: 29. Dezember 2026 – **PO-PRE-UAT-UX-03 Ergänzung auf Feature-Branch: Produktion optional für alle freigegebenen Profile; Live-Übersicht, Festpreis additiv, Flugzeitraum-Ausnahme; Staffel 2027 unverändert, GLB-14 bis PO-Abnahme offen.**
 

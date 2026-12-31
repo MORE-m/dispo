@@ -6,6 +6,8 @@
 **Mitarbeiter-UAT:** nicht gestartet  
 **Operative Staffel 2027:** nicht angelegt
 
+> **Historische Kennzeichnung 31.12.2026:** Aussagen in diesem Bericht zu fehlender Staffel 2027 und zur damals fehlenden operativen 2027-Aktivierung beschreiben den Stand vom 29.12.2026. Die Staffel 2027 wurde danach vom PO auf Staging angelegt und aktiviert. UX-03 hat die Werte nur gelesen. GLB-14 bleibt bis zur fachlichen PO-Abnahme offen. Aktueller Stand: [`../po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md`](../po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md).
+
 ## Status getrennt
 
 | Abschlussart | Status |

@@ -4,7 +4,9 @@
 **Release:** `92c31daaff97e1e9bc640f3ba2988cb3016824e7`  
 **Staging:** `https://staging.dispo.more-marketing.de` · DB `spn26jz7_dispo_staging`  
 **Masterplan:** `1.9.30`  
-**Einzige Freigabevorlage:** [`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)  
+**Einzige Freigabevorlage:** [`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md)
+
+> **Historische Kennzeichnung 31.12.2026:** Dieser Bericht bleibt der konsolidierte Nachweis vom 26.12.2026 auf Release `92c31daa`. Der aktuelle Staging-Stand ist `578d6bbc` / 93 Migrationen. Die Freigabevorlage wurde am 31.12.2026 fortgeschrieben.  
 **Phase 4:** fachlich **ACCEPTED**  
 **Phase 5:** weiter `IN_PROGRESS` · **nicht** ACCEPTED  
 **Phase 6:** **nicht** freigegeben  

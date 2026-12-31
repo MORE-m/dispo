@@ -1,7 +1,7 @@
 # PO-PRE-UAT-UX-03 – Fachliche Korrekturen aus dem PO-Staging-Test
 
-**Status:** Verbindliche PO-Entscheidungen für diesen Korrekturauftrag; Umsetzung auf Feature-Branch; kein Merge ohne PO-GO  
-**Stand:** 30.12.2026  
+**Status:** Verbindliche PO-Entscheidungen; PR #332 gemergt `578d6bbc`; Staging 93 Migrationen; fachliche Phase-5-Abnahme offen  
+**Stand:** 31.12.2026  
 **Bezug:** PO-SPOT-INDEX-1, PO-BLP502-1, DISPO-UX-02 PERIOD, BL-P4-02d Festpreis, ergänzende Produktionsfreigabe, PRO-01 bis PRO-09  
 
 Dieser Auftrag ändert keine vom PO gepflegte Spotlängenindexstaffel 2027 und erfindet keine Index- oder Produktionswerte.
