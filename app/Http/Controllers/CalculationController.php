@@ -300,7 +300,7 @@ class CalculationController extends Controller
 
         $inventoryId = (int) $request->query('inventory_id');
         $mediumId = (int) $request->query('advertising_medium_id');
-        $year = (int) $request->query('year', date('Y'));
+        $year = (int) $request->query('year', now()->year);
 
         return response()->json(
             $this->socialPricingMetadata->resolve($inventoryId, $mediumId, $year),

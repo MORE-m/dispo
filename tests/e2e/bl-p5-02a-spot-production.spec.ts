@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { testNow } from './helpers/test-clock';
 import { ensureWizardInventorySelected } from './helpers/wizard-inventory';
 
 /**
@@ -122,7 +123,7 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await inventorySelect.selectOption(spaValue);
         await page
             .locator('[data-test="production-price-year-input"]')
-            .fill(String(new Date().getFullYear()));
+            .fill(String(testNow().getFullYear()));
         await page
             .locator('[data-test="production-price-name-input"]')
             .fill('E2E Admin SPA 150');
@@ -313,7 +314,7 @@ test.describe.serial('BL-P5-02a Spotproduktion', () => {
         await inventorySelect.selectOption(spaValue);
         await page
             .locator('[data-test="production-price-year-input"]')
-            .fill(String(new Date().getFullYear()));
+            .fill(String(testNow().getFullYear()));
         await page
             .locator('[data-test="production-price-name-input"]')
             .fill('E2E SPA Flags 150');

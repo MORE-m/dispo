@@ -137,6 +137,14 @@ composer audit
 node scripts/npm-audit-production.mjs
 ```
 
+**Testuhr (CI-2027):** Pest, Vitest, MySQL-Parallelworker und isolierte E2E-Server
+laufen auf dem festen Referenztag 30.12.2026 (`tests/Support/TestClock.php`,
+`tests/e2e/helpers/test-clock.ts`), weil die Fixtures auf das Testjahr 2026
+ausgerichtet sind. Die Tageszeit läuft weiter. Tests für andere Jahre setzen ihre
+Zeit mit `travelTo()` und legen passende Fixtures an. Im Produktcode `now()` statt
+`date('Y')` verwenden. Die Uhr greift nur in Tests und unter `APP_ENV=testing` mit
+`E2E_SERVER=1`. `DISPO_TEST_DATE=Y-m-d` verschiebt den Referenztag für Diagnoseläufe.
+
 `node scripts/npm-audit-production.mjs` führt `npm audit --omit=dev` aus und wertet
 das JSON fail-closed aus: jede Production-Vulnerability lässt den Check fehlschlagen
 (keine Allow-List). Historische Ausnahme `GHSA-fc5q-39xc-vjpf` entfiel nach
