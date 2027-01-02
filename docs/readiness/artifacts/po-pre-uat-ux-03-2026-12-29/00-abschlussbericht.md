@@ -8,6 +8,8 @@
 **Mitarbeiter-UAT:** nicht gestartet  
 **Staffel 2027:** nur gelesen, nicht verändert  
 
+> **Historische Kennzeichnung 31.12.2026:** Aussagen in diesem Bericht zu offenem PR, fehlendem Merge und damals noch offenen PO-Listenfragen beschreiben den Stand vom 29.12.2026. PRO-01 bis PRO-09 wurden am 30.12.2026 entschieden und umgesetzt. PR #332 ist gemergt; der finale Stand steht in [`../po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md`](../po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md).  
+
 ## Status getrennt
 
 | Arbeitspaket | Status |

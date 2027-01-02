@@ -7,7 +7,7 @@
 **Merge-SHA:** `ddcd7ed06c0d5c13e600f600ea8869396b083286`  
 **PR:** [#330](https://github.com/MORE-m/dispo/pull/330)  
 **CI:** Post-Merge `52499669117` PASS (`ci` / `mysql` / `e2e-spt008`)  
-**Staging:** `ddcd7ed0`, 92 Migrationen; Bericht `docs/readiness/artifacts/po-spot-index-1-merge-staging-2026-12-29/00-abschlussbericht.md`  
+**Staging:** Merge-Stand `ddcd7ed0` / 92 Migrationen; aktueller Staging-Release `578d6bbc` / 93 Migrationen; Bericht `docs/readiness/artifacts/po-spot-index-1-merge-staging-2026-12-29/00-abschlussbericht.md` historisch zum Merge-Stand  
 **Staffel 2027:** Standard v1 aktiv, vom PO angelegt; UX-03 hat die Werte nur gelesen. GLB-14 schließt erst nach fachlicher PO-Abnahme.  
 **Weiter offen:** fachliche PO-Abnahme der Staffel 2027; Live-Login-Test mit Verkäuferkonto; MariaDB-Bestandstests `SwfTrailerCatalogMigrationTest` und `MasterDataTransferImporterV2PhaseBTest`
 

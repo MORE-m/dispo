@@ -1,7 +1,9 @@
 # Traceability AT-01…AT-21 – finaler Phase-5-Stand
 
 **Stand:** 2026-12-26  
-**Release:** `92c31daaff97e1e9bc640f3ba2988cb3016824e7`  
+**Release:** `92c31daaff97e1e9bc640f3ba2988cb3016824e7`
+
+> **Historische Kennzeichnung 31.12.2026:** Diese Matrix bleibt der AT-Nachweis auf `92c31daa`. Der aktuelle Staging-Release ist `578d6bbc` mit 93 Migrationen. AT-01…21 wurden nicht wiederholt. Aktuelle Freigabevorlage: [`../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md`](../po-go-dispo-ux-02-final-2026-12-22/01-phase5-freigabevorlage.md).  
 **Katalog:** `docs/test-und-abnahmekatalog.md`  
 **Historische Matrix 17.12.:** [`../po-go-phase5-final-closure-2026-12-17/at-matrix/AT-01-21-traceability.md`](../po-go-phase5-final-closure-2026-12-17/at-matrix/AT-01-21-traceability.md) unverändert  
 

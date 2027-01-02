@@ -4,6 +4,8 @@
 **Keine Löschung bestehender Restbewegungen. Kein Zurücksetzen von Nummernkreisen.**  
 **Calc-Sequenz `last_seq=52` bleibt.**
 
+> **Historische Kennzeichnung 31.12.2026:** Diese Liste beschreibt den Staging-Bestand vom 26.12.2026. Am 29.12.2026 wurden die damaligen Kalkulationen und Dispoaufträge nach PO-SPOT-INDEX-1 als Testdaten bereinigt. Der aktuelle Bewegungsbestand nach UX-03 steht in [`../po-phase5-final-2026-12-31/01-golive-readiness.md`](../po-phase5-final-2026-12-31/01-golive-readiness.md) und in der einzigen Phase-5-Freigabevorlage. Keine Löschung in diesem Dokumentationsschritt.
+
 Aktuell: Calc **6** · Dispo **10** · Konfigurationssnapshots **53**.
 
 ---

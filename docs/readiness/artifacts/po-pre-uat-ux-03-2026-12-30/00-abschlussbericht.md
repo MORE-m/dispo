@@ -10,7 +10,7 @@
 **Staffel 2027:** nur gelesen, nicht verändert  
 **Merge / Staging:** nicht ausgeführt, kein GO  
 
-> **Historische Kennzeichnung 31.12.2026:** Aussagen in diesem Bericht zu fehlender finaler CI, offenen PO-Entscheidungen und `NOT TESTED`-Resten beschreiben den Stand vom 30.12.2026. Unabhängig verifiziert danach: PR #332 HEAD `a425ffff1617849b31a92b7cce7e5491334cf2ea`, CI-Lauf `52780719817` (`ci` / `mysql` / `e2e-spt008` PASS). Der damalige Playwright-Fehler BL-P5-02a gilt nach Folgelauf 6/6 PASS als behoben. Die letzten technischen Korrekturen vor dem Final Gate stehen in [`../po-pre-uat-ux-03-2026-12-31/00-pre-merge.md`](../po-pre-uat-ux-03-2026-12-31/00-pre-merge.md).  
+> **Historische Kennzeichnung 31.12.2026:** Aussagen in diesem Bericht zu fehlender finaler CI, offenen PO-Entscheidungen, fehlendem Merge und `NOT TESTED`-Resten beschreiben den Stand vom 30.12.2026. Unabhängig verifiziert danach: PR #332 HEAD `a425ffff1617849b31a92b7cce7e5491334cf2ea`, CI-Lauf `52780719817` (`ci` / `mysql` / `e2e-spt008` PASS). Der damalige Playwright-Fehler BL-P5-02a gilt nach Folgelauf 6/6 PASS als behoben. Finaler PR-HEAD, Merge, Post-Merge-CI und Staging-Abnahme stehen in [`../po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md`](../po-pre-uat-ux-03-2026-12-31/00-abschlussbericht.md).  
 
 Statuswerte: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**.
 

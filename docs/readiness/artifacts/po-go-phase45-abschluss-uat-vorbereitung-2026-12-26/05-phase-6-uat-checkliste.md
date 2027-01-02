@@ -4,6 +4,8 @@
 **Phase 4 ist ACCEPTED. Phase 5 ist nicht ACCEPTED. Phase 6 ist nicht freigegeben.**  
 Noch keine Benutzer anlegen, keine Einladungen, keine Mitarbeitertests.
 
+> **Historische Kennzeichnung 31.12.2026:** Abschnitt 1 und die Restpunkte K-23/27/28/48/50/51 beschreiben den Bestand vom 26.12.2026. Nach der Bereinigung vom 29.12.2026 und der UX-03-Abnahme gilt der aktuelle Testdatenstand in [`../po-phase5-final-2026-12-31/01-golive-readiness.md`](../po-phase5-final-2026-12-31/01-golive-readiness.md). Phase 6 bleibt nicht freigegeben.
+
 Ausführung erst nach: Phase 5 ACCEPTED, Phase-6-GO, CRM-Stand bewertet, Testdatenentscheidung.
 
 Rollenquelle: [`../../../workflows-und-berechtigungen.md`](../../../workflows-und-berechtigungen.md)
