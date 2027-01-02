@@ -59,8 +59,9 @@ class CalendarYearIndependenceTest extends TestCase
     }
 
     #[DataProvider('clockDates')]
-    public function test_clock_offset_maps_any_system_date_to_the_reference_date(string $date): void
+    public function test_clock_offset_maps_any_system_date_to_the_reference_date(string $date, int $year): void
     {
+        $this->assertStringStartsWith((string) $year, $date);
         $system = CarbonImmutable::parse($date, 'UTC')->getTimestamp();
         $mapped = CarbonImmutable::createFromTimestampUTC($system + TestClock::offsetSeconds($system));
 
