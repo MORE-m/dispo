@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { testNow } from './helpers/test-clock';
 
 /**
  * NATIVE-3: Freie Preisposition im Kalkulationswizard (isoliert, Port 8079).
@@ -206,7 +207,7 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         ).toBeVisible();
         await expect(
             page.locator('[data-test="position-price-year-0"]'),
-        ).toHaveValue(String(new Date().getFullYear()));
+        ).toHaveValue(String(testNow().getFullYear()));
         await expect(page.locator('[data-test="range-spots-0-0"]')).toHaveCount(
             0,
         );
@@ -251,7 +252,7 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         expect(Number(posCol(positionId, 'nn_invest'))).toBe(4500);
         expect(Number(posCol(positionId, 'length_seconds'))).toBe(0);
         expect(Number(posCol(positionId, 'price_year'))).toBe(
-            new Date().getFullYear(),
+            testNow().getFullYear(),
         );
         expect(
             Number(
@@ -272,7 +273,7 @@ test.describe('NATIVE-3 Free-Position Wizard Browser Smoke', () => {
         ).toHaveValue(/^(5\.000(,00)?|5000(\.00)?)$/);
         await expect(
             page.locator('[data-test="position-price-year-0"]'),
-        ).toHaveValue(String(new Date().getFullYear()));
+        ).toHaveValue(String(testNow().getFullYear()));
         // CALC-DISCOUNT-01: Positionsrabatte unter 2. Werbeelemente
         await expect(
             page.locator(

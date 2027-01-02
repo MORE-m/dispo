@@ -292,7 +292,7 @@ class SocialAddonConfigTest extends TestCase
             ->getJson(route('calculations.social.pricing-metadata', [
                 'inventory_id' => $ctx['inventory']->id,
                 'advertising_medium_id' => $ctx['medium']->id,
-                'year' => (int) date('Y'),
+                'year' => now()->year,
             ]))
             ->assertOk()
             ->json();

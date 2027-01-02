@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { testNow } from './helpers/test-clock';
 import { expandDispoPositionAdvanced } from './helpers/dispo-details';
 
 /**
@@ -321,7 +322,7 @@ test.describe('NATIVE-5 Free-Position Release Browser Smoke', () => {
         ).toBeVisible();
         await expect(
             page.locator('[data-test="position-price-year-0"]'),
-        ).toHaveValue(String(new Date().getFullYear()));
+        ).toHaveValue(String(testNow().getFullYear()));
         await expect(page.locator('[data-test="range-spots-0-0"]')).toHaveCount(
             0,
         );

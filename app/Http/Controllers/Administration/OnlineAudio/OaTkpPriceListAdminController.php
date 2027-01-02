@@ -78,7 +78,7 @@ class OaTkpPriceListAdminController extends Controller
             'filters' => $filters,
             'years' => $years,
             'requiredPairsCount' => count($requiredPairs),
-            'currentYear' => (int) date('Y'),
+            'currentYear' => now()->year,
         ]);
     }
 
@@ -86,7 +86,7 @@ class OaTkpPriceListAdminController extends Controller
     {
         $this->authorize('manage-oa-tkp-master-data');
 
-        $currentYear = (int) date('Y');
+        $currentYear = now()->year;
 
         return Inertia::render('administration/online-audio/price-lists/create', [
             'requiredPairs' => $this->requiredPairsForUi(),

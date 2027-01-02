@@ -44,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAuthorization();
         $this->configureE2EFreePositionPairFake();
+        $this->configureE2ETestClock();
         $this->configureStagingMailRecipientGuard();
     }
 
@@ -66,6 +67,22 @@ class AppServiceProvider extends ServiceProvider
             && (bool) config('app.e2e_free_position_pair_released')
         ) {
             EngineProfileRegistry::fakeFreePositionPairReleasedForTests();
+        }
+    }
+
+    /**
+     * CI-2027: Kontrollierte Testuhr nur für isolierte E2E-Server.
+     * Die Uhr selbst liegt unter tests/ und fehlt ohne Dev-Abhängigkeiten.
+     */
+    protected function configureE2ETestClock(): void
+    {
+        if (! app()->environment('testing') || ! (bool) config('app.e2e_server')) {
+            return;
+        }
+
+        $bootstrap = base_path('tests/Support/e2e-clock.php');
+        if (is_file($bootstrap)) {
+            require $bootstrap;
         }
     }
 

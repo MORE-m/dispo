@@ -9,6 +9,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Tests\Support\MysqlTestDatabaseGuard;
+use Tests\Support\TestClock;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -18,6 +19,8 @@ try {
     $app->make(Kernel::class)->bootstrap();
 
     MysqlTestDatabaseGuard::assertSafeBeforeMysqlWorkerMutation();
+
+    TestClock::start();
 } catch (Throwable $exception) {
     fwrite(STDERR, $exception->getMessage().PHP_EOL);
     exit(1);

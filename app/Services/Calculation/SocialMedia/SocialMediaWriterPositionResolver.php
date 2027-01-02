@@ -339,7 +339,7 @@ final class SocialMediaWriterPositionResolver
                 $booster,
                 (int) $inventory->id,
                 (int) $medium->id,
-                (int) ($position['price_year'] ?? date('Y')),
+                (int) ($position['price_year'] ?? now()->year),
                 $serviceTypeIds,
                 $existing,
             );
@@ -595,7 +595,7 @@ final class SocialMediaWriterPositionResolver
             ]);
         }
 
-        $priceYear = (int) ($position['price_year'] ?? date('Y'));
+        $priceYear = (int) ($position['price_year'] ?? now()->year);
         $lines = [];
         $storedByClient = [];
         if ($existing !== null) {

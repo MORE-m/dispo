@@ -8,6 +8,7 @@ use App\Services\DynamicField\ConfigurationSnapshotFreezeService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Fortify\Features;
 use Tests\Support\MysqlTestDatabaseGuard;
+use Tests\Support\TestClock;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -27,6 +28,9 @@ abstract class TestCase extends BaseTestCase
     protected function setUpTraits(): array
     {
         MysqlTestDatabaseGuard::assertSafeBeforeDestructiveTraits();
+
+        // CI-2027: vor den Migrationen, damit auch Fixtures die Testuhr nutzen.
+        TestClock::start();
 
         return parent::setUpTraits();
     }
